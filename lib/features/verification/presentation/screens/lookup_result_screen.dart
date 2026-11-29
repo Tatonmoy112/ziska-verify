@@ -12,6 +12,7 @@ import 'package:ziska_verify/features/profile/domain/entities/profile.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/consumer_checks_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/product_picture_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/result_entry_cards.dart';
@@ -69,6 +70,14 @@ class LookupResultScreen extends StatelessWidget {
           children: [
             VerificationResultCard(result: result),
             const SizedBox(height: AppSpacing.lg),
+            // What consumers did with a found item's code (DEC-431).
+            if (result.consumer case final consumer? when item != null) ...[
+              ConsumerChecksCard(
+                key: const Key('result.consumers'),
+                consumer: consumer,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
             if (item != null) ...[
               // Every field of every found item.
               ItemDetailsCard(item: item),
@@ -160,7 +169,7 @@ class LookupResultScreen extends StatelessWidget {
         view.result.ref,
         wayName(view.input.way, l10n),
         view.input.shown,
-        DisplayTime.dateTime(view.input.at, locale),
+        DisplayTime.dateTime(view.result.at, locale),
       ),
     );
     if (!sent) {

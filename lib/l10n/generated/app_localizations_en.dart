@@ -1121,4 +1121,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineBanner =>
       'No internet connection. Checks need a connection.';
+
+  @override
+  String resultCheckedAtPlace(String when, String place) {
+    return 'Checked $when · $place';
+  }
+
+  @override
+  String get locationUnknown => 'Location unknown';
+
+  @override
+  String get consumerChecksTitle => 'Consumer checks';
+
+  @override
+  String get consumerChecksNone =>
+      'No consumer has checked this code on the website yet.';
+
+  @override
+  String consumerChecksTimes(int times) {
+    final intl.NumberFormat timesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String timesString = timesNumberFormat.format(times);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      times,
+      locale: localeName,
+      other: 'Checked $timesString times on the website',
+      one: 'Checked once on the website',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get consumerFirstLabel => 'First';
+
+  @override
+  String get consumerLastLabel => 'Last';
 }

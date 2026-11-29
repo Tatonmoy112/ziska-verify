@@ -153,7 +153,7 @@ class LookupBloc extends Bloc<LookupEvent, LookupState> {
         status: LookupStatus.completed,
         result: value,
         // The value as sent, leading zeros included.
-        checked: CheckedInput(way: ready.way, shown: ready.value, at: _now()),
+        checked: CheckedInput(way: ready.way, shown: ready.value),
       ),
       Err(:final failure) => state.copyWith(
         status: LookupStatus.failed,

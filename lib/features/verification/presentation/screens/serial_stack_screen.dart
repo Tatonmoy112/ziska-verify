@@ -156,7 +156,6 @@ class _SerialStackScreenState extends State<SerialStackScreen>
                               input: CheckedInput(
                                 way: LookupWay.serial,
                                 shown: row.serial,
-                                at: state.checkedAt!,
                               ),
                               origin: ResultOrigin.manyItems,
                               formats: state.formats,

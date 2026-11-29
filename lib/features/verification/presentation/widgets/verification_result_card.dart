@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/core/utils/display_time.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
@@ -51,7 +52,9 @@ outcomeStyle(LookupOutcome outcome, AppLocalizations l10n) => switch (outcome) {
 
 /// The top card of the result screen (final.md §13.1, decision
 /// 46): a round icon, the title, a badge, what the result means, any
-/// further reasons, and the reference number.
+/// further reasons, when and where the check was made (backend DEC-431:
+/// in Bangladesh time; "Location unknown" without a city), and the
+/// reference number.
 class VerificationResultCard extends StatelessWidget {
   const VerificationResultCard({required this.result, super.key});
 
@@ -61,6 +64,7 @@ class VerificationResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final style = outcomeStyle(result.outcome, l10n);
+    final locale = Localizations.localeOf(context).toLanguageTag();
     // Each reason of a warning is a row of its own.
     final reasons = result.outcome == LookupOutcome.warning
         ? result.reasons
@@ -141,6 +145,16 @@ class VerificationResultCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               for (final reason in reasons) ReasonChip(reason: reason),
             ],
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.resultCheckedAtPlace(
+                DisplayTime.dateTime(result.at, locale),
+                result.city ?? l10n.locationUnknown,
+              ),
+              key: const Key('result.checkedAt'),
+              style: AppTypography.caption,
+              textAlign: TextAlign.center,
+            ),
             const Divider(height: AppSpacing.xl),
             _ReferenceRow(reference: result.ref),
           ],

@@ -4,7 +4,7 @@
 
 > **Update 2026-11-23:** 4 texts went with "Not now" (backend D65); their rows are marked **Removed**, and the app now has 323 texts; 11 more were added later the same day ("Added 2026-11-23"), so 334.
 
-> **Update 2026-11-29:** backend DEC-431 (a genuine item is genuine on every check; the check number is no longer sent): 4 texts of the check count are marked **Removed**, and the Genuine text (#110) lost its first sentence; the app now has 329 texts.
+> **Update 2026-11-29:** backend DEC-431 (a genuine item is genuine on every check; the check number is no longer sent): 4 texts of the check count are marked **Removed**, and the Genuine text (#110) lost its first sentence; the app now has 329 texts; 7 more were added for the check's time and place and consumers' checks ("Added 2026-11-29"), so 336.
 
 The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the language switch could ship; the other 101 were written earlier, with the screens they belong to, and are listed at the end. Both lists are part of the review; every text is in `lib/l10n/app_bn.arb`.
 
@@ -247,6 +247,13 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 224 | `sessionDone` | Done | সম্পন্ন | |
 | 225 | `historySession` | Session {id} | সেশন {id} | |
 | 226 | `historyCheckedBy` | Checked by {name} | যাচাই করেছেন {name} | |
+| 227 | `resultCheckedAtPlace` | Checked {when} · {place} | যাচাই: {when} · {place} | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
+| 228 | `locationUnknown` | Location unknown | অবস্থান অজানা | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
+| 229 | `consumerChecksTitle` | Consumer checks | ক্রেতার যাচাই | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
+| 230 | `consumerChecksNone` | No consumer has checked this code on the website yet. | এখনো কোনো ক্রেতা ওয়েবসাইটে এই কোডটি যাচাই করেননি। | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
+| 231 | `consumerChecksTimes` | {times, plural, =1{Checked once on the website} other{Checked {times} times on the website}} | {times, plural, =1{ওয়েবসাইটে একবার যাচাই হয়েছে} other{ওয়েবসাইটে {times} বার যাচাই হয়েছে}} | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
+| 232 | `consumerFirstLabel` | First | প্রথম | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
+| 233 | `consumerLastLabel` | Last | শেষ | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
 
 ## Written earlier (101)
 

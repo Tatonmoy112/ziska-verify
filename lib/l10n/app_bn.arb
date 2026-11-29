@@ -328,5 +328,12 @@
   "scanNotReady": "কোডের ফরম্যাট লোড হলে স্ক্যান শুরু হবে।",
   "copyrightNotice": "© {year} Ziska Pharmaceuticals Ltd. সর্বস্বত্ব সংরক্ষিত।",
   "appVersionShort": "সংস্করণ {version} ({build})",
-  "offlineBanner": "ইন্টারনেট সংযোগ নেই। যাচাই করতে সংযোগ প্রয়োজন।"
+  "offlineBanner": "ইন্টারনেট সংযোগ নেই। যাচাই করতে সংযোগ প্রয়োজন।",
+  "resultCheckedAtPlace": "যাচাই: {when} · {place}",
+  "locationUnknown": "অবস্থান অজানা",
+  "consumerChecksTitle": "ক্রেতার যাচাই",
+  "consumerChecksNone": "এখনো কোনো ক্রেতা ওয়েবসাইটে এই কোডটি যাচাই করেননি।",
+  "consumerChecksTimes": "{times, plural, =1{ওয়েবসাইটে একবার যাচাই হয়েছে} other{ওয়েবসাইটে {times} বার যাচাই হয়েছে}}",
+  "consumerFirstLabel": "প্রথম",
+  "consumerLastLabel": "শেষ"
 }

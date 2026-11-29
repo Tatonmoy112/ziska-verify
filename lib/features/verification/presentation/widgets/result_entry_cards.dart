@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ziska_verify/core/utils/display_time.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
@@ -19,7 +18,8 @@ String wayName(LookupWay way, AppLocalizations l10n) => switch (way) {
 
 /// **WHAT YOU ENTERED** for a result without an item (final.md
 /// §13.1, decision 49): the submitted serial/QR value,
-/// the check time in Bangladesh time, the result, and the reference.
+/// the result, and the reference; the check's time and place are the top
+/// card's (backend DEC-431).
 class EnteredCard extends StatelessWidget {
   const EnteredCard({required this.view, super.key});
 
@@ -28,11 +28,9 @@ class EnteredCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final style = outcomeStyle(view.result.outcome, l10n);
     final rows = <(String, String, Color?)>[
       (wayName(view.input.way, l10n), view.input.shown, null),
-      (l10n.checkedAtLabel, DisplayTime.dateTime(view.input.at, locale), null),
       (l10n.resultRowLabel, style.title, style.color),
       (l10n.referenceNumber, view.result.ref, null),
     ];

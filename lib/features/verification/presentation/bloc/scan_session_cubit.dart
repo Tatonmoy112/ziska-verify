@@ -434,11 +434,7 @@ class ScanSessionCubit extends Cubit<ScanSessionState> {
           product: value.result.item?.product.name,
         );
         _inFlight = null;
-        final checked = CheckedInput(
-          way: LookupWay.qr,
-          shown: sent,
-          at: clock.now(),
-        );
+        final checked = CheckedInput(way: LookupWay.qr, shown: sent);
         emit(
           state.copyWith(
             busy: false,

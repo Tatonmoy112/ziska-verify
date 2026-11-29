@@ -98,7 +98,7 @@ void main() {
     );
 
     blocTest<LookupBloc, LookupState>(
-      'a serial is kept with the check time',
+      'a serial is kept as typed, its time left to the answer',
       build: build,
       act: (bloc) async {
         bloc.add(const FormatsRequested());
@@ -109,7 +109,6 @@ void main() {
         final checked = bloc.state.checked!;
         expect(checked.way, LookupWay.serial);
         expect(checked.shown, '481516234200');
-        expect(checked.at, DateTime(2026, 11, 10));
       },
     );
 

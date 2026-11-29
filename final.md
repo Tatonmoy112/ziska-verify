@@ -180,7 +180,7 @@ Show the backend result and reference:
 | unassigned | Reference, no fabricated item |
 | unknown | Neutral unavailable result; never valid |
 
-Counts show this-check number and previous time; earlier officials' names are removed. Product picture/name, masked code, batch and nullable dates retain existing rendering. Not-found hints refer to serial format and QR scanning, never scratching a hidden-code panel.
+Every result says when and where it was checked: the answer's `at` in Bangladesh time and its `city`, or "Location unknown" (backend DEC-431; Bangladesh time for every time shown, DEC-205 and §16, where the guide's example names the phone's zone: the same in Bangladesh). A found item shows **Consumer checks**: none yet, or an amber note with how many times consumers checked the code on the verification website and the first and last time (information only; the result stays the server's). No check number is shown: the answer has none since DEC-431. Earlier officials' names are never shown. Product picture/name, masked code, batch and nullable dates retain existing rendering. Not-found hints refer to serial format and QR scanning, never scratching a hidden-code panel.
 
 ### 13.2 Continuous QR scanner sessions
 

@@ -95,7 +95,7 @@ void main() {
     'RetailUser': () =>
         RetailUser(id: _v('u'), name: 'Shop', maskedEmail: 'ra***@x.com'),
     'CheckedInput': () =>
-        CheckedInput(way: LookupWay.serial, shown: '0012', at: at),
+        CheckedInput(way: _v(LookupWay.serial), shown: '0012'),
     'InputFormats': () => InputFormats(
       serialMaxDigits: _v(20),
       qr: const CodeFormat(length: 12, characters: 'A-Z'),

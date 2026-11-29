@@ -2,7 +2,9 @@
 
 The mock build (`config/mock.json`) talks to a Postman mock server made from the backend's collection. The mock answers each request with its saved example (build guide §6). It has no emails, accepts every code, and gives every lookup a fixed answer.
 
-The mock must be made from the **current** collection (`docs/protectb-api/ProtectB-mobile-app.postman_collection.json`, backend commit 4ec8318, 2026-11-18; it differs from 2026-11-17's only in a folder description, so a mock made from that one still serves the app). A mock made from an older copy lacks:
+> **Make it again (2026-11-29):** the collection is now backend commit cbc9185 (DEC-431). Every lookup example gained `at` and `city` and lost `count`, and the app refuses a lookup answer without `at`. A mock made before 2026-11-26 (such as the one in `config/mock.json` on 2026-11-29, which still answers `count`) fails every check on the mock build until it is made again from the current collection and its address put in `config/mock.json`.
+
+The mock must be made from the **current** collection (`docs/protectb-api/ProtectB-mobile-app.postman_collection.json`, backend commit cbc9185, 2026-11-26). A mock made from an older copy lacks:
 - Request access (`roles/requestable`);
 - Scanner mode and Sessions (`lookups/sessions`);
 - Serial stacks (`lookups/serials`).

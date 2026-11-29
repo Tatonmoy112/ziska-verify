@@ -1119,4 +1119,40 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get offlineBanner => 'ইন্টারনেট সংযোগ নেই। যাচাই করতে সংযোগ প্রয়োজন।';
+
+  @override
+  String resultCheckedAtPlace(String when, String place) {
+    return 'যাচাই: $when · $place';
+  }
+
+  @override
+  String get locationUnknown => 'অবস্থান অজানা';
+
+  @override
+  String get consumerChecksTitle => 'ক্রেতার যাচাই';
+
+  @override
+  String get consumerChecksNone =>
+      'এখনো কোনো ক্রেতা ওয়েবসাইটে এই কোডটি যাচাই করেননি।';
+
+  @override
+  String consumerChecksTimes(int times) {
+    final intl.NumberFormat timesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String timesString = timesNumberFormat.format(times);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      times,
+      locale: localeName,
+      other: 'ওয়েবসাইটে $timesString বার যাচাই হয়েছে',
+      one: 'ওয়েবসাইটে একবার যাচাই হয়েছে',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get consumerFirstLabel => 'প্রথম';
+
+  @override
+  String get consumerLastLabel => 'শেষ';
 }

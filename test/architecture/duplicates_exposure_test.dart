@@ -62,7 +62,6 @@ void main() {
       expect(checked.shown, sent.single);
       expect(checked.shown, startsWith('000'));
       expect(checked.way, LookupWay.serial);
-      expect(checked.at, at);
       await bloc.close();
     });
   });

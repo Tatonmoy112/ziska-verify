@@ -5,6 +5,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:ziska_verify/features/history/domain/entities/check.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/consumer_checks_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -223,6 +224,40 @@ void main() {
       await shot('result_all_reasons');
     });
 
+    // Backend DEC-431: when and where the check was made, on every result.
+    uiTest('TC-UI-189 result card: when and where it was checked', (
+      tester,
+      shot,
+    ) async {
+      final line = find.byKey(const Key('result.checkedAt'));
+      for (final outcome in LookupOutcome.values) {
+        await card(tester, _result(outcome));
+        expect(line, findsOneWidget, reason: '$outcome');
+        // 03:14 UTC is 9:14 AM in Dhaka.
+        expect(
+          tester.widget<Text>(line).data,
+          'Checked Nov 25, 2026 9:14 AM · Dhaka',
+        );
+      }
+      expect(drawnStyle(tester, line).fontSize, AppTypography.caption.fontSize);
+      expect(tester.widget<Text>(line).textAlign, TextAlign.center);
+      // The reference row stays below it.
+      expect(
+        tester.getRect(line).bottom,
+        lessThan(tester.getRect(find.text(_ref)).top),
+      );
+
+      await card(
+        tester,
+        _result(LookupOutcome.valid).copyWith(city: null),
+      );
+      expect(
+        find.text('Checked Nov 25, 2026 9:14 AM · ${l10n.locationUnknown}'),
+        findsOneWidget,
+      );
+      await shot('result_checked_at_unknown');
+    });
+
     uiTest('TC-UI-062 result card: the reference row', (tester, shot) async {
       for (final outcome in LookupOutcome.values) {
         await card(tester, _result(outcome));
@@ -319,6 +354,78 @@ void main() {
       // Never a uses limit (backend D31).
       expect(find.textContaining('/'), findsNothing);
       expect(find.textContaining('uses'), findsNothing);
+    });
+  });
+
+  // Backend DEC-431: what consumers did with a found item's code.
+  group('consumer checks', () {
+    Future<void> consumers(WidgetTester tester, ConsumerChecks c) => pumpUi(
+      tester,
+      ColoredBox(
+        color: AppColors.surfaceMuted,
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.screen),
+          children: [ConsumerChecksCard(consumer: c)],
+        ),
+      ),
+      size: const Size(390, 400),
+    );
+
+    uiTest('TC-UI-187 consumer checks: none yet', (tester, shot) async {
+      await consumers(
+        tester,
+        const ConsumerChecks(checked: false, times: 0),
+      );
+      final title = find.text(l10n.consumerChecksTitle.toUpperCase());
+      expect(title, findsOneWidget);
+      expect(
+        drawnStyle(tester, title).fontSize,
+        AppTypography.sectionTitle.fontSize,
+      );
+      expect(find.byIcon(LucideIcons.users), findsOneWidget);
+      expect(find.text(l10n.consumerChecksNone), findsOneWidget);
+      // Neutral: no amber note, no times.
+      expect(find.byKey(const Key('consumers.note')), findsNothing);
+      expect(find.byType(LabelValueRow), findsNothing);
+      await shot('consumers_none');
+    });
+
+    uiTest('TC-UI-188 consumer checks: checked, an amber note', (
+      tester,
+      shot,
+    ) async {
+      await consumers(
+        tester,
+        ConsumerChecks(
+          checked: true,
+          times: 3,
+          firstAt: DateTime.utc(2026, 11, 2, 8, 40),
+          lastAt: DateTime.utc(2026, 11, 20, 14, 5),
+        ),
+      );
+      final note = find.byKey(const Key('consumers.note'));
+      final box = tester.widget<DecoratedBox>(note).decoration as BoxDecoration;
+      expect(box.color, AppColors.warningBackground);
+      final icon = tester.widget<Icon>(
+        find.descendant(of: note, matching: find.byType(Icon)),
+      );
+      expect(icon.icon, LucideIcons.info);
+      expect(icon.color, AppColors.warning);
+      expect(find.text(l10n.consumerChecksTimes(3)), findsOneWidget);
+      expect(find.byType(LabelValueRow), findsNWidgets(2));
+      // In Bangladesh time: 2:40 PM and 8:05 PM.
+      expect(find.text('Nov 2, 2026 2:40 PM'), findsOneWidget);
+      expect(find.text('Nov 20, 2026 8:05 PM'), findsOneWidget);
+      expect(find.text(l10n.consumerChecksNone), findsNothing);
+      await shot('consumers_checked');
+
+      // Checked, but its times not sent: a blank, never a made-up time.
+      await consumers(
+        tester,
+        const ConsumerChecks(checked: true, times: 1),
+      );
+      expect(find.text(l10n.consumerChecksTimes(1)), findsOneWidget);
+      expect(find.text('—'), findsNWidgets(2));
     });
   });
 

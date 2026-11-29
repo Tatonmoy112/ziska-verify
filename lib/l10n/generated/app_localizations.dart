@@ -2071,6 +2071,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No internet connection. Checks need a connection.'**
   String get offlineBanner;
+
+  /// No description provided for @resultCheckedAtPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {when} · {place}'**
+  String resultCheckedAtPlace(String when, String place);
+
+  /// No description provided for @locationUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Location unknown'**
+  String get locationUnknown;
+
+  /// No description provided for @consumerChecksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumer checks'**
+  String get consumerChecksTitle;
+
+  /// No description provided for @consumerChecksNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No consumer has checked this code on the website yet.'**
+  String get consumerChecksNone;
+
+  /// No description provided for @consumerChecksTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{times, plural, =1{Checked once on the website} other{Checked {times} times on the website}}'**
+  String consumerChecksTimes(int times);
+
+  /// No description provided for @consumerFirstLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'First'**
+  String get consumerFirstLabel;
+
+  /// No description provided for @consumerLastLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last'**
+  String get consumerLastLabel;
 }
 
 class _AppLocalizationsDelegate

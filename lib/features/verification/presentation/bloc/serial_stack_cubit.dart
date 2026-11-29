@@ -35,7 +35,6 @@ abstract class SerialStackState with _$SerialStackState {
     ParsedStack? draft,
     @Default(<String>[]) List<String> serials,
     SerialStackResult? result,
-    DateTime? checkedAt,
     Failure? failure,
     DateTime? retryAt,
   }) = _SerialStackState;
@@ -173,7 +172,6 @@ class SerialStackCubit extends Cubit<SerialStackState> {
           state.copyWith(
             busy: false,
             result: value,
-            checkedAt: clock.now(),
             serials: [],
           ),
         );

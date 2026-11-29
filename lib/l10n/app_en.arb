@@ -617,5 +617,30 @@
       }
     }
   },
-  "offlineBanner": "No internet connection. Checks need a connection."
+  "offlineBanner": "No internet connection. Checks need a connection.",
+  "resultCheckedAtPlace": "Checked {when} · {place}",
+  "@resultCheckedAtPlace": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "locationUnknown": "Location unknown",
+  "consumerChecksTitle": "Consumer checks",
+  "consumerChecksNone": "No consumer has checked this code on the website yet.",
+  "consumerChecksTimes": "{times, plural, =1{Checked once on the website} other{Checked {times} times on the website}}",
+  "@consumerChecksTimes": {
+    "placeholders": {
+      "times": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "consumerFirstLabel": "First",
+  "consumerLastLabel": "Last"
 }
