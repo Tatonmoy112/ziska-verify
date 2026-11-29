@@ -84,5 +84,19 @@ void main() {
       ];
       expect(left, isEmpty);
     });
+
+    // A result is Genuine or Invalid only (the user's decision of
+    // 2026-11-29, final.md §19, N7): no comment describes an old look.
+    test('no comment describes a needs-attention or repeat look', () {
+      final oldLook = RegExp(
+        'needs attention|already scanned|consumer checks',
+        caseSensitive: false,
+      );
+      final left = [
+        for (final MapEntry(key: path, value: text) in comments.entries)
+          for (final m in oldLook.allMatches(text)) '$path: ${m[0]}',
+      ];
+      expect(left, isEmpty);
+    });
   });
 }

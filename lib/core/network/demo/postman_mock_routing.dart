@@ -11,8 +11,9 @@ import 'package:ziska_verify/core/network/api_routes.dart';
 ///
 /// - A single check and a scanner-mode scan share `POST lookups`: the
 ///   `x-mock-response-name` header picks the example. The result follows
-///   the value's last character (1 genuine, 2 needs attention, 3 not
-///   found, 4 not in a batch; anything else genuine).
+///   the value's last character (1 valid, 2 a warning, 3 not found, 4 not
+///   in a batch; anything else valid): shown Genuine for 1 and the rest,
+///   Invalid for 2 to 4.
 /// - Scanner mode as a real server runs it: each different QR of a
 ///   session gets its own reference and serial, the same QR again is a
 ///   repeat with its first answer, and the session's counts add up (the

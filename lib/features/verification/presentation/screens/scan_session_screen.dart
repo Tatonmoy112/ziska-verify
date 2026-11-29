@@ -201,7 +201,7 @@ class _ScanSessionScreenState extends State<ScanSessionScreen>
         ),
         body: BlocConsumer<ScanSessionCubit, ScanSessionState>(
           // Every answer is felt: one short buzz for Genuine, a longer one
-          // for anything else, a tick for "already scanned".
+          // for Invalid; a repeat as its first scan.
           listenWhen: (a, b) => a.answered != b.answered,
           listener: (_, state) => unawaited(_feel(state)),
           builder: (_, state) {

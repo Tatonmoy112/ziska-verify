@@ -115,6 +115,12 @@ void main() {
     'TC-MIG-093': {'already scanned'}, // A repeat: no "Already scanned".
     'TC-PROF-054': {'needs attention'}, // No "Needs attention" count.
     'TC-UI-064': {'the check count'}, // No "Checked before by".
+    // The comments check, which names what it looks for in `lib/`.
+    'TC-ARCH-109': {
+      'needs attention',
+      'already scanned',
+      "the consumers' card",
+    },
     // This check's own cases, which name what they look for.
     'TC-ARCH-126': {'needs attention', 'already scanned', 'the check count'},
     'TC-ARCH-127': {
