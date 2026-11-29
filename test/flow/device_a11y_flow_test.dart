@@ -191,11 +191,12 @@ void main() {
     tester,
   ) async {
     final titles = <String>{};
+    // Genuine or Invalid only (the user's decision of 2026-11-29).
     for (final (result, title) in [
       ('valid', 'Genuine product'),
-      ('warning', 'Genuine, needs attention'),
-      ('not_found', 'Not found'),
-      ('unassigned', 'Not in a batch'),
+      ('warning', 'Invalid product'),
+      ('not_found', 'Invalid product'),
+      ('unassigned', 'Invalid product'),
     ]) {
       final app = await startApp(
         tester,
@@ -227,7 +228,7 @@ void main() {
       );
       titles.add(title);
     }
-    expect(titles, hasLength(4));
+    expect(titles, hasLength(2));
   });
 
   testWidgets('TC-UI-011 a loading state on every data screen', (

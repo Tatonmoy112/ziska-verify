@@ -152,7 +152,7 @@ class ScanLiveResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final style = outcomeStyle(result.outcome, l);
+    final style = outcomeStyle(result.look, l);
     final item = result.item;
     final detail = [
       if (item != null) ...[item.serial, item.product.name],

@@ -174,13 +174,13 @@ Show the backend result and reference:
 
 | Result | Display |
 |---|---|
-| valid | Genuine, on every check (backend DEC-431, D66): the supplied item; no check count |
-| warning | Genuine with every supplied reason: recalled, expired, damaged, switched_off (`checked_before` is no reason since DEC-431) |
-| not_found | Reference and entered serial/QR; no fabricated item |
-| unassigned | Reference, no fabricated item |
-| unknown | Neutral unavailable result; never valid |
+| valid | **Genuine product**, on every check (backend DEC-431, D66): the supplied item's details and picture; no check count |
+| warning | **Invalid product** when a real reason is given (recalled, expired, damaged, switched_off, or one the app does not know), without the reasons; **Genuine product** when its only reason is `checked_before` (an older check, before DEC-431) |
+| not_found | **Invalid product**: reference and entered serial/QR, hints; no fabricated item |
+| unassigned | **Invalid product**: reference and entered serial/QR; no fabricated item |
+| unknown | **Invalid product**; never Genuine |
 
-Every result says when and where it was checked: the answer's `at` in Bangladesh time and its `city`, or "Location unknown" (backend DEC-431; Bangladesh time for every time shown, DEC-205 and §16, where the guide's example names the phone's zone: the same in Bangladesh). A found item shows **Consumer checks**: none yet, or an amber note with how many times consumers checked the code on the verification website and the first and last time (information only; the result stays the server's). No check number is shown: the answer has none since DEC-431. Earlier officials' names are never shown. Product picture/name, masked code, batch and nullable dates retain existing rendering. Not-found hints refer to serial format and QR scanning, never scratching a hidden-code panel.
+Every result says when and where it was checked: the answer's `at` in Bangladesh time and its `city`, or "Location unknown" (backend DEC-431; Bangladesh time for every time shown, DEC-205 and §16, where the guide's example names the phone's zone: the same in Bangladesh). **Only two results are shown, Genuine and Invalid** (the user's decision of 2026-11-29, a deliberate departure from the guide's display of `warning` with its reasons): a scan repeated, first or tenth, shows the same Genuine screen; there is no needs-attention screen, no reason, no count, no consumers' checks (`consumer` is not read) and no first-check time. The Invalid screen is the Figma "Invalid product": the red cross, "Check failed", what was entered, hints only for not found, and the actions. No check number is shown: the answer has none since DEC-431. Earlier officials' names are never shown. Product picture/name, masked code, batch and nullable dates retain existing rendering. Not-found hints refer to serial format and QR scanning, never scratching a hidden-code panel.
 
 ### 13.2 Continuous QR scanner sessions
 

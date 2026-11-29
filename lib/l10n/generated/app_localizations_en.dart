@@ -429,17 +429,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultWarningTitle => 'Genuine, needs attention';
 
   @override
-  String get resultWarningBody => 'Read every reason below.';
-
-  @override
-  String get resultNotFoundTitle => 'Not found';
-
-  @override
   String get resultNotFoundBody =>
       'No product of this company has this serial or QR code.';
-
-  @override
-  String get resultUnassignedTitle => 'Not in a batch';
 
   @override
   String get resultUnassignedBody =>
@@ -777,9 +768,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enteredTitle => 'What you entered';
-
-  @override
-  String get checkedAtLabel => 'Checked at';
 
   @override
   String get resultRowLabel => 'Result';
@@ -1131,30 +1119,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationUnknown => 'Location unknown';
 
   @override
-  String get consumerChecksTitle => 'Consumer checks';
+  String get resultInvalidTitle => 'Invalid product';
 
   @override
-  String get consumerChecksNone =>
-      'No consumer has checked this code on the website yet.';
+  String get badgeInvalid => 'Check failed';
 
   @override
-  String consumerChecksTimes(int times) {
-    final intl.NumberFormat timesNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String timesString = timesNumberFormat.format(times);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      times,
-      locale: localeName,
-      other: 'Checked $timesString times on the website',
-      one: 'Checked once on the website',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get consumerFirstLabel => 'First';
-
-  @override
-  String get consumerLastLabel => 'Last';
+  String get resultInvalidBody =>
+      'This product could not be confirmed as genuine. Do not sell it.';
 }

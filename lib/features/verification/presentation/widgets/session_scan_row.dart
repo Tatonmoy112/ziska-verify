@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -16,7 +17,11 @@ class SessionScanRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = outcomeStyle(row.outcome, AppLocalizations.of(context));
+    // A recovered row has no reasons: only `valid` is Genuine.
+    final style = outcomeStyle(
+      ResultLook.of(row.outcome, const <LookupReason>[]),
+      AppLocalizations.of(context),
+    );
     return ListTile(
       onTap: onTap,
       leading: Icon(style.icon, color: style.color),

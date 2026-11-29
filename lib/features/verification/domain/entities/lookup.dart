@@ -34,10 +34,11 @@ enum LookupOutcome implements WireValue {
       fromWireValue(values, wire, unknown);
 }
 
-/// `data.reasons` entries. [unknown] is shown as a generic "Needs attention".
-/// `checked_before` is no reason since backend DEC-431 (D66): a genuine
-/// item is valid on every check.
+/// `data.reasons` entries. [checkedBefore] is an older check's only: since
+/// backend DEC-431 (D66) a genuine item is valid on every check, and the
+/// app reads it only so such a check stays Genuine ([ResultLook]).
 enum LookupReason implements WireValue {
+  checkedBefore('checked_before'),
   recalled('recalled'),
   expired('expired'),
   damaged('damaged'),
@@ -101,22 +102,26 @@ abstract class ItemDetails with _$ItemDetails {
   }) = _ItemDetails;
 }
 
-/// What consumers did with an item's code on the client's verification
-/// website (`consumer`, app API guide §4.2; backend DEC-431): only their
-/// counted checks; officials' checks never count here.
-@freezed
-abstract class ConsumerChecks with _$ConsumerChecks {
-  const factory ConsumerChecks({
-    /// Checked there at least once.
-    required bool checked,
+/// How the app shows a result: only Genuine or Invalid (the user's
+/// decision of 2026-11-29, final.md §13.1). Genuine is the backend's
+/// `valid`, or an older check whose only reason is `checked_before`;
+/// everything else is Invalid: a warning with a real reason, not found,
+/// not in a batch, a result the app does not know. Never Genuine by
+/// default.
+enum ResultLook {
+  genuine,
+  invalid
+  ;
 
-    /// How many times.
-    required int times,
-
-    /// The first and the last of them, `null` when never checked.
-    DateTime? firstAt,
-    DateTime? lastAt,
-  }) = _ConsumerChecks;
+  static ResultLook of(LookupOutcome outcome, List<LookupReason> reasons) =>
+      switch (outcome) {
+        LookupOutcome.valid => genuine,
+        LookupOutcome.warning
+            when reasons.isNotEmpty &&
+                reasons.every((r) => r == LookupReason.checkedBefore) =>
+          genuine,
+        _ => invalid,
+      };
 }
 
 /// A lookup's answer (`POST lookups`).
@@ -134,10 +139,11 @@ abstract class LookupResult with _$LookupResult {
     /// Where it was made, from the phone's network address; `null` when
     /// not known.
     String? city,
-
-    /// What consumers did with the code; present for `valid` and
-    /// `warning`.
-    ConsumerChecks? consumer,
     ItemDetails? item,
   }) = _LookupResult;
+
+  const LookupResult._();
+
+  /// How it is shown: Genuine or Invalid.
+  ResultLook get look => ResultLook.of(outcome, reasons);
 }

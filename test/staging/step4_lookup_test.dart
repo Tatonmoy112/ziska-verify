@@ -85,7 +85,7 @@ void main() {
     tester,
   ) async {
     await check(tester, '1000001');
-    expect(find.text('Not in a batch'), findsWidgets);
+    expect(find.text('Invalid product'), findsWidgets);
     expect(find.text('MA-2026-000001'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -94,7 +94,7 @@ void main() {
     tester,
   ) async {
     await check(tester, '1234567890');
-    expect(find.text('Not found'), findsWidgets);
+    expect(find.text('Invalid product'), findsWidgets);
     expect(find.text('MA-2026-000006'), findsWidgets);
     expect(find.text('1234567890'), findsWidgets);
   });
@@ -109,7 +109,7 @@ void main() {
       'way': 'qr',
       'value': 'Q8F2KD91XA7M',
     });
-    expect(find.text('Not found'), findsWidgets);
+    expect(find.text('Invalid product'), findsWidgets);
     expect(find.text('MA-2026-000008'), findsWidgets);
   });
 

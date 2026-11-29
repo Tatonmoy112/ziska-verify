@@ -9,52 +9,41 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 
-/// The look of each result (final.md §13.1). An unknown
-/// result is never shown as valid.
-({Color color, Color background, IconData icon, String title, String body})
-outcomeStyle(LookupOutcome outcome, AppLocalizations l10n) => switch (outcome) {
-  LookupOutcome.valid => (
+/// The look of a result: only Genuine or Invalid (the user's decision of
+/// 2026-11-29, final.md §13.1; [ResultLook]). Invalid is the Figma
+/// "Invalid product": red, a cross, "Verification failed".
+({
+  Color color,
+  Color background,
+  IconData icon,
+  String title,
+  String badge,
+  String body,
+})
+outcomeStyle(ResultLook look, AppLocalizations l10n) => switch (look) {
+  ResultLook.genuine => (
     color: AppColors.success,
     background: AppColors.successBackground,
     icon: LucideIcons.shieldCheck,
     title: l10n.resultValidTitle,
+    badge: l10n.badgeGenuine,
     body: l10n.resultValidBody,
   ),
-  LookupOutcome.warning => (
-    color: AppColors.warning,
-    background: AppColors.warningBackground,
-    icon: LucideIcons.triangleAlert,
-    title: l10n.resultWarningTitle,
-    body: l10n.resultWarningBody,
-  ),
-  LookupOutcome.notFound => (
+  ResultLook.invalid => (
     color: AppColors.danger,
     background: AppColors.dangerBackground,
     icon: LucideIcons.shieldX,
-    title: l10n.resultNotFoundTitle,
-    body: l10n.resultNotFoundBody,
-  ),
-  LookupOutcome.unassigned => (
-    color: AppColors.textLabel,
-    background: AppColors.surfaceMuted,
-    icon: LucideIcons.packageX,
-    title: l10n.resultUnassignedTitle,
-    body: l10n.resultUnassignedBody,
-  ),
-  LookupOutcome.unknown => (
-    color: AppColors.textLabel,
-    background: AppColors.surfaceMuted,
-    icon: LucideIcons.circleHelp,
-    title: l10n.resultUnknownTitle,
-    body: l10n.resultUnknownBody,
+    title: l10n.resultInvalidTitle,
+    badge: l10n.badgeInvalid,
+    body: l10n.resultInvalidBody,
   ),
 };
 
 /// The top card of the result screen (final.md §13.1, decision
-/// 46): a round icon, the title, a badge, what the result means, any
-/// further reasons, when and where the check was made (backend DEC-431:
-/// in Bangladesh time; "Location unknown" without a city), and the
-/// reference number.
+/// 46): a round icon, the title, a badge, what the result means, when and
+/// where the check was made (backend DEC-431: in Bangladesh time;
+/// "Location unknown" without a city), and the reference number. No
+/// reasons: a result is Genuine or Invalid only.
 class VerificationResultCard extends StatelessWidget {
   const VerificationResultCard({required this.result, super.key});
 
@@ -63,19 +52,8 @@ class VerificationResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final style = outcomeStyle(result.outcome, l10n);
+    final style = outcomeStyle(result.look, l10n);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    // Each reason of a warning is a row of its own.
-    final reasons = result.outcome == LookupOutcome.warning
-        ? result.reasons
-        : const <LookupReason>[];
-    final badge = switch (result.outcome) {
-      LookupOutcome.valid => l10n.badgeGenuine,
-      LookupOutcome.warning => l10n.reasonUnknown,
-      LookupOutcome.notFound => l10n.resultNotFoundTitle,
-      LookupOutcome.unassigned => l10n.resultUnassignedTitle,
-      LookupOutcome.unknown => l10n.resultUnknownTitle,
-    };
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -133,7 +111,7 @@ class VerificationResultCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Center(
-              child: ResultBadge(label: badge, color: style.color),
+              child: ResultBadge(label: style.badge, color: style.color),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -141,10 +119,6 @@ class VerificationResultCard extends StatelessWidget {
               style: AppTypography.body,
               textAlign: TextAlign.center,
             ),
-            if (reasons.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.md),
-              for (final reason in reasons) ReasonChip(reason: reason),
-            ],
             const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.resultCheckedAtPlace(
@@ -189,47 +163,6 @@ class ResultBadge extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// One `warning` reason, each with its own label and icon.
-class ReasonChip extends StatelessWidget {
-  const ReasonChip({required this.reason, super.key});
-
-  final LookupReason reason;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final (icon, label) = switch (reason) {
-      LookupReason.recalled => (LucideIcons.undo2, l10n.reasonRecalled),
-      LookupReason.expired => (LucideIcons.calendarX, l10n.reasonExpired),
-      LookupReason.damaged => (LucideIcons.packageX, l10n.reasonDamaged),
-      LookupReason.switchedOff => (LucideIcons.ban, l10n.reasonSwitchedOff),
-      LookupReason.unknown => (LucideIcons.triangleAlert, l10n.reasonUnknown),
-    };
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.background,
-          borderRadius: AppRadius.input,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 20, color: AppColors.warning),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(label, style: AppTypography.bodyStrong),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _ReferenceRow extends StatelessWidget {

@@ -6,6 +6,8 @@
 
 > **Update 2026-11-29:** backend DEC-431 (a genuine item is genuine on every check; the check number is no longer sent): 4 texts of the check count are marked **Removed**, and the Genuine text (#110) lost its first sentence; the app now has 329 texts; 7 more were added for the check's time and place and consumers' checks ("Added 2026-11-29"), so 336.
 
+> **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); the app now has 330 texts.
+
 The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the language switch could ship; the other 101 were written earlier, with the screens they belong to, and are listed at the end. Both lists are part of the review; every text is in `lib/l10n/app_bn.arb`.
 
 ## How to review
@@ -132,10 +134,10 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 109 | `resultValidTitle` | Genuine product | আসল পণ্য | |
 | 110 | `resultValidBody` | Nothing is wrong with this item. | এই পণ্যে কোনো সমস্যা নেই। | **Changed 2026-11-29**: "First check by any official." removed (backend DEC-431) |
 | 111 | `resultWarningTitle` | Genuine, needs attention | আসল, তবে মনোযোগ দরকার | |
-| 112 | `resultWarningBody` | Read every reason below. | নিচের প্রতিটি কারণ পড়ুন। | |
-| 113 | `resultNotFoundTitle` | Not found | পাওয়া যায়নি | |
+| 112 | `resultWarningBody` | Read every reason below. | নিচের প্রতিটি কারণ পড়ুন। | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
+| 113 | `resultNotFoundTitle` | Not found | পাওয়া যায়নি | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
 | 114 | `resultNotFoundBody` | No product of this company has this serial or QR code. | এই সিরিয়াল বা QR কোডের কোনো পণ্য এই কোম্পানির নেই। | |
-| 115 | `resultUnassignedTitle` | Not in a batch | কোনো ব্যাচে নেই | |
+| 115 | `resultUnassignedTitle` | Not in a batch | কোনো ব্যাচে নেই | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
 | 116 | `resultUnassignedBody` | This item exists but has not been given to a batch yet. | পণ্যটি আছে, তবে এখনো কোনো ব্যাচে দেওয়া হয়নি। | |
 | 117 | `resultUnknownTitle` | Unable to check | যাচাই করা যায়নি | |
 | 118 | `resultUnknownBody` | This result is not known to this app version. Update the app or contact your office. | এই ফলাফল এই অ্যাপ সংস্করণে জানা নেই। অ্যাপ হালনাগাদ করুন বা আপনার অফিসে যোগাযোগ করুন। | |
@@ -223,7 +225,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 200 | `previousCheckLabel` | Previous check | আগের যাচাই | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
 | 201 | `checkedByLabel` | Checked before by | আগে যাচাই করেছেন | |
 | 202 | `enteredTitle` | What you entered | আপনি যা দিয়েছেন | |
-| 203 | `checkedAtLabel` | Checked at | যাচাইয়ের সময় | |
+| 203 | `checkedAtLabel` | Checked at | যাচাইয়ের সময় | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
 | 204 | `resultRowLabel` | Result | ফলাফল | |
 | 205 | `hintsTitle` | Hints | পরামর্শ | |
 | 206 | `hintScanQr` | Scan the QR code instead of typing. | লেখার বদলে QR কোড স্ক্যান করুন। | |
@@ -249,11 +251,14 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 226 | `historyCheckedBy` | Checked by {name} | যাচাই করেছেন {name} | |
 | 227 | `resultCheckedAtPlace` | Checked {when} · {place} | যাচাই: {when} · {place} | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
 | 228 | `locationUnknown` | Location unknown | অবস্থান অজানা | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
-| 229 | `consumerChecksTitle` | Consumer checks | ক্রেতার যাচাই | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
-| 230 | `consumerChecksNone` | No consumer has checked this code on the website yet. | এখনো কোনো ক্রেতা ওয়েবসাইটে এই কোডটি যাচাই করেননি। | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
-| 231 | `consumerChecksTimes` | {times, plural, =1{Checked once on the website} other{Checked {times} times on the website}} | {times, plural, =1{ওয়েবসাইটে একবার যাচাই হয়েছে} other{ওয়েবসাইটে {times} বার যাচাই হয়েছে}} | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
-| 232 | `consumerFirstLabel` | First | প্রথম | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
-| 233 | `consumerLastLabel` | Last | শেষ | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
+| 229 | `consumerChecksTitle` | Consumer checks | ক্রেতার যাচাই | **Removed 2026-11-29** (no consumer checks shown: the user's decision): no review needed |
+| 230 | `consumerChecksNone` | No consumer has checked this code on the website yet. | এখনো কোনো ক্রেতা ওয়েবসাইটে এই কোডটি যাচাই করেননি। | **Removed 2026-11-29** (no consumer checks shown: the user's decision): no review needed |
+| 231 | `consumerChecksTimes` | {times, plural, =1{Checked once on the website} other{Checked {times} times on the website}} | {times, plural, =1{ওয়েবসাইটে একবার যাচাই হয়েছে} other{ওয়েবসাইটে {times} বার যাচাই হয়েছে}} | **Removed 2026-11-29** (no consumer checks shown: the user's decision): no review needed |
+| 232 | `consumerFirstLabel` | First | প্রথম | **Removed 2026-11-29** (no consumer checks shown: the user's decision): no review needed |
+| 233 | `consumerLastLabel` | Last | শেষ | **Removed 2026-11-29** (no consumer checks shown: the user's decision): no review needed |
+| 234 | `resultInvalidTitle` | Invalid product | অবৈধ পণ্য | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
+| 235 | `badgeInvalid` | Check failed | যাচাই ব্যর্থ | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
+| 236 | `resultInvalidBody` | This product could not be confirmed as genuine. Do not sell it. | এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না। | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
 
 ## Written earlier (101)
 

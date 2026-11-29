@@ -53,7 +53,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('session.live')),
-        matching: find.text('Not found'),
+        matching: find.text('Invalid product'),
       ),
       findsOneWidget,
     );

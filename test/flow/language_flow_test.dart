@@ -192,8 +192,8 @@ void main() {
         'POST lookups': always(
           ok({
             'ref': 'MA-2026-000777',
-            'result': 'warning',
-            'reasons': ['expired'],
+            'result': 'valid',
+            'reasons': <String>[],
             'at': '2026-10-12T20:30:00Z',
             'city': 'Dhaka',
             'consumer': {

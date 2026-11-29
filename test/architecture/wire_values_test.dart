@@ -48,7 +48,10 @@ final _enums =
         values: LookupReason.values,
         read: LookupReason.fromWire,
         unknown: LookupReason.unknown,
+        // `checked_before`: an older check's only (guide, "Changed
+        // 2026-11-26"); read so an old repeat stays Genuine (final.md §13.1).
         documented: {
+          'checked_before',
           'recalled',
           'expired',
           'damaged',

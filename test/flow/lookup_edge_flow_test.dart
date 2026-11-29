@@ -224,10 +224,10 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Genuine, needs attention'), findsOneWidget);
-      // Each reason is a row (final.md §13.1); no check number since
-      // backend DEC-431.
-      expect(find.text('NEEDS ATTENTION'), findsOneWidget);
+      // Invalid, its reasons not shown (the user's decision of
+      // 2026-11-29; final.md §13.1).
+      expect(find.text('Invalid product'), findsWidgets);
+      expect(find.text('CHECK FAILED'), findsOneWidget);
       expect(find.textContaining('check number'), findsNothing);
       for (final reason in [
         'Batch recalled',
@@ -235,7 +235,7 @@ void main() {
         'Marked damaged',
         'Batch switched off',
       ]) {
-        expect(find.text(reason), findsOneWidget, reason: reason);
+        expect(find.text(reason), findsNothing, reason: reason);
       }
     });
 
@@ -246,13 +246,13 @@ void main() {
         tester,
         always(lookup(result: 'warning', reasons: ['expired', 'new_reason'])),
       );
-      expect(find.text('Expired'), findsOneWidget);
-      expect(find.text('Needs attention'), findsOneWidget);
-      // TC-LOOK-093: without checked_before, the badge says it needs
-      // attention and the item shows its product details.
-      expect(find.text('NEEDS ATTENTION'), findsOneWidget);
-      expect(find.text('PRODUCT DETAILS'), findsOneWidget);
-      expect(find.text('TRACKING DETAILS'), findsNothing);
+      // Invalid: an unknown reason is never taken as fine; neither reason
+      // shown. TC-LOOK-093: what was entered, no product details.
+      expect(find.text('Invalid product'), findsWidgets);
+      expect(find.text('Expired'), findsNothing);
+      expect(find.text('Needs attention'), findsNothing);
+      expect(find.text('WHAT YOU ENTERED'), findsOneWidget);
+      expect(find.text('PRODUCT DETAILS'), findsNothing);
     });
 
     testWidgets('TC-SEC-027 the picture host never gets the access pass', (
@@ -298,7 +298,7 @@ void main() {
       tester,
     ) async {
       await lookUp(tester, always(lookup(result: 'warning')));
-      expect(find.text('Genuine, needs attention'), findsOneWidget);
+      expect(find.text('Invalid product'), findsWidgets);
       expect(find.text('Genuine product'), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -333,23 +333,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final (result, title, body) in [
-      (
-        'not_found',
-        'Not found',
-        'No product of this company has this serial or QR code.',
-      ),
-      (
-        'unassigned',
-        'Not in a batch',
-        'This item exists but has not been given to a batch yet.',
-      ),
-    ]) {
+    for (final result in ['not_found', 'unassigned']) {
       testWidgets('TC-LOOK-049 $result shows no item', (tester) async {
         await lookUp(tester, always(lookup(result: result)));
-        // The title, and the result row of WHAT YOU ENTERED.
-        expect(find.text(title), findsNWidgets(2));
-        expect(find.text(body), findsOneWidget);
+        // Invalid: the title, and the result row of WHAT YOU ENTERED.
+        expect(find.text('Invalid product'), findsNWidgets(2));
+        expect(
+          find.text(
+            'This product could not be confirmed as genuine. Do not sell it.',
+          ),
+          findsOneWidget,
+        );
         expect(find.textContaining('MA-2026-000777'), findsNWidgets(2));
         expect(find.text('Batch'), findsNothing);
         expect(find.text('Product'), findsNothing);

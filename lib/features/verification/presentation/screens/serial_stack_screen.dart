@@ -119,7 +119,7 @@ class _SerialStackScreenState extends State<SerialStackScreen>
                     itemCount: result.items.length,
                     itemBuilder: (_, i) {
                       final row = result.items[i];
-                      final style = outcomeStyle(row.result.outcome, l);
+                      final style = outcomeStyle(row.result.look, l);
                       final product = row.result.item?.product.name;
                       return ListTile(
                         key: Key('serials.row.${row.serial}'),
@@ -142,8 +142,6 @@ class _SerialStackScreenState extends State<SerialStackScreen>
                                 color: AppColors.textMuted,
                               ),
                             ),
-                            for (final reason in row.result.reasons)
-                              ReasonChip(reason: reason),
                           ],
                         ),
                         leading: Icon(style.icon, color: style.color),

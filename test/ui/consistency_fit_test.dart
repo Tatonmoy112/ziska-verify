@@ -645,8 +645,9 @@ void main() {
       await narrow();
       await lookUp(app);
       expectFits(tester);
-      // Each reason is a row.
-      expect(find.byType(ReasonChip), findsNWidgets(2));
+      // A problem item is Invalid, its reasons not shown.
+      expect(find.text(l10n.resultInvalidTitle), findsWidgets);
+      expect(find.text(l10n.reasonExpired), findsNothing);
       await shot('narrow_result_warning');
     });
   });

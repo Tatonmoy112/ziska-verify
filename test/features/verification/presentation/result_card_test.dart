@@ -21,16 +21,17 @@ void main() {
         ),
       );
 
-  // TC-LOOK-007: Every result has its own display.
-  testWidgets('every result shows its own title and the reference', (
+  // TC-LOOK-007: Genuine or Invalid only (the user's decision of
+  // 2026-11-29).
+  testWidgets('every result is Genuine or Invalid, with the reference', (
     tester,
   ) async {
     final titles = {
       LookupOutcome.valid: 'Genuine product',
-      LookupOutcome.warning: 'Genuine, needs attention',
-      LookupOutcome.notFound: 'Not found',
-      LookupOutcome.unassigned: 'Not in a batch',
-      LookupOutcome.unknown: 'Unable to check',
+      LookupOutcome.warning: 'Invalid product',
+      LookupOutcome.notFound: 'Invalid product',
+      LookupOutcome.unassigned: 'Invalid product',
+      LookupOutcome.unknown: 'Invalid product',
     };
     for (final MapEntry(key: outcome, value: title) in titles.entries) {
       await pump(
@@ -59,11 +60,11 @@ void main() {
       ),
     );
     expect(find.text('Genuine product'), findsNothing);
-    expect(find.text('Unable to check'), findsOneWidget);
+    expect(find.text('Invalid product'), findsOneWidget);
   });
 
-  // TC-LOOK-008: Every warning reason shown.
-  testWidgets('a warning shows every reason, and no check number', (
+  // TC-LOOK-008: a problem item is Invalid, its reasons not shown.
+  testWidgets('a warning is Invalid, without its reasons', (
     tester,
   ) async {
     await pump(
@@ -81,9 +82,8 @@ void main() {
         at: DateTime.utc(2026, 11, 25, 3, 14),
       ),
     );
-    // Every reason is a row of its own under the "Needs attention" badge
-    // (final.md §13.1); there is no check number since backend DEC-431.
-    expect(find.text('NEEDS ATTENTION'), findsOneWidget);
+    expect(find.text('Invalid product'), findsOneWidget);
+    expect(find.text('CHECK FAILED'), findsOneWidget);
     for (final label in [
       'Batch recalled',
       'Expired',
@@ -91,7 +91,7 @@ void main() {
       'Batch switched off',
       'Needs attention',
     ]) {
-      expect(find.text(label), findsOneWidget, reason: label);
+      expect(find.text(label), findsNothing, reason: label);
     }
     expect(find.textContaining('check number'), findsNothing);
     expect(find.textContaining('CHECKED BEFORE'), findsNothing);

@@ -257,7 +257,7 @@ class _ScanSessionScreenState extends State<ScanSessionScreen>
                         onOpenSettings: widget.onOpenSettings,
                         frameColor: state.latest == null
                             ? null
-                            : outcomeStyle(state.latest!.outcome, l).color,
+                            : outcomeStyle(state.latest!.look, l).color,
                         checking: state.busy || state.pending > 0
                             ? (state.pending > 0
                                   ? l.sessionCheckingMore(state.pending)

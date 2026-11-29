@@ -39,8 +39,10 @@ class SerialFormatDto {
 }
 
 /// `POST lookups` → `data` (app API guide §4.2; backend DEC-431). Every
-/// answer has `ref`, `result`, `at` and `city`; `consumer` and `item` are
-/// missing for `not_found` and `unassigned`; `reasons` only with `warning`.
+/// answer has `ref`, `result`, `at` and `city`; `item` is missing for
+/// `not_found` and `unassigned`; `reasons` only with `warning`. The
+/// consumers' checks (`consumer`) are not read: the app does not show them
+/// (the user's decision of 2026-11-29).
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
 class LookupResultDto {
   const LookupResultDto({
@@ -49,7 +51,6 @@ class LookupResultDto {
     required this.at,
     this.reasons = const [],
     this.city,
-    this.consumer,
     this.item,
   });
 
@@ -66,28 +67,7 @@ class LookupResultDto {
 
   /// `null` when not known.
   final String? city;
-  final ConsumerDto? consumer;
   final ItemDto? item;
-}
-
-/// `consumer`: what consumers did with the code on the verification website
-/// (guide §4.2). Never checked: `false`, `0`, and both times `null`.
-@JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
-class ConsumerDto {
-  const ConsumerDto({
-    required this.checked,
-    required this.times,
-    this.firstAt,
-    this.lastAt,
-  });
-
-  factory ConsumerDto.fromJson(Map<String, dynamic> json) =>
-      _$ConsumerDtoFromJson(json);
-
-  final bool checked;
-  final int times;
-  final String? firstAt;
-  final String? lastAt;
 }
 
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)

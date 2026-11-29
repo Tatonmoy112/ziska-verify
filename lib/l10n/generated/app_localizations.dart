@@ -866,29 +866,11 @@ abstract class AppLocalizations {
   /// **'Genuine, needs attention'**
   String get resultWarningTitle;
 
-  /// No description provided for @resultWarningBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Read every reason below.'**
-  String get resultWarningBody;
-
-  /// No description provided for @resultNotFoundTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Not found'**
-  String get resultNotFoundTitle;
-
   /// No description provided for @resultNotFoundBody.
   ///
   /// In en, this message translates to:
   /// **'No product of this company has this serial or QR code.'**
   String get resultNotFoundBody;
-
-  /// No description provided for @resultUnassignedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Not in a batch'**
-  String get resultUnassignedTitle;
 
   /// No description provided for @resultUnassignedBody.
   ///
@@ -1477,12 +1459,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What you entered'**
   String get enteredTitle;
-
-  /// No description provided for @checkedAtLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Checked at'**
-  String get checkedAtLabel;
 
   /// No description provided for @resultRowLabel.
   ///
@@ -2084,35 +2060,23 @@ abstract class AppLocalizations {
   /// **'Location unknown'**
   String get locationUnknown;
 
-  /// No description provided for @consumerChecksTitle.
+  /// No description provided for @resultInvalidTitle.
   ///
   /// In en, this message translates to:
-  /// **'Consumer checks'**
-  String get consumerChecksTitle;
+  /// **'Invalid product'**
+  String get resultInvalidTitle;
 
-  /// No description provided for @consumerChecksNone.
+  /// No description provided for @badgeInvalid.
   ///
   /// In en, this message translates to:
-  /// **'No consumer has checked this code on the website yet.'**
-  String get consumerChecksNone;
+  /// **'Check failed'**
+  String get badgeInvalid;
 
-  /// No description provided for @consumerChecksTimes.
+  /// No description provided for @resultInvalidBody.
   ///
   /// In en, this message translates to:
-  /// **'{times, plural, =1{Checked once on the website} other{Checked {times} times on the website}}'**
-  String consumerChecksTimes(int times);
-
-  /// No description provided for @consumerFirstLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'First'**
-  String get consumerFirstLabel;
-
-  /// No description provided for @consumerLastLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Last'**
-  String get consumerLastLabel;
+  /// **'This product could not be confirmed as genuine. Do not sell it.'**
+  String get resultInvalidBody;
 }
 
 class _AppLocalizationsDelegate

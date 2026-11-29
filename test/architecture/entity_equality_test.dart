@@ -52,7 +52,6 @@ void main() {
     reasons: [...reasons],
     at: at,
     city: 'Dhaka',
-    consumer: ConsumerChecks(checked: true, times: 2, firstAt: at, lastAt: at),
     item: ItemDetails(
       serial: '123',
       maskedCode: '*****abc',

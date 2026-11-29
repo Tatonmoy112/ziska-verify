@@ -12,7 +12,6 @@ import 'package:ziska_verify/features/profile/domain/entities/profile.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
-import 'package:ziska_verify/features/verification/presentation/widgets/consumer_checks_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/product_picture_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/result_entry_cards.dart';
@@ -51,7 +50,9 @@ class LookupResultScreen extends StatelessWidget {
     final fromList = view.origin == ResultOrigin.manyItems;
     final l10n = AppLocalizations.of(context);
     final result = view.result;
-    final item = result.item;
+    // A Genuine item shows its details; every Invalid result what was
+    // entered (the user's decision of 2026-11-29).
+    final item = result.look == ResultLook.genuine ? result.item : null;
     final canReport = context.select<ProfileCubit, bool>(
       (c) => c.state.profile?.canReport ?? false,
     );
@@ -70,14 +71,6 @@ class LookupResultScreen extends StatelessWidget {
           children: [
             VerificationResultCard(result: result),
             const SizedBox(height: AppSpacing.lg),
-            // What consumers did with a found item's code (DEC-431).
-            if (result.consumer case final consumer? when item != null) ...[
-              ConsumerChecksCard(
-                key: const Key('result.consumers'),
-                consumer: consumer,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
             if (item != null) ...[
               // Every field of every found item.
               ItemDetailsCard(item: item),

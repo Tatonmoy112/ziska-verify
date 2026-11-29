@@ -427,17 +427,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get resultWarningTitle => 'আসল, তবে মনোযোগ দরকার';
 
   @override
-  String get resultWarningBody => 'নিচের প্রতিটি কারণ পড়ুন।';
-
-  @override
-  String get resultNotFoundTitle => 'পাওয়া যায়নি';
-
-  @override
   String get resultNotFoundBody =>
       'এই সিরিয়াল বা QR কোডের কোনো পণ্য এই কোম্পানির নেই।';
-
-  @override
-  String get resultUnassignedTitle => 'কোনো ব্যাচে নেই';
 
   @override
   String get resultUnassignedBody =>
@@ -775,9 +766,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get enteredTitle => 'আপনি যা দিয়েছেন';
-
-  @override
-  String get checkedAtLabel => 'যাচাইয়ের সময়';
 
   @override
   String get resultRowLabel => 'ফলাফল';
@@ -1129,30 +1117,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get locationUnknown => 'অবস্থান অজানা';
 
   @override
-  String get consumerChecksTitle => 'ক্রেতার যাচাই';
+  String get resultInvalidTitle => 'অবৈধ পণ্য';
 
   @override
-  String get consumerChecksNone =>
-      'এখনো কোনো ক্রেতা ওয়েবসাইটে এই কোডটি যাচাই করেননি।';
+  String get badgeInvalid => 'যাচাই ব্যর্থ';
 
   @override
-  String consumerChecksTimes(int times) {
-    final intl.NumberFormat timesNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String timesString = timesNumberFormat.format(times);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      times,
-      locale: localeName,
-      other: 'ওয়েবসাইটে $timesString বার যাচাই হয়েছে',
-      one: 'ওয়েবসাইটে একবার যাচাই হয়েছে',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get consumerFirstLabel => 'প্রথম';
-
-  @override
-  String get consumerLastLabel => 'শেষ';
+  String get resultInvalidBody =>
+      'এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না।';
 }

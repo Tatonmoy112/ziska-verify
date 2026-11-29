@@ -377,8 +377,8 @@ void main() {
       expect(find.text(l10n.verifyAnother), findsOneWidget);
     });
 
-    // TC-LOOK-091: Checked before: check number, no uses limit.
-    uiTest('TC-UI-097 result: needs attention', (tester, shot) async {
+    // TC-LOOK-091: no check number, no uses limit.
+    uiTest('TC-UI-097 result: a problem item is Invalid', (tester, shot) async {
       await lookUp(
         tester,
         always(
@@ -393,22 +393,20 @@ void main() {
           ),
         ),
       );
-      expect(find.text(l10n.resultWarningTitle), findsOneWidget);
-      // The badge says it needs attention; each reason is a row.
-      expect(find.text(l10n.reasonUnknown.toUpperCase()), findsOneWidget);
-      expect(find.byType(ReasonChip), findsNWidgets(4));
-      expect(
-        find.text(l10n.detailsProductTitle.toUpperCase()),
-        findsOneWidget,
-      );
-      expect(find.byType(ItemDetailsCard), findsOneWidget);
+      // Invalid: what was entered, no product details, no reasons (the
+      // user's decision of 2026-11-29).
+      expect(find.text(l10n.resultInvalidTitle), findsWidgets);
+      expect(find.text(l10n.badgeInvalid.toUpperCase()), findsOneWidget);
+      expect(find.byType(ItemDetailsCard), findsNothing);
+      expect(find.byType(EnteredCard), findsOneWidget);
+      expect(find.text(l10n.reasonRecalled), findsNothing);
       await shot('screen_result_warning');
     });
 
     uiTest('TC-UI-098 result: not found', (tester, shot) async {
       await lookUp(tester, always(lookup('not_found')));
       // The title, and the result row of WHAT YOU ENTERED.
-      expect(find.text(l10n.resultNotFoundTitle), findsNWidgets(2));
+      expect(find.text(l10n.resultInvalidTitle), findsNWidgets(2));
       expect(find.byType(ItemDetailsCard), findsNothing);
       // TC-LOOK-115: no item, no picture card.
       expect(find.byType(ProductPictureCard), findsNothing);
@@ -428,7 +426,7 @@ void main() {
 
     uiTest('TC-UI-099 result: not in a batch', (tester, shot) async {
       await lookUp(tester, always(lookup('unassigned')));
-      expect(find.text(l10n.resultUnassignedTitle), findsNWidgets(2));
+      expect(find.text(l10n.resultInvalidTitle), findsNWidgets(2));
       expect(find.byType(ItemDetailsCard), findsNothing);
       expect(find.byType(ProductPictureCard), findsNothing);
       expect(find.byType(EnteredCard), findsOneWidget);

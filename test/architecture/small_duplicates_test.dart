@@ -21,21 +21,14 @@ void main() {
   final now = DateTime.utc(2026, 11, 25, 10);
 
   /// A lookup answer as the backend writes it (backend DEC-431), with its
-  /// time [at], the consumers' last check [consumerLast], and [batch].
+  /// time [at] and [batch].
   LookupResult lookup({
     Object? at = '2026-11-25T03:14:09.512+00:00',
-    Object? consumerLast,
     Map<String, Object?>? batch,
   }) => LookupResultDto.fromJson({
     'ref': 'CHK-1',
     'result': 'valid',
     'at': at,
-    'consumer': {
-      'checked': consumerLast != null,
-      'times': consumerLast == null ? 0 : 1,
-      'first_at': consumerLast,
-      'last_at': consumerLast,
-    },
     'item': {
       'serial': '123',
       'code': '*****abc',
@@ -56,14 +49,12 @@ void main() {
       expect(ApiDates.day('2025-09-18'), DateTime(2025, 9, 18));
     });
 
-    test("a lookup reads its time, the consumers' and its batch days", () {
+    test('a lookup reads its time and its batch days', () {
       final result = lookup(
         at: '2026-11-22T09:40:44.957958+00:00',
-        consumerLast: '2026-11-20T14:05:12+00:00',
         batch: {'number': 'B-1', 'made': '2025-09-18', 'expires': '2027-09-18'},
       );
       expect(result.at, DateTime.utc(2026, 11, 22, 9, 40, 44, 957, 958));
-      expect(result.consumer!.lastAt, DateTime.utc(2026, 11, 20, 14, 5, 12));
       expect(result.item!.batch.made, DateTime(2025, 9, 18));
       expect(result.item!.batch.expires, DateTime(2027, 9, 18));
     });
@@ -134,9 +125,8 @@ void main() {
       );
     });
 
-    test('consumers who never checked have no times; no batch days', () {
+    test('no batch days', () {
       final result = lookup();
-      expect(result.consumer!.lastAt, isNull);
       expect(result.item!.batch.made, isNull);
     });
 
@@ -173,7 +163,6 @@ void main() {
       // every other field (final.md §6): never a check shown without its
       // time.
       expect(() => lookup(at: 'yesterday'), throwsFormatException);
-      expect(() => lookup(consumerLast: 'yesterday'), throwsFormatException);
       expect(
         () => lookup(
           batch: {'number': 'B-1', 'made': '18/09/2025', 'expires': null},

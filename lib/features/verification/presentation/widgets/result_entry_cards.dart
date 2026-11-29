@@ -28,7 +28,7 @@ class EnteredCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final style = outcomeStyle(view.result.outcome, l10n);
+    final style = outcomeStyle(view.result.look, l10n);
     final rows = <(String, String, Color?)>[
       (wayName(view.input.way, l10n), view.input.shown, null),
       (l10n.resultRowLabel, style.title, style.color),

@@ -96,10 +96,10 @@ void main() {
     // The check's time is the top card's (backend DEC-431), not a row here.
     expect(row('Checked at'), findsNothing);
     expect(row('Result'), findsOneWidget);
-    // "Not found" as the title and as the result row, in red.
+    // "Invalid product" as the title and as the result row, in red.
     final result = find.descendant(
       of: find.ancestor(of: row('Result'), matching: find.byType(Row)).first,
-      matching: find.text('Not found'),
+      matching: find.text('Invalid product'),
     );
     expect(result, findsOneWidget);
     expect(
@@ -233,8 +233,8 @@ void main() {
     tester,
   ) async {
     for (final (result, title) in [
-      ('unassigned', 'Not in a batch'),
-      ('something_new', 'Unable to check'),
+      ('unassigned', 'Invalid product'),
+      ('something_new', 'Invalid product'),
     ]) {
       await lookUp(
         tester,
@@ -258,11 +258,10 @@ void main() {
     }
   });
 
-  // Audit H5 (SRS FR-LKP-06): every field of a found item shows, a
-  // warning included; a missing one shows as blank.
-  Future<FlowApp> warningOf(
-    WidgetTester tester,
-    List<String> reasons, {
+  // Audit H5 (SRS FR-LKP-06): every field of a Genuine item shows; a
+  // missing one shows as blank.
+  Future<FlowApp> genuineOf(
+    WidgetTester tester, {
     Map<String, Object?> batch = const {
       'number': 'B-2291',
       'made': '2026-01-10',
@@ -273,8 +272,8 @@ void main() {
     value: '1000311',
     answer: {
       'ref': 'MA-2026-004103',
-      'result': 'warning',
-      'reasons': reasons,
+      'result': 'valid',
+      'reasons': <String>[],
       'at': '2026-11-25T03:14:09Z',
       'city': 'Dhaka',
       'consumer': {
@@ -297,10 +296,10 @@ void main() {
     },
   );
 
-  testWidgets('TC-LOOK-118 a warning keeps every item field', (
+  testWidgets('TC-LOOK-118 a Genuine item shows every field', (
     tester,
   ) async {
-    await warningOf(tester, ['expired']);
+    await genuineOf(tester);
     for (final label in [
       'Product',
       'Short name',
@@ -322,9 +321,8 @@ void main() {
   testWidgets('TC-LOOK-119 a missing field of a found item is blank', (
     tester,
   ) async {
-    await warningOf(
+    await genuineOf(
       tester,
-      ['recalled'],
       batch: const {'number': 'B-2291', 'made': null, 'expires': '2026-09-30'},
     );
     await tester.scrollUntilVisible(
@@ -338,27 +336,27 @@ void main() {
     expect(find.text('—'), findsWidgets);
   });
 
-  // TC-LOOK-052, -139 … -141 (backend DEC-431, guide §4.2): every result
-  // says when and where it was checked; a found item what consumers did on
-  // the verification website.
-  group('the check and the consumers', () {
+  // TC-LOOK-052, -139 … -144 (backend DEC-431, guide §4.2; the user's
+  // decision of 2026-11-29): every result says when and where it was
+  // checked, and is shown Genuine or Invalid only.
+  group('when and where; Genuine or Invalid', () {
     Map<String, Object?> found({
       String result = 'valid',
+      List<String> reasons = const [],
       String at = '2026-11-25T03:14:09Z',
       String? city = 'Dhaka',
-      Map<String, Object?> consumer = const {
-        'checked': false,
-        'times': 0,
-        'first_at': null,
-        'last_at': null,
-      },
     }) => {
       'ref': 'MA-2026-000777',
       'result': result,
-      'reasons': result == 'warning' ? ['expired'] : <String>[],
+      'reasons': reasons,
       'at': at,
       'city': city,
-      'consumer': consumer,
+      'consumer': {
+        'checked': true,
+        'times': 3,
+        'first_at': '2026-11-02T08:40:00Z',
+        'last_at': '2026-11-20T14:05:12Z',
+      },
       'item': {
         'serial': '1000001',
         'code': '*****7K2',
@@ -368,24 +366,26 @@ void main() {
     };
 
     final checkedAt = find.byKey(const Key('result.checkedAt'));
-    final consumers = find.byKey(const Key('result.consumers'));
+    String lineOf(WidgetTester tester) => tester.widget<Text>(checkedAt).data!;
 
-    String textOf(WidgetTester tester, Finder finder) => [
-      for (final t in tester.widgetList<Text>(
-        find.descendant(
-          of: finder,
-          matching: find.byType(Text),
-          matchRoot: true,
-        ),
-      ))
-        t.data ?? t.textSpan!.toPlainText(),
-    ].join(' | ');
-
-    Future<void> toConsumers(WidgetTester tester) => tester.scrollUntilVisible(
-      consumers,
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
+    /// What an Invalid result never shows.
+    void expectInvalid(WidgetTester tester, String why) {
+      expect(find.text('Invalid product'), findsWidgets, reason: why);
+      expect(find.text('CHECK FAILED'), findsOneWidget, reason: why);
+      expect(find.text('Genuine product'), findsNothing, reason: why);
+      expect(find.byType(ItemDetailsCard), findsNothing, reason: why);
+      expect(find.byType(ProductPictureCard), findsNothing, reason: why);
+      expect(find.text('WHAT YOU ENTERED'), findsOneWidget, reason: why);
+      for (final reason in [
+        'Batch recalled',
+        'Expired',
+        'Marked damaged',
+        'Batch switched off',
+        'Needs attention',
+      ]) {
+        expect(find.textContaining(reason), findsNothing, reason: why);
+      }
+    }
 
     testWidgets("TC-LOOK-052 the check's time in Bangladesh time", (
       tester,
@@ -396,101 +396,110 @@ void main() {
         answer: found(at: '2026-10-12T20:30:00Z'),
       );
       // 20:30 UTC is 2:30 AM the next day in Dhaka (UTC+6).
-      expect(textOf(tester, checkedAt), 'Checked Oct 13, 2026 2:30 AM · Dhaka');
+      expect(lineOf(tester), 'Checked Oct 13, 2026 2:30 AM · Dhaka');
     });
 
-    testWidgets('TC-LOOK-139 the time, the place, and no consumer yet', (
+    testWidgets('TC-LOOK-139 the time and the place; nothing of consumers', (
       tester,
     ) async {
       await lookUp(tester, value: '1000001', answer: found());
-      expect(textOf(tester, checkedAt), 'Checked Nov 25, 2026 9:14 AM · Dhaka');
-      await toConsumers(tester);
-      expect(
-        textOf(tester, consumers),
-        'CONSUMER CHECKS | No consumer has checked this code on the website '
-        'yet.',
-      );
+      expect(lineOf(tester), 'Checked Nov 25, 2026 9:14 AM · Dhaka');
+      // No count, no first or last time (the user's decision).
+      expect(find.textContaining('times on the website'), findsNothing);
+      expect(find.textContaining('CONSUMER'), findsNothing);
+      expect(find.textContaining('Nov 2, 2026'), findsNothing);
     });
 
-    testWidgets('TC-LOOK-139 consumers checked it: how often and when', (
+    testWidgets('TC-LOOK-140 a city not known; a not-found result', (
       tester,
     ) async {
+      await lookUp(tester, value: '1000001', answer: found(city: null));
+      expect(lineOf(tester), 'Checked Nov 25, 2026 9:14 AM · Location unknown');
+      await lookUp(tester);
+      expect(lineOf(tester), 'Checked Nov 25, 2026 9:14 AM · Dhaka');
+    });
+
+    testWidgets('TC-LOOK-141 a long city wraps', (tester) async {
+      await lookUp(
+        tester,
+        value: '1000001',
+        answer: found(city: 'C' * 200),
+      );
+      expect(tester.takeException(), isNull);
+      expect(lineOf(tester), contains('C' * 200));
+    });
+
+    testWidgets('TC-LOOK-142 valid is Genuine; each problem is Invalid', (
+      tester,
+    ) async {
+      await lookUp(tester, value: '1000001', answer: found());
+      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.text('GENUINE'), findsOneWidget);
+      expect(find.byType(ItemDetailsCard), findsOneWidget);
+
+      for (final reason in ['recalled', 'expired', 'damaged', 'switched_off']) {
+        await lookUp(
+          tester,
+          value: '1000001',
+          answer: found(result: 'warning', reasons: [reason]),
+        );
+        expectInvalid(tester, reason);
+      }
+      for (final result in ['not_found', 'unassigned', 'something_new']) {
+        await lookUp(
+          tester,
+          answer: {
+            'ref': 'MA-2026-000999',
+            'result': result,
+            'at': '2026-11-25T03:14:09Z',
+            'city': 'Dhaka',
+          },
+        );
+        expectInvalid(tester, result);
+      }
+    });
+
+    testWidgets('TC-LOOK-143 an old repeat is Genuine; with a problem it is '
+        'Invalid', (tester) async {
+      await lookUp(
+        tester,
+        value: '1000001',
+        answer: found(result: 'warning', reasons: ['checked_before']),
+      );
+      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.byType(ItemDetailsCard), findsOneWidget);
+
       await lookUp(
         tester,
         value: '1000001',
         answer: found(
           result: 'warning',
-          consumer: {
-            'checked': true,
-            'times': 3,
-            'first_at': '2026-11-02T08:40:00+00:00',
-            'last_at': '2026-11-20T14:05:12+00:00',
-          },
+          reasons: ['checked_before', 'expired'],
         ),
       );
-      await toConsumers(tester);
-      final text = textOf(tester, consumers);
-      expect(text, contains('Checked 3 times on the website'));
-      // 08:40 and 14:05 UTC are 2:40 PM and 8:05 PM in Dhaka.
-      expect(text, contains('First | Nov 2, 2026 2:40 PM'));
-      expect(text, contains('Last | Nov 20, 2026 8:05 PM'));
+      expectInvalid(tester, 'checked_before and expired');
     });
 
-    testWidgets('TC-LOOK-140 once; a city not known; nothing for not found', (
+    testWidgets('TC-LOOK-144 an Invalid result: its hints and actions', (
       tester,
     ) async {
-      var app = await lookUp(
+      // A problem item: no typing hints (the code was found), the actions
+      // of an Invalid result.
+      final app = await lookUp(
         tester,
         value: '1000001',
-        answer: found(
-          city: null,
-          consumer: {
-            'checked': true,
-            'times': 1,
-            'first_at': '2026-11-20T14:05:12Z',
-            'last_at': '2026-11-20T14:05:12Z',
-          },
-        ),
+        answer: found(result: 'warning', reasons: ['recalled']),
       );
-      expect(
-        textOf(tester, checkedAt),
-        'Checked Nov 25, 2026 9:14 AM · Location unknown',
+      expectInvalid(tester, 'recalled');
+      expect(find.text('HINTS'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('result.tryAgain')),
+        300,
+        scrollable: find.byType(Scrollable).last,
       );
-      await toConsumers(tester);
-      expect(
-        textOf(tester, consumers),
-        contains('Checked once on the website'),
-      );
-
-      app = await lookUp(tester);
-      expect(textOf(tester, checkedAt), 'Checked Nov 25, 2026 9:14 AM · Dhaka');
-      expect(consumers, findsNothing);
+      expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
+      expect(find.byKey(const Key('result.contactSupport')), findsOneWidget);
       expect(app.backend.sent('POST', 'lookups'), hasLength(1));
-    });
-
-    testWidgets('TC-LOOK-141 checked with no times; a huge count; a long '
-        'city', (tester) async {
-      await lookUp(
-        tester,
-        value: '1000001',
-        answer: found(
-          city: 'C' * 200,
-          consumer: {
-            'checked': true,
-            'times': 99999,
-            'first_at': null,
-            'last_at': null,
-          },
-        ),
-      );
-      expect(tester.takeException(), isNull);
-      expect(textOf(tester, checkedAt), contains('C' * 200));
-      await toConsumers(tester);
-      final text = textOf(tester, consumers);
-      expect(text, contains('Checked 99,999 times on the website'));
-      expect(text, contains('First | —'));
-      expect(text, contains('Last | —'));
-      expect(tester.takeException(), isNull);
     });
   });
 }

@@ -5,7 +5,6 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:ziska_verify/features/history/domain/entities/check.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
-import 'package:ziska_verify/features/verification/presentation/widgets/consumer_checks_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -124,104 +123,79 @@ void main() {
         badge: l10n.badgeGenuine,
       );
       expect(find.text(l10n.resultValidBody), findsOneWidget);
-      expect(find.byType(ReasonChip), findsNothing);
       await shot('result_valid');
     });
 
-    uiTest('TC-UI-057 result card: warning', (tester, shot) async {
-      await card(
-        tester,
-        _result(
-          LookupOutcome.warning,
-          reasons: [LookupReason.expired],
-        ),
-      );
-      expectLook(
-        tester,
-        color: AppColors.warning,
-        fill: AppColors.warningBackground,
-        icon: LucideIcons.triangleAlert,
-        title: l10n.resultWarningTitle,
-        badge: l10n.reasonUnknown,
-      );
-      // The reason is a row; no check number (backend DEC-431).
-      expect(find.byType(ReasonChip), findsOneWidget);
-      expect(find.text(l10n.reasonExpired), findsOneWidget);
-      expect(find.textContaining('check number'), findsNothing);
-      await shot('result_warning');
-    });
-
-    uiTest('TC-UI-058 result card: not found', (tester, shot) async {
-      await card(tester, _result(LookupOutcome.notFound));
+    /// The Invalid look (the user's decision of 2026-11-29): the Figma
+    /// "Invalid product".
+    void expectInvalid(WidgetTester tester) {
       expectLook(
         tester,
         color: AppColors.danger,
         fill: AppColors.dangerBackground,
         icon: LucideIcons.shieldX,
-        title: l10n.resultNotFoundTitle,
-        badge: l10n.resultNotFoundTitle,
+        title: l10n.resultInvalidTitle,
+        badge: l10n.badgeInvalid,
       );
+      expect(find.text(l10n.resultInvalidBody), findsOneWidget);
+      expect(find.text(l10n.resultValidTitle), findsNothing);
+      expect(find.byIcon(LucideIcons.shieldCheck), findsNothing);
+    }
+
+    uiTest('TC-UI-057 result card: a problem is Invalid', (tester, shot) async {
+      await card(
+        tester,
+        _result(LookupOutcome.warning, reasons: [LookupReason.expired]),
+      );
+      expectInvalid(tester);
+      // No reason, no amber, no check number.
+      expect(find.text(l10n.reasonExpired), findsNothing);
+      expect(find.textContaining('check number'), findsNothing);
+      await shot('result_invalid_problem');
+    });
+
+    uiTest('TC-UI-058 result card: not found is Invalid', (tester, shot) async {
+      await card(tester, _result(LookupOutcome.notFound));
+      expectInvalid(tester);
       await shot('result_not_found');
     });
 
-    uiTest('TC-UI-059 result card: not in a batch', (tester, shot) async {
+    uiTest('TC-UI-059 result card: not in a batch is Invalid', (
+      tester,
+      shot,
+    ) async {
       await card(tester, _result(LookupOutcome.unassigned));
-      expectLook(
-        tester,
-        color: AppColors.textLabel,
-        fill: AppColors.surfaceMuted,
-        icon: LucideIcons.packageX,
-        title: l10n.resultUnassignedTitle,
-        badge: l10n.resultUnassignedTitle,
-      );
+      expectInvalid(tester);
       await shot('result_unassigned');
     });
 
-    uiTest('TC-UI-060 result card: unknown result', (tester, shot) async {
+    uiTest('TC-UI-060 result card: an unknown result is Invalid', (
+      tester,
+      shot,
+    ) async {
       await card(tester, _result(LookupOutcome.unknown));
-      expectLook(
-        tester,
-        color: AppColors.textLabel,
-        fill: AppColors.surfaceMuted,
-        icon: LucideIcons.circleHelp,
-        title: l10n.resultUnknownTitle,
-        badge: l10n.resultUnknownTitle,
-      );
-      expect(find.byIcon(LucideIcons.shieldCheck), findsNothing);
-      expect(find.text(l10n.resultValidTitle), findsNothing);
-      expect(find.text(l10n.badgeGenuine.toUpperCase()), findsNothing);
+      expectInvalid(tester);
       await shot('result_unknown');
     });
 
-    uiTest('TC-UI-061 result card: every reason', (tester, shot) async {
+    uiTest('TC-UI-061 result card: no reasons, whatever the warning', (
+      tester,
+      shot,
+    ) async {
       await card(
         tester,
-        _result(
-          LookupOutcome.warning,
-          reasons: LookupReason.values,
-        ),
+        _result(LookupOutcome.warning, reasons: LookupReason.values),
       );
-      expect(find.text(l10n.reasonUnknown.toUpperCase()), findsOneWidget);
-      expect(find.byType(ReasonChip), findsNWidgets(5));
-      for (final (icon, label) in [
-        (LucideIcons.undo2, l10n.reasonRecalled),
-        (LucideIcons.calendarX, l10n.reasonExpired),
-        (LucideIcons.packageX, l10n.reasonDamaged),
-        (LucideIcons.ban, l10n.reasonSwitchedOff),
-        (LucideIcons.triangleAlert, l10n.reasonUnknown),
+      expectInvalid(tester);
+      for (final label in [
+        l10n.reasonRecalled,
+        l10n.reasonExpired,
+        l10n.reasonDamaged,
+        l10n.reasonSwitchedOff,
+        l10n.reasonUnknown,
       ]) {
-        expect(find.text(label), findsOneWidget);
-        final chip = find.ancestor(
-          of: find.text(label),
-          matching: find.byType(ReasonChip),
-        );
-        final drawn = tester.widget<Icon>(
-          find.descendant(of: chip, matching: find.byType(Icon)),
-        );
-        expect(drawn.icon, icon);
-        expect(drawn.color, AppColors.warning);
+        expect(find.text(label), findsNothing, reason: label);
       }
-      await shot('result_all_reasons');
     });
 
     // Backend DEC-431: when and where the check was made, on every result.
@@ -354,78 +328,6 @@ void main() {
       // Never a uses limit (backend D31).
       expect(find.textContaining('/'), findsNothing);
       expect(find.textContaining('uses'), findsNothing);
-    });
-  });
-
-  // Backend DEC-431: what consumers did with a found item's code.
-  group('consumer checks', () {
-    Future<void> consumers(WidgetTester tester, ConsumerChecks c) => pumpUi(
-      tester,
-      ColoredBox(
-        color: AppColors.surfaceMuted,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.screen),
-          children: [ConsumerChecksCard(consumer: c)],
-        ),
-      ),
-      size: const Size(390, 400),
-    );
-
-    uiTest('TC-UI-187 consumer checks: none yet', (tester, shot) async {
-      await consumers(
-        tester,
-        const ConsumerChecks(checked: false, times: 0),
-      );
-      final title = find.text(l10n.consumerChecksTitle.toUpperCase());
-      expect(title, findsOneWidget);
-      expect(
-        drawnStyle(tester, title).fontSize,
-        AppTypography.sectionTitle.fontSize,
-      );
-      expect(find.byIcon(LucideIcons.users), findsOneWidget);
-      expect(find.text(l10n.consumerChecksNone), findsOneWidget);
-      // Neutral: no amber note, no times.
-      expect(find.byKey(const Key('consumers.note')), findsNothing);
-      expect(find.byType(LabelValueRow), findsNothing);
-      await shot('consumers_none');
-    });
-
-    uiTest('TC-UI-188 consumer checks: checked, an amber note', (
-      tester,
-      shot,
-    ) async {
-      await consumers(
-        tester,
-        ConsumerChecks(
-          checked: true,
-          times: 3,
-          firstAt: DateTime.utc(2026, 11, 2, 8, 40),
-          lastAt: DateTime.utc(2026, 11, 20, 14, 5),
-        ),
-      );
-      final note = find.byKey(const Key('consumers.note'));
-      final box = tester.widget<DecoratedBox>(note).decoration as BoxDecoration;
-      expect(box.color, AppColors.warningBackground);
-      final icon = tester.widget<Icon>(
-        find.descendant(of: note, matching: find.byType(Icon)),
-      );
-      expect(icon.icon, LucideIcons.info);
-      expect(icon.color, AppColors.warning);
-      expect(find.text(l10n.consumerChecksTimes(3)), findsOneWidget);
-      expect(find.byType(LabelValueRow), findsNWidgets(2));
-      // In Bangladesh time: 2:40 PM and 8:05 PM.
-      expect(find.text('Nov 2, 2026 2:40 PM'), findsOneWidget);
-      expect(find.text('Nov 20, 2026 8:05 PM'), findsOneWidget);
-      expect(find.text(l10n.consumerChecksNone), findsNothing);
-      await shot('consumers_checked');
-
-      // Checked, but its times not sent: a blank, never a made-up time.
-      await consumers(
-        tester,
-        const ConsumerChecks(checked: true, times: 1),
-      );
-      expect(find.text(l10n.consumerChecksTimes(1)), findsOneWidget);
-      expect(find.text('—'), findsNWidgets(2));
     });
   });
 

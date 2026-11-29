@@ -615,7 +615,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 100));
     expect(
-      find.descendant(of: live, matching: find.text('Not found')),
+      find.descendant(of: live, matching: find.text('Invalid product')),
       findsOneWidget,
     );
     await tester.pump(const Duration(milliseconds: 500));
@@ -623,7 +623,7 @@ void main() {
     expect(
       find.descendant(
         of: live,
-        matching: find.text('Genuine, needs attention'),
+        matching: find.text('Invalid product'),
       ),
       findsOneWidget,
     );
@@ -834,7 +834,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const ValueKey('summary.MA-A1B2C3D4E5F3')),
-            matching: find.textContaining('Not found'),
+            matching: find.textContaining('Invalid product'),
           ),
           findsOneWidget,
         );

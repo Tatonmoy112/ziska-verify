@@ -31,20 +31,10 @@ LookupResultDto _$LookupResultDtoFromJson(Map<String, dynamic> json) =>
               .toList() ??
           [],
       city: json['city'] as String?,
-      consumer: json['consumer'] == null
-          ? null
-          : ConsumerDto.fromJson(json['consumer'] as Map<String, dynamic>),
       item: json['item'] == null
           ? null
           : ItemDto.fromJson(json['item'] as Map<String, dynamic>),
     );
-
-ConsumerDto _$ConsumerDtoFromJson(Map<String, dynamic> json) => ConsumerDto(
-  checked: json['checked'] as bool,
-  times: (json['times'] as num).toInt(),
-  firstAt: json['first_at'] as String?,
-  lastAt: json['last_at'] as String?,
-);
 
 ItemDto _$ItemDtoFromJson(Map<String, dynamic> json) => ItemDto(
   serial: json['serial'] as String,

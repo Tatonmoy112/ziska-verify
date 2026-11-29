@@ -19,14 +19,6 @@ extension LookupResultMapper on LookupResultDto {
     reasons: List.unmodifiable(reasons.map(LookupReason.fromWire)),
     at: ApiDates.instant(at),
     city: city,
-    consumer: consumer == null
-        ? null
-        : ConsumerChecks(
-            checked: consumer!.checked,
-            times: consumer!.times,
-            firstAt: _instant(consumer!.firstAt),
-            lastAt: _instant(consumer!.lastAt),
-          ),
     item: item == null
         ? null
         : ItemDetails(
@@ -48,9 +40,6 @@ extension LookupResultMapper on LookupResultDto {
 }
 
 DateTime? _date(String? value) => value == null ? null : ApiDates.day(value);
-
-DateTime? _instant(String? value) =>
-    value == null ? null : ApiDates.instant(value);
 
 extension SerialStackMapper on SerialStackDto {
   SerialStackResult toEntity() => SerialStackResult(

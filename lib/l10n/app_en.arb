@@ -231,10 +231,7 @@
   "resultValidTitle": "Genuine product",
   "resultValidBody": "Nothing is wrong with this item.",
   "resultWarningTitle": "Genuine, needs attention",
-  "resultWarningBody": "Read every reason below.",
-  "resultNotFoundTitle": "Not found",
   "resultNotFoundBody": "No product of this company has this serial or QR code.",
-  "resultUnassignedTitle": "Not in a batch",
   "resultUnassignedBody": "This item exists but has not been given to a batch yet.",
   "resultUnknownTitle": "Unable to check",
   "resultUnknownBody": "This result is not known to this app version. Update the app or contact your office.",
@@ -406,7 +403,6 @@
   "badgeGenuine": "Genuine",
   "detailsProductTitle": "Product details",
   "enteredTitle": "What you entered",
-  "checkedAtLabel": "Checked at",
   "resultRowLabel": "Result",
   "hintsTitle": "Hints",
   "hintScanQr": "Scan the QR code instead of typing.",
@@ -630,17 +626,7 @@
     }
   },
   "locationUnknown": "Location unknown",
-  "consumerChecksTitle": "Consumer checks",
-  "consumerChecksNone": "No consumer has checked this code on the website yet.",
-  "consumerChecksTimes": "{times, plural, =1{Checked once on the website} other{Checked {times} times on the website}}",
-  "@consumerChecksTimes": {
-    "placeholders": {
-      "times": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "consumerFirstLabel": "First",
-  "consumerLastLabel": "Last"
+  "resultInvalidTitle": "Invalid product",
+  "badgeInvalid": "Check failed",
+  "resultInvalidBody": "This product could not be confirmed as genuine. Do not sell it."
 }

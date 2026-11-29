@@ -18,9 +18,9 @@ import '../../../fakes/scripted_adapter.dart';
 
 /// TC-LOOK-136 … -138 (docs/test-cases/04-lookup.md): the lookup answer of
 /// backend DEC-431 (D66): a genuine item is valid on every check; every
-/// answer has the check's time and city; a found item has what consumers
-/// did; `count` and `checked_before` are gone (app API guide §4.2, §4.3,
-/// §4.7).
+/// answer has the check's time and city; `count` is gone (app API guide
+/// §4.2, §4.3, §4.7). What consumers did (`consumer`) is not read: the app
+/// does not show it (the user's decision of 2026-11-29).
 void main() {
   late ScriptedAdapter adapter;
   late VerificationRepositoryImpl repository;
@@ -50,16 +50,14 @@ void main() {
   }
 
   final at = DateTime.utc(2026, 11, 25, 3, 14, 9, 512);
-  const never = ConsumerChecks(checked: false, times: 0);
 
   group('TC-LOOK-136 normal: the answer of every check', () {
-    test('valid: its time, its city, what consumers did; no count', () async {
+    test('valid: its time and its city; no count', () async {
       final r = await lookup('200 valid: genuine, first check');
       expect(r.outcome, LookupOutcome.valid);
       expect(r.reasons, isEmpty);
       expect(r.at, at);
       expect(r.city, 'Dhaka');
-      expect(r.consumer, never);
       expect(r.item!.serial, '1000001');
     });
 
@@ -68,7 +66,6 @@ void main() {
       expect(r.outcome, LookupOutcome.warning);
       expect(r.reasons, [LookupReason.expired]);
       expect(r.at, at);
-      expect(r.consumer, never);
     });
 
     test('not found and not in a batch: time and city, nothing else', () async {
@@ -76,7 +73,6 @@ void main() {
         final r = await lookup(name);
         expect(r.at, at, reason: name);
         expect(r.city, 'Dhaka', reason: name);
-        expect(r.consumer, isNull, reason: name);
         expect(r.item, isNull, reason: name);
       }
     });
@@ -96,7 +92,6 @@ void main() {
       ]);
       final rows = (stack as Success<SerialStackResult>).value.items;
       expect(rows.map((r) => r.result.at), everyElement(isNotNull));
-      expect(rows.first.result.consumer, never);
     });
   });
 
@@ -104,32 +99,17 @@ void main() {
     LookupResult read(Map<String, Object?> data) =>
         LookupResultDto.fromJson(data).toEntity();
 
-    test('a city not known is null; consumers checked with their times', () {
+    test('a city not known is null', () {
       final r = read({
         'ref': 'R',
         'result': 'valid',
         'at': '2026-11-25T03:14:09Z',
         'city': null,
-        'consumer': {
-          'checked': true,
-          'times': 3,
-          'first_at': '2026-11-02T08:40:00+00:00',
-          'last_at': '2026-11-20T14:05:12+00:00',
-        },
       });
       expect(r.city, isNull);
-      expect(
-        r.consumer,
-        ConsumerChecks(
-          checked: true,
-          times: 3,
-          firstAt: DateTime.utc(2026, 11, 2, 8, 40),
-          lastAt: DateTime.utc(2026, 11, 20, 14, 5, 12),
-        ),
-      );
     });
 
-    test('an older answer field is not read: count and checked_before', () {
+    test('an older answer: count not read; checked_before an old repeat', () {
       final r = read({
         'ref': 'R',
         'result': 'warning',
@@ -137,9 +117,9 @@ void main() {
         'reasons': ['checked_before'],
         'count': {'this_check': 3, 'last_at': '2026-10-12T09:14:00Z'},
       });
-      // A reason the app does not know is a generic "needs attention".
-      expect(r.reasons, [LookupReason.unknown]);
-      expect(r.outcome, LookupOutcome.warning);
+      expect(r.reasons, [LookupReason.checkedBefore]);
+      // Shown Genuine, as any repeat (the user's decision, 2026-11-29).
+      expect(r.look, ResultLook.genuine);
     });
   });
 
@@ -166,19 +146,25 @@ void main() {
       });
     });
 
-    test('consumers without their fields', () async {
+    test('consumers of any shape are not read, never a refusal', () async {
       for (final consumer in [
         {'checked': true},
         {'checked': 'yes', 'times': 3},
-        {'checked': true, 'times': '3'},
         {'checked': true, 'times': 3, 'first_at': 'yesterday'},
+        'not an object',
       ]) {
-        await refused({
-          'ref': 'R',
-          'result': 'valid',
-          'at': '2026-11-25T03:14:09Z',
-          'consumer': consumer,
+        next = ScriptedAnswer(200, {
+          'success': true,
+          'message': 'Lookup done.',
+          'data': {
+            'ref': 'R',
+            'result': 'valid',
+            'at': '2026-11-25T03:14:09Z',
+            'consumer': consumer,
+          },
         });
+        final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
+        expect(result, isA<Success<LookupResult>>(), reason: '$consumer');
       }
     });
   });

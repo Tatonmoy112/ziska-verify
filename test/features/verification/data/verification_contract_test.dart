@@ -74,7 +74,6 @@ void main() {
       expect(r.outcome, outcome);
       expect(r.ref, isNotEmpty);
       expect(r.item, isNull);
-      expect(r.consumer, isNull);
     }
   });
 

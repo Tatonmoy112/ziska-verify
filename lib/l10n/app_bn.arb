@@ -128,10 +128,7 @@
   "resultValidTitle": "আসল পণ্য",
   "resultValidBody": "এই পণ্যে কোনো সমস্যা নেই।",
   "resultWarningTitle": "আসল, তবে মনোযোগ দরকার",
-  "resultWarningBody": "নিচের প্রতিটি কারণ পড়ুন।",
-  "resultNotFoundTitle": "পাওয়া যায়নি",
   "resultNotFoundBody": "এই সিরিয়াল বা QR কোডের কোনো পণ্য এই কোম্পানির নেই।",
-  "resultUnassignedTitle": "কোনো ব্যাচে নেই",
   "resultUnassignedBody": "পণ্যটি আছে, তবে এখনো কোনো ব্যাচে দেওয়া হয়নি।",
   "resultUnknownTitle": "যাচাই করা যায়নি",
   "resultUnknownBody": "এই ফলাফল এই অ্যাপ সংস্করণে জানা নেই। অ্যাপ হালনাগাদ করুন বা আপনার অফিসে যোগাযোগ করুন।",
@@ -230,7 +227,6 @@
   "badgeGenuine": "আসল",
   "detailsProductTitle": "পণ্যের বিবরণ",
   "enteredTitle": "আপনি যা দিয়েছেন",
-  "checkedAtLabel": "যাচাইয়ের সময়",
   "resultRowLabel": "ফলাফল",
   "hintsTitle": "পরামর্শ",
   "hintScanQr": "লেখার বদলে QR কোড স্ক্যান করুন।",
@@ -331,9 +327,7 @@
   "offlineBanner": "ইন্টারনেট সংযোগ নেই। যাচাই করতে সংযোগ প্রয়োজন।",
   "resultCheckedAtPlace": "যাচাই: {when} · {place}",
   "locationUnknown": "অবস্থান অজানা",
-  "consumerChecksTitle": "ক্রেতার যাচাই",
-  "consumerChecksNone": "এখনো কোনো ক্রেতা ওয়েবসাইটে এই কোডটি যাচাই করেননি।",
-  "consumerChecksTimes": "{times, plural, =1{ওয়েবসাইটে একবার যাচাই হয়েছে} other{ওয়েবসাইটে {times} বার যাচাই হয়েছে}}",
-  "consumerFirstLabel": "প্রথম",
-  "consumerLastLabel": "শেষ"
+  "resultInvalidTitle": "অবৈধ পণ্য",
+  "badgeInvalid": "যাচাই ব্যর্থ",
+  "resultInvalidBody": "এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না।"
 }
