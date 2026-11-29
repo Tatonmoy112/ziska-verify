@@ -606,5 +606,17 @@
   "badgeInvalid": "Check Failed",
   "resultInvalidBody": "This product could not be confirmed as genuine. Do not sell it.",
   "sessionGenuine": "Genuine",
-  "sessionInvalid": "Invalid"
+  "sessionInvalid": "Invalid",
+  "resultHiddenCodeEnding": "{label} ending {last}",
+  "@resultHiddenCodeEnding": {
+    "description": "What a screen reader says for the masked hidden code line, for example: Hidden Code ending 7K2.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  }
 }

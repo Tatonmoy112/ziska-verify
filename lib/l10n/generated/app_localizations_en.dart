@@ -1067,4 +1067,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionInvalid => 'Invalid';
+
+  @override
+  String resultHiddenCodeEnding(String label, String last) {
+    return '$label ending $last';
+  }
 }

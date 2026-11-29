@@ -1963,6 +1963,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid'**
   String get sessionInvalid;
+
+  /// What a screen reader says for the masked hidden code line, for example: Hidden Code ending 7K2.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ending {last}'**
+  String resultHiddenCodeEnding(String label, String last);
 }
 
 class _AppLocalizationsDelegate

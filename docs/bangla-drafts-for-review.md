@@ -8,6 +8,8 @@
 
 > **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); then 5 counter and repeat texts went and 2 came (Genuine, Invalid), so 327; then History and Profile let 16 go (the four result labels, the reasons, the sentences of each result, the old counts), so 311.
 
+> **Update 2026-11-29 (hidden code):** a Genuine result shows its masked hidden code; one text is added for the screen reader (#239), so the app has 312 texts.
+
 > **Update 2026-11-29 (Title Case):** the English titles, buttons and labels are now in Title Case (the user's decision; final.md §16): 105 rows' English column changed, for example "Check result" to "Check Result". The Bangla texts are unchanged; Bangla has no letter case.
 
 The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the language switch could ship; the other 101 were written earlier, with the screens they belong to, and are listed at the end. Both lists are part of the review; every text is in `lib/l10n/app_bn.arb`.
@@ -263,6 +265,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 236 | `resultInvalidBody` | This product could not be confirmed as genuine. Do not sell it. | এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না। | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
 | 237 | `sessionGenuine` | Genuine | আসল | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
 | 238 | `sessionInvalid` | Invalid | অবৈধ | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
+| 239 | `resultHiddenCodeEnding` | {label} ending {last} | {label}, শেষে {last} | **Added 2026-11-29** (what a screen reader says for the masked hidden code on a Genuine result, for example "Hidden Code ending 7K2") |
 
 ## Written earlier (101)
 

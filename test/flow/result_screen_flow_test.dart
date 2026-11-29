@@ -6,7 +6,9 @@ import 'package:ziska_verify/features/verification/presentation/widgets/product_
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 
+import '../fakes/postman_examples.dart';
 import '../fakes/roles.dart';
+import '../fakes/scripted_adapter.dart';
 import 'harness.dart';
 
 /// Flow tests: the result screen without an item (final.md
@@ -345,6 +347,7 @@ void main() {
       List<String> reasons = const [],
       String at = '2026-11-25T03:14:09Z',
       String? city = 'Dhaka',
+      String code = '*****7K2',
     }) => {
       'ref': 'MA-2026-000777',
       'result': result,
@@ -359,7 +362,7 @@ void main() {
       },
       'item': {
         'serial': '1000001',
-        'code': '*****7K2',
+        'code': code,
         'product': {'name': 'Paracetamol 500', 'picture_url': null},
         'batch': {'number': 'B-1042', 'made': null, 'expires': null},
       },
@@ -500,6 +503,134 @@ void main() {
       expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
       expect(find.byKey(const Key('result.contactSupport')), findsOneWidget);
       expect(app.backend.sent('POST', 'lookups'), hasLength(1));
+    });
+  });
+
+  // TC-LOOK-145 … -147: a Genuine result shows the hidden code as the API
+  // sends it, masked (guide §4: never the full code), above the time and
+  // place (the user's request of 2026-11-29).
+  group('the masked hidden code', () {
+    Map<String, Object?> found({
+      String result = 'valid',
+      List<String> reasons = const [],
+      String code = '*****7K2',
+    }) => {
+      'ref': 'MA-2026-000777',
+      'result': result,
+      'reasons': reasons,
+      'at': '2026-11-25T03:14:09Z',
+      'city': 'Dhaka',
+      'item': {
+        'serial': '1000001',
+        'code': code,
+        'product': {'name': 'Paracetamol 500', 'picture_url': null},
+        'batch': {'number': 'B-1042', 'made': null, 'expires': null},
+      },
+    };
+
+    final hiddenCode = find.byKey(const Key('result.hiddenCode'));
+    final checkedAt = find.byKey(const Key('result.checkedAt'));
+    String lineOf(WidgetTester tester) => tester.widget<Text>(hiddenCode).data!;
+
+    testWidgets('TC-LOOK-145 above the time and place, on the result and in '
+        'Scanner Mode', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await lookUp(tester, value: '1000001', answer: found());
+      expect(lineOf(tester), 'Hidden Code: *****7K2');
+      expect(
+        tester.getTopLeft(hiddenCode).dy,
+        lessThan(tester.getTopLeft(checkedAt).dy),
+      );
+      expect(tester.widget<Text>(hiddenCode).textAlign, TextAlign.center);
+      // TalkBack hears what the stars stand for, not "star" five times.
+      expect(
+        find.bySemanticsLabel('Hidden Code ending 7K2'),
+        findsOneWidget,
+      );
+      semantics.dispose();
+
+      // Scanner Mode's live result is the same card: the scan example,
+      // made valid.
+      final app = await startApp(
+        tester,
+        profile: Roles.only(['item:bulk_lookup']),
+        overrides: {
+          'POST lookups': (r) {
+            final body = postmanExample(
+              request: '1. A scan in the session',
+              example: '200 first scan of an item: warning',
+            );
+            final data = body['data'] as Map;
+            data['result'] = 'valid';
+            data['reasons'] = <String>[];
+            (data['session'] as Map)['id'] = (r.data as Map)['session_id'];
+            return ScriptedAnswer(200, body);
+          },
+        },
+      );
+      await app.tap(find.byKey(const Key('verify.tool.bulk')));
+      app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('session.latest')),
+          matching: hiddenCode,
+        ),
+        findsOneWidget,
+      );
+      expect(lineOf(tester), 'Hidden Code: *****7K2');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('TC-LOOK-146 an old repeat, a longer code, a blank one', (
+      tester,
+    ) async {
+      await lookUp(
+        tester,
+        value: '1000001',
+        answer: found(result: 'warning', reasons: ['checked_before']),
+      );
+      expect(lineOf(tester), 'Hidden Code: *****7K2');
+
+      await lookUp(
+        tester,
+        value: '1000001',
+        answer: found(code: '*****ABCD'),
+      );
+      expect(lineOf(tester), 'Hidden Code: *****ABCD');
+
+      await lookUp(
+        tester,
+        value: '1000001',
+        answer: found(code: '  '),
+      );
+      expect(hiddenCode, findsNothing);
+      expect(checkedAt, findsOneWidget);
+    });
+
+    testWidgets('TC-LOOK-147 never on an Invalid result, never unmasked', (
+      tester,
+    ) async {
+      await lookUp(
+        tester,
+        value: '1000001',
+        answer: found(result: 'warning', reasons: ['recalled']),
+      );
+      expect(find.text('Invalid Product'), findsWidgets);
+      expect(hiddenCode, findsNothing);
+      expect(find.textContaining('7K2'), findsNothing);
+
+      await lookUp(tester);
+      expect(hiddenCode, findsNothing);
+
+      // Shown exactly as sent: an odd value is not completed or unmasked.
+      await lookUp(
+        tester,
+        value: '1000001',
+        answer: found(code: '7K2'),
+      );
+      expect(lineOf(tester), 'Hidden Code: 7K2');
     });
   });
 }

@@ -1065,4 +1065,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get sessionInvalid => 'অবৈধ';
+
+  @override
+  String resultHiddenCodeEnding(String label, String last) {
+    return '$label, শেষে $last';
+  }
 }

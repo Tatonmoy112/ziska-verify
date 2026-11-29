@@ -120,6 +120,20 @@ class VerificationResultCard extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.sm),
+            if (_hiddenCode(result) case final code?) ...[
+              Semantics(
+                container: true,
+                label: _spokenCode(l10n, code),
+                excludeSemantics: true,
+                child: Text(
+                  '${l10n.codeLabel2}: $code',
+                  key: const Key('result.hiddenCode'),
+                  style: AppTypography.caption,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
             Text(
               l10n.resultCheckedAtPlace(
                 DisplayTime.dateTime(result.at, locale),
@@ -136,6 +150,26 @@ class VerificationResultCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The hidden code of a Genuine item as the API sends it, masked
+/// (`*****7K2`; guide §4: the full code is never sent), or `null`: an
+/// Invalid result, no item, or a blank code.
+String? _hiddenCode(LookupResult result) {
+  final code = result.item?.maskedCode.trim();
+  if (result.look != ResultLook.genuine || code == null || code.isEmpty) {
+    return null;
+  }
+  return code;
+}
+
+/// What a screen reader says for [code]: "Hidden Code ending 7K2", not
+/// "star" five times; the code as shown when it has no stars to skip.
+String _spokenCode(AppLocalizations l10n, String code) {
+  final last = code.replaceFirst(RegExp(r'^\*+'), '');
+  return last.isEmpty || last == code
+      ? '${l10n.codeLabel2}: $code'
+      : l10n.resultHiddenCodeEnding(l10n.codeLabel2, last);
 }
 
 /// The result's badge: upper-case white text on the result colour.

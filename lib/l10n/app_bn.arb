@@ -310,5 +310,6 @@
   "badgeInvalid": "যাচাই ব্যর্থ",
   "resultInvalidBody": "এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না।",
   "sessionGenuine": "আসল",
-  "sessionInvalid": "অবৈধ"
+  "sessionInvalid": "অবৈধ",
+  "resultHiddenCodeEnding": "{label}, শেষে {last}"
 }

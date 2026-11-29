@@ -169,7 +169,7 @@ Expected: the dialler opens with `+8800000000000` (the mock's office number). No
 1. Open the Check tab: the camera starts at once. Allow the camera.
 2. Point at **Q1**.
 
-Expected: "Checking…", then the result screen "Genuine Product" with reference `MA-2026-000123`.
+Expected: "Checking…", then the result screen "Genuine Product" with reference `MA-2026-000123`, and its masked code (stars, then the last characters) just above "Checked … · …".
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -860,7 +860,7 @@ Expected: `1` is "Genuine Product" at every check, the first and later ones (bac
 2. Tap **Valid**.
 3. Tap **Sessions**.
 
-Expected: the server's checks newest first, with the counts on the chips, the time in Bangladesh time and "Checked by …"; Valid shows only the genuine checks; Sessions shows the sessions of the last 7 days ("No sessions found." before any).
+Expected: the server's checks newest first, with the counts on the chips, the time in Bangladesh time and "Checked by …"; Genuine shows only the genuine checks, Invalid the rest; Sessions shows the sessions of the last 7 days ("No sessions found." before any).
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): All 13, Valid 1, Warning 2; the newest "Today · 12:36 PM"; Valid showed the one genuine check (serial 1, 12:30 PM); no sessions yet.
 
