@@ -27,10 +27,13 @@ void main() {
   testWidgets('TC-STG-026 the real first page: the counts, the rows, who '
       'checked, Bangladesh time', (tester) async {
     await openHistory(tester);
-    // 13 checks: 1 genuine, 2 need attention, 5 not found, 5 not in a batch.
+    // The recording is edited to backend DEC-431 (its two checked-before
+    // checks are genuine now, as the server brings old checks); it is
+    // to be re-recorded when the test server has DEC-431.
+    // 13 checks: 3 genuine, 0 need attention, 5 not found, 5 not in a batch.
     expect(historyChipCount(tester, 'all'), 13);
-    expect(historyChipCount(tester, 'valid'), 1);
-    expect(historyChipCount(tester, 'warning'), 2);
+    expect(historyChipCount(tester, 'valid'), 3);
+    expect(historyChipCount(tester, 'warning'), 0);
     expect(historyChipCount(tester, 'not_found'), 5);
     expect(historyChipCount(tester, 'unassigned'), 5);
     // The newest: not found, so its reference stands for the serial.
@@ -62,11 +65,12 @@ void main() {
       contains('valid'),
     );
     expect(find.text('MA-2026-000013'), findsNothing);
-    // Only the real valid check is listed.
+    // Only the check the filter's page recorded is listed (an edited
+    // first page counts 3 genuine; see TC-STG-026 above).
     expect(find.byKey(const Key('checkTile.ref')), findsOneWidget);
     expect(find.text('MA-2026-000005'), findsOneWidget);
     expect(historyChipCount(tester, 'all'), 13);
-    expect(historyChipCount(tester, 'valid'), 1);
+    expect(historyChipCount(tester, 'valid'), 3);
     expect(tester.takeException(), isNull);
   });
 

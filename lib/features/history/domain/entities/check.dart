@@ -40,9 +40,9 @@ enum CheckResult implements WireValue {
 
 /// A warning's `reasons` (guide §5). [unknown] is shown as a generic
 /// reason. The same values as verification's `LookupReason`, which History
-/// may not import (rule R4).
+/// may not import (rule R4). `checked_before` is no reason since backend
+/// DEC-431: a genuine repeat is kept as valid.
 enum CheckReason implements WireValue {
-  checkedBefore('checked_before'),
   recalled('recalled'),
   expired('expired'),
   damaged('damaged'),
@@ -78,6 +78,10 @@ abstract class CheckRecord with _$CheckRecord {
     String? product,
     String? batch,
     String? sessionId,
+
+    /// Where the check was made (guide §5; backend DEC-431); `null` when
+    /// not known.
+    String? city,
   }) = _CheckRecord;
 }
 

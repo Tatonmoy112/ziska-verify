@@ -22,14 +22,19 @@
         {
           "ref": "MA-2026-000038",
           "result": "unassigned",
-          "serial": "1000001"
+          "serial": "1000001",
+          "at": "2026-11-22T06:30:49.67778+00:00",
+          "city": "Dhaka"
         },
         {
           "ref": "MA-2026-000039",
           "result": "not_found",
-          "serial": "0"
+          "serial": "0",
+          "at": "2026-11-22T06:30:49.67778+00:00",
+          "city": "Dhaka"
         }
       ]
     }
-  }
+  },
+  "source": "; edited 2026-11-29 to the documented answer of backend DEC-431 (at, city, consumer; no count, no checked_before): re-record when the test server has DEC-431"
 }

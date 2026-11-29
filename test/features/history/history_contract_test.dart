@@ -41,8 +41,9 @@ void main() {
     final check = page.page.items.single;
     expect(check.ref, 'MA-2026-000124');
     expect(check.way, CheckWay.qr);
-    expect(check.result, CheckResult.warning);
-    expect(check.reasons, [CheckReason.checkedBefore]);
+    // Backend DEC-431: a genuine repeat is kept as valid.
+    expect(check.result, CheckResult.valid);
+    expect(check.reasons, isEmpty);
     expect(check.at, DateTime.utc(2026, 10, 28, 10, 2, 11));
     expect(page.totals!.total, 120);
     expect(page.page.nextCursor, '3255');
@@ -234,6 +235,44 @@ void main() {
       expect(notFound.serial, isNull);
       expect(notFound.product, isNull);
       expect(notFound.result, CheckResult.notFound);
+    });
+  });
+
+  // TC-HIST-061 … -063: where each check was made (backend DEC-431, guide
+  // §5): `city`, `null` when not known.
+  group('the city of a check', () {
+    Map<String, Object?> row(Map<String, Object?> more) => {
+      'ref': 'R',
+      'at': '2026-10-28T10:02:11Z',
+      'way': 'qr',
+      'result': 'valid',
+      'official': 'Asha Rao',
+      ...more,
+    };
+
+    test('TC-HIST-061 the first page names its city', () async {
+      next = example('200 First page');
+      final page = (await service.getChecks(
+        const CheckQuery(),
+        const PageRequest(),
+      )).toEntity();
+      expect(page.page.items.single.city, 'Dhaka');
+    });
+
+    test('TC-HIST-062 a city not known, or not sent, is null', () {
+      expect(CheckDto.fromJson(row({'city': null})).toEntity().city, isNull);
+      expect(CheckDto.fromJson(row({})).toEntity().city, isNull);
+    });
+
+    test('TC-HIST-063 an old checked_before is no reason the app has', () {
+      final record = CheckDto.fromJson(
+        row({
+          'result': 'warning',
+          'reasons': ['checked_before'],
+          'city': 'Dhaka',
+        }),
+      ).toEntity();
+      expect(record.reasons, [CheckReason.unknown]);
     });
   });
 

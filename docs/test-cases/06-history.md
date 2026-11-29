@@ -53,7 +53,7 @@
 | TC-HIST-037 | First page error, then Try again | NET | P2 | AUTO | ✅ `flow/history_edge_flow_test` | Fake backend | `GET checks` answers `500`; then **Try again** answers `200` | "Something went wrong. Try again." with "Reference: …" and **Try again**; then the rows | §10 |
 | TC-HIST-038 | History offline | NET | P2 | AUTO | ✅ `flow/history_edge_flow_test` | Fake backend; no connection | Open History | "No connection. Check the internet and try again." and **Try again** | §10, §15 |
 | TC-HIST-039 | Rows without serial, product, or batch | EDGE | P1 | AUTO | ✅ `history_contract_test`, `flow/history_edge_flow_test` | Fake backend | A `not_found` row (`serial`, `product`, `batch` `null`) and an `unassigned` row (`product`, `batch` `null`) | The `not_found` row shows its reference instead of a serial; the text "null" never shown | §13.4 |
-| TC-HIST-040 | Every reason on a row | POS | P2 | AUTO | ✅ `flow/history_edge_flow_test` | Fake backend | A warning row with `reasons: ["checked_before", "expired"]` | Both reasons shown on the row | §13.4 |
+| TC-HIST-040 | Every reason on a row | POS | P2 | AUTO | ✅ `flow/history_edge_flow_test` | Fake backend | A warning row with `reasons: ["recalled", "expired"]` | Both reasons shown on the row | §13.4 |
 | TC-HIST-041 | Long scroll | PERF | P3 | STAGE + DEVICE | ✋ | Staging; an official with 1 000+ checks; real phone | Scroll through 20+ pages | Smooth scrolling; no row twice; memory steady | §10 |
 | TC-HIST-044 | Times in Bangla digits | I18N | P3 | AUTO | ✅ `flow/language_flow_test` | Fake backend; language Bangla | Open History in Bangla | Times in Bangladesh time with Bangla digits | §16 |
 | TC-HIST-045 | No history left after logout | SEC | P1 | AUTO | ✅ `flow/history_edge_flow_test` | Fake backend; R1, then R2 | Load History as R1; log out; log in as R2; open History | None of R1's rows ever shown | §10, §1 |
@@ -72,6 +72,9 @@
 | TC-HIST-058 | One helper reads Bangladesh days | POS | P2 | AUTO | ✅ `core/pagination/local_day_pages_test` | 23 November in Dhaka; a page with a row of the 24th and one of the 23rd | Read a page; read with a cursor and a limit | The UTC days 22 to 23 asked; only the 23rd's row kept; the cursor and limit passed on | guide §4.5, §5; production audit P-28 |
 | TC-HIST-059 | Pages that keep nothing | EDGE | P2 | AUTO | ✅ `core/pagination/local_day_pages_test` | Two pages of rows after the day, then one inside it; a session started in the day, last scanned after it | Read a page | Read through to the page with a row, its cursor kept; kept by one time, stopped by another | guide §4.5; P-28 |
 | TC-HIST-060 | The read always ends | WORST | P1 | AUTO | ✅ `core/pagination/local_day_pages_test` | A row before the first day; 60 pages that keep nothing; every file in `lib/` | Read; read; look for the days read by hand | The list ends at the first day; at most 50 pages, then the cursor to go on; no repository reads the days itself | guide §4.5, §5; P-28 |
+| TC-HIST-061 | A check's city | POS | P1 | AUTO | ✅ `features/history/history_contract_test` | The Postman example "200 First page" | Read the page | Its check made in "Dhaka"; a genuine repeat kept as `valid` | guide §5; backend DEC-431 |
+| TC-HIST-062 | A city not known, or not sent | EDGE | P2 | AUTO | ✅ `features/history/history_contract_test` | A row with `city: null`; one without `city` | Read them | No city on either | guide §5; backend DEC-431 |
+| TC-HIST-063 | An old `checked_before` | WORST | P2 | AUTO | ✅ `features/history/history_contract_test` | A `warning` row with `reasons: ["checked_before"]` | Read it | A generic "needs attention" reason, never "Checked before" | guide §5; backend DEC-431 |
 
 ## Spec gaps in this file
 

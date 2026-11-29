@@ -34,5 +34,6 @@ extension CheckMapper on CheckDto {
     product: product,
     batch: batch,
     sessionId: sessionId,
+    city: city,
   );
 }

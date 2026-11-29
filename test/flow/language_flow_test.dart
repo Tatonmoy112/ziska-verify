@@ -193,8 +193,15 @@ void main() {
           ok({
             'ref': 'MA-2026-000777',
             'result': 'warning',
-            'reasons': ['checked_before'],
-            'count': {'this_check': 2, 'last_at': '2026-10-12T20:30:00Z'},
+            'reasons': ['expired'],
+            'at': '2026-10-12T20:30:00Z',
+            'city': 'Dhaka',
+            'consumer': {
+              'checked': false,
+              'times': 0,
+              'first_at': null,
+              'last_at': null,
+            },
             'item': {
               'serial': '1000001',
               'code': '*****7K2',
@@ -216,13 +223,15 @@ void main() {
     );
     await app.enter(const Key('verify.input'), '1000001');
     await app.tap(find.byKey(const Key('verify.submit')));
-    // 20:30 UTC on 12 Oct is 13 Oct in Dhaka.
-    final last = find.textContaining('শেষ যাচাই:');
-    expect(last, findsOneWidget);
-    final text = tester.widget<Text>(last).data!;
-    expect(text, contains('১৩'));
-    expect(text, contains('২০২৬'));
-    expect(text, isNot(contains('2026')));
+    // The batch's expiry, 30 Sep 2027, in Bangla digits.
+    final expires = find.textContaining('২০২৭');
+    await tester.scrollUntilVisible(
+      expires.first,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(expires, findsWidgets);
+    expect(find.textContaining('2027'), findsNothing);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

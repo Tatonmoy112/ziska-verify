@@ -46,6 +46,7 @@ ScanResult scanResult(String id, {bool repeat = false, String ref = 'R1'}) =>
         ref: ref,
         outcome: LookupOutcome.valid,
         reasons: const [],
+        at: DateTime.utc(2026, 11, 25, 3, 14),
       ),
       repeat: repeat,
       session: totals(id),

@@ -50,26 +50,22 @@ void main() {
     });
   });
 
-  test('valid: first check, item details, no reasons', () async {
+  test('valid: item details, no reasons', () async {
     final r = await lookup('200 valid: genuine, first check');
     expect(r.outcome, LookupOutcome.valid);
     expect(r.ref, 'MA-2026-000123');
     expect(r.reasons, isEmpty);
-    expect(r.count!.thisCheck, 1);
-    expect(r.count!.lastAt, isNull);
     expect(r.item!.maskedCode, '*****7K2');
     expect(r.item!.batch.expires, DateTime(2027, 9, 30));
   });
 
-  test('warning: every reason, count, and last time', () async {
-    final r = await lookup('200 warning: checked before and expired');
+  test('warning: its reasons', () async {
+    final r = await lookup('200 warning: expired');
     expect(r.outcome, LookupOutcome.warning);
-    expect(r.reasons, [LookupReason.checkedBefore, LookupReason.expired]);
-    expect(r.count!.thisCheck, 3);
-    expect(r.count!.lastAt, DateTime.utc(2026, 10, 12, 9, 14));
+    expect(r.reasons, [LookupReason.expired]);
   });
 
-  test('not_found and unassigned carry only ref', () async {
+  test('not_found and unassigned carry no item', () async {
     for (final (name, outcome) in [
       ('200 not_found', LookupOutcome.notFound),
       ('200 unassigned', LookupOutcome.unassigned),
@@ -78,7 +74,7 @@ void main() {
       expect(r.outcome, outcome);
       expect(r.ref, isNotEmpty);
       expect(r.item, isNull);
-      expect(r.count, isNull);
+      expect(r.consumer, isNull);
     }
   });
 
@@ -98,7 +94,11 @@ void main() {
   group('fail-safe (final.md Section 13.1.5)', () {
     // TC-LOOK-009: Unknown result is never genuine.
     test('an unknown result is never valid', () {
-      const dto = LookupResultDto(ref: 'R', result: 'counterfeit');
+      const dto = LookupResultDto(
+        ref: 'R',
+        result: 'counterfeit',
+        at: '2026-11-25T03:14:09Z',
+      );
       expect(dto.toEntity().outcome, LookupOutcome.unknown);
     });
 
@@ -106,6 +106,7 @@ void main() {
       const dto = LookupResultDto(
         ref: 'R',
         result: 'warning',
+        at: '2026-11-25T03:14:09Z',
         reasons: ['stolen'],
       );
       expect(dto.toEntity().reasons, [LookupReason.unknown]);
@@ -115,6 +116,7 @@ void main() {
       final dto = LookupResultDto.fromJson({
         'ref': 'R',
         'result': 'not_found',
+        'at': '2026-11-25T03:14:09Z',
         'new_field': {'x': 1},
       });
       expect(dto.toEntity().outcome, LookupOutcome.notFound);

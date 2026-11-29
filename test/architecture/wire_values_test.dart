@@ -31,13 +31,13 @@ final _enums =
         unknown: LookupOutcome.unknown,
         documented: {'valid', 'warning', 'not_found', 'unassigned'},
       ),
-      // A warning's reasons (guide §4.1, §5).
+      // A warning's reasons (guide §4.1, §5); `checked_before` is none since
+      // backend DEC-431.
       'CheckReason': (
         values: CheckReason.values,
         read: CheckReason.fromWire,
         unknown: CheckReason.unknown,
         documented: {
-          'checked_before',
           'recalled',
           'expired',
           'damaged',
@@ -49,7 +49,6 @@ final _enums =
         read: LookupReason.fromWire,
         unknown: LookupReason.unknown,
         documented: {
-          'checked_before',
           'recalled',
           'expired',
           'damaged',

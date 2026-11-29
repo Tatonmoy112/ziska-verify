@@ -20,7 +20,8 @@
           "product": "Napa Extra 500",
           "batch": "ZT-2509-001",
           "official": "Test Official",
-          "session_id": null
+          "session_id": null,
+          "city": "Dhaka"
         }
       ],
       "totals": {
@@ -33,5 +34,5 @@
       "next_cursor": null
     }
   },
-  "source": "testapp.protecb.com ziska-test, 2026-11-22 (Step 5)"
+  "source": "testapp.protecb.com ziska-test, 2026-11-22 (Step 5); edited 2026-11-29 to the documented answer of backend DEC-431 (at, city, consumer; no count, no checked_before): re-record when the test server has DEC-431"
 }

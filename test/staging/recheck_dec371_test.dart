@@ -80,10 +80,8 @@ void main() {
       final padded =
           await repository.serials([padded20]) as Success<SerialStackResult>;
       expect(padded.value.items.single.serial, padded20);
-      expect(
-        padded.value.items.single.result.outcome,
-        LookupOutcome.warning,
-      );
+      // A repeat, genuine since backend DEC-431 (the recording is edited).
+      expect(padded.value.items.single.result.outcome, LookupOutcome.valid);
     });
   });
 }

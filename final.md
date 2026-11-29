@@ -7,7 +7,7 @@
 | Platforms | Flutter Android and iOS |
 | Backend | ProtectB mobile-app-api, `/v1/clients/{slug}/` |
 | Contract baseline | ProtectB mobile guide dated 2026-11-16; mobile decisions D1-D63, including D56 and D58-D63 |
-| Evidence | `docs/protectb-api/` is the app-owned contract snapshot, copied from `ProtectB-DOCS-initial` at commit 4ec8318 (2026-11-18) and rechecked against `ProtectB-DOCS` at 5d96a91 (2026-11-22: `mobileApp/` unchanged); its Postman examples drive contract and flow tests |
+| Evidence | `docs/protectb-api/` is the app-owned contract snapshot, copied from `ProtectB-DOCS-initial` at commit 4ec8318 (2026-11-18) and rechecked against `ProtectB-DOCS` at 5d96a91 (2026-11-22: `mobileApp/` unchanged), updated from e163a52 (2026-11-23) and cbc9185 (2026-11-29: DEC-430's QR path, DEC-431's lookup answer: `at`, `city`, `consumer`, no `count`); its Postman examples drive contract and flow tests |
 
 The previous architecture is preserved in `docs/archive/app-architecture-1.6.md` for traceability. Its hidden-code submission, bulk endpoint, everyone scope, retail administration, and certificate requirements are superseded.
 
@@ -174,8 +174,8 @@ Show the backend result and reference:
 
 | Result | Display |
 |---|---|
-| valid | Genuine first check, supplied item/count |
-| warning | Genuine with every supplied reason: checked_before, recalled, expired, damaged, switched_off |
+| valid | Genuine, on every check (backend DEC-431, D66): the supplied item; no check count |
+| warning | Genuine with every supplied reason: recalled, expired, damaged, switched_off (`checked_before` is no reason since DEC-431) |
 | not_found | Reference and entered serial/QR; no fabricated item |
 | unassigned | Reference, no fabricated item |
 | unknown | Neutral unavailable result; never valid |

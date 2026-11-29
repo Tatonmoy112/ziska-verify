@@ -12,9 +12,9 @@
       "session": {
         "id": "ecb23aaa-ef32-4b2f-b1cc-29370910b5f2",
         "kind": "serial",
-        "valid": 0,
+        "valid": 1,
         "scanned": 1,
-        "warning": 1,
+        "warning": 0,
         "not_found": 0,
         "unassigned": 0
       },
@@ -36,17 +36,20 @@
               "picture_url": null
             }
           },
-          "count": {
-            "last_at": "2026-11-22T09:40:44.957958+00:00",
-            "this_check": 12
-          },
-          "result": "warning",
+          "result": "valid",
           "serial": "00000000000000000001",
-          "reasons": [
-            "checked_before"
-          ]
+          "reasons": [],
+          "at": "2026-11-22T06:30:49.67778+00:00",
+          "city": "Dhaka",
+          "consumer": {
+            "checked": false,
+            "times": 0,
+            "first_at": null,
+            "last_at": null
+          }
         }
       ]
     }
-  }
+  },
+  "source": "; edited 2026-11-29 to the documented answer of backend DEC-431 (at, city, consumer; no count, no checked_before): re-record when the test server has DEC-431"
 }

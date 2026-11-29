@@ -17,19 +17,25 @@ void main() {
       'again counts as another check.';
   final input = find.byKey(const Key('verify.input'));
 
-  /// A `POST lookups` answer (app API guide §4.2).
+  /// A `POST lookups` answer (app API guide §4.2; backend DEC-431).
   ScriptedAnswer lookup({
     String result = 'valid',
     List<String> reasons = const [],
-    Map<String, Object?> count = const {'this_check': 1, 'last_at': null},
     Map<String, Object?>? item,
     Map<String, Object?> extra = const {},
   }) => ok({
     'ref': 'MA-2026-000777',
     'result': result,
     'reasons': reasons,
+    'at': '2026-11-25T03:14:09Z',
+    'city': 'Dhaka',
     if (result == 'valid' || result == 'warning') ...{
-      'count': count,
+      'consumer': {
+        'checked': false,
+        'times': 0,
+        'first_at': null,
+        'last_at': null,
+      },
       'item':
           item ??
           {
@@ -214,22 +220,15 @@ void main() {
         always(
           lookup(
             result: 'warning',
-            reasons: [
-              'checked_before',
-              'recalled',
-              'expired',
-              'damaged',
-              'switched_off',
-            ],
-            count: {'this_check': 3, 'last_at': '2026-10-12T09:14:00Z'},
+            reasons: ['recalled', 'expired', 'damaged', 'switched_off'],
           ),
         ),
       );
       expect(find.text('Genuine, needs attention'), findsOneWidget);
-      // `checked_before` is the badge and the check number; the others
-      // are rows (final.md §13.1).
-      expect(find.text('CHECKED BEFORE'), findsOneWidget);
-      expect(find.textContaining('check number 3'), findsOneWidget);
+      // Each reason is a row (final.md §13.1); no check number since
+      // backend DEC-431.
+      expect(find.text('NEEDS ATTENTION'), findsOneWidget);
+      expect(find.textContaining('check number'), findsNothing);
       for (final reason in [
         'Batch recalled',
         'Expired',
@@ -388,43 +387,6 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.textContaining('MA-2026-000777'), findsOneWidget);
-    });
-
-    testWidgets('TC-LOOK-051 a very high check number fits', (tester) async {
-      await lookUp(
-        tester,
-        always(
-          lookup(
-            result: 'warning',
-            reasons: ['checked_before'],
-            count: {'this_check': 99999, 'last_at': '2026-10-12T09:14:00Z'},
-          ),
-        ),
-      );
-      expect(
-        find.textContaining('This is check number 99999 of this item.'),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('TC-LOOK-052 the last check in Bangladesh time', (
-      tester,
-    ) async {
-      await lookUp(
-        tester,
-        always(
-          lookup(
-            result: 'warning',
-            reasons: ['checked_before'],
-            count: {'this_check': 2, 'last_at': '2026-10-12T20:30:00Z'},
-          ),
-        ),
-      );
-      // 20:30 UTC is 02:30 the next day in Dhaka (UTC+6): in the top card
-      // and as the previous check of TRACKING DETAILS.
-      expect(find.textContaining('Oct 13, 2026'), findsNWidgets(2));
-      expect(find.textContaining('2:30'), findsNWidgets(2));
     });
 
     testWidgets('TC-LOOK-055 unknown fields are ignored', (tester) async {

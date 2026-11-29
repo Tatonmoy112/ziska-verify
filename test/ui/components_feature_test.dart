@@ -132,8 +132,7 @@ void main() {
         tester,
         _result(
           LookupOutcome.warning,
-          reasons: [LookupReason.checkedBefore],
-          count: CheckCount(thisCheck: 3, lastAt: DateTime.utc(2026, 11, 10)),
+          reasons: [LookupReason.expired],
         ),
       );
       expectLook(
@@ -142,11 +141,12 @@ void main() {
         fill: AppColors.warningBackground,
         icon: LucideIcons.triangleAlert,
         title: l10n.resultWarningTitle,
-        badge: l10n.reasonCheckedBefore,
+        badge: l10n.reasonUnknown,
       );
-      // The check number in the card; no row for `checked_before`.
-      expect(find.textContaining('check number 3'), findsOneWidget);
-      expect(find.byType(ReasonChip), findsNothing);
+      // The reason is a row; no check number (backend DEC-431).
+      expect(find.byType(ReasonChip), findsOneWidget);
+      expect(find.text(l10n.reasonExpired), findsOneWidget);
+      expect(find.textContaining('check number'), findsNothing);
       await shot('result_warning');
     });
 
@@ -198,11 +198,9 @@ void main() {
         _result(
           LookupOutcome.warning,
           reasons: LookupReason.values,
-          count: CheckCount(thisCheck: 4, lastAt: DateTime.utc(2026, 11, 10)),
         ),
       );
-      expect(find.text(l10n.reasonCheckedBefore.toUpperCase()), findsOneWidget);
-      expect(find.textContaining('check number 4'), findsOneWidget);
+      expect(find.text(l10n.reasonUnknown.toUpperCase()), findsOneWidget);
       expect(find.byType(ReasonChip), findsNWidgets(5));
       for (final (icon, label) in [
         (LucideIcons.undo2, l10n.reasonRecalled),
@@ -241,13 +239,13 @@ void main() {
   });
 
   group('item details', () {
-    Future<void> details(WidgetTester tester, {CheckCount? count}) => pumpUi(
+    Future<void> details(WidgetTester tester) => pumpUi(
       tester,
       ColoredBox(
         color: AppColors.surfaceMuted,
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.screen),
-          children: [ItemDetailsCard(item: _item(), count: count)],
+          children: [ItemDetailsCard(item: _item())],
         ),
       ),
       size: const Size(390, 600),
@@ -300,37 +298,27 @@ void main() {
       await shot('details_product');
     });
 
-    // Audit H5: one card for every found item; the check count adds the
-    // pill and the previous check, never a field less (SRS FR-LKP-06).
+    // Audit H5: one card for every found item, never a field less (SRS
+    // FR-LKP-06).
     // TC-LOOK-047: Earlier checkers are never shown.
     // TC-LOOK-092: No "Checked before by" row.
-    uiTest('TC-UI-064 details card with the check count', (tester, shot) async {
-      await details(
-        tester,
-        count: CheckCount(
-          thisCheck: 3,
-          lastAt: DateTime.utc(2026, 11, 10, 4),
-        ),
-      );
-      expect(
-        find.text(l10n.detailsProductTitle.toUpperCase()),
-        findsOneWidget,
-      );
-      // Every field, then the previous check.
-      expect(find.byType(LabelValueRow), findsNWidgets(9));
-      expect(find.text(l10n.shortNameLabel), findsOneWidget);
-      final pill = find.text(l10n.checkNumber(3));
-      expect(pill, findsOneWidget);
-      expect(drawnStyle(tester, pill).color, AppColors.warning);
-      expect(find.text(l10n.previousCheckLabel), findsOneWidget);
-      expect(find.textContaining('Nov 10, 2026'), findsOneWidget);
+    uiTest('TC-UI-064 details card: no check number, no earlier checkers', (
+      tester,
+      shot,
+    ) async {
+      await details(tester);
+      // Every field, and nothing of earlier checks: since backend DEC-431
+      // the answer has no check number and no last check.
+      expect(find.byType(LabelValueRow), findsNWidgets(8));
+      expect(find.byIcon(LucideIcons.package), findsOneWidget);
+      expect(find.textContaining('Check '), findsNothing);
+      expect(find.textContaining('Previous check'), findsNothing);
       // Who made the earlier checks is never sent (guide §4.2).
       expect(find.textContaining('Checked before by'), findsNothing);
       expect(find.text('Asha Rao, Karim'), findsNothing);
       // Never a uses limit (backend D31).
       expect(find.textContaining('/'), findsNothing);
       expect(find.textContaining('uses'), findsNothing);
-      await shot('details_tracking');
     });
   });
 
@@ -515,12 +503,12 @@ ItemDetails _item({String? pictureUrl}) => ItemDetails(
 LookupResult _result(
   LookupOutcome outcome, {
   List<LookupReason> reasons = const [],
-  CheckCount? count,
 }) => LookupResult(
   ref: _ref,
   outcome: outcome,
   reasons: reasons,
-  count: count,
+  at: DateTime.utc(2026, 11, 25, 3, 14),
+  city: 'Dhaka',
   item: outcome == LookupOutcome.valid || outcome == LookupOutcome.warning
       ? _item()
       : null,
@@ -539,7 +527,7 @@ CheckRecord _check(
   way: way,
   result: result,
   reasons: result == CheckResult.warning
-      ? const [CheckReason.checkedBefore]
+      ? const [CheckReason.recalled]
       : const [],
   official: 'Asha Rao',
   serial: serial,

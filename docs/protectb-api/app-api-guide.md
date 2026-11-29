@@ -10,6 +10,15 @@ on it, step by step, is `app-build-guide.md`._
 > holds up to 50 serials, 500 a minute per official. There is no test server yet
 > (§8); until there is, build against this guide and the Postman collection.
 >
+> **Changed 2026-11-26 (DEC-431): the lookup answer.** A genuine item is
+> `valid` on every check, the first or the tenth: `checked_before` is no longer
+> a reason, and `count` is no longer sent (we still count every check). Every
+> lookup answer adds `at` (the check's time, UTC) and `city` (where it was made,
+> from the phone's address); a found item adds `consumer` (whether consumers
+> checked the code on the verification website, how many times, and when). The
+> history adds `city`. Checks made before are brought to the same rule: an old
+> repeat shows as `valid`. §4.2, §4.3, §4.7, §5.
+>
 > **Changed 2026-11-22** (from the app team's test-server report): every length
 > counts characters, an emoji as one (§1; until now a name and a search counted it
 > as two); a password the client's office replaces may come with
@@ -454,8 +463,10 @@ The hidden code under the scratch layer is the consumer's: the app never asks
 for it (`way: "hidden_code"` answers 400 since 2026-11-15).
 
 **Reading a QR.** The QR holds a link such as
-`https://www.ziskaverify.com/q/Q8F2KD91XA7M`. Take the part after the last
-`/q/` and send that (`Q8F2KD91XA7M`). Never open the link inside the app: it
+`https://www.ziskaverify.com/q/Q8F2KD91XA7M`, or with the path of the client's
+verification page before `/q/` (`https://www.ziska.com/verify/q/Q8F2KD91XA7M`;
+since 2026-11-24). Take the part after the last `/q/` and send that
+(`Q8F2KD91XA7M`). Never open the link inside the app: it
 is the consumer's verification page. We read a QR value in capitals, so
 `q8f2kd91xa7m` finds the same item; send it as read.
 
@@ -513,9 +524,11 @@ What a valid input looks like, so the app can check it before sending:
 ```json
 { "success": true, "message": "Lookup done.",
   "data": { "ref": "MA-2026-000123",
-            "result": "warning",
-            "reasons": ["checked_before", "expired"],
-            "count": { "this_check": 3, "last_at": "2026-10-12T09:14:00Z" },
+            "result": "valid",
+            "at": "2026-11-25T03:14:09.512+00:00",
+            "city": "Dhaka",
+            "consumer": { "checked": true, "times": 3,
+                          "first_at": "2026-11-02T08:40:00+00:00", "last_at": "2026-11-20T14:05:12+00:00" },
             "item": { "serial": "1000001", "code": "*****7K2",
                       "product": { "name": "Paracetamol 500", "generic_name": "Paracetamol",
                                    "short_name": "PCM500", "picture_url": "https://…" },
@@ -526,10 +539,12 @@ What a valid input looks like, so the app can check it before sending:
 
 | `result` | Meaning | What comes with it |
 |---|---|---|
-| `valid` | The item is genuine, this is its first check by any official, and nothing is wrong with it | `item`, `count` |
-| `warning` | The item is genuine but needs attention: see `reasons` | `item`, `count`, `reasons` |
+| `valid` | The item is genuine and nothing is wrong with it, on every check: the first or a later one | `item`, `consumer` |
+| `warning` | The item is genuine but needs attention: see `reasons` | `item`, `consumer`, `reasons` |
 | `not_found` | No item of this client has this serial or QR value | nothing else |
 | `unassigned` | The item exists but has not been given to a batch yet | nothing else |
+
+Every answer has `ref`, `result`, `at` and `city`.
 
 A check never answers `invalid`: an item can pass from one seller to another
 and be checked again.
@@ -538,7 +553,6 @@ and be checked again.
 
 | Reason | Meaning |
 |---|---|
-| `checked_before` | Officials checked this item before; `count` says how often and when |
 | `recalled` | The batch was recalled |
 | `expired` | The batch's expiry date has passed |
 | `damaged` | The item was marked damaged |
@@ -547,9 +561,27 @@ and be checked again.
 - `ref` is the check's reference number: show it with the result. It finds
   the check fast in the history (§5) and in the client's portal. Every answer
   has one, `not_found` and `unassigned` included.
-- `count.this_check` is this check's number for the item (1 for a first
-  check); `count.last_at` the time of the check before, `null` on a first
-  check. Who made the earlier checks is never sent.
+- **A later check of a genuine item is `valid`, like its first** (since
+  2026-11-26, DEC-431). We still count and number every check on our side; the
+  number is not sent, and who made earlier checks is never sent. Checks made
+  before that date are brought to the same rule when it is installed: an old
+  repeat shows as `valid` in the history (§5), and `checked_before` is never
+  sent.
+- `at` is the time of this check, in UTC. Show it with its date in the phone's
+  own time zone: `2026-11-25T03:14:09Z` is 25 Nov 2026, 09:14 in Dhaka.
+- `city` is where this check was made, worked out from the phone's network
+  address: on mobile data it can be a nearby city. `null` when it is not known:
+  show "Location unknown". The app sends nothing for it and needs no location
+  permission.
+- `consumer` (with `valid` and `warning`) tells what consumers did with this
+  code on the client's verification website: `checked` is `true` when it was
+  checked there at least once; `times` how many times; `first_at` and
+  `last_at` when, in UTC. Never checked: `{ "checked": false, "times": 0,
+  "first_at": null, "last_at": null }`. Only consumer checks that counted for
+  the code count: one that was not counted for the consumer (for example a
+  recalled code, or one past the client's limit) does not. When our staff reset a code's
+  count, it starts again from 0. Officials' checks never count here, and a check
+  in the app never uses up a consumer's attempts.
 - `item.code` is the hidden code masked: `*****` and its last 3 characters,
   whatever its length. The full hidden code is never sent.
 - `item.product.picture_url`, `short_name` and the batch's `made` and
@@ -587,8 +619,10 @@ session.
 { "success": true, "message": "Lookup done.",
   "data": { "ref": "MA-2026-004103",
             "result": "warning",
-            "reasons": ["checked_before", "expired"],
-            "count": { "this_check": 3, "last_at": "2026-10-12T09:14:00Z" },
+            "reasons": ["expired"],
+            "at": "2026-11-25T03:20:41.087+00:00",
+            "city": "Dhaka",
+            "consumer": { "checked": false, "times": 0, "first_at": null, "last_at": null },
             "item": { "serial": "1000311", "code": "*****7K2",
                       "product": { "name": "Paracetamol 500", "generic_name": "Paracetamol",
                                    "short_name": "PCM500", "picture_url": "https://…" },
@@ -604,15 +638,16 @@ session.
 - **`way` must be `qr`** in a session. Typed serials stay on the one-item
   screen, or go as a stack (§4.7).
 - **`repeat: true`**: this QR was already scanned in this session. The answer is
-  the **first** scan's (the same `ref` and result); it is not counted again and
+  the **first** scan's (the same `ref`, result, `at` and `city`; `consumer` as it
+  is now); it is not counted again and
   adds no check, so `session` does not change. Show "already scanned". The
   same item scanned in another session, or outside one, counts as usual.
 - **`session`**: `scanned` is the different items scanned in this session so
   far, this one included; `valid`, `warning`, `not_found` and `unassigned` how
   many of them had each result; `left` how many more different items the
   session can take (5,000 in all).
-- **`not_found`** and **`unassigned`**: `ref`, `result`, `repeat` and `session`
-  only, as in §4.2.
+- **`not_found`** and **`unassigned`**: `ref`, `result`, `at`, `city`, `repeat`
+  and `session` only, as in §4.2.
 
 | HTTP | `code` | When | What the app does |
 |---|---|---|---|
@@ -707,17 +742,17 @@ scanner mode.
                          "scanned": 3, "valid": 1, "warning": 1, "not_found": 1, "unassigned": 0 },
             "items": [
               { "serial": "1000001", "ref": "MA-2026-004200", "result": "valid",
-                "count": { "this_check": 1, "last_at": null }, "item": { … } },
+                "at": "…", "city": "Dhaka", "consumer": { … }, "item": { … } },
               { "serial": "1000002", "ref": "MA-2026-004201", "result": "warning", "reasons": ["recalled"],
-                "count": { "this_check": 2, "last_at": "2026-11-02T08:40:00Z" }, "item": { … } },
-              { "serial": "1000003", "ref": "MA-2026-004202", "result": "not_found" } ] } }
+                "at": "…", "city": "Dhaka", "consumer": { … }, "item": { … } },
+              { "serial": "1000003", "ref": "MA-2026-004202", "result": "not_found", "at": "…", "city": "Dhaka" } ] } }
 ```
 
 - `serials`: a list of 1 to 50 values, each as the `value` of §4.2 with
   `way: "serial"`. One that is no serial of this client answers `not_found`.
 - **A serial sent twice** is checked once and answered once. `items` follows the
   order sent, without the repeats; each entry is the answer of §4.2 for that
-  serial (`ref`, `result`, and `reasons`, `count` and `item` as there), with the
+  serial (`ref`, `result`, `at`, `city`, and `reasons`, `consumer` and `item` as there), with the
   `serial` as sent.
 - **Every serial is one check:** its own reference number, its own row in the
   history (§5), counted as any check, and telling the client's office of a
@@ -762,10 +797,10 @@ GET checks?limit=50&result=warning&way=qr&from=2026-10-01&to=2026-10-28&search=1
 ```json
 { "success": true, "message": "Checks fetched successfully.",
   "data": { "checks": [ { "ref": "MA-2026-000123", "at": "2026-10-28T10:02:11Z", "way": "qr",
-                          "result": "warning", "reasons": ["checked_before"],
+                          "result": "valid", "reasons": [],
                           "serial": "1000001", "product": "Paracetamol 500", "batch": "B-1042",
-                          "official": "Asha Rao", "session_id": null } ],
-            "totals": { "total": 120, "valid": 80, "warning": 30, "not_found": 9, "unassigned": 1 },
+                          "city": "Dhaka", "official": "Asha Rao", "session_id": null } ],
+            "totals": { "total": 120, "valid": 104, "warning": 6, "not_found": 9, "unassigned": 1 },
             "next_cursor": "3255" } }
 ```
 
@@ -778,7 +813,11 @@ GET checks?limit=50&result=warning&way=qr&from=2026-10-01&to=2026-10-28&search=1
   every check that matches the filters, so **by the UTC days asked for**. For a
   local day, count the checks the app kept, or label the totals as UTC days.
 - `serial`, `product` and `batch` are `null` for `not_found`, and `product`
-  and `batch` for `unassigned`. `official` is the official's own name.
+  and `batch` for `unassigned`. `official` is the official's own name. `city` is
+  where the check was made, `null` when not known (§4.2).
+- A genuine repeat is kept as `valid` since 2026-11-26 and `totals` counts it
+  there. Older checks were brought to the same rule then: an old repeat is
+  `valid`, and one that also had a real problem keeps that reason only.
 - `session_id` is the scanner session the check belongs to, `null` for a check
   outside one.
 - `reasons` is an empty list unless the result is `warning`.

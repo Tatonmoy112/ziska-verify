@@ -24,21 +24,25 @@ LookupResultDto _$LookupResultDtoFromJson(Map<String, dynamic> json) =>
     LookupResultDto(
       ref: json['ref'] as String,
       result: json['result'] as String,
+      at: json['at'] as String,
       reasons:
           (json['reasons'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           [],
-      count: json['count'] == null
+      city: json['city'] as String?,
+      consumer: json['consumer'] == null
           ? null
-          : CountDto.fromJson(json['count'] as Map<String, dynamic>),
+          : ConsumerDto.fromJson(json['consumer'] as Map<String, dynamic>),
       item: json['item'] == null
           ? null
           : ItemDto.fromJson(json['item'] as Map<String, dynamic>),
     );
 
-CountDto _$CountDtoFromJson(Map<String, dynamic> json) => CountDto(
-  thisCheck: (json['this_check'] as num).toInt(),
+ConsumerDto _$ConsumerDtoFromJson(Map<String, dynamic> json) => ConsumerDto(
+  checked: json['checked'] as bool,
+  times: (json['times'] as num).toInt(),
+  firstAt: json['first_at'] as String?,
   lastAt: json['last_at'] as String?,
 );
 

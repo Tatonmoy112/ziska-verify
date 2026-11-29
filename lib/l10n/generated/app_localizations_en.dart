@@ -423,8 +423,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultValidTitle => 'Genuine product';
 
   @override
-  String get resultValidBody =>
-      'First check by any official. Nothing is wrong with this item.';
+  String get resultValidBody => 'Nothing is wrong with this item.';
 
   @override
   String get resultWarningTitle => 'Genuine, needs attention';
@@ -452,14 +451,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get resultUnknownBody =>
       'This result is not known to this app version. Update the app or contact your office.';
-
-  @override
-  String get reasonCheckedBefore => 'Checked before';
-
-  @override
-  String reasonCheckedBeforeDetail(int count, String when) {
-    return 'This is check number $count of this item. Last check: $when.';
-  }
 
   @override
   String get reasonRecalled => 'Batch recalled';
@@ -783,14 +774,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailsProductTitle => 'Product details';
-
-  @override
-  String checkNumber(int count) {
-    return 'Check $count';
-  }
-
-  @override
-  String get previousCheckLabel => 'Previous check';
 
   @override
   String get enteredTitle => 'What you entered';

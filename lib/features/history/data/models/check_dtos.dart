@@ -32,6 +32,7 @@ class CheckDto {
     this.product,
     this.batch,
     this.sessionId,
+    this.city,
   });
 
   factory CheckDto.fromJson(Map<String, dynamic> json) =>
@@ -48,6 +49,9 @@ class CheckDto {
   final String? product;
   final String? batch;
   final String? sessionId;
+
+  /// `null` when not known.
+  final String? city;
 }
 
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)

@@ -35,8 +35,9 @@ enum LookupOutcome implements WireValue {
 }
 
 /// `data.reasons` entries. [unknown] is shown as a generic "Needs attention".
+/// `checked_before` is no reason since backend DEC-431 (D66): a genuine
+/// item is valid on every check.
 enum LookupReason implements WireValue {
-  checkedBefore('checked_before'),
   recalled('recalled'),
   expired('expired'),
   damaged('damaged'),
@@ -100,15 +101,22 @@ abstract class ItemDetails with _$ItemDetails {
   }) = _ItemDetails;
 }
 
+/// What consumers did with an item's code on the client's verification
+/// website (`consumer`, app API guide §4.2; backend DEC-431): only their
+/// counted checks; officials' checks never count here.
 @freezed
-abstract class CheckCount with _$CheckCount {
-  const factory CheckCount({
-    /// This check's number for the item (1 for a first check).
-    required int thisCheck,
+abstract class ConsumerChecks with _$ConsumerChecks {
+  const factory ConsumerChecks({
+    /// Checked there at least once.
+    required bool checked,
 
-    /// The check before, `null` on a first check.
+    /// How many times.
+    required int times,
+
+    /// The first and the last of them, `null` when never checked.
+    DateTime? firstAt,
     DateTime? lastAt,
-  }) = _CheckCount;
+  }) = _ConsumerChecks;
 }
 
 /// A lookup's answer (`POST lookups`).
@@ -120,8 +128,16 @@ abstract class LookupResult with _$LookupResult {
     required LookupOutcome outcome,
     required List<LookupReason> reasons,
 
-    /// Present for `valid` and `warning`.
-    CheckCount? count,
+    /// When this check was made, on every result.
+    required DateTime at,
+
+    /// Where it was made, from the phone's network address; `null` when
+    /// not known.
+    String? city,
+
+    /// What consumers did with the code; present for `valid` and
+    /// `warning`.
+    ConsumerChecks? consumer,
     ItemDetails? item,
   }) = _LookupResult;
 }

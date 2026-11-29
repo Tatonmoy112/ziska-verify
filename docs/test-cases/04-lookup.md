@@ -17,7 +17,7 @@
 | TC-LOOK-003 | Too-long serial refused | BVA | P1 | AUTO | ✅ `input_preparation_test` | Fake backend | 20 digits | "A serial has digits only, up to 19 digits."; nothing sent | §13.1 |
 | TC-LOOK-006 | Valid result screen | POS | P1 | MOCK | ✅ `flow/lookup_flow_test` | Mock build | Serial `1000001`, **Check** | "Genuine product"; product, serial, masked code, batch, dates; reference `MA-2026-000123` | §13.1; test plan §10, Lookup |
 | TC-LOOK-007 | Every result has its own display | POS | P1 | AUTO + STAGE | ✅ `result_card_test` | Fake backend; Staging build, backend test sheet | Look up the test-sheet item for each result | Valid / Genuine, needs attention / Not found / Not in a batch, each with its own colour and icon | §13.1; test plan §10, Lookup |
-| TC-LOOK-008 | Every warning reason shown | POS | P1 | AUTO + STAGE | ✅ `result_card_test` | Fake backend; Staging build, backend test sheet | Items for checked_before, recalled, expired, damaged, switched_off | One labelled row per reason; checked before shows the check number and last time in Bangladesh time | §13.1 |
+| TC-LOOK-008 | Every warning reason shown | POS | P1 | AUTO + STAGE | ✅ `result_card_test` | Fake backend; Staging build, backend test sheet | Items for recalled, expired, damaged, switched_off, and an unknown reason | The "Needs attention" badge; one labelled row per reason; no check number (backend DEC-431) | §13.1 |
 | TC-LOOK-009 | Unknown result is never genuine | EDGE | P1 | AUTO | ✅ `result_card_test`, `verification_contract_test` | Fake backend | Result value unknown to the app | "Unable to check" | §13.1 |
 | TC-LOOK-010 | Copy the reference | POS | P3 | MOCK | ✅ `flow/lookup_flow_test` | Mock build | Tap the copy icon by the reference | "Copied"; clipboard holds the reference | §13.1 |
 | TC-LOOK-011 | Report button only with `incident:report` | POS | P1 | MOCK | ✅ `flow/lookup_flow_test` | Mock build | Result screen as R2, then as R3 | R2: **Report incident** shown; R3: not shown | §13.5 |
@@ -45,7 +45,7 @@
 | TC-LOOK-040 | QR value one short and one long | BVA | P1 | AUTO | ✅ `input_preparation_test` | Fake backend; QR 12 characters | Scan a link whose value has 11, then 13 characters | "This QR code is not a product code of this company."; nothing sent | §13.1 |
 | TC-LOOK-041 | QR value in lowercase | EDGE | P2 | AUTO | ✅ `input_preparation_test` | Fake backend | Scan `https://www.ziskaverify.com/q/q8f2kd91xa7m` | Sent as read, `q8f2kd91xa7m`: a QR in lower case finds the same item, as the server reads it in capitals (guide §4, "Reading a QR"; updated 2026-11-23, TC-LOOK-128) | §13.1; guide §4 |
 | TC-LOOK-042 | QR holding only the value | EDGE | P3 | AUTO | ✅ `input_preparation_test` | Fake backend | Scan a QR holding the text `Q8F2KD91XA7M` (no link) | "This QR code is not a product code of this company." (no `/q/`); nothing sent | §13.1 |
-| TC-LOOK-043 | Every reason at once | EDGE | P1 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend | Lookup answers `warning` with all five reasons | "Genuine, needs attention"; rows "Checked before", "Batch recalled", "Expired", "Marked damaged", "Batch switched off" | §13.1 |
+| TC-LOOK-043 | Every reason at once | EDGE | P1 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend | Lookup answers `warning` with all four reasons | "Genuine, needs attention"; rows "Batch recalled", "Expired", "Marked damaged", "Batch switched off" | §13.1 |
 | TC-LOOK-044 | Unknown reason next to known ones | EDGE | P1 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend | Lookup answers `warning` with reasons `["expired", "new_reason"]` | "Expired" and a "Needs attention" row; neither hidden | §13.1 |
 | TC-LOOK-045 | Warning without reasons | WORST | P2 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend | Lookup answers `warning` with `reasons: []` | "Genuine, needs attention" (never "Genuine product"); no crash | §13.1 |
 | TC-LOOK-046 | Optional fields `null` | EDGE | P1 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend | Lookup answers `valid` with `picture_url`, `short_name`, `made`, `expires` all `null` | Result shown without those values; the text "null" never shown; no crash | §13.1 |
@@ -53,8 +53,7 @@
 | TC-LOOK-048 | First check has no last time | EDGE | P2 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend | Lookup answers `valid` with `count: { "this_check": 1, "last_at": null }` | No "Last check" text; no crash | API guide §4.2 |
 | TC-LOOK-049 | Not found and not in a batch show no item | POS | P1 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend | Lookup answers `not_found`; then `unassigned` | "Not found" / "Not in a batch" with their texts; the reference number (in the top card and in WHAT YOU ENTERED); no product or batch rows | §13.1 |
 | TC-LOOK-050 | Very long product name | UI | P3 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend | Lookup answers a 200-character `name` and `generic_name` | Text wraps; no overflow; the reference still shown | §14 |
-| TC-LOOK-051 | Very high check number | EDGE | P3 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend | `checked_before` with `this_check: 99999` | "This is check number 99999 of this item." fits on a phone screen | §13.1 |
-| TC-LOOK-052 | Last check time in Bangladesh time | I18N | P1 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend; phone time zone UTC | `count.last_at: "2026-10-12T20:30:00Z"` | Shown as 13 Oct 2026, 02:30 (Bangladesh time, the next day) | §16 |
+| TC-LOOK-052 | The check's time in Bangladesh time | I18N | P1 | AUTO | ⏳ the result screen shows `at` from step 3 of the backend DEC-431 alignment | Fake backend; phone time zone UTC | `at: "2026-10-12T20:30:00Z"` | Shown as 13 Oct 2026, 02:30 (Bangladesh time, the next day) | §16; backend DEC-431 |
 | TC-LOOK-053 | Expiry on the day itself | EDGE | P2 | STAGE | ✋ | Staging; a batch expiring today (Bangladesh date) | Look the item up today; again tomorrow | Today: no "Expired"; tomorrow: "Expired" | §13.1 (DEC-330) |
 | TC-LOOK-054 | Masked code shown as received | SEC | P2 | AUTO | ✅ `flow/lookup_flow_test` | Fake backend | Look up serial `1000001`; the answer's item has `code: "*****7K2"` | `*****7K2` shown exactly as received | §12, §13.1 |
 | TC-LOOK-055 | Unknown fields in the answer | EDGE | P2 | AUTO | ✅ `flow/lookup_edge_flow_test` | Fake backend | Lookup answer with extra fields (`"new_field": {}` in `data` and in `item`) | Result shown normally | §13.1 |
@@ -123,6 +122,9 @@ The result screen after every lookup, the verification loader, and the product p
 | TC-LOOK-133 | A QR link with the verification page's path | POS | P1 | AUTO | ✅ `input_preparation_test`, `flow/check_tab_camera_flow_test` | Fake backend; the camera reads `https://www.ziska.com/verify/q/Q8F2KD91XA7M` | Scan it on the Check tab | `POST lookups` sends `qr` `Q8F2KD91XA7M`; the result shows | guide §4.2; backend DEC-430 |
 | TC-LOOK-134 | A deeper path, its case, and what follows the value | EDGE | P2 | AUTO | ✅ `input_preparation_test` | Links with several path parts in either case, a `/Q/` part before `/q/`, a trailing `/`, a query, a fragment | Read each | The value after the last `/q/`, without what follows it | guide §4.2; backend DEC-430 |
 | TC-LOOK-135 | A path that is not a product link | WORST | P2 | AUTO | ✅ `input_preparation_test` | `/q/` twice in the link; the page's path alone; `/q/` with nothing after it; `/Q/` only; `/q` at the end | Read each | The last `/q/` holds the value; the others are no product QR (nothing sent) | guide §4.2; backend DEC-430 |
+| TC-LOOK-136 | Every answer has its time and city; a found item what consumers did | POS | P1 | AUTO | ✅ `features/verification/data/lookup_answer_test` | The Postman examples: `valid`, `warning: expired`, `not_found`, `unassigned`, a scanner scan, a serial stack | Look each up | `at` 25 Nov 2026 03:14:09.512 UTC and `city` "Dhaka" on every one; `consumer` (never checked) on the two found items only; no check count | guide §4.2, §4.3, §4.7; backend DEC-431 |
+| TC-LOOK-137 | What the answer may leave out | EDGE | P2 | AUTO | ✅ `features/verification/data/lookup_answer_test` | `city: null`; consumers who checked 3 times; an older answer with `count` and `checked_before` | Read each | The city unknown; the consumers' count and first and last times; `count` not read, `checked_before` a generic "needs attention" | guide §4.2; backend DEC-431 |
+| TC-LOOK-138 | An answer of the wrong shape is refused | WORST | P1 | AUTO | ✅ `features/verification/data/lookup_answer_test` | No `at`; `at` without its zone; `consumer` without `times`, with `checked` or `times` as text, a `first_at` that is no time | Look it up | Refused as an answer of the wrong shape (`CoreReason.answerShape`): never a result shown without its time | guide §4.2; backend DEC-431 |
 
 ## Certificate
 
@@ -159,6 +161,10 @@ Not counted and not run: kept so the IDs stay traceable. IDs are not reused.
 - TC-LOOK-086 · Opens and prints on a phone
 - TC-LOOK-087 · The client's layout
 - TC-LOOK-088 · Certificate language
+
+**The check number: withdrawn (backend DEC-431, 2026-11-29: a genuine item is genuine on every check, and `count` is no longer sent).**
+
+- TC-LOOK-051 · Very high check number
 
 **Typing or looking up a hidden code: withdrawn (backend D62; `way: hidden_code` answers 400).**
 

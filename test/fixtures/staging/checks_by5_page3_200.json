@@ -20,7 +20,8 @@
           "product": null,
           "batch": null,
           "official": "Test Official",
-          "session_id": null
+          "session_id": null,
+          "city": "Dhaka"
         },
         {
           "ref": "MA-2026-000002",
@@ -32,7 +33,8 @@
           "product": null,
           "batch": null,
           "official": "Test Official",
-          "session_id": null
+          "session_id": null,
+          "city": "Dhaka"
         },
         {
           "ref": "MA-2026-000001",
@@ -44,12 +46,13 @@
           "product": null,
           "batch": null,
           "official": "Test Official",
-          "session_id": null
+          "session_id": null,
+          "city": "Dhaka"
         }
       ],
       "totals": null,
       "next_cursor": null
     }
   },
-  "source": "testapp.protecb.com ziska-test, 2026-11-22 (Step 5)"
+  "source": "testapp.protecb.com ziska-test, 2026-11-22 (Step 5); edited 2026-11-29 to the documented answer of backend DEC-431 (at, city, consumer; no count, no checked_before): re-record when the test server has DEC-431"
 }

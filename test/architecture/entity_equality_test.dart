@@ -50,7 +50,9 @@ void main() {
     ref: 'CHK-2',
     outcome: LookupOutcome.valid,
     reasons: [...reasons],
-    count: CheckCount(thisCheck: 2, lastAt: at),
+    at: at,
+    city: 'Dhaka',
+    consumer: ConsumerChecks(checked: true, times: 2, firstAt: at, lastAt: at),
     item: ItemDetails(
       serial: '123',
       maskedCode: '*****abc',
@@ -80,7 +82,7 @@ void main() {
     ),
     'LoggedIn': () => LoggedIn(mustChangePassword: _v(true)),
     'CodeSent': () => CodeSent(_v('challenge')),
-    'CheckRecord': () => check(reasons: [CheckReason.checkedBefore]),
+    'CheckRecord': () => check(reasons: [CheckReason.recalled]),
     'CheckTotals': () => CheckTotals(
       total: _v(3),
       valid: 1,
@@ -98,7 +100,7 @@ void main() {
       serialMaxDigits: _v(20),
       qr: const CodeFormat(length: 12, characters: 'A-Z'),
     ),
-    'LookupResult': () => lookup(reasons: [LookupReason.checkedBefore]),
+    'LookupResult': () => lookup(reasons: [LookupReason.recalled]),
     'ReadyInput': () => ReadyInput(_v(LookupWay.qr), 'abc'),
     'RefusedInput': () =>
         RefusedInput(_v(LookupWay.serial), InputProblem.empty),
@@ -145,7 +147,7 @@ void main() {
     }
 
     test('a field changed is another value', () {
-      expect(check(), isNot(check(reasons: [CheckReason.checkedBefore])));
+      expect(check(), isNot(check(reasons: [CheckReason.recalled])));
       expect(
         const LoggedIn(mustChangePassword: true),
         isNot(const LoggedIn(mustChangePassword: false)),
@@ -157,9 +159,9 @@ void main() {
   group('TC-ARCH-072 edge: lists by value, and fixed', () {
     test('equal lists are equal; another order is not', () {
       expect(
-        lookup(reasons: [LookupReason.checkedBefore, LookupReason.expired]),
+        lookup(reasons: [LookupReason.recalled, LookupReason.expired]),
         isNot(
-          lookup(reasons: [LookupReason.expired, LookupReason.checkedBefore]),
+          lookup(reasons: [LookupReason.expired, LookupReason.recalled]),
         ),
       );
       expect(

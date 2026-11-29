@@ -41,12 +41,13 @@ void main() {
     unassigned: 0,
     left: 4999,
   );
-  const lookup = LookupResult(
+  final lookup = LookupResult(
     ref: 'MA-2026-000001',
     outcome: LookupOutcome.valid,
-    reasons: [],
+    reasons: const [],
+    at: DateTime.utc(2026, 11, 25, 3, 14),
   );
-  const scan = ScanResult(result: lookup, repeat: false, session: totals);
+  final scan = ScanResult(result: lookup, repeat: false, session: totals);
   final summary = ScanSessionSummary(
     totals: totals,
     kind: SessionKind.qr,
@@ -54,7 +55,7 @@ void main() {
     startedAt: DateTime.utc(2026, 11, 24, 4),
     lastScanAt: DateTime.utc(2026, 11, 24, 5),
   );
-  const stack = SerialStackResult(
+  final stack = SerialStackResult(
     session: totals,
     items: [SerialStackRow(serial: '0001000001', result: lookup)],
   );
@@ -140,7 +141,7 @@ void main() {
       const id = '7F3C2A10-5b1e-4c8e-9d4a-2e6f0b9c1d33';
       when(
         () => repo.scan(read, id),
-      ).thenAnswer((_) async => const Success(scan));
+      ).thenAnswer((_) async => Success(scan));
       await ScanItem(repo)(read, sessionId: id);
       verify(() => repo.scan(read, id)).called(1);
     });
@@ -153,7 +154,7 @@ void main() {
         final serials = ['0001', '1', '0001', '9' * 19];
         when(
           () => repo.serials(any()),
-        ).thenAnswer((_) async => const Success(stack));
+        ).thenAnswer((_) async => Success(stack));
         await CheckSerials(repo)(serials);
         final sent = verify(() => repo.serials(captureAny())).captured.single;
         expect(sent, ['0001', '9' * 19]);

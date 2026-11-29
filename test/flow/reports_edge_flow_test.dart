@@ -254,7 +254,12 @@ void main() {
         tester,
         overrides: {
           'POST lookups': always(
-            ok({'ref': 'MA-2026-000888', 'result': 'not_found'}),
+            ok({
+              'ref': 'MA-2026-000888',
+              'result': 'not_found',
+              'at': '2026-11-25T03:14:09Z',
+              'city': 'Dhaka',
+            }),
           ),
         },
       );

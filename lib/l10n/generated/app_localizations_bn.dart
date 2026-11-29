@@ -421,8 +421,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get resultValidTitle => 'আসল পণ্য';
 
   @override
-  String get resultValidBody =>
-      'কোনো কর্মকর্তার প্রথম যাচাই। এই পণ্যে কোনো সমস্যা নেই।';
+  String get resultValidBody => 'এই পণ্যে কোনো সমস্যা নেই।';
 
   @override
   String get resultWarningTitle => 'আসল, তবে মনোযোগ দরকার';
@@ -450,14 +449,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get resultUnknownBody =>
       'এই ফলাফল এই অ্যাপ সংস্করণে জানা নেই। অ্যাপ হালনাগাদ করুন বা আপনার অফিসে যোগাযোগ করুন।';
-
-  @override
-  String get reasonCheckedBefore => 'আগে যাচাই হয়েছে';
-
-  @override
-  String reasonCheckedBeforeDetail(int count, String when) {
-    return 'এটি এই পণ্যের $count নম্বর যাচাই। শেষ যাচাই: $when।';
-  }
 
   @override
   String get reasonRecalled => 'ব্যাচ প্রত্যাহার করা হয়েছে';
@@ -781,14 +772,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get detailsProductTitle => 'পণ্যের বিবরণ';
-
-  @override
-  String checkNumber(int count) {
-    return 'যাচাই $count';
-  }
-
-  @override
-  String get previousCheckLabel => 'আগের যাচাই';
 
   @override
   String get enteredTitle => 'আপনি যা দিয়েছেন';

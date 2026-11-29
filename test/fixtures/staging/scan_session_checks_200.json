@@ -20,7 +20,8 @@
           "product": null,
           "batch": null,
           "official": "Test Official",
-          "session_id": "4a7a81bb-4a34-4fde-ac36-22f72f2787fd"
+          "session_id": "4a7a81bb-4a34-4fde-ac36-22f72f2787fd",
+          "city": "Dhaka"
         },
         {
           "ref": "MA-2026-000030",
@@ -32,7 +33,8 @@
           "product": null,
           "batch": null,
           "official": "Test Official",
-          "session_id": "4a7a81bb-4a34-4fde-ac36-22f72f2787fd"
+          "session_id": "4a7a81bb-4a34-4fde-ac36-22f72f2787fd",
+          "city": "Dhaka"
         }
       ],
       "totals": {
@@ -44,5 +46,6 @@
       },
       "next_cursor": null
     }
-  }
+  },
+  "source": "; edited 2026-11-29 to the documented answer of backend DEC-431 (at, city, consumer; no count, no checked_before): re-record when the test server has DEC-431"
 }

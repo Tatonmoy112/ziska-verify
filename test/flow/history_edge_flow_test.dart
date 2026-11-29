@@ -425,13 +425,13 @@ void main() {
             check(
               'MA-2026-000306',
               result: 'warning',
-              reasons: ['checked_before', 'expired'],
+              reasons: ['recalled', 'expired'],
             ),
           ]),
         ),
       },
     );
-    expect(find.textContaining('Checked before'), findsOneWidget);
+    expect(find.textContaining('Batch recalled'), findsOneWidget);
     expect(find.textContaining('Expired'), findsOneWidget);
   });
 

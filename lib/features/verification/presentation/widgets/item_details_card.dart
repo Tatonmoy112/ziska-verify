@@ -11,17 +11,14 @@ import 'package:ziska_verify/shared/widgets/label_value_row.dart';
 
 /// The item's details (final.md §13.1, SRS FR-LKP-06): every field
 /// of a found item — the product (name, generic, short), the batch and its
-/// dates, the serial, and the masked hidden code — and, with [count], a
-/// "Check N" pill and the previous check time. A missing field shows as a
+/// dates, the serial, and the masked hidden code. A missing field shows as a
 /// blank "—". The picture has its own card. Never names the officials of
-/// earlier checks (FR-LKP-09).
+/// earlier checks (FR-LKP-09); no check number either, which the answer no
+/// longer has (backend DEC-431).
 class ItemDetailsCard extends StatelessWidget {
-  const ItemDetailsCard({required this.item, this.count, super.key});
+  const ItemDetailsCard({required this.item, super.key});
 
   final ItemDetails item;
-
-  /// The check count of the answer, when it has one.
-  final CheckCount? count;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +26,6 @@ class ItemDetailsCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final product = item.product;
     final batch = item.batch;
-    final count = this.count;
     String? date(DateTime? d) => d == null ? null : DisplayTime.date(d, locale);
 
     final rows = <(String, String?)>[
@@ -41,12 +37,6 @@ class ItemDetailsCard extends StatelessWidget {
       (l10n.expiresLabel, date(batch.expires)),
       (l10n.serialLabel, item.serial),
       (l10n.codeLabel2, item.maskedCode),
-      // The previous check, when there was one.
-      if (count?.lastAt != null)
-        (
-          l10n.previousCheckLabel,
-          DisplayTime.dateTime(count!.lastAt!, locale),
-        ),
     ];
     // A missing field stays, blank (FR-LKP-06: "missing ones are blank").
     final shown = [for (final (label, value) in rows) (label, value ?? '—')];
@@ -69,18 +59,11 @@ class ItemDetailsCard extends StatelessWidget {
                     style: AppTypography.sectionTitle,
                   ),
                 ),
-                if (count == null)
-                  const Icon(
-                    LucideIcons.package,
-                    size: 20,
-                    color: AppColors.textMuted,
-                  )
-                else
-                  _CheckPill(
-                    label: l10n.checkNumber(count.thisCheck),
-                    // The first check is no warning: green, not amber.
-                    first: count.thisCheck <= 1,
-                  ),
+                const Icon(
+                  LucideIcons.package,
+                  size: 20,
+                  color: AppColors.textMuted,
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -98,34 +81,4 @@ class ItemDetailsCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// "Check N": this check's number for the item, never a uses limit
-/// (backend D31).
-class _CheckPill extends StatelessWidget {
-  const _CheckPill({required this.label, required this.first});
-
-  final String label;
-  final bool first;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: first ? AppColors.successBackground : AppColors.warningBackground,
-      borderRadius: const BorderRadius.all(Radius.circular(AppRadius.pill)),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xxs,
-      ),
-      child: Text(
-        label,
-        style: AppTypography.caption.copyWith(
-          color: first ? AppColors.success : AppColors.warning,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    ),
-  );
 }

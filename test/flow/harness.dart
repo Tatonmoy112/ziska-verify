@@ -75,7 +75,13 @@ class FakeBackend {
     final items = [
       for (final serial in serials)
         samples.where((item) => item['serial'] == serial).firstOrNull ??
-            {'serial': serial, 'ref': 'MA-2026-$serial', 'result': 'not_found'},
+            {
+              'serial': serial,
+              'ref': 'MA-2026-$serial',
+              'result': 'not_found',
+              'at': '2026-11-25T03:14:09Z',
+              'city': 'Dhaka',
+            },
     ];
     data['items'] = items;
     data['session'] = {

@@ -38,15 +38,18 @@ class SerialFormatDto {
   final int maxDigits;
 }
 
-/// `POST lookups` → `data` (app API guide §4.2). `count` and `item` are
+/// `POST lookups` → `data` (app API guide §4.2; backend DEC-431). Every
+/// answer has `ref`, `result`, `at` and `city`; `consumer` and `item` are
 /// missing for `not_found` and `unassigned`; `reasons` only with `warning`.
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
 class LookupResultDto {
   const LookupResultDto({
     required this.ref,
     required this.result,
+    required this.at,
     this.reasons = const [],
-    this.count,
+    this.city,
+    this.consumer,
     this.item,
   });
 
@@ -57,18 +60,33 @@ class LookupResultDto {
   final String result;
   @JsonKey(defaultValue: <String>[])
   final List<String> reasons;
-  final CountDto? count;
+
+  /// The check's time, in UTC.
+  final String at;
+
+  /// `null` when not known.
+  final String? city;
+  final ConsumerDto? consumer;
   final ItemDto? item;
 }
 
+/// `consumer`: what consumers did with the code on the verification website
+/// (guide §4.2). Never checked: `false`, `0`, and both times `null`.
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
-class CountDto {
-  const CountDto({required this.thisCheck, this.lastAt});
+class ConsumerDto {
+  const ConsumerDto({
+    required this.checked,
+    required this.times,
+    this.firstAt,
+    this.lastAt,
+  });
 
-  factory CountDto.fromJson(Map<String, dynamic> json) =>
-      _$CountDtoFromJson(json);
+  factory ConsumerDto.fromJson(Map<String, dynamic> json) =>
+      _$ConsumerDtoFromJson(json);
 
-  final int thisCheck;
+  final bool checked;
+  final int times;
+  final String? firstAt;
   final String? lastAt;
 }
 

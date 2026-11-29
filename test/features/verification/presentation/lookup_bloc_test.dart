@@ -14,10 +14,11 @@ import '../domain/input_preparation_test.dart' show formats;
 
 class _MockRepo extends Mock implements VerificationRepository {}
 
-const _valid = LookupResult(
+final _valid = LookupResult(
   ref: 'MA-1',
   outcome: LookupOutcome.valid,
-  reasons: [],
+  reasons: const [],
+  at: DateTime.utc(2026, 11, 25, 3, 14),
 );
 
 void main() {
@@ -70,7 +71,7 @@ void main() {
       when(() => repo.lookup(any(), any())).thenAnswer((_) => gate.future);
       Future<void>.delayed(
         const Duration(milliseconds: 20),
-        () => gate.complete(const Success(_valid)),
+        () => gate.complete(Success(_valid)),
       );
     },
     build: build,
@@ -93,7 +94,7 @@ void main() {
     setUp(
       () => when(
         () => repo.lookup(any(), any()),
-      ).thenAnswer((_) async => const Success(_valid)),
+      ).thenAnswer((_) async => Success(_valid)),
     );
 
     blocTest<LookupBloc, LookupState>(

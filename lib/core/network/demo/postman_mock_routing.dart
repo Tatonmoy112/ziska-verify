@@ -95,7 +95,7 @@ class PostmanMockRouting extends Interceptor {
       }
       options.headers[header] = switch (last) {
         '2' when session is String => '200 first scan of an item: warning',
-        '2' => '200 warning: checked before and expired',
+        '2' => '200 warning: expired',
         '3' => '200 not_found',
         '4' => '200 unassigned',
         _ => '200 valid: genuine, first check',

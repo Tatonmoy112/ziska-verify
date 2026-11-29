@@ -52,7 +52,7 @@ void main() {
   test('a single check picks its example by the last digit', () async {
     for (final (value, name) in [
       ('1000001', '200 valid: genuine, first check'),
-      ('1000002', '200 warning: checked before and expired'),
+      ('1000002', '200 warning: expired'),
       ('1000003', '200 not_found'),
       ('1000004', '200 unassigned'),
       ('Q8F2KD91XA7M', '200 valid: genuine, first check'),

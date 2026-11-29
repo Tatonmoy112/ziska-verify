@@ -56,18 +56,27 @@ void main() {
     await app.tap(find.byKey(const Key('verify.submit')));
   }
 
-  /// A `POST lookups` answer with [item] fields and [count] replaced.
+  /// A `POST lookups` answer (backend DEC-431) with [item] fields, [city]
+  /// and the consumers' [consumerTimes] replaced.
   ScriptedAnswer lookup({
     String result = 'valid',
     List<String> reasons = const [],
     Map<String, Object?> product = const {},
     Map<String, Object?> batch = const {},
-    int thisCheck = 1,
+    String? city = 'Dhaka',
+    int consumerTimes = 0,
   }) => ok({
     'ref': 'MA-2026-000777',
     'result': result,
     'reasons': reasons,
-    'count': {'this_check': thisCheck, 'last_at': '2026-11-10T04:00:00Z'},
+    'at': '2026-11-25T03:14:09Z',
+    'city': city,
+    'consumer': {
+      'checked': consumerTimes > 0,
+      'times': consumerTimes,
+      'first_at': consumerTimes > 0 ? '2026-11-02T08:40:00Z' : null,
+      'last_at': consumerTimes > 0 ? '2026-11-20T14:05:12Z' : null,
+    },
     'item': {
       'serial': '1000001',
       'code': '*****7K2',
@@ -97,9 +106,10 @@ void main() {
         'ref': 'MA-2026-000124',
         'at': '2026-10-28T10:02:11Z',
         'way': 'qr',
-        'result': 'warning',
-        'reasons': ['checked_before'],
+        'result': 'valid',
+        'reasons': <String>[],
         'serial': '1000001',
+        'city': 'Dhaka',
         'product': 'Paracetamol 500',
         'batch': 'B-1042',
         'official': 'Asha Rao',
@@ -587,15 +597,14 @@ void main() {
           'POST lookups': always(
             lookup(
               result: 'warning',
-              reasons: const ['checked_before'],
-              thisCheck: 99999,
+              reasons: const ['expired'],
+              consumerTimes: 99999,
             ),
           ),
         },
       );
       await lookUp(app);
       expectFits(tester);
-      expect(find.textContaining('check number 99999'), findsOneWidget);
       await shot('big_result');
 
       app = await start(tester);
@@ -628,7 +637,7 @@ void main() {
           'POST lookups': always(
             lookup(
               result: 'warning',
-              reasons: const ['checked_before', 'expired', 'recalled'],
+              reasons: const ['expired', 'recalled'],
             ),
           ),
         },
@@ -636,7 +645,7 @@ void main() {
       await narrow();
       await lookUp(app);
       expectFits(tester);
-      // checked_before is the badge; expired and recalled are rows.
+      // Each reason is a row.
       expect(find.byType(ReasonChip), findsNWidgets(2));
       await shot('narrow_result_warning');
     });

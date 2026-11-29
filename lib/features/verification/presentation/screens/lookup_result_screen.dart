@@ -70,8 +70,8 @@ class LookupResultScreen extends StatelessWidget {
             VerificationResultCard(result: result),
             const SizedBox(height: AppSpacing.lg),
             if (item != null) ...[
-              // Every field, and the check count of every found item.
-              ItemDetailsCard(item: item, count: result.count),
+              // Every field of every found item.
+              ItemDetailsCard(item: item),
               const SizedBox(height: AppSpacing.lg),
               ProductPictureCard(
                 pictureUrl: item.product.pictureUrl,

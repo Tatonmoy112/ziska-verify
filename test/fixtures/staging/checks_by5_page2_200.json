@@ -20,21 +20,21 @@
           "product": null,
           "batch": null,
           "official": "Test Official",
-          "session_id": null
+          "session_id": null,
+          "city": "Dhaka"
         },
         {
           "ref": "MA-2026-000007",
           "at": "2026-11-22T06:30:49.911244+00:00",
           "way": "serial",
-          "result": "warning",
-          "reasons": [
-            "checked_before"
-          ],
+          "result": "valid",
+          "reasons": [],
           "serial": "1",
           "product": "Napa Extra 500",
           "batch": "ZT-2509-001",
           "official": "Test Official",
-          "session_id": null
+          "session_id": null,
+          "city": "Dhaka"
         },
         {
           "ref": "MA-2026-000006",
@@ -46,7 +46,8 @@
           "product": null,
           "batch": null,
           "official": "Test Official",
-          "session_id": null
+          "session_id": null,
+          "city": "Dhaka"
         },
         {
           "ref": "MA-2026-000005",
@@ -58,7 +59,8 @@
           "product": "Napa Extra 500",
           "batch": "ZT-2509-001",
           "official": "Test Official",
-          "session_id": null
+          "session_id": null,
+          "city": "Dhaka"
         },
         {
           "ref": "MA-2026-000004",
@@ -70,12 +72,13 @@
           "product": null,
           "batch": null,
           "official": "Test Official",
-          "session_id": null
+          "session_id": null,
+          "city": "Dhaka"
         }
       ],
       "totals": null,
       "next_cursor": "4"
     }
   },
-  "source": "testapp.protecb.com ziska-test, 2026-11-22 (Step 5)"
+  "source": "testapp.protecb.com ziska-test, 2026-11-22 (Step 5); edited 2026-11-29 to the documented answer of backend DEC-431 (at, city, consumer; no count, no checked_before): re-record when the test server has DEC-431"
 }

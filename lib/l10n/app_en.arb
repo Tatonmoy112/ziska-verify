@@ -229,7 +229,7 @@
   "torch": "Torch",
   "resultTitle": "Check result",
   "resultValidTitle": "Genuine product",
-  "resultValidBody": "First check by any official. Nothing is wrong with this item.",
+  "resultValidBody": "Nothing is wrong with this item.",
   "resultWarningTitle": "Genuine, needs attention",
   "resultWarningBody": "Read every reason below.",
   "resultNotFoundTitle": "Not found",
@@ -238,18 +238,6 @@
   "resultUnassignedBody": "This item exists but has not been given to a batch yet.",
   "resultUnknownTitle": "Unable to check",
   "resultUnknownBody": "This result is not known to this app version. Update the app or contact your office.",
-  "reasonCheckedBefore": "Checked before",
-  "reasonCheckedBeforeDetail": "This is check number {count} of this item. Last check: {when}.",
-  "@reasonCheckedBeforeDetail": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "when": {
-        "type": "String"
-      }
-    }
-  },
   "reasonRecalled": "Batch recalled",
   "reasonExpired": "Expired",
   "reasonDamaged": "Marked damaged",
@@ -417,15 +405,6 @@
   "close": "Close",
   "badgeGenuine": "Genuine",
   "detailsProductTitle": "Product details",
-  "checkNumber": "Check {count}",
-  "@checkNumber": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "previousCheckLabel": "Previous check",
   "enteredTitle": "What you entered",
   "checkedAtLabel": "Checked at",
   "resultRowLabel": "Result",

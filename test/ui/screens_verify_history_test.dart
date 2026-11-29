@@ -67,7 +67,7 @@ void main() {
           .evaluate()
           .isNotEmpty;
 
-  /// A `POST lookups` answer (app API guide §4.2).
+  /// A `POST lookups` answer (app API guide §4.2; backend DEC-431).
   ScriptedAnswer lookup(
     String result, {
     List<String> reasons = const [],
@@ -75,8 +75,15 @@ void main() {
     'ref': 'MA-2026-000777',
     'result': result,
     'reasons': reasons,
+    'at': '2026-11-25T03:14:09Z',
+    'city': 'Dhaka',
     if (result == 'valid' || result == 'warning') ...{
-      'count': {'this_check': 3, 'last_at': '2026-11-10T04:00:00Z'},
+      'consumer': {
+        'checked': false,
+        'times': 0,
+        'first_at': null,
+        'last_at': null,
+      },
       'item': {
         'serial': '1000001',
         'code': '*****7K2',
@@ -378,7 +385,6 @@ void main() {
           lookup(
             'warning',
             reasons: const [
-              'checked_before',
               'recalled',
               'expired',
               'damaged',
@@ -388,8 +394,8 @@ void main() {
         ),
       );
       expect(find.text(l10n.resultWarningTitle), findsOneWidget);
-      // checked_before is the badge; the 4 other reasons are rows.
-      expect(find.text(l10n.reasonCheckedBefore.toUpperCase()), findsOneWidget);
+      // The badge says it needs attention; each reason is a row.
+      expect(find.text(l10n.reasonUnknown.toUpperCase()), findsOneWidget);
       expect(find.byType(ReasonChip), findsNWidgets(4));
       expect(
         find.text(l10n.detailsProductTitle.toUpperCase()),
@@ -397,53 +403,6 @@ void main() {
       );
       expect(find.byType(ItemDetailsCard), findsOneWidget);
       await shot('screen_result_warning');
-    });
-
-    uiTest('TC-UI-166 result: checked before', (tester, shot) async {
-      await lookUp(
-        tester,
-        always(
-          ok({
-            'ref': 'MA-2026-000778',
-            'result': 'warning',
-            'reasons': ['checked_before'],
-            'count': {'this_check': 2, 'last_at': '2026-11-10T04:36:00Z'},
-            'item': {
-              'serial': '1000001',
-              'code': '*****7K2',
-              'product': {
-                'name': 'Paracetamol 500',
-                'generic_name': 'Paracetamol',
-                'short_name': 'PCM500',
-                'picture_url': 'https://pictures.example.com/53/9f2c.png',
-              },
-              'batch': {
-                'number': 'B-1042',
-                'made': '2026-01-10',
-                'expires': '2027-09-30',
-              },
-            },
-          }),
-        ),
-      );
-      expect(find.text(l10n.reasonCheckedBefore.toUpperCase()), findsOneWidget);
-      expect(find.byType(ReasonChip), findsNothing);
-      expect(find.textContaining('check number 2'), findsOneWidget);
-      // Backend D16, D31: no uses limit, no network address.
-      expect(find.textContaining('uses'), findsNothing);
-      expect(find.textContaining('IP'), findsNothing);
-      await shot('screen_result_checked_before');
-      await tester.scrollUntilVisible(
-        find.byType(ProductPictureCard),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(
-        find.text(l10n.detailsProductTitle.toUpperCase()),
-        findsOneWidget,
-      );
-      expect(find.text(l10n.checkNumber(2)), findsOneWidget);
-      expect(find.text(l10n.previousCheckLabel), findsOneWidget);
     });
 
     uiTest('TC-UI-098 result: not found', (tester, shot) async {

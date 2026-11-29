@@ -25,12 +25,16 @@
           "picture_url": null
         }
       },
-      "count": {
-        "last_at": null,
-        "this_check": 1
-      },
-      "result": "valid"
+      "result": "valid",
+      "at": "2026-11-22T06:30:49.67778+00:00",
+      "city": "Dhaka",
+      "consumer": {
+        "checked": false,
+        "times": 0,
+        "first_at": null,
+        "last_at": null
+      }
     }
   },
-  "source": "testapp.protecb.com ziska-test, 2026-11-22 (Step 4)"
+  "source": "testapp.protecb.com ziska-test, 2026-11-22 (Step 4); edited 2026-11-29 to the documented answer of backend DEC-431 (at, city, consumer; no count, no checked_before): re-record when the test server has DEC-431"
 }

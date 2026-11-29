@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ziska_verify/core/utils/display_time.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
@@ -62,34 +61,17 @@ class VerificationResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final style = outcomeStyle(result.outcome, l10n);
-    final locale = Localizations.localeOf(context).toLanguageTag();
+    // Each reason of a warning is a row of its own.
     final reasons = result.outcome == LookupOutcome.warning
         ? result.reasons
         : const <LookupReason>[];
-    final checkedBefore = reasons.contains(LookupReason.checkedBefore);
-    // `checked_before` is told by the badge and the text; every other
-    // reason is a row of its own.
-    final others = [
-      for (final r in reasons)
-        if (r != LookupReason.checkedBefore) r,
-    ];
     final badge = switch (result.outcome) {
       LookupOutcome.valid => l10n.badgeGenuine,
-      LookupOutcome.warning =>
-        checkedBefore ? l10n.reasonCheckedBefore : l10n.reasonUnknown,
+      LookupOutcome.warning => l10n.reasonUnknown,
       LookupOutcome.notFound => l10n.resultNotFoundTitle,
       LookupOutcome.unassigned => l10n.resultUnassignedTitle,
       LookupOutcome.unknown => l10n.resultUnknownTitle,
     };
-    final count = result.count;
-    final body = checkedBefore && count != null
-        ? l10n.reasonCheckedBeforeDetail(
-            count.thisCheck,
-            count.lastAt == null
-                ? '—'
-                : DisplayTime.dateTime(count.lastAt!, locale),
-          )
-        : style.body;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -150,10 +132,14 @@ class VerificationResultCard extends StatelessWidget {
               child: ResultBadge(label: badge, color: style.color),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(body, style: AppTypography.body, textAlign: TextAlign.center),
-            if (others.isNotEmpty) ...[
+            Text(
+              style.body,
+              style: AppTypography.body,
+              textAlign: TextAlign.center,
+            ),
+            if (reasons.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
-              for (final reason in others) ReasonChip(reason: reason),
+              for (final reason in reasons) ReasonChip(reason: reason),
             ],
             const Divider(height: AppSpacing.xl),
             _ReferenceRow(reference: result.ref),
@@ -201,10 +187,6 @@ class ReasonChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (icon, label) = switch (reason) {
-      LookupReason.checkedBefore => (
-        LucideIcons.history,
-        l10n.reasonCheckedBefore,
-      ),
       LookupReason.recalled => (LucideIcons.undo2, l10n.reasonRecalled),
       LookupReason.expired => (LucideIcons.calendarX, l10n.reasonExpired),
       LookupReason.damaged => (LucideIcons.packageX, l10n.reasonDamaged),

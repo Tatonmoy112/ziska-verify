@@ -623,15 +623,18 @@ class StagingCheck {
           value: prepared.value,
         )).toEntity();
         final item = result.item;
-        final count = result.count;
         final picture = item?.product.pictureUrl;
         final detail = [
           result.outcome.name,
           if (result.reasons.isNotEmpty)
             'reasons ${result.reasons.map((r) => r.name).join('+')}',
           'ref ${result.ref}',
-          if (count != null)
-            'check ${count.thisCheck}, last ${count.lastAt ?? '-'}',
+          // Backend DEC-431: the check's time and city, and what
+          // consumers did; no check number.
+          'at ${result.at.toIso8601String()}',
+          'city ${result.city ?? '-'}',
+          if (result.consumer case final c?)
+            'consumers ${c.times}, last ${c.lastAt?.toIso8601String() ?? '-'}',
           if (item != null) 'item ${item.serial} "${item.product.name}"',
           if (item != null) 'batch ${item.batch.number}',
           if (item != null)

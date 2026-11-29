@@ -122,6 +122,8 @@ void main() {
       'serial': serial,
       'ref': ref,
       'result': 'not_found',
+      'at': '2026-11-25T03:14:09Z',
+      'city': 'Dhaka',
     };
     ScriptedAnswer answer(List<Map<String, Object?>> items) => ScriptedAnswer(
       200,
@@ -180,7 +182,8 @@ void main() {
     });
     final stack = (result as Success<SerialStackResult>).value;
     expect(stack.items.single.serial, '001');
-    expect(stack.items.single.result.outcome, LookupOutcome.warning);
+    // A repeat, genuine since backend DEC-431 (the recording is edited).
+    expect(stack.items.single.result.outcome, LookupOutcome.valid);
   });
 
   // TC-MIG-022: Malformed/mismatched answers fail closed.

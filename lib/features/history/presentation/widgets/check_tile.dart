@@ -22,7 +22,6 @@ import 'package:ziska_verify/shared/widgets/large_text.dart';
 
 String checkReasonLabel(CheckReason reason, AppLocalizations l10n) =>
     switch (reason) {
-      CheckReason.checkedBefore => l10n.reasonCheckedBefore,
       CheckReason.recalled => l10n.reasonRecalled,
       CheckReason.expired => l10n.reasonExpired,
       CheckReason.damaged => l10n.reasonDamaged,

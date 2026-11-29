@@ -10,7 +10,10 @@
     "message": "Lookup done.",
     "data": {
       "ref": "MA-2026-000033",
-      "result": "not_found"
+      "result": "not_found",
+      "at": "2026-11-22T06:30:49.67778+00:00",
+      "city": "Dhaka"
     }
-  }
+  },
+  "source": "; edited 2026-11-29 to the documented answer of backend DEC-431 (at, city, consumer; no count, no checked_before): re-record when the test server has DEC-431"
 }

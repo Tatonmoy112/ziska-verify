@@ -71,18 +71,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('TC-STG-020 checked before: the number and the last time in '
-      'Bangladesh time (the server writes +00:00 with 5 decimals)', (
-    tester,
-  ) async {
+  testWidgets('TC-STG-020 a genuine item checked again is genuine (backend '
+      'DEC-431)', (tester) async {
+    // The recording (a second check, once `checked_before`) is edited to
+    // DEC-431's answer; it is to be re-recorded when the test server has it.
     await check(tester, '0000000000000000001');
-    expect(find.text('Genuine, needs attention'), findsOneWidget);
-    // 06:30:49 UTC on 22 Nov is 12:30 PM in Dhaka.
-    final detail = find.textContaining('This is check number 2 of this item.');
-    expect(detail, findsWidgets);
-    final text = tester.widget<Text>(detail.first).data!;
-    expect(text, contains('Nov 22, 2026'));
-    expect(text, contains('12:30'));
+    expect(find.text('Genuine product'), findsOneWidget);
+    expect(find.textContaining('check number'), findsNothing);
+    expect(find.textContaining('needs attention'), findsNothing);
   });
 
   testWidgets('TC-STG-021 not in a batch: no item in the answer', (

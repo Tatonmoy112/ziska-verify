@@ -13,7 +13,12 @@ import 'harness.dart';
 /// §13.1, decision 49): what was entered, hints, and the actions
 /// (docs/test-cases/04-lookup.md, TC-LOOK-094, -096 … -101).
 void main() {
-  const notFound = {'ref': 'MA-2026-000999', 'result': 'not_found'};
+  const notFound = {
+    'ref': 'MA-2026-000999',
+    'result': 'not_found',
+    'at': '2026-11-25T03:14:09Z',
+    'city': 'Dhaka',
+  };
 
   Map<String, Object?> formats({
     int maxDigits = 19,
@@ -228,7 +233,15 @@ void main() {
       ('unassigned', 'Not in a batch'),
       ('something_new', 'Unable to check'),
     ]) {
-      await lookUp(tester, answer: {'ref': 'MA-2026-000555', 'result': result});
+      await lookUp(
+        tester,
+        answer: {
+          'ref': 'MA-2026-000555',
+          'result': result,
+          'at': '2026-11-25T03:14:09Z',
+          'city': 'Dhaka',
+        },
+      );
       expect(find.text(title), findsNWidgets(2), reason: result);
       expect(find.text('WHAT YOU ENTERED'), findsOneWidget);
       expect(find.text('HINTS'), findsNothing);
@@ -243,7 +256,7 @@ void main() {
   });
 
   // Audit H5 (SRS FR-LKP-06): every field of a found item shows, a
-  // checked-before warning included; a missing one shows as blank.
+  // warning included; a missing one shows as blank.
   Future<FlowApp> warningOf(
     WidgetTester tester,
     List<String> reasons, {
@@ -259,7 +272,14 @@ void main() {
       'ref': 'MA-2026-004103',
       'result': 'warning',
       'reasons': reasons,
-      'count': {'this_check': 3, 'last_at': '2026-10-12T09:14:00Z'},
+      'at': '2026-11-25T03:14:09Z',
+      'city': 'Dhaka',
+      'consumer': {
+        'checked': false,
+        'times': 0,
+        'first_at': null,
+        'last_at': null,
+      },
       'item': {
         'serial': '1000311',
         'code': '*****7K2',
@@ -274,10 +294,10 @@ void main() {
     },
   );
 
-  testWidgets('TC-LOOK-118 a checked-before warning keeps every item field', (
+  testWidgets('TC-LOOK-118 a warning keeps every item field', (
     tester,
   ) async {
-    await warningOf(tester, ['checked_before', 'expired']);
+    await warningOf(tester, ['expired']);
     for (final label in [
       'Product',
       'Short name',
@@ -296,20 +316,22 @@ void main() {
     expect(find.text('PCM500'), findsOneWidget);
   });
 
-  testWidgets('TC-LOOK-119 the check count on every found item; a missing '
-      'field is blank', (tester) async {
+  testWidgets('TC-LOOK-119 a missing field of a found item is blank', (
+    tester,
+  ) async {
     await warningOf(
       tester,
       ['recalled'],
       batch: const {'number': 'B-2291', 'made': null, 'expires': '2026-09-30'},
     );
     await tester.scrollUntilVisible(
-      find.text('Check 3'),
+      find.text('Made'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Check 3'), findsOneWidget);
     expect(find.text('Made'), findsOneWidget);
+    // No check number since backend DEC-431.
+    expect(find.textContaining('Check 3'), findsNothing);
     expect(find.text('—'), findsWidgets);
   });
 }

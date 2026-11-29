@@ -4,6 +4,8 @@
 
 > **Update 2026-11-23:** 4 texts went with "Not now" (backend D65); their rows are marked **Removed**, and the app now has 323 texts; 11 more were added later the same day ("Added 2026-11-23"), so 334.
 
+> **Update 2026-11-29:** backend DEC-431 (a genuine item is genuine on every check; the check number is no longer sent): 4 texts of the check count are marked **Removed**, and the Genuine text (#110) lost its first sentence; the app now has 329 texts.
+
 The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the language switch could ship; the other 101 were written earlier, with the screens they belong to, and are listed at the end. Both lists are part of the review; every text is in `lib/l10n/app_bn.arb`.
 
 ## How to review
@@ -128,7 +130,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 107 | `torch` | Torch | টর্চ | |
 | 108 | `resultTitle` | Check result | যাচাইয়ের ফল | |
 | 109 | `resultValidTitle` | Genuine product | আসল পণ্য | |
-| 110 | `resultValidBody` | First check by any official. Nothing is wrong with this item. | কোনো কর্মকর্তার প্রথম যাচাই। এই পণ্যে কোনো সমস্যা নেই। | |
+| 110 | `resultValidBody` | Nothing is wrong with this item. | এই পণ্যে কোনো সমস্যা নেই। | **Changed 2026-11-29**: "First check by any official." removed (backend DEC-431) |
 | 111 | `resultWarningTitle` | Genuine, needs attention | আসল, তবে মনোযোগ দরকার | |
 | 112 | `resultWarningBody` | Read every reason below. | নিচের প্রতিটি কারণ পড়ুন। | |
 | 113 | `resultNotFoundTitle` | Not found | পাওয়া যায়নি | |
@@ -137,8 +139,8 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 116 | `resultUnassignedBody` | This item exists but has not been given to a batch yet. | পণ্যটি আছে, তবে এখনো কোনো ব্যাচে দেওয়া হয়নি। | |
 | 117 | `resultUnknownTitle` | Unable to check | যাচাই করা যায়নি | |
 | 118 | `resultUnknownBody` | This result is not known to this app version. Update the app or contact your office. | এই ফলাফল এই অ্যাপ সংস্করণে জানা নেই। অ্যাপ হালনাগাদ করুন বা আপনার অফিসে যোগাযোগ করুন। | |
-| 119 | `reasonCheckedBefore` | Checked before | আগে যাচাই হয়েছে | |
-| 120 | `reasonCheckedBeforeDetail` | This is check number {count} of this item. Last check: {when}. | এটি এই পণ্যের {count} নম্বর যাচাই। শেষ যাচাই: {when}। | |
+| 119 | `reasonCheckedBefore` | Checked before | আগে যাচাই হয়েছে | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
+| 120 | `reasonCheckedBeforeDetail` | This is check number {count} of this item. Last check: {when}. | এটি এই পণ্যের {count} নম্বর যাচাই। শেষ যাচাই: {when}। | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
 | 121 | `reasonRecalled` | Batch recalled | ব্যাচ প্রত্যাহার করা হয়েছে | |
 | 122 | `reasonExpired` | Expired | মেয়াদোত্তীর্ণ | |
 | 123 | `reasonDamaged` | Marked damaged | ক্ষতিগ্রস্ত হিসেবে চিহ্নিত | |
@@ -217,8 +219,8 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 196 | `close` | Close | বন্ধ করুন | |
 | 197 | `badgeGenuine` | Genuine | আসল | |
 | 198 | `detailsProductTitle` | Product details | পণ্যের বিবরণ | |
-| 199 | `checkNumber` | Check {count} | যাচাই {count} | |
-| 200 | `previousCheckLabel` | Previous check | আগের যাচাই | |
+| 199 | `checkNumber` | Check {count} | যাচাই {count} | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
+| 200 | `previousCheckLabel` | Previous check | আগের যাচাই | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
 | 201 | `checkedByLabel` | Checked before by | আগে যাচাই করেছেন | |
 | 202 | `enteredTitle` | What you entered | আপনি যা দিয়েছেন | |
 | 203 | `checkedAtLabel` | Checked at | যাচাইয়ের সময় | |

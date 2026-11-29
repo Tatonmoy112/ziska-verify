@@ -12,9 +12,9 @@
       "session": {
         "id": "0e534b80-46b2-41b8-85b6-28f49f974926",
         "kind": "serial",
-        "valid": 0,
+        "valid": 1,
         "scanned": 1,
-        "warning": 1,
+        "warning": 0,
         "not_found": 0,
         "unassigned": 0
       },
@@ -36,18 +36,20 @@
               "picture_url": null
             }
           },
-          "count": {
-            "last_at": "2026-11-22T06:58:29.422785+00:00",
-            "this_check": 5
-          },
-          "result": "warning",
+          "result": "valid",
           "serial": "001",
-          "reasons": [
-            "checked_before"
-          ]
+          "reasons": [],
+          "at": "2026-11-22T06:30:49.67778+00:00",
+          "city": "Dhaka",
+          "consumer": {
+            "checked": false,
+            "times": 0,
+            "first_at": null,
+            "last_at": null
+          }
         }
       ]
     }
   },
-  "source": "testapp.protecb.com ziska-test, 2026-11-22 (Step 6)"
+  "source": "testapp.protecb.com ziska-test, 2026-11-22 (Step 6); edited 2026-11-29 to the documented answer of backend DEC-431 (at, city, consumer; no count, no checked_before): re-record when the test server has DEC-431"
 }

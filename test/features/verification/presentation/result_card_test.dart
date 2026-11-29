@@ -35,7 +35,12 @@ void main() {
     for (final MapEntry(key: outcome, value: title) in titles.entries) {
       await pump(
         tester,
-        LookupResult(ref: 'MA-$outcome', outcome: outcome, reasons: const []),
+        LookupResult(
+          ref: 'MA-$outcome',
+          outcome: outcome,
+          reasons: const [],
+          at: DateTime.utc(2026, 11, 25, 3, 14),
+        ),
       );
       expect(find.text(title), findsOneWidget, reason: '$outcome');
       expect(find.text('MA-$outcome'), findsOneWidget);
@@ -46,10 +51,11 @@ void main() {
   testWidgets('an unknown result is never shown as genuine', (tester) async {
     await pump(
       tester,
-      const LookupResult(
+      LookupResult(
         ref: 'R',
         outcome: LookupOutcome.unknown,
-        reasons: [],
+        reasons: const [],
+        at: DateTime.utc(2026, 11, 25, 3, 14),
       ),
     );
     expect(find.text('Genuine product'), findsNothing);
@@ -57,7 +63,7 @@ void main() {
   });
 
   // TC-LOOK-008: Every warning reason shown.
-  testWidgets('a warning shows every reason, with the check count', (
+  testWidgets('a warning shows every reason, and no check number', (
     tester,
   ) async {
     await pump(
@@ -66,22 +72,18 @@ void main() {
         ref: 'R',
         outcome: LookupOutcome.warning,
         reasons: const [
-          LookupReason.checkedBefore,
           LookupReason.recalled,
           LookupReason.expired,
           LookupReason.damaged,
           LookupReason.switchedOff,
           LookupReason.unknown,
         ],
-        count: CheckCount(
-          thisCheck: 3,
-          lastAt: DateTime.utc(2026, 10, 12, 9, 14),
-        ),
+        at: DateTime.utc(2026, 11, 25, 3, 14),
       ),
     );
-    // `checked_before` is the badge and the check number; every other
-    // reason is a row (final.md §13.1).
-    expect(find.text('CHECKED BEFORE'), findsOneWidget);
+    // Every reason is a row of its own under the "Needs attention" badge
+    // (final.md §13.1); there is no check number since backend DEC-431.
+    expect(find.text('NEEDS ATTENTION'), findsOneWidget);
     for (final label in [
       'Batch recalled',
       'Expired',
@@ -91,8 +93,7 @@ void main() {
     ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    // 09:14 UTC is 3:14 PM in Bangladesh (final.md §16).
-    expect(find.textContaining('check number 3'), findsOneWidget);
-    expect(find.textContaining('3:14'), findsOneWidget);
+    expect(find.textContaining('check number'), findsNothing);
+    expect(find.textContaining('CHECKED BEFORE'), findsNothing);
   });
 }

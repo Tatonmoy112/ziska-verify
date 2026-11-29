@@ -25,14 +25,17 @@
           "picture_url": null
         }
       },
-      "count": {
-        "last_at": "2026-11-22T07:18:25.674639+00:00",
-        "this_check": 10
-      },
-      "result": "warning",
-      "reasons": [
-        "checked_before"
-      ]
+      "result": "valid",
+      "reasons": [],
+      "at": "2026-11-22T06:30:49.67778+00:00",
+      "city": "Dhaka",
+      "consumer": {
+        "checked": false,
+        "times": 0,
+        "first_at": null,
+        "last_at": null
+      }
     }
-  }
+  },
+  "source": "; edited 2026-11-29 to the documented answer of backend DEC-431 (at, city, consumer; no count, no checked_before): re-record when the test server has DEC-431"
 }

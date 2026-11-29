@@ -670,8 +670,15 @@ void main() {
               'ref': 'MA-$value',
               'result': value.endsWith('3') ? 'not_found' : 'valid',
               'reasons': <String>[],
+              'at': '2026-11-25T03:14:09Z',
+              'city': 'Dhaka',
               if (!value.endsWith('3')) ...{
-                'count': {'this_check': 1, 'last_at': null},
+                'consumer': {
+                  'checked': false,
+                  'times': 0,
+                  'first_at': null,
+                  'last_at': null,
+                },
                 'item': {
                   'serial': '41${seen.length}',
                   'code': '*****7K2',

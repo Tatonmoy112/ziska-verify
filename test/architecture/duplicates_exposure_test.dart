@@ -40,8 +40,13 @@ void main() {
       when(repo.getFormats).thenAnswer((_) async => const Success(_formats));
       when(() => repo.lookup(any(), any())).thenAnswer((i) async {
         sent.add(i.positionalArguments[1] as String);
-        return const Success(
-          LookupResult(ref: 'R', outcome: LookupOutcome.valid, reasons: []),
+        return Success(
+          LookupResult(
+            ref: 'R',
+            outcome: LookupOutcome.valid,
+            reasons: const [],
+            at: DateTime.utc(2026, 11, 25, 3, 14),
+          ),
         );
       });
       final bloc = LookupBloc(

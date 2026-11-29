@@ -17,13 +17,15 @@ extension LookupResultMapper on LookupResultDto {
     // Unknown values fail safe: never valid (final.md §13.1).
     outcome: LookupOutcome.fromWire(result),
     reasons: List.unmodifiable(reasons.map(LookupReason.fromWire)),
-    count: count == null
+    at: ApiDates.instant(at),
+    city: city,
+    consumer: consumer == null
         ? null
-        : CheckCount(
-            thisCheck: count!.thisCheck,
-            lastAt: count!.lastAt == null
-                ? null
-                : ApiDates.instant(count!.lastAt!),
+        : ConsumerChecks(
+            checked: consumer!.checked,
+            times: consumer!.times,
+            firstAt: _instant(consumer!.firstAt),
+            lastAt: _instant(consumer!.lastAt),
           ),
     item: item == null
         ? null
@@ -46,6 +48,9 @@ extension LookupResultMapper on LookupResultDto {
 }
 
 DateTime? _date(String? value) => value == null ? null : ApiDates.day(value);
+
+DateTime? _instant(String? value) =>
+    value == null ? null : ApiDates.instant(value);
 
 extension SerialStackMapper on SerialStackDto {
   SerialStackResult toEntity() => SerialStackResult(

@@ -90,6 +90,7 @@ void main() {
             ref: left.removeAt(0),
             outcome: LookupOutcome.valid,
             reasons: const [],
+            at: DateTime.utc(2026, 11, 25, 3, 14),
           ),
           repeat: false,
           session: totals,

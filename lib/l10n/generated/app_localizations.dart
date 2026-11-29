@@ -857,7 +857,7 @@ abstract class AppLocalizations {
   /// No description provided for @resultValidBody.
   ///
   /// In en, this message translates to:
-  /// **'First check by any official. Nothing is wrong with this item.'**
+  /// **'Nothing is wrong with this item.'**
   String get resultValidBody;
 
   /// No description provided for @resultWarningTitle.
@@ -907,18 +907,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This result is not known to this app version. Update the app or contact your office.'**
   String get resultUnknownBody;
-
-  /// No description provided for @reasonCheckedBefore.
-  ///
-  /// In en, this message translates to:
-  /// **'Checked before'**
-  String get reasonCheckedBefore;
-
-  /// No description provided for @reasonCheckedBeforeDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'This is check number {count} of this item. Last check: {when}.'**
-  String reasonCheckedBeforeDetail(int count, String when);
 
   /// No description provided for @reasonRecalled.
   ///
@@ -1483,18 +1471,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Product details'**
   String get detailsProductTitle;
-
-  /// No description provided for @checkNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Check {count}'**
-  String checkNumber(int count);
-
-  /// No description provided for @previousCheckLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous check'**
-  String get previousCheckLabel;
 
   /// No description provided for @enteredTitle.
   ///
