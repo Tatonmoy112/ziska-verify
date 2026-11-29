@@ -155,7 +155,9 @@ class _ScanSessionScreenState extends State<ScanSessionScreen>
   /// Scan again after a failure: the camera starts over.
   Future<void> _scanAgain() async {
     await _camera.stop();
-    _cubit.resume();
+    _cubit
+      ..clearRefusal()
+      ..resume();
     await _camera.start();
   }
 

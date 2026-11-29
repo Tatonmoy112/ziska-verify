@@ -64,7 +64,7 @@ void main() {
   });
   // TC-UI-195: a wrong QR in Scanner Mode is refused on the phone: not
   // sent, not counted, no buzz; the message and Scan Again under the
-  // counts. After a real scan, the last result stays under the message.
+  // counts. After a real scan, the last result goes.
   uiTest('TC-UI-195 scanner: a QR that is not a product code', (
     tester,
     shot,
@@ -86,14 +86,15 @@ void main() {
     await shot('screen_scanner_not_product_qr');
 
     // A real scan (the example answers a warning: Invalid), then a wrong
-    // one: the message shows, and the last result stays under it.
+    // one: the message shows, and the last result is gone (TC-MIG-096).
     app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
     await tester.pumpAndSettle();
     expect(find.text(message), findsNothing);
+    expect(find.byKey(const Key('session.live')), findsOneWidget);
     app.scanner.scan('https://www.ziskaverify.com/q/abc');
     await tester.pumpAndSettle();
     expect(find.text(message), findsOneWidget);
-    expect(find.byKey(const Key('session.live')), findsOneWidget);
+    expect(find.byKey(const Key('session.live')), findsNothing);
     expect(app.backend.sent('POST', 'lookups'), hasLength(1));
     await shot('screen_scanner_not_product_qr_after_scan');
     await tester.binding.handlePopRoute();

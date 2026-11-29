@@ -1035,4 +1035,71 @@ void main() {
       expect(find.textContaining('Batch recalled'), findsNothing);
     });
   });
+
+  // TC-MIG-096, -097: a QR that is not a product code, in Scanner Mode.
+  group('a wrong QR in Scanner Mode', () {
+    const message = 'This QR code is not a product code of this company.';
+    final live = find.byKey(const Key('session.live'));
+    final frame = find.byKey(const Key('session.frameResult'));
+    final card = find.byKey(const Key('session.latest'));
+
+    Future<FlowApp> scanner(WidgetTester tester) async {
+      final app = await startApp(
+        tester,
+        profile: Roles.only(['item:bulk_lookup']),
+      );
+      await app.tap(find.byKey(const Key('verify.tool.bulk')));
+      return app;
+    }
+
+    Future<void> scan(WidgetTester tester, FlowApp app, String qr) async {
+      app.scanner.scan(qr);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('TC-MIG-096 after a real scan, a wrong QR clears the last '
+        'result', (tester) async {
+      final app = await scanner(tester);
+      await scan(tester, app, 'https://example.test/q/Q8F2KD91XA7M');
+      expect(live, findsOneWidget);
+      expect(frame, findsOneWidget);
+      expect(card, findsOneWidget);
+      expect(find.bySemanticsLabel('Scanned: 41'), findsOneWidget);
+
+      await scan(tester, app, 'https://www.ziskaverify.com/q/abc');
+      expect(find.text(message), findsOneWidget);
+      // Nothing of the last product is left to read as this QR's result.
+      expect(live, findsNothing);
+      expect(frame, findsNothing);
+      expect(card, findsNothing);
+      // Not sent, not counted.
+      expect(app.backend.sent('POST', 'lookups'), hasLength(1));
+      expect(find.bySemanticsLabel('Scanned: 41'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('TC-MIG-097 Scan Again clears the message; the next good QR '
+        'is sent', (tester) async {
+      final app = await scanner(tester);
+      await scan(tester, app, 'https://www.google.com');
+      expect(find.text(message), findsOneWidget);
+      await app.tap(find.byKey(const Key('session.scanAgain')));
+      expect(find.text(message), findsNothing);
+      expect(find.byKey(const Key('session.scanAgain')), findsNothing);
+      expect(app.backend.sent('POST', 'lookups'), isEmpty);
+
+      // The same wrong QR again: the message comes back.
+      await scan(tester, app, 'https://www.google.com');
+      expect(find.text(message), findsOneWidget);
+
+      // A good QR is sent, and the message goes.
+      await scan(tester, app, 'https://example.test/q/Q8F2KD91XA7M');
+      expect(app.backend.sent('POST', 'lookups'), hasLength(1));
+      expect(find.text(message), findsNothing);
+      expect(live, findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    });
+  });
 }

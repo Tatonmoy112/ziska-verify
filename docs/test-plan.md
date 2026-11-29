@@ -149,10 +149,10 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | E2E | [13-e2e-journeys.md](test-cases/13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](test-cases/14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
 | UI | [15-ui.md](test-cases/15-ui.md) | 169 | 26 | 94 | 49 | 156 | 0 | 13 | 0 |
-| MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 95 | 52 | 38 | 5 | 94 | 0 | 1 | 0 |
+| MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 97 | 53 | 39 | 5 | 96 | 0 | 1 | 0 |
 | STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1109** | 336 | 524 | 249 | 981 | 4 | 124 | 0 |
+| **Total** | | **1111** | 337 | 525 | 249 | 983 | 4 | 124 | 0 |
 
 ---
 
@@ -167,7 +167,7 @@ The backend team's checklist (`app-build-guide.md` §5) mapped to test cases. **
 | 3. Staying logged in | Silent renewal; logout keeps phone ID; `401` → Login; Home shows only permitted features | SESS-002 … -010, -023 … -032, ROLE-001 … -014, -016 … -020, NAV-001 … -015 | 53: 47 ✅, 6 ✋ |
 | 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001 … -003, -006 … -012, -014 … -022, -024 … -032, -038 … -050, -052 … -067, -133 … -138, SEC-016, -017 | 65: 53 ✅, 12 ✋ |
 | 4a. Result screen and product picture | One screen for every path; the loader after 300 ms with honest steps; what was entered and hints from the formats; the picture card in each state; HTTPS only, no access pass, memory only | LOOK-089 … -094, -096 … -117, -139 … -147, SEC-027, -028 | 39: 38 ✅, 1 ✋ |
-| 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; serial stacks of 1 to 50, all or nothing, a `503` sent again once; hidden without `item:bulk_lookup` | MIG-012 … -028, -046 … -049, -053 … -056, -092 … -095 | 29: 28 ✅, 1 ✋ |
+| 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; serial stacks of 1 to 50, all or nothing, a `503` sent again once; hidden without `item:bulk_lookup` | MIG-012 … -028, -046 … -049, -053 … -056, -092 … -097 | 31: 30 ✅, 1 ✋ |
 | 6. History | Filters; paging until `null`; totals; own checks only, no `scope` sent | HIST-001 … -008, -010 … -041, -044 … -046, -061 … -066 | 49: 46 ✅, 3 ✋ |
 | 7. Reports and photos | `check_ref` from a result; photos shrunk, raw, retried, never duplicated; never re-filed; My reports | REP-001 … -049 | 49: 37 ✅, 12 ✋ |
 | 8. The retail user picker | Picker only: search by name or whole email, masked emails, cursor paging; hidden without `incident:report`; adding withdrawn (404) | REP-013, MIG-002, -030 | 3: 3 ✅ |

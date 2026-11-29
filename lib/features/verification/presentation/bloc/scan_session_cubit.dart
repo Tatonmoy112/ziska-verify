@@ -296,11 +296,15 @@ class ScanSessionCubit extends Cubit<ScanSessionState> {
     if (_reads.isRepeat(raw)) return Future<void>.value();
     final prepared = const PrepareInput()(LookupWay.qr, raw, formats);
     if (prepared is! ReadyInput) {
+      // Not a product code: nothing is sent or counted. The last product's
+      // result goes, so it is never read as this QR's.
       emit(
         state.copyWith(
           failure: const Failure(
             ValidationException(reason: VerificationReason.scanInput),
           ),
+          latest: null,
+          checked: null,
         ),
       );
       return Future<void>.value();
@@ -556,6 +560,15 @@ class ScanSessionCubit extends Cubit<ScanSessionState> {
     if (isClosed) return;
     emit(state.copyWith(paused: false));
     _pump();
+  }
+
+  /// Scan Again after a QR that is not a product code: its message goes.
+  /// Any other failure (no connection, a wait) stays until a scan is sent.
+  void clearRefusal() {
+    if (isClosed) return;
+    if (state.failure?.exception.reason == VerificationReason.scanInput) {
+      emit(state.copyWith(failure: null));
+    }
   }
 
   // The session's rows are paged here: they are not a `PagedLoader` list
