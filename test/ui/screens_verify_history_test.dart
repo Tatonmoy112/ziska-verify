@@ -400,6 +400,11 @@ void main() {
       expect(find.byType(ItemDetailsCard), findsNothing);
       expect(find.byType(EnteredCard), findsOneWidget);
       expect(find.text('Batch recalled'), findsNothing);
+      // TC-LOOK-091: no check number, no previous check, no uses limit.
+      expect(find.textContaining('check number'), findsNothing);
+      expect(find.textContaining('Checked before'), findsNothing);
+      expect(find.textContaining('uses'), findsNothing);
+      expect(find.textContaining('Do not purchase'), findsNothing);
       await shot('screen_result_warning');
     });
 

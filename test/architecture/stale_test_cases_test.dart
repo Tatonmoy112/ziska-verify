@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// TC-ARCH-113 … -115 (docs/test-cases/18-architecture.md): the README,
 /// AGENTS.md and the test cases describe the app as it is (production
 /// audit P-58), and so do the manual checklist and the test plan (P-61).
+/// TC-ARCH-125 … -127: and they describe a result as Genuine or Invalid
+/// only (the user's decision of 2026-11-29, final.md §19, N7).
 void main() {
   String read(String path) => File(path).readAsStringSync();
 
@@ -86,6 +88,107 @@ void main() {
     'TC-ARCH-114': {'a hidden code'},
     'TC-ARCH-115': {'bulk', "everyone's checks", 'a hidden code'},
   };
+
+  /// The looks a result no longer has (the user's decision of 2026-11-29):
+  /// a needs-attention screen, "Already scanned", the check number or the
+  /// checked-before badge, the consumers' card.
+  final oldLooks = {
+    'needs attention': RegExp(
+      'needs attention|needing attention',
+      caseSensitive: false,
+    ),
+    'already scanned': RegExp('already scanned', caseSensitive: false),
+    // A check's number, or "checked before" said of a result (not "is
+    // checked before sending").
+    'the check count': RegExp(
+      r'This is check number|"Check \d|check number \d|'
+      'checked before(?! sending)',
+      caseSensitive: false,
+    ),
+    "the consumers' card": RegExp('consumer checks', caseSensitive: false),
+  };
+
+  /// Rows that name an old look to say it is gone.
+  const oldAllowed = {
+    'TC-LOOK-047': {'the check count'}, // No "Checked before by" line.
+    'TC-LOOK-092': {'the check count'}, // No "Checked before by" row.
+    'TC-MIG-093': {'already scanned'}, // A repeat: no "Already scanned".
+    'TC-PROF-054': {'needs attention'}, // No "Needs attention" count.
+    'TC-UI-064': {'the check count'}, // No "Checked before by".
+    // This check's own cases, which name what they look for.
+    'TC-ARCH-126': {'needs attention', 'already scanned', 'the check count'},
+    'TC-ARCH-127': {
+      'needs attention',
+      'already scanned',
+      'the check count',
+      "the consumers' card",
+    },
+  };
+
+  /// The rows the old looks are looked for in: a checklist line that is a
+  /// run's result and notes records what was seen that day.
+  Map<String, String> lookRows() => {
+    for (final MapEntry(key: id, value: row) in rows().entries)
+      if (!row.startsWith('- [')) id: row,
+  };
+
+  group('TC-ARCH-125 normal: Genuine or Invalid, recorded and described', () {
+    test('final.md records the decision and its rule', () {
+      final spec = read('final.md');
+      expect(
+        spec,
+        contains('| N7 | **Only two results: Genuine and Invalid**'),
+      );
+      expect(
+        spec,
+        contains('**Only two results are shown, Genuine and Invalid**'),
+      );
+    });
+
+    test('the rewritten cases say Genuine or Invalid', () {
+      final all = lookRows();
+      expect(all['TC-LOOK-091'], contains('no check number'));
+      expect(all['TC-MIG-051'], contains('Invalid'));
+      expect(all['TC-MIG-049'], contains('Genuine or Invalid'));
+    });
+  });
+
+  group('TC-ARCH-126 edge: an old look named only to say it is gone', () {
+    test('each allowed row still names it', () {
+      final all = lookRows();
+      for (final MapEntry(key: id, value: looks) in oldAllowed.entries) {
+        expect(all[id], isNotNull, reason: id);
+        for (final look in looks) {
+          expect(oldLooks[look]!.hasMatch(all[id]!), isTrue, reason: id);
+        }
+      }
+    });
+
+    test("a run's notes and the backend's own word are not the app's look", () {
+      expect(lookRows().values.where((r) => r.startsWith('- [')), isEmpty);
+      // `checked_before` is the backend's value, not a look.
+      expect(
+        oldLooks['the check count']!.hasMatch('`checked_before`'),
+        isFalse,
+      );
+    });
+  });
+
+  group('TC-ARCH-127 worst: no case describes an old look', () {
+    test(
+      'no row shows needs attention, Already scanned, a count, consumers',
+      () {
+        final left = [
+          for (final MapEntry(key: id, value: row) in lookRows().entries)
+            for (final MapEntry(key: look, value: pattern) in oldLooks.entries)
+              if (!(oldAllowed[id]?.contains(look) ?? false) &&
+                  pattern.hasMatch(row))
+                '$id: $look',
+        ];
+        expect(left, isEmpty);
+      },
+    );
+  });
 
   group('TC-ARCH-113 normal: the setup docs and the cases say what is', () {
     test('the README and AGENTS.md', () {

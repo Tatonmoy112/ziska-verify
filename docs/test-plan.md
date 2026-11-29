@@ -72,7 +72,7 @@ The mock answers each request with a saved example of the collection (`docs/prot
 | `POST auth/login` | "New phone: a code was emailed" | Every login goes through the code screen; any 6 digits log in, `111111` must set a new password |
 | `GET me` | Field inspector (`history:own`, `incident:report`, `item:bulk_lookup`, `item:lookup`) | Other roles: replace the body of the Postman example "200 The profile" with a profile from `docs/USER.md` |
 | `GET formats` | Serial up to 19 digits; QR 12 of `A–Z 0–9` | |
-| `POST lookups` | By the value's last digit: 1 genuine, 2 needs attention, 3 not found, 4 not in a batch, any other genuine | Each result on the mock |
+| `POST lookups` | By the value's last digit: 1 valid, 2 a warning, 3 not found, 4 not in a batch, any other valid (shown Genuine for 1 and the rest, Invalid for 2 to 4) | Each result on the mock |
 | `POST lookups/serials` | "Three serials, one sent twice" | Only that stack is shown; any other is "recorded, but the answer could not be shown" |
 | `GET lookups/sessions` | Two sessions | |
 | `GET checks` | "First page": one check of serial `1000001`, 120 in all; the next page "A later page" | |
@@ -148,11 +148,11 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | NFR | [12-device-a11y-perf.md](test-cases/12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](test-cases/13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](test-cases/14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
-| UI | [15-ui.md](test-cases/15-ui.md) | 164 | 26 | 89 | 49 | 150 | 0 | 14 | 0 |
+| UI | [15-ui.md](test-cases/15-ui.md) | 163 | 26 | 89 | 48 | 150 | 0 | 13 | 0 |
 | MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 95 | 52 | 38 | 5 | 94 | 0 | 1 | 0 |
 | STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
-| ARCH | [18-architecture.md](test-cases/18-architecture.md) | 124 | 3 | 50 | 71 | 124 | 0 | 0 | 0 |
-| **Total** | | **1098** | 334 | 516 | 248 | 969 | 4 | 125 | 0 |
+| ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
+| **Total** | | **1100** | 334 | 518 | 248 | 972 | 4 | 124 | 0 |
 
 ---
 

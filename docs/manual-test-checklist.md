@@ -7,7 +7,7 @@ The 118 test cases of [`docs/test-cases/`](test-cases/README.md) that a person r
 
 | Session | When | Cases |
 |---|---|---|
-| A. Phone + mock build | Now | 69 |
+| A. Phone + mock build | Now | 68 |
 | B. Release build | Before a release | 4 |
 | C. Test server | Now: the test server (`ziska-test`) is up since 2026-11-22 | 45 |
 | D. Exploratory charters | After A, and again after C | 9 |
@@ -137,7 +137,7 @@ The manual part is done when, together with [test-plan §11.3](test-plan.md#113-
    | Q5 | `https://www.ziskaverify.com/q/abc` | Refuse it |
 
 5. **The mock answers by the value's last digit** (`docs/postman-mock-setup.md`; the mock must be made from the 2026-11-17 collection):
-   - a typed serial ending in 1 is Genuine, 2 needs attention, 3 not found, 4 not in a batch, anything else Genuine;
+   - a typed serial ending in 1 is Genuine, 2 (a warning), 3 (not found) and 4 (not in a batch) Invalid, anything else Genuine;
    - in Scanner mode a QR ending in 3 is not found, any other the "first scan" example;
    - a stack of serials always answers the collection's three-serial example;
    - the login asks for a code, and any 6 digits are accepted; the code `111111` logs in to a forced password change (only **Set a new password** and **Log out**: there is no "Not now", D65);
@@ -739,13 +739,6 @@ Expected: Colours, type sizes, spacing, and icons look like the design; every di
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-#### TC-UI-154 · Figma by eye: a result checked before · P3
-*Needs:* Real phone, mock build; `figma/already verified product.png` on the computer.
-
-Open a result checked before beside the Figma image.
-
-Expected: Colours, type sizes, spacing, and icons look like the design; every difference written down (Figma is a reference: a difference is a note, not a failure).
-
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-UI-155 · Figma by eye: a not-found result · P3
@@ -858,7 +851,7 @@ Expected: the server's name, role (Supervisor), organisation and email; the coun
 #### TC-STG-025 · One check of each result on a phone · P1
 On the Check tab, check each serial in turn: `1`, `1000001`, `1234567890`.
 
-Expected: `1` is genuine at its first check, and "Genuine, needs attention · Checked before" after that, with the check number and the last time in Bangladesh time; `1000001` is "Not in a batch"; `1234567890` is "Not found" with hints. Each shows the server's reference, and "Checking the item…" while it waits.
+Expected: `1` is "Genuine product" at every check, the first and later ones (backend DEC-431), with no check number; `1000001` and `1234567890` are "Invalid product", the second with hints. Each shows the server's reference, and "Checking the item…" while it waits.
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build). `1` was check 3 (the checker had checked it twice): checked before, last check 12:30 PM; all product fields from the server. `1000001` not in a batch; `1234567890` not found with hints for up to 19 digits.
 
@@ -875,7 +868,7 @@ Expected: the server's checks newest first, with the counts on the chips, the ti
 1. Check → **Serial stack**; type `1, 1000001, 1234567890`; send.
 2. **New stack**; type `001, 1`; look at the count; send.
 
-Expected: a row for each serial with its result (checked before, not in a batch, not found) and "Scanned: 3"; for `001, 1`: "1 of 50 serials · 1 repeated, sent once", one row `001`, never "cannot be shown".
+Expected: a row for each serial, Genuine or Invalid (`1` Genuine; `1000001` and `1234567890` Invalid), "Scanned: 3", "Genuine: 1", "Invalid: 2"; for `001, 1`: "1 of 50 serials · 1 repeated, sent once", one row `001`, never "cannot be shown".
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): `001 1` counted "1 of 50 serials · 1 repeated, sent once"; one row `001`, checked before, Scanned 1. `1, 1000001, 1234567890`: checked before, not in a batch, not found; Scanned 3.
 
@@ -969,7 +962,7 @@ Expected: only today's checks. Record whether a check made after midnight Bangla
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-HIST-012 · Times in Bangladesh time · P1
-Set the phone's time zone to another country (Settings → System → Date & time). Open History and a result with "Checked before".
+Set the phone's time zone to another country (Settings → System → Date & time). Open History and a result.
 
 Expected: the times shown are Bangladesh time, not the phone's.
 

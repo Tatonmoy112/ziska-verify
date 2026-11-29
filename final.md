@@ -248,7 +248,7 @@ Always show the same code-sent confirmation, including for existing accounts. Em
 - History rows show who checked ("Checked by …", always the official logged in, backend D61) and, for a session's check, the session ("Session 7F3C2A10": the ID's first 8 characters), as SRS FR-HIS-04 lists (user decision 2026-11-19); the way filter uses the same chips as the results. The Sessions view is a paged list like History's (skeleton, empty and error states, automatic paging).
 - The stack shows "N of 50 serials" (repeats sent once) before sending, and Back waits while a stack is sent.
 - A photo answered `409` says why ("No more photos: the report has 3, or its hour is over."); **Done** and Back ask before leaving photos that are not sent, and the screen cannot be left while the report is filing (TC-REP-064, -065); My reports opens a report in full.
-- Profile's three stat cards add up: Checks = Valid + Needs attention (warning, not found, not in a batch).
+- Profile's three stat cards add up: Checks = Genuine + Invalid (warning, not found, not in a batch).
 
 ### 13.10 Data-flow rules (2026-11-17)
 
@@ -372,6 +372,7 @@ Approved for this migration: full Flutter contract migration; serial entry limit
 | N4 | **Bangla drafts** for the strings added with D56–D63 and the screen fixes are in `app_bn.arb`, listed for the client in `docs/bangla-drafts-for-review.md`. | User decision 2026-11-17 |
 | N6 | **The app follows the backend plan at 4ec8318 (2026-11-18) in full**: a stack's unreadable 200 counts as recorded; an unknown code on any status shows the server's message; Request access's texts follow guide §3.9; no photo over 2,048 px; History rows show the official and the session (SRS FR-HIS-04). ("Not now" was later removed: M1.) | User decision 2026-11-19; `docs/backend-alignment-2026-11-19.md` |
 | N5 | **The language switch ships with every text drafted in Bangla**, all marked for the client's review in `docs/bangla-drafts-for-review.md`. The first start is English; Bangla digits in a serial are read as 0–9 (the app's answers to open questions 18 and 19A, sent to the client). | User decision 2026-11-19 |
+| N7 | **Only two results: Genuine and Invalid** (2026-11-29). Genuine is `valid`, or a `warning` whose only reason is `checked_before` (an older check); Invalid is everything else: a `warning` with a real reason (recalled, expired, damaged, switched off), `not_found`, `unassigned`, a result the app does not know. No needs-attention screen, no reasons, no check number, no consumers' checks (`consumer` is not read), no first-check time; a repeat in a scanner session shows as its first scan (no "Already scanned"); counts are Genuine and Invalid, in Scanner mode, the serial stack, History (whose Invalid chip merges the three lists) and Profile. Each result still shows its own check's time and city. **This departs on purpose from the guide's display rules** (§4.2: a `warning` shown genuine with its reasons; §4.3: "Show already scanned"); what the app sends and reads stays the guide's. | User decision 2026-11-29; backend DEC-431 (D66) |
 
 ## 20. Remaining dependencies
 
@@ -394,4 +395,4 @@ Four points went to the backend team in `docs/backend-requests/data-flow-questio
 
 The mock build talks to a Postman mock made from the 2026-11-17 collection with `tool/postman/ziska-mock.postman_environment.json` (steps in `docs/postman-mock-setup.md`). The mock-only `PostmanMockRouting` (`POSTMAN_MOCK_ROUTING`) picks the example where the mock cannot: a single check by the value's last digit (1 genuine, 2 needs attention, 3 not found, 4 not in a batch), scanner-mode scans, sessions under the app's own ID, and History's next page. Staging and live refuse the flag.
 
-Scanner mode on the mock build runs as a server does: each scan's result follows the QR value's last character (1 genuine, 2 needs attention, 3 not found, 4 not in a batch, anything else genuine); each different QR of a session gets its own reference and serial; the same QR again is a repeat with its first answer; the counts add up per session. `docs/test-qr-sheet.pdf` page 2 has 8 such products for a phone.
+Scanner mode on the mock build runs as a server does: each scan's result follows the QR value's last character (1 valid, 2 a warning, 3 not found, 4 not in a batch, anything else valid: Genuine for 1 and the rest, Invalid for 2 to 4); each different QR of a session gets its own reference and serial; the same QR again is a repeat with its first answer; the counts add up per session. `docs/test-qr-sheet.pdf` page 2 has 8 such products for a phone.
