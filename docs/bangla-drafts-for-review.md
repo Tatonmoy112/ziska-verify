@@ -6,7 +6,7 @@
 
 > **Update 2026-11-29:** backend DEC-431 (a genuine item is genuine on every check; the check number is no longer sent): 4 texts of the check count are marked **Removed**, and the Genuine text (#110) lost its first sentence; the app now has 329 texts; 7 more were added for the check's time and place and consumers' checks ("Added 2026-11-29"), so 336.
 
-> **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); then 5 counter and repeat texts went and 2 came (Genuine, Invalid), so 327.
+> **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); then 5 counter and repeat texts went and 2 came (Genuine, Invalid), so 327; then History and Profile let 16 go (the four result labels, the reasons, the sentences of each result, the old counts), so 311.
 
 The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the language switch could ship; the other 101 were written earlier, with the screens they belong to, and are listed at the end. Both lists are part of the review; every text is in `lib/l10n/app_bn.arb`.
 
@@ -96,7 +96,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 71 | `roleLabel` | Role | ভূমিকা | |
 | 72 | `accountSection` | ACCOUNT | অ্যাকাউন্ট | |
 | 73 | `statChecks` | Checks | যাচাই | |
-| 74 | `statValid` | Valid | আসল | |
+| 74 | `statValid` | Valid | আসল | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
 | 75 | `statsFailed` | Your counts couldn't load. | আপনার হিসাব লোড করা যায়নি। | |
 | 76 | `changePasswordRow` | Change password | পাসওয়ার্ড বদলান | |
 | 77 | `languageRow` | Language | ভাষা | |
@@ -133,21 +133,21 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 108 | `resultTitle` | Check result | যাচাইয়ের ফল | |
 | 109 | `resultValidTitle` | Genuine product | আসল পণ্য | |
 | 110 | `resultValidBody` | Nothing is wrong with this item. | এই পণ্যে কোনো সমস্যা নেই। | **Changed 2026-11-29**: "First check by any official." removed (backend DEC-431) |
-| 111 | `resultWarningTitle` | Genuine, needs attention | আসল, তবে মনোযোগ দরকার | |
+| 111 | `resultWarningTitle` | Genuine, needs attention | আসল, তবে মনোযোগ দরকার | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
 | 112 | `resultWarningBody` | Read every reason below. | নিচের প্রতিটি কারণ পড়ুন। | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
 | 113 | `resultNotFoundTitle` | Not found | পাওয়া যায়নি | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
-| 114 | `resultNotFoundBody` | No product of this company has this serial or QR code. | এই সিরিয়াল বা QR কোডের কোনো পণ্য এই কোম্পানির নেই। | |
+| 114 | `resultNotFoundBody` | No product of this company has this serial or QR code. | এই সিরিয়াল বা QR কোডের কোনো পণ্য এই কোম্পানির নেই। | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
 | 115 | `resultUnassignedTitle` | Not in a batch | কোনো ব্যাচে নেই | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
-| 116 | `resultUnassignedBody` | This item exists but has not been given to a batch yet. | পণ্যটি আছে, তবে এখনো কোনো ব্যাচে দেওয়া হয়নি। | |
-| 117 | `resultUnknownTitle` | Unable to check | যাচাই করা যায়নি | |
-| 118 | `resultUnknownBody` | This result is not known to this app version. Update the app or contact your office. | এই ফলাফল এই অ্যাপ সংস্করণে জানা নেই। অ্যাপ হালনাগাদ করুন বা আপনার অফিসে যোগাযোগ করুন। | |
+| 116 | `resultUnassignedBody` | This item exists but has not been given to a batch yet. | পণ্যটি আছে, তবে এখনো কোনো ব্যাচে দেওয়া হয়নি। | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
+| 117 | `resultUnknownTitle` | Unable to check | যাচাই করা যায়নি | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
+| 118 | `resultUnknownBody` | This result is not known to this app version. Update the app or contact your office. | এই ফলাফল এই অ্যাপ সংস্করণে জানা নেই। অ্যাপ হালনাগাদ করুন বা আপনার অফিসে যোগাযোগ করুন। | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
 | 119 | `reasonCheckedBefore` | Checked before | আগে যাচাই হয়েছে | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
 | 120 | `reasonCheckedBeforeDetail` | This is check number {count} of this item. Last check: {when}. | এটি এই পণ্যের {count} নম্বর যাচাই। শেষ যাচাই: {when}। | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
-| 121 | `reasonRecalled` | Batch recalled | ব্যাচ প্রত্যাহার করা হয়েছে | |
-| 122 | `reasonExpired` | Expired | মেয়াদোত্তীর্ণ | |
-| 123 | `reasonDamaged` | Marked damaged | ক্ষতিগ্রস্ত হিসেবে চিহ্নিত | |
-| 124 | `reasonSwitchedOff` | Batch switched off | ব্যাচ বন্ধ করা হয়েছে | |
-| 125 | `reasonUnknown` | Needs attention | মনোযোগ দরকার | |
+| 121 | `reasonRecalled` | Batch recalled | ব্যাচ প্রত্যাহার করা হয়েছে | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
+| 122 | `reasonExpired` | Expired | মেয়াদোত্তীর্ণ | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
+| 123 | `reasonDamaged` | Marked damaged | ক্ষতিগ্রস্ত হিসেবে চিহ্নিত | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
+| 124 | `reasonSwitchedOff` | Batch switched off | ব্যাচ বন্ধ করা হয়েছে | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
+| 125 | `reasonUnknown` | Needs attention | মনোযোগ দরকার | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
 | 126 | `referenceNumber` | Reference number | রেফারেন্স নম্বর | |
 | 127 | `productLabel` | Product | পণ্য | |
 | 128 | `genericLabel` | Generic name | জেনেরিক নাম | |
@@ -160,10 +160,10 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 135 | `verifyAnother` | Check another item | আরেকটি পণ্য যাচাই করুন | |
 | 136 | `copied` | Copied | কপি হয়েছে | |
 | 137 | `copyReference` | Copy reference number | রেফারেন্স নম্বর কপি করুন | |
-| 138 | `bulkValid` | Valid | আসল | |
-| 139 | `bulkWarning` | Warning | সতর্কতা | |
-| 140 | `bulkNotFound` | Not found | পাওয়া যায়নি | |
-| 141 | `bulkUnassigned` | Not in a batch | কোনো ব্যাচে নেই | |
+| 138 | `bulkValid` | Valid | আসল | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
+| 139 | `bulkWarning` | Warning | সতর্কতা | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
+| 140 | `bulkNotFound` | Not found | পাওয়া যায়নি | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
+| 141 | `bulkUnassigned` | Not in a batch | কোনো ব্যাচে নেই | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
 | 142 | `removeItem` | Remove | সরান | |
 | 143 | `clearSearch` | Clear the search | খোঁজা মুছুন | |
 | 144 | `historySearchHint` | Search a serial or a reference number | সিরিয়াল বা রেফারেন্স নম্বর খুঁজুন | |
@@ -282,7 +282,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 14 | `permissionHistory` | Own history | নিজের ইতিহাস | 2026-11-17 | |
 | 15 | `permissionReport` | Report incidents | ঘটনা রিপোর্ট | 2026-11-17 | |
 | 16 | `permissionsNone` | None. Ask your office. | কিছু নেই। আপনার অফিসকে জিজ্ঞাসা করুন। | 2026-11-17 | |
-| 17 | `statNotVerified` | Needs attention | মনোযোগ দরকার | 2026-11-17 | |
+| 17 | `statNotVerified` | Needs attention | মনোযোগ দরকার | 2026-11-17 | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
 | 18 | `passwordPendingBanner` | Your password was set by someone else. Change it to keep your account safe. | আপনার পাসওয়ার্ড অন্য কেউ সেট করেছে। অ্যাকাউন্ট নিরাপদ রাখতে এটি বদলান। | 2026-11-17 | **Removed 2026-11-23** (no "Not now", backend D65): no review needed |
 | 19 | `supportNotSet` | Not set by your office | আপনার অফিস সেট করেনি | 2026-11-17 | |
 | 20 | `wayOther` | Other | অন্যান্য | 2026-11-17 | |

@@ -12,9 +12,9 @@ import 'package:ziska_verify/shared/widgets/large_text.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 
 /// The official's own check counts, shown on Profile (final.md §13.7):
-/// Checks, Valid (green) and Needs attention (amber: warnings, not found
-/// and not in a batch), so the three add up. Reads the [CheckTotalsCubit]
-/// above it; Try again asks it once more.
+/// Checks, Genuine (green) and Invalid (red: warnings, not found and not
+/// in a batch; the user's decision of 2026-11-29), so the three add up.
+/// Reads the [CheckTotalsCubit] above it; Try again asks it once more.
 class CheckTotalsCard extends StatelessWidget {
   const CheckTotalsCard({super.key});
 
@@ -60,15 +60,15 @@ class _Stats extends StatelessWidget {
     }
     final cards = [
       (l10n.statChecks, totals?.total, AppColors.textStrong),
-      (l10n.statValid, totals?.valid, AppColors.success),
-      // Everything that is not valid, so the three add up (Checks = Valid
-      // + Needs attention): warnings, not found, not in a batch.
+      (l10n.sessionGenuine, totals?.valid, AppColors.success),
+      // Everything that is not valid, so the three add up (Checks = Genuine
+      // + Invalid): warnings, not found, not in a batch.
       (
-        l10n.statNotVerified,
+        l10n.sessionInvalid,
         totals == null
             ? null
             : totals.warning + totals.notFound + totals.unassigned,
-        AppColors.warning,
+        AppColors.danger,
       ),
     ];
     final stacked = isLargeText(context);

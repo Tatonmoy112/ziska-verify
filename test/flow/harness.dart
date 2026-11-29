@@ -749,19 +749,17 @@ Future<void> expectRole(
   );
 }
 
-/// The count on History's result chip [result] (`all`, `valid`, `warning`,
-/// `not_found`, `unassigned`); `null` while unknown.
-int? historyChipCount(WidgetTester tester, String result) =>
-    tester.widget<CountChip>(find.byKey(Key('history.chip.$result'))).count;
+/// History's chip count of [look]: `all`, `genuine` or `invalid`; `null`
+/// while unknown.
+int? historyChipCount(WidgetTester tester, String look) =>
+    tester.widget<CountChip>(find.byKey(Key('history.chip.$look'))).count;
 
-/// History's chips count the fake backend's totals: 120 checks, 80 valid,
-/// 30 warning, 9 not found, 1 not in a batch.
+/// History's chips count the fake backend's totals: 120 checks, 80 valid
+/// (Genuine), 30 warning, 9 not found and 1 not in a batch (Invalid 40).
 void expectHistoryChipCounts(WidgetTester tester) {
   expect(historyChipCount(tester, 'all'), 120);
-  expect(historyChipCount(tester, 'valid'), 80);
-  expect(historyChipCount(tester, 'warning'), 30);
-  expect(historyChipCount(tester, 'not_found'), 9);
-  expect(historyChipCount(tester, 'unassigned'), 1);
+  expect(historyChipCount(tester, 'genuine'), 80);
+  expect(historyChipCount(tester, 'invalid'), 40);
 }
 
 /// History shows the tracking log of [serial]: the item card with the

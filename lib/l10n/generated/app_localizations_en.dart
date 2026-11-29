@@ -291,12 +291,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statChecks => 'Checks';
 
   @override
-  String get statValid => 'Valid';
-
-  @override
-  String get statNotVerified => 'Needs attention';
-
-  @override
   String get statsFailed => 'Your counts couldn\'t load.';
 
   @override
@@ -426,39 +420,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultValidBody => 'Nothing is wrong with this item.';
 
   @override
-  String get resultWarningTitle => 'Genuine, needs attention';
-
-  @override
-  String get resultNotFoundBody =>
-      'No product of this company has this serial or QR code.';
-
-  @override
-  String get resultUnassignedBody =>
-      'This item exists but has not been given to a batch yet.';
-
-  @override
-  String get resultUnknownTitle => 'Unable to check';
-
-  @override
-  String get resultUnknownBody =>
-      'This result is not known to this app version. Update the app or contact your office.';
-
-  @override
-  String get reasonRecalled => 'Batch recalled';
-
-  @override
-  String get reasonExpired => 'Expired';
-
-  @override
-  String get reasonDamaged => 'Marked damaged';
-
-  @override
-  String get reasonSwitchedOff => 'Batch switched off';
-
-  @override
-  String get reasonUnknown => 'Needs attention';
-
-  @override
   String get referenceNumber => 'Reference number';
 
   @override
@@ -493,18 +454,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyReference => 'Copy reference number';
-
-  @override
-  String get bulkValid => 'Valid';
-
-  @override
-  String get bulkWarning => 'Warning';
-
-  @override
-  String get bulkNotFound => 'Not found';
-
-  @override
-  String get bulkUnassigned => 'Not in a batch';
 
   @override
   String get removeItem => 'Remove';

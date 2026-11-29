@@ -147,11 +147,6 @@
   "@statChecks": {
     "description": "Profile card: every check the official made."
   },
-  "statValid": "Valid",
-  "statNotVerified": "Needs attention",
-  "@statNotVerified": {
-    "description": "Profile card: the official's checks found in no batch or not found at all (not_found + unassigned)."
-  },
   "statsFailed": "Your counts couldn't load.",
   "@statsFailed": {
     "description": "Under the Profile cards' place when GET checks fails; a Try again link follows."
@@ -230,16 +225,6 @@
   "resultTitle": "Check result",
   "resultValidTitle": "Genuine product",
   "resultValidBody": "Nothing is wrong with this item.",
-  "resultWarningTitle": "Genuine, needs attention",
-  "resultNotFoundBody": "No product of this company has this serial or QR code.",
-  "resultUnassignedBody": "This item exists but has not been given to a batch yet.",
-  "resultUnknownTitle": "Unable to check",
-  "resultUnknownBody": "This result is not known to this app version. Update the app or contact your office.",
-  "reasonRecalled": "Batch recalled",
-  "reasonExpired": "Expired",
-  "reasonDamaged": "Marked damaged",
-  "reasonSwitchedOff": "Batch switched off",
-  "reasonUnknown": "Needs attention",
   "referenceNumber": "Reference number",
   "productLabel": "Product",
   "genericLabel": "Generic name",
@@ -252,10 +237,6 @@
   "verifyAnother": "Check another item",
   "copied": "Copied",
   "copyReference": "Copy reference number",
-  "bulkValid": "Valid",
-  "bulkWarning": "Warning",
-  "bulkNotFound": "Not found",
-  "bulkUnassigned": "Not in a batch",
   "removeItem": "Remove",
   "clearSearch": "Clear the search",
   "historySearchHint": "Search a serial or a reference number",

@@ -10,41 +10,27 @@ import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/large_text.dart';
 
-/// The label and colour of each result in History.
-(String, Color) checkResultStyle(CheckResult result, AppLocalizations l10n) =>
-    switch (result) {
-      CheckResult.valid => (l10n.bulkValid, AppColors.success),
-      CheckResult.warning => (l10n.bulkWarning, AppColors.warning),
-      CheckResult.notFound => (l10n.bulkNotFound, AppColors.danger),
-      CheckResult.unassigned => (l10n.bulkUnassigned, AppColors.textLabel),
-      CheckResult.unknown => (l10n.resultUnknownTitle, AppColors.textLabel),
-    };
-
-String checkReasonLabel(CheckReason reason, AppLocalizations l10n) =>
-    switch (reason) {
-      CheckReason.recalled => l10n.reasonRecalled,
-      CheckReason.expired => l10n.reasonExpired,
-      CheckReason.damaged => l10n.reasonDamaged,
-      CheckReason.switchedOff => l10n.reasonSwitchedOff,
-      CheckReason.unknown => l10n.reasonUnknown,
-    };
-
-/// The sentence in a check's grey box: what the result means; for a
-/// warning, its reasons.
-String checkSentence(CheckRecord check, AppLocalizations l10n) =>
-    switch (check.result) {
-      CheckResult.valid => l10n.resultValidTitle,
-      CheckResult.warning when check.reasons.isNotEmpty =>
-        check.reasons.map((r) => checkReasonLabel(r, l10n)).join(' · '),
-      CheckResult.warning => l10n.resultWarningTitle,
-      CheckResult.notFound => l10n.resultNotFoundBody,
-      CheckResult.unassigned => l10n.resultUnassignedBody,
-      CheckResult.unknown => l10n.resultUnknownBody,
+/// The badge, its colour, and the sentence of a check in History: Genuine
+/// or Invalid only, no reasons (the user's decision of 2026-11-29, final.md
+/// §13.4).
+(String, Color, String) checkLookStyle(CheckLook look, AppLocalizations l) =>
+    switch (look) {
+      CheckLook.genuine => (
+        l.sessionGenuine,
+        AppColors.success,
+        l.resultValidTitle,
+      ),
+      CheckLook.invalid => (
+        l.sessionInvalid,
+        AppColors.danger,
+        l.resultInvalidTitle,
+      ),
     };
 
 /// One check in History (final.md §13.4), in the Figma "product
 /// history" layout: the serial and the result badge; batch, day, and time;
-/// who checked it; a grey box saying what the result means; the way, the
+/// who checked it, and where (its city, or "Location unknown"); a grey box
+/// saying Genuine or Invalid; the way, the
 /// session when the check belongs to one, and the reference (SRS
 /// FR-HIS-04: "the official, and the session if any"). The official is
 /// always the one logged in (backend D61).
@@ -61,7 +47,7 @@ class CheckTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final (label, color) = checkResultStyle(check.result, l10n);
+    final (label, color, sentence) = checkLookStyle(check.look, l10n);
     final (wayIcon, wayLabel) = switch (check.way) {
       CheckWay.qr => (LucideIcons.qrCode, l10n.wayQr),
       CheckWay.serial => (LucideIcons.hash, l10n.waySerial),
@@ -133,6 +119,12 @@ class CheckTile extends StatelessWidget {
                             key: const Key('checkTile.official'),
                             style: AppTypography.caption,
                           ),
+                        // Where it was made (backend DEC-431).
+                        Text(
+                          check.city ?? l10n.locationUnknown,
+                          key: const Key('checkTile.city'),
+                          style: AppTypography.caption,
+                        ),
                       ],
                     ),
                   ),
@@ -157,11 +149,9 @@ class CheckTile extends StatelessWidget {
                       vertical: AppSpacing.xs,
                     ),
                     child: Text(
-                      checkSentence(check, l10n),
+                      sentence,
                       style: AppTypography.caption.copyWith(
-                        color: check.result == CheckResult.warning
-                            ? AppColors.warning
-                            : AppColors.textStrong,
+                        color: AppColors.textStrong,
                       ),
                     ),
                   ),

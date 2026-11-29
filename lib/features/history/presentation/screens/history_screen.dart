@@ -217,7 +217,7 @@ class _ChecksView extends StatelessWidget {
             state: state,
             tracking: tracking,
             onSearch: (text) => bloc.add(HistorySearchTyped(text)),
-            onResult: (result) => bloc.add(HistoryResultPicked(result)),
+            onResult: (look) => bloc.add(HistoryResultPicked(look)),
             onClearSearch: () {
               search.clear();
               bloc.add(const HistorySearchTyped(''));
@@ -229,6 +229,7 @@ class _ChecksView extends StatelessWidget {
                 CheckQuery(
                   search: state.query.search,
                   result: state.query.result,
+                  invalid: state.query.invalid,
                   sessionId: state.query.sessionId,
                 ),
               ),
@@ -275,7 +276,7 @@ class _Header extends StatelessWidget {
   /// The serial whose tracking log is shown, if any.
   final String? tracking;
   final ValueChanged<String> onSearch;
-  final ValueChanged<CheckResult?> onResult;
+  final ValueChanged<CheckLook?> onResult;
   final VoidCallback onClearSearch;
   final VoidCallback onFilters;
   final VoidCallback onClearFilters;
@@ -286,13 +287,24 @@ class _Header extends StatelessWidget {
     final query = state.query;
     final counts = state.chipTotals;
     final filtered = query.way != null || query.from != null;
+    // All, Genuine and Invalid (the user's decision of 2026-11-29): Invalid
+    // counts warnings, not found and not in a batch together.
     final chips = [
       (null, l10n.historyAll, counts?.total),
-      (CheckResult.valid, l10n.bulkValid, counts?.valid),
-      (CheckResult.warning, l10n.bulkWarning, counts?.warning),
-      (CheckResult.notFound, l10n.bulkNotFound, counts?.notFound),
-      (CheckResult.unassigned, l10n.bulkUnassigned, counts?.unassigned),
+      (CheckLook.genuine, l10n.sessionGenuine, counts?.valid),
+      (
+        CheckLook.invalid,
+        l10n.sessionInvalid,
+        counts == null
+            ? null
+            : counts.warning + counts.notFound + counts.unassigned,
+      ),
     ];
+    final picked = query.invalid
+        ? CheckLook.invalid
+        : query.result == CheckResult.valid
+        ? CheckLook.genuine
+        : null;
     final first = state.list.items.firstOrNull;
     final tracking = this.tracking;
 
@@ -338,10 +350,10 @@ class _Header extends StatelessWidget {
                 for (final (i, (value, label, count)) in chips.indexed) ...[
                   if (i > 0) const SizedBox(width: AppSpacing.xs),
                   CountChip(
-                    key: Key('history.chip.${value?.wire ?? 'all'}'),
+                    key: Key('history.chip.${value?.name ?? 'all'}'),
                     label: label,
                     count: count,
-                    selected: query.result == value,
+                    selected: picked == value,
                     onTap: () => onResult(value),
                   ),
                 ],

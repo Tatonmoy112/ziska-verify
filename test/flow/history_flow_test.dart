@@ -77,7 +77,7 @@ void main() {
 
     // A result chip: the first page again, with that result.
     var before = app.backend.sent('GET', 'checks').length;
-    await app.tap(find.byKey(const Key('history.chip.warning')));
+    await app.tap(find.byKey(const Key('history.chip.invalid')));
     final picked = firstPageAfter(before);
     expect(picked['result'], 'warning');
     expect(picked['search'], 'MA-2026-000124');
@@ -120,14 +120,14 @@ void main() {
     bool counting(RequestOptions r) => '${r.queryParameters['limit']}' == '1';
 
     // Another result, same search: the counts still hold and are kept.
-    await app.tap(find.byKey(const Key('history.chip.valid')));
+    await app.tap(find.byKey(const Key('history.chip.genuine')));
     final sent = app.backend.sent('GET', 'checks');
     expect(sent.last.queryParameters['result'], 'valid');
     expect(sent.where(counting), isEmpty);
     expectHistoryChipCounts(tester);
     expect(
       tester
-          .widget<CountChip>(find.byKey(const Key('history.chip.valid')))
+          .widget<CountChip>(find.byKey(const Key('history.chip.genuine')))
           .selected,
       isTrue,
     );

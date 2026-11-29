@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 
 import '../fakes/roles.dart';
 import '../fakes/scripted_adapter.dart';
@@ -154,12 +155,13 @@ void main() {
     final app = await openHistory(
       tester,
       overrides: {
-        'GET checks': (r) => r.queryParameters['result'] == 'warning'
+        // Invalid's three lists, each empty.
+        'GET checks': (r) => r.queryParameters['result'] != null
             ? page([])
             : FakeBackend.example(200, 'History of checks', '200 First page'),
       },
     );
-    await app.tap(find.byKey(const Key('history.chip.warning')));
+    await app.tap(find.byKey(const Key('history.chip.invalid')));
     expect(find.text('No checks'), findsOneWidget);
     expect(find.text('No check matches these filters.'), findsOneWidget);
   });
@@ -246,7 +248,7 @@ void main() {
       await app.enter(const Key('history.search'), 'abc');
       await app.settleAfter(const Duration(milliseconds: 500));
       final before = checksSent(app).length;
-      await app.tap(find.byKey(const Key('history.chip.valid')));
+      await app.tap(find.byKey(const Key('history.chip.genuine')));
       await tester.fling(
         find.text(refusedTitle),
         const Offset(0, 400),
@@ -416,7 +418,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('TC-HIST-040 every reason on a row', (tester) async {
+  testWidgets('TC-HIST-040 a warning row is Invalid, no reason shown', (
+    tester,
+  ) async {
     await openHistory(
       tester,
       overrides: {
@@ -431,8 +435,15 @@ void main() {
         ),
       },
     );
-    expect(find.textContaining('Batch recalled'), findsOneWidget);
-    expect(find.textContaining('Expired'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CheckTile),
+        matching: find.text('Invalid'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Batch recalled'), findsNothing);
+    expect(find.textContaining('Expired'), findsNothing);
   });
 
   testWidgets('TC-HIST-045 no history left after logout', (tester) async {
@@ -479,5 +490,184 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1000001'), findsNothing);
     expect(find.text('Try again'), findsOneWidget);
+  });
+
+  // TC-HIST-064, -065 (the user's decision of 2026-11-29, final.md §13.4):
+  // History shows Genuine or Invalid; its chips are All, Genuine and
+  // Invalid; the Invalid list is the backend's three lists merged.
+  /// A phone tall enough for every row of these lists to be built.
+  void tall(WidgetTester tester) {
+    tester.view
+      ..physicalSize = const Size(390, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets('TC-HIST-064 each row Genuine or Invalid, with its city', (
+    tester,
+  ) async {
+    await openHistory(
+      tester,
+      overrides: {
+        'GET checks': always(
+          page([
+            {...check('MA-2026-000301'), 'city': 'Dhaka'},
+            {
+              ...check(
+                'MA-2026-000302',
+                result: 'warning',
+                reasons: ['recalled', 'expired'],
+              ),
+              'city': null,
+            },
+            {
+              ...check(
+                'MA-2026-000303',
+                result: 'not_found',
+                serial: null,
+                product: null,
+                batch: null,
+              ),
+              'city': 'Chattogram',
+            },
+            {
+              ...check(
+                'MA-2026-000304',
+                result: 'warning',
+                reasons: ['checked_before'],
+              ),
+              'city': 'Dhaka',
+            },
+          ], totals: totals),
+        ),
+      },
+    );
+    tall(tester);
+    await tester.pumpAndSettle();
+    String textOf(String ref, String key) => tester
+        .widget<Text>(
+          find.descendant(
+            of: find.ancestor(
+              of: find.text(ref),
+              matching: find.byType(CheckTile),
+            ),
+            matching: find.byKey(Key(key)),
+          ),
+        )
+        .data!;
+    final badges = {
+      for (final ref in [
+        'MA-2026-000301',
+        'MA-2026-000302',
+        'MA-2026-000303',
+        'MA-2026-000304',
+      ])
+        ref: [
+          for (final t in tester.widgetList<Text>(
+            find.descendant(
+              of: find.ancestor(
+                of: find.text(ref),
+                matching: find.byType(CheckTile),
+              ),
+              matching: find.byType(Text),
+            ),
+          ))
+            ?t.data,
+        ],
+    };
+    expect(
+      badges['MA-2026-000301'],
+      containsAll(['Genuine', 'Genuine product']),
+    );
+    expect(
+      badges['MA-2026-000302'],
+      containsAll(['Invalid', 'Invalid product']),
+    );
+    expect(
+      badges['MA-2026-000303'],
+      containsAll(['Invalid', 'Invalid product']),
+    );
+    // An older repeat (`checked_before` alone) is Genuine.
+    expect(
+      badges['MA-2026-000304'],
+      containsAll(['Genuine', 'Genuine product']),
+    );
+    // No reasons, no amber.
+    expect(find.textContaining('recalled'), findsNothing);
+    expect(find.textContaining('Expired'), findsNothing);
+    expect(textOf('MA-2026-000301', 'checkTile.city'), 'Dhaka');
+    expect(textOf('MA-2026-000302', 'checkTile.city'), 'Location unknown');
+    expect(textOf('MA-2026-000303', 'checkTile.city'), 'Chattogram');
+  });
+
+  testWidgets('TC-HIST-065 chips: All, Genuine, Invalid; Invalid is the '
+      'three lists, newest first', (tester) async {
+    Map<String, Object?> row(String ref, String result, String at) => {
+      ...check(
+        ref,
+        result: result,
+        reasons: result == 'warning' ? ['expired'] : const [],
+      ),
+      'at': at,
+      'city': 'Dhaka',
+    };
+    final app = await openHistory(
+      tester,
+      overrides: {
+        'GET checks': (r) async {
+          final q = r.queryParameters;
+          final cursor = q['cursor'] as String?;
+          return switch (q['result']) {
+            null => page([
+              row('MA-ALL-1', 'valid', '2026-11-28T10:00:00Z'),
+            ], totals: totals),
+            'valid' => page([row('MA-G-1', 'valid', '2026-11-28T10:00:00Z')]),
+            'warning' =>
+              cursor == null
+                  ? page([
+                      row('MA-W-1', 'warning', '2026-11-28T09:00:00Z'),
+                    ], next: 'w2')
+                  : page([row('MA-W-2', 'warning', '2026-11-28T03:00:00Z')]),
+            'not_found' => page([
+              row('MA-N-1', 'not_found', '2026-11-28T08:00:00Z'),
+              row('MA-N-2', 'not_found', '2026-11-28T04:00:00Z'),
+            ]),
+            'unassigned' => page([]),
+            _ => page([]),
+          };
+        },
+      },
+    );
+    tall(tester);
+    await tester.pumpAndSettle();
+    expect(historyChipCount(tester, 'all'), 120);
+    expect(historyChipCount(tester, 'genuine'), 80);
+    // Invalid = warning + not found + not in a batch: 30 + 9 + 1.
+    expect(historyChipCount(tester, 'invalid'), 40);
+    for (final gone in ['valid', 'warning', 'not_found', 'unassigned']) {
+      expect(find.byKey(Key('history.chip.$gone')), findsNothing);
+    }
+
+    await app.tap(find.byKey(const Key('history.chip.genuine')));
+    expect(checksSent(app).last['result'], 'valid');
+    expect(find.text('MA-G-1'), findsOneWidget);
+
+    await app.tap(find.byKey(const Key('history.chip.invalid')));
+    final asked = {
+      for (final q in checksSent(app))
+        if (q['result'] case final String r when r != 'valid') r,
+    };
+    expect(asked, {'warning', 'not_found', 'unassigned'});
+    // One list, newest first, across the warning list's two pages.
+    final refs = [
+      for (final t in tester.widgetList<Text>(
+        find.byKey(const Key('checkTile.ref')),
+      ))
+        t.data,
+    ];
+    expect(refs, ['MA-W-1', 'MA-N-1', 'MA-N-2', 'MA-W-2']);
+    expect(find.text('MA-G-1'), findsNothing);
+    // The chips still count every result.
+    expect(historyChipCount(tester, 'invalid'), 40);
   });
 }

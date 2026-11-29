@@ -175,7 +175,7 @@ void main() {
         await Future<void>.delayed(Duration.zero);
         bloc.add(const HistoryNextPageRequested());
         await Future<void>.delayed(Duration.zero);
-        bloc.add(const HistoryResultPicked(CheckResult.valid));
+        bloc.add(const HistoryResultPicked(CheckLook.genuine));
         await Future<void>.delayed(Duration.zero);
         expect(bloc.state.chipTotals?.total, 3, reason: 'same filters');
         bloc.add(const HistoryNextPageRequested());
@@ -446,7 +446,7 @@ void main() {
       act: (bloc) async {
         bloc.add(const HistoryQueryChanged(CheckQuery()));
         await Future<void>.delayed(Duration.zero);
-        bloc.add(const HistoryResultPicked(CheckResult.valid));
+        bloc.add(const HistoryResultPicked(CheckLook.genuine));
       },
       verify: (bloc) {
         expect(bloc.state.query.result, CheckResult.valid);
@@ -460,7 +460,7 @@ void main() {
       setUp: answers,
       build: build,
       act: (bloc) async {
-        bloc.add(const HistoryResultPicked(CheckResult.valid));
+        bloc.add(const HistoryResultPicked(CheckLook.genuine));
         await Future<void>.delayed(Duration.zero);
         bloc.add(const HistoryResultPicked(null));
       },

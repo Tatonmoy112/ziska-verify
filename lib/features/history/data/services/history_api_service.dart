@@ -30,6 +30,11 @@ class DioHistoryApiService implements HistoryApiService {
   /// no scope: History is the official's own checks. Session filters are
   /// explicit.
   static Map<String, Object?> checksQuery(CheckQuery query, PageRequest page) {
+    // The Invalid group is the repository's three lists; the backend has
+    // no such filter.
+    if (query.invalid) {
+      throw ArgumentError.value(query, 'query', 'Invalid is not one result');
+    }
     final search = query.search?.trim();
     return {
       'limit': page.limit,

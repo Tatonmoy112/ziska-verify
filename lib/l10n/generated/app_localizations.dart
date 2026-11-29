@@ -614,18 +614,6 @@ abstract class AppLocalizations {
   /// **'Checks'**
   String get statChecks;
 
-  /// No description provided for @statValid.
-  ///
-  /// In en, this message translates to:
-  /// **'Valid'**
-  String get statValid;
-
-  /// Profile card: the official's checks found in no batch or not found at all (not_found + unassigned).
-  ///
-  /// In en, this message translates to:
-  /// **'Needs attention'**
-  String get statNotVerified;
-
   /// Under the Profile cards' place when GET checks fails; a Try again link follows.
   ///
   /// In en, this message translates to:
@@ -860,66 +848,6 @@ abstract class AppLocalizations {
   /// **'Nothing is wrong with this item.'**
   String get resultValidBody;
 
-  /// No description provided for @resultWarningTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Genuine, needs attention'**
-  String get resultWarningTitle;
-
-  /// No description provided for @resultNotFoundBody.
-  ///
-  /// In en, this message translates to:
-  /// **'No product of this company has this serial or QR code.'**
-  String get resultNotFoundBody;
-
-  /// No description provided for @resultUnassignedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This item exists but has not been given to a batch yet.'**
-  String get resultUnassignedBody;
-
-  /// No description provided for @resultUnknownTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Unable to check'**
-  String get resultUnknownTitle;
-
-  /// No description provided for @resultUnknownBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This result is not known to this app version. Update the app or contact your office.'**
-  String get resultUnknownBody;
-
-  /// No description provided for @reasonRecalled.
-  ///
-  /// In en, this message translates to:
-  /// **'Batch recalled'**
-  String get reasonRecalled;
-
-  /// No description provided for @reasonExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'Expired'**
-  String get reasonExpired;
-
-  /// No description provided for @reasonDamaged.
-  ///
-  /// In en, this message translates to:
-  /// **'Marked damaged'**
-  String get reasonDamaged;
-
-  /// No description provided for @reasonSwitchedOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Batch switched off'**
-  String get reasonSwitchedOff;
-
-  /// No description provided for @reasonUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs attention'**
-  String get reasonUnknown;
-
   /// No description provided for @referenceNumber.
   ///
   /// In en, this message translates to:
@@ -991,30 +919,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy reference number'**
   String get copyReference;
-
-  /// No description provided for @bulkValid.
-  ///
-  /// In en, this message translates to:
-  /// **'Valid'**
-  String get bulkValid;
-
-  /// No description provided for @bulkWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'Warning'**
-  String get bulkWarning;
-
-  /// No description provided for @bulkNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Not found'**
-  String get bulkNotFound;
-
-  /// No description provided for @bulkUnassigned.
-  ///
-  /// In en, this message translates to:
-  /// **'Not in a batch'**
-  String get bulkUnassigned;
 
   /// No description provided for @removeItem.
   ///

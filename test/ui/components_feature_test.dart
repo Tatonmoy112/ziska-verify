@@ -149,7 +149,7 @@ void main() {
       );
       expectInvalid(tester);
       // No reason, no amber, no check number.
-      expect(find.text(l10n.reasonExpired), findsNothing);
+      expect(find.text('Expired'), findsNothing);
       expect(find.textContaining('check number'), findsNothing);
       await shot('result_invalid_problem');
     });
@@ -188,11 +188,11 @@ void main() {
       );
       expectInvalid(tester);
       for (final label in [
-        l10n.reasonRecalled,
-        l10n.reasonExpired,
-        l10n.reasonDamaged,
-        l10n.reasonSwitchedOff,
-        l10n.reasonUnknown,
+        'Batch recalled',
+        'Expired',
+        'Marked damaged',
+        'Batch switched off',
+        'Needs attention',
       ]) {
         expect(find.text(label), findsNothing, reason: label);
       }
@@ -350,22 +350,28 @@ void main() {
       size: Size(phone.width, height),
     );
 
-    uiTest('TC-UI-065 history rows: every result badge', (tester, shot) async {
+    uiTest('TC-UI-065 history rows: Genuine or Invalid', (tester, shot) async {
       // Five rows, each with its official's line: a tall page shows all.
       await tiles(tester, [
         for (final r in CheckResult.values) _check(r),
       ], height: 1100);
-      for (final r in CheckResult.values) {
-        final (label, color) = checkResultStyle(r, l10n);
+      // Genuine for `valid` only; the four others Invalid (the user's
+      // decision of 2026-11-29).
+      for (final (look, rows) in [
+        (CheckLook.genuine, 1),
+        (CheckLook.invalid, 4),
+      ]) {
+        final (label, color, sentence) = checkLookStyle(look, l10n);
         final text = find.text(label);
-        expect(text, findsOneWidget, reason: '$r');
-        expect(drawnStyle(tester, text).color, color);
+        expect(text, findsNWidgets(rows), reason: '$look');
+        expect(find.text(sentence), findsNWidgets(rows), reason: '$look');
+        expect(drawnStyle(tester, text.first).color, color);
         final badge =
             tester
                     .widget<DecoratedBox>(
                       find
                           .ancestor(
-                            of: text,
+                            of: text.first,
                             matching: find.byType(DecoratedBox),
                           )
                           .first,

@@ -588,7 +588,9 @@ void main() {
       await app.tap(tab(l10n.tabHistory));
       expectFits(tester);
       expect(historyChipCount(tester, 'all'), 999999);
-      expect(find.text('999999'), findsNWidgets(5));
+      // All and Genuine; Invalid adds three of them up.
+      expect(find.text('999999'), findsNWidgets(2));
+      expect(historyChipCount(tester, 'invalid'), 2999997);
       await shot('big_history');
 
       app = await start(
@@ -647,7 +649,7 @@ void main() {
       expectFits(tester);
       // A problem item is Invalid, its reasons not shown.
       expect(find.text(l10n.resultInvalidTitle), findsWidgets);
-      expect(find.text(l10n.reasonExpired), findsNothing);
+      expect(find.text('Expired'), findsNothing);
       await shot('narrow_result_warning');
     });
   });

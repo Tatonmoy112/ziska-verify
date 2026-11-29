@@ -210,7 +210,7 @@ Lock the submitted payload through retries. A confirmed 503 service_unavailable 
 
 ### 13.4 Own history and sessions
 
-Search serial/reference, filter, and page through own checks. Session details use `checks?session_id=...` and retain that filter when changing other controls. Legacy history can still display/filter `way: hidden_code`; it is not a submission option.
+Search serial/reference, filter, and page through own checks. Each check shows Genuine or Invalid, as a result does (§13.1: no reasons), and its city or "Location unknown". The result chips are **All**, **Genuine** (`result=valid`) and **Invalid** (`warning`, `not_found` and `unassigned` together, counted from `totals`); the backend's filter takes one result, so Invalid reads the three lists, each by its own cursor, merged newest first (`MergedPages`; TC-HIST-064 … -066; the user's decision of 2026-11-29). Session details use `checks?session_id=...` and retain that filter when changing other controls. Legacy history can still display/filter `way: hidden_code`; it is not a submission option.
 
 The History tab has a **Checks | Sessions** switch under its title (a segmented control, navy for the chosen segment). **Checks** is the own-checks list. **Sessions** lists the official's own sessions, scanner sessions and serial stacks alike, newest first, with status (all, open, ended) and date filters; without dates the backend answers the last 7 UTC days. Dates chosen in Checks or Sessions are Bangladesh days, asked as the UTC days they overlap (Section 10, "Dates"). Each row shows the kind, the status, the first and last scan times, and the backend totals. A row opens **Session checks**, the checks of that session (`/history/sessions/{id}`), without the switch; back returns to the Sessions view. Returning to the retained History tab refreshes it. Profile totals refresh when the profile tab returns.
 
@@ -226,7 +226,7 @@ Only `GET retail-users` remains. It requires incident permission, searches activ
 
 Retain the current token-based visual design. Home shows serial entry/QR for single permission and separate Scanner mode/Serial stack tools for bulk permission, plus permitted reports. Empty permissions show an empty state.
 
-Profile shows identity, role, organisation, support, language (Section 16), version, voluntary password change and logout. A **What you can do** card lists the official's permissions by their names in the SRS (FR-ACC-15): Check one item, Check many items, Own history, Report incidents; unknown keys are not shown, and an empty set shows "None. Ask your office.". Check totals require history permission. Crashlytics provisioning remains separate release work.
+Profile shows identity, role, organisation, support, language (Section 16), version, voluntary password change and logout. A **What you can do** card lists the official's permissions by their names in the SRS (FR-ACC-15): Check one item, Check many items, Own history, Report incidents; unknown keys are not shown, and an empty set shows "None. Ask your office.". Check totals require history permission; they show Checks, Genuine and Invalid, which add up (TC-PROF-054). Crashlytics provisioning remains separate release work.
 
 ### 13.8 Public access requests
 

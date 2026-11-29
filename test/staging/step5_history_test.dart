@@ -32,10 +32,9 @@ void main() {
     // to be re-recorded when the test server has DEC-431.
     // 13 checks: 3 genuine, 0 need attention, 5 not found, 5 not in a batch.
     expect(historyChipCount(tester, 'all'), 13);
-    expect(historyChipCount(tester, 'valid'), 3);
-    expect(historyChipCount(tester, 'warning'), 0);
-    expect(historyChipCount(tester, 'not_found'), 5);
-    expect(historyChipCount(tester, 'unassigned'), 5);
+    // Genuine 3; Invalid 0 + 5 + 5.
+    expect(historyChipCount(tester, 'genuine'), 3);
+    expect(historyChipCount(tester, 'invalid'), 10);
     // The newest: not found, so its reference stands for the serial.
     expect(find.text('MA-2026-000013'), findsWidgets);
     expect(find.text('Checked by Test Official'), findsWidgets);
@@ -59,7 +58,7 @@ void main() {
             : 'checks_first_page_200.json',
       ),
     );
-    await app.tap(find.byKey(const Key('history.chip.valid')));
+    await app.tap(find.byKey(const Key('history.chip.genuine')));
     expect(
       app.backend.sent('GET', 'checks').map((r) => r.queryParameters['result']),
       contains('valid'),
@@ -70,7 +69,7 @@ void main() {
     expect(find.byKey(const Key('checkTile.ref')), findsOneWidget);
     expect(find.text('MA-2026-000005'), findsOneWidget);
     expect(historyChipCount(tester, 'all'), 13);
-    expect(historyChipCount(tester, 'valid'), 3);
+    expect(historyChipCount(tester, 'genuine'), 3);
     expect(tester.takeException(), isNull);
   });
 

@@ -290,12 +290,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get statChecks => 'যাচাই';
 
   @override
-  String get statValid => 'আসল';
-
-  @override
-  String get statNotVerified => 'মনোযোগ দরকার';
-
-  @override
   String get statsFailed => 'আপনার হিসাব লোড করা যায়নি।';
 
   @override
@@ -424,39 +418,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get resultValidBody => 'এই পণ্যে কোনো সমস্যা নেই।';
 
   @override
-  String get resultWarningTitle => 'আসল, তবে মনোযোগ দরকার';
-
-  @override
-  String get resultNotFoundBody =>
-      'এই সিরিয়াল বা QR কোডের কোনো পণ্য এই কোম্পানির নেই।';
-
-  @override
-  String get resultUnassignedBody =>
-      'পণ্যটি আছে, তবে এখনো কোনো ব্যাচে দেওয়া হয়নি।';
-
-  @override
-  String get resultUnknownTitle => 'যাচাই করা যায়নি';
-
-  @override
-  String get resultUnknownBody =>
-      'এই ফলাফল এই অ্যাপ সংস্করণে জানা নেই। অ্যাপ হালনাগাদ করুন বা আপনার অফিসে যোগাযোগ করুন।';
-
-  @override
-  String get reasonRecalled => 'ব্যাচ প্রত্যাহার করা হয়েছে';
-
-  @override
-  String get reasonExpired => 'মেয়াদোত্তীর্ণ';
-
-  @override
-  String get reasonDamaged => 'ক্ষতিগ্রস্ত হিসেবে চিহ্নিত';
-
-  @override
-  String get reasonSwitchedOff => 'ব্যাচ বন্ধ করা হয়েছে';
-
-  @override
-  String get reasonUnknown => 'মনোযোগ দরকার';
-
-  @override
   String get referenceNumber => 'রেফারেন্স নম্বর';
 
   @override
@@ -491,18 +452,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get copyReference => 'রেফারেন্স নম্বর কপি করুন';
-
-  @override
-  String get bulkValid => 'আসল';
-
-  @override
-  String get bulkWarning => 'সতর্কতা';
-
-  @override
-  String get bulkNotFound => 'পাওয়া যায়নি';
-
-  @override
-  String get bulkUnassigned => 'কোনো ব্যাচে নেই';
 
   @override
   String get removeItem => 'সরান';

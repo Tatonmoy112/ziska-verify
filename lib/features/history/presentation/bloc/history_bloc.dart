@@ -24,10 +24,11 @@ final class HistoryQueryChanged extends HistoryEvent {
   final CheckQuery query;
 }
 
-/// A result chip was picked (`null`: All). The other filters stay.
+/// A result chip was picked: Genuine or Invalid (`null`: All; the user's
+/// decision of 2026-11-29). The other filters stay.
 final class HistoryResultPicked extends HistoryEvent {
-  const HistoryResultPicked(this.result);
-  final CheckResult? result;
+  const HistoryResultPicked(this.look);
+  final CheckLook? look;
 }
 
 /// The search text changed; debounced (final.md §8).
@@ -83,7 +84,13 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
       transformer: restartable(),
     );
     on<HistoryResultPicked>(
-      (e, emit) => _loadFirst(state.query.copyWith(result: e.result), emit),
+      (e, emit) => _loadFirst(
+        state.query.copyWith(
+          result: e.look == CheckLook.genuine ? CheckResult.valid : null,
+          invalid: e.look == CheckLook.invalid,
+        ),
+        emit,
+      ),
       transformer: restartable(),
     );
     on<HistorySearchTyped>(
@@ -196,7 +203,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
       case PagePhase.held:
         emit(state.copyWith(query: query, searchRefused: false));
       case PagePhase.loadingFirst:
-        final base = query.copyWith(result: null);
+        final base = query.anyResult;
         // The chip counts still hold when only the result changed; a
         // refresh counts again.
         final keepChips = !u.keepItems && base == _chipBase;
@@ -204,7 +211,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
         // With dates and a result picked, nothing can count the chips
         // again, so a refresh clears them rather than keep counts that may
         // be old.
-        final refreshChips = u.keepItems && !(dated && query.result != null);
+        final refreshChips = u.keepItems && !(dated && query.picksResult);
         emit(
           state.copyWith(
             query: query,
@@ -218,7 +225,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
         // (`limit=1`) without the result, sent alongside. With Bangladesh
         // days the server counts UTC days (guide §5), so nothing is asked:
         // the kept checks are counted instead (_counted).
-        _counting = query.result != null && !keepChips && !dated
+        _counting = query.picksResult && !keepChips && !dated
             ? (
                 generation: _pages.generation,
                 answer: _getChecks(base, const PageRequest(limit: 1)),
@@ -234,7 +241,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
               : _counted(
                   state.copyWith(
                     list: u.list,
-                    chipTotals: query.result == null && !dated
+                    chipTotals: !query.picksResult && !dated
                         ? answer.totals
                         : state.chipTotals,
                   ),
@@ -277,7 +284,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
       notFound: count(CheckResult.notFound),
       unassigned: count(CheckResult.unassigned),
     );
-    if (query.result != null) return state;
+    if (query.picksResult) return state;
     return state.copyWith(chipTotals: counts);
   }
 }

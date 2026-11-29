@@ -37,7 +37,10 @@ final _enums =
         values: CheckReason.values,
         read: CheckReason.fromWire,
         unknown: CheckReason.unknown,
+        // `checked_before`: an older check's only, read so it stays
+        // Genuine (final.md §13.4).
         documented: {
+          'checked_before',
           'recalled',
           'expired',
           'damaged',

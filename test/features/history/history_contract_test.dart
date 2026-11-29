@@ -264,7 +264,7 @@ void main() {
       expect(CheckDto.fromJson(row({})).toEntity().city, isNull);
     });
 
-    test('TC-HIST-063 an old checked_before is no reason the app has', () {
+    test('TC-HIST-063 an old checked_before alone is Genuine', () {
       final record = CheckDto.fromJson(
         row({
           'result': 'warning',
@@ -272,7 +272,9 @@ void main() {
           'city': 'Dhaka',
         }),
       ).toEntity();
-      expect(record.reasons, [CheckReason.unknown]);
+      expect(record.reasons, [CheckReason.checkedBefore]);
+      // Shown Genuine, as any repeat (the user's decision, 2026-11-29).
+      expect(record.look, CheckLook.genuine);
     });
   });
 

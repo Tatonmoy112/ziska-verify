@@ -399,7 +399,7 @@ void main() {
       expect(find.text(l10n.badgeInvalid.toUpperCase()), findsOneWidget);
       expect(find.byType(ItemDetailsCard), findsNothing);
       expect(find.byType(EnteredCard), findsOneWidget);
-      expect(find.text(l10n.reasonRecalled), findsNothing);
+      expect(find.text('Batch recalled'), findsNothing);
       await shot('screen_result_warning');
     });
 
@@ -706,9 +706,8 @@ void main() {
       await openHistory(app);
       await app.tap(find.byKey(const Key('history.filters')));
       for (final t in [
-        l10n.bulkValid,
-        l10n.bulkWarning,
-        l10n.bulkNotFound,
+        l10n.sessionGenuine,
+        l10n.sessionInvalid,
         l10n.wayQr,
         l10n.waySerial,
         l10n.historyPickDates,

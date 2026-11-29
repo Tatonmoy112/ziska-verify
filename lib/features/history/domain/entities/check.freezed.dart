@@ -220,8 +220,8 @@ return $default(_that.ref,_that.at,_that.way,_that.result,_that.reasons,_that.of
 /// @nodoc
 
 
-class _CheckRecord implements CheckRecord {
-  const _CheckRecord({required this.ref, required this.at, required this.way, required this.result, required final  List<CheckReason> reasons, required this.official, this.serial, this.product, this.batch, this.sessionId, this.city}): _reasons = reasons;
+class _CheckRecord extends CheckRecord {
+  const _CheckRecord({required this.ref, required this.at, required this.way, required this.result, required final  List<CheckReason> reasons, required this.official, this.serial, this.product, this.batch, this.sessionId, this.city}): _reasons = reasons,super._();
   
 
 @override final  String ref;
@@ -587,7 +587,11 @@ as int,
 /// @nodoc
 mixin _$CheckQuery {
 
- CheckResult? get result; CheckWay? get way;/// Calendar days, both included.
+/// One result, as the backend's filter takes (Genuine is `valid`).
+ CheckResult? get result;/// History's Invalid: `warning`, `not_found` and `unassigned`
+/// together, read as one list by the repository (the user's decision
+/// of 2026-11-29); never sent as such.
+ bool get invalid; CheckWay? get way;/// Calendar days, both included.
  DateTime? get from; DateTime? get to;/// A serial or a reference number.
  String? get search; String? get sessionId;
 /// Create a copy of CheckQuery
@@ -600,16 +604,16 @@ $CheckQueryCopyWith<CheckQuery> get copyWith => _$CheckQueryCopyWithImpl<CheckQu
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckQuery&&(identical(other.result, result) || other.result == result)&&(identical(other.way, way) || other.way == way)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.search, search) || other.search == search)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckQuery&&(identical(other.result, result) || other.result == result)&&(identical(other.invalid, invalid) || other.invalid == invalid)&&(identical(other.way, way) || other.way == way)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.search, search) || other.search == search)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,result,way,from,to,search,sessionId);
+int get hashCode => Object.hash(runtimeType,result,invalid,way,from,to,search,sessionId);
 
 @override
 String toString() {
-  return 'CheckQuery(result: $result, way: $way, from: $from, to: $to, search: $search, sessionId: $sessionId)';
+  return 'CheckQuery(result: $result, invalid: $invalid, way: $way, from: $from, to: $to, search: $search, sessionId: $sessionId)';
 }
 
 
@@ -620,7 +624,7 @@ abstract mixin class $CheckQueryCopyWith<$Res>  {
   factory $CheckQueryCopyWith(CheckQuery value, $Res Function(CheckQuery) _then) = _$CheckQueryCopyWithImpl;
 @useResult
 $Res call({
- CheckResult? result, CheckWay? way, DateTime? from, DateTime? to, String? search, String? sessionId
+ CheckResult? result, bool invalid, CheckWay? way, DateTime? from, DateTime? to, String? search, String? sessionId
 });
 
 
@@ -637,10 +641,11 @@ class _$CheckQueryCopyWithImpl<$Res>
 
 /// Create a copy of CheckQuery
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? result = freezed,Object? way = freezed,Object? from = freezed,Object? to = freezed,Object? search = freezed,Object? sessionId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? result = freezed,Object? invalid = null,Object? way = freezed,Object? from = freezed,Object? to = freezed,Object? search = freezed,Object? sessionId = freezed,}) {
   return _then(_self.copyWith(
 result: freezed == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
-as CheckResult?,way: freezed == way ? _self.way : way // ignore: cast_nullable_to_non_nullable
+as CheckResult?,invalid: null == invalid ? _self.invalid : invalid // ignore: cast_nullable_to_non_nullable
+as bool,way: freezed == way ? _self.way : way // ignore: cast_nullable_to_non_nullable
 as CheckWay?,from: freezed == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
 as DateTime?,to: freezed == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
 as DateTime?,search: freezed == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
@@ -730,10 +735,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CheckResult? result,  CheckWay? way,  DateTime? from,  DateTime? to,  String? search,  String? sessionId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CheckResult? result,  bool invalid,  CheckWay? way,  DateTime? from,  DateTime? to,  String? search,  String? sessionId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CheckQuery() when $default != null:
-return $default(_that.result,_that.way,_that.from,_that.to,_that.search,_that.sessionId);case _:
+return $default(_that.result,_that.invalid,_that.way,_that.from,_that.to,_that.search,_that.sessionId);case _:
   return orElse();
 
 }
@@ -751,10 +756,10 @@ return $default(_that.result,_that.way,_that.from,_that.to,_that.search,_that.se
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CheckResult? result,  CheckWay? way,  DateTime? from,  DateTime? to,  String? search,  String? sessionId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CheckResult? result,  bool invalid,  CheckWay? way,  DateTime? from,  DateTime? to,  String? search,  String? sessionId)  $default,) {final _that = this;
 switch (_that) {
 case _CheckQuery():
-return $default(_that.result,_that.way,_that.from,_that.to,_that.search,_that.sessionId);case _:
+return $default(_that.result,_that.invalid,_that.way,_that.from,_that.to,_that.search,_that.sessionId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -771,10 +776,10 @@ return $default(_that.result,_that.way,_that.from,_that.to,_that.search,_that.se
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CheckResult? result,  CheckWay? way,  DateTime? from,  DateTime? to,  String? search,  String? sessionId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CheckResult? result,  bool invalid,  CheckWay? way,  DateTime? from,  DateTime? to,  String? search,  String? sessionId)?  $default,) {final _that = this;
 switch (_that) {
 case _CheckQuery() when $default != null:
-return $default(_that.result,_that.way,_that.from,_that.to,_that.search,_that.sessionId);case _:
+return $default(_that.result,_that.invalid,_that.way,_that.from,_that.to,_that.search,_that.sessionId);case _:
   return null;
 
 }
@@ -786,10 +791,15 @@ return $default(_that.result,_that.way,_that.from,_that.to,_that.search,_that.se
 
 
 class _CheckQuery extends CheckQuery {
-  const _CheckQuery({this.result, this.way, this.from, this.to, this.search, this.sessionId}): super._();
+  const _CheckQuery({this.result, this.invalid = false, this.way, this.from, this.to, this.search, this.sessionId}): super._();
   
 
+/// One result, as the backend's filter takes (Genuine is `valid`).
 @override final  CheckResult? result;
+/// History's Invalid: `warning`, `not_found` and `unassigned`
+/// together, read as one list by the repository (the user's decision
+/// of 2026-11-29); never sent as such.
+@override@JsonKey() final  bool invalid;
 @override final  CheckWay? way;
 /// Calendar days, both included.
 @override final  DateTime? from;
@@ -808,16 +818,16 @@ _$CheckQueryCopyWith<_CheckQuery> get copyWith => __$CheckQueryCopyWithImpl<_Che
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckQuery&&(identical(other.result, result) || other.result == result)&&(identical(other.way, way) || other.way == way)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.search, search) || other.search == search)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckQuery&&(identical(other.result, result) || other.result == result)&&(identical(other.invalid, invalid) || other.invalid == invalid)&&(identical(other.way, way) || other.way == way)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.search, search) || other.search == search)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,result,way,from,to,search,sessionId);
+int get hashCode => Object.hash(runtimeType,result,invalid,way,from,to,search,sessionId);
 
 @override
 String toString() {
-  return 'CheckQuery(result: $result, way: $way, from: $from, to: $to, search: $search, sessionId: $sessionId)';
+  return 'CheckQuery(result: $result, invalid: $invalid, way: $way, from: $from, to: $to, search: $search, sessionId: $sessionId)';
 }
 
 
@@ -828,7 +838,7 @@ abstract mixin class _$CheckQueryCopyWith<$Res> implements $CheckQueryCopyWith<$
   factory _$CheckQueryCopyWith(_CheckQuery value, $Res Function(_CheckQuery) _then) = __$CheckQueryCopyWithImpl;
 @override @useResult
 $Res call({
- CheckResult? result, CheckWay? way, DateTime? from, DateTime? to, String? search, String? sessionId
+ CheckResult? result, bool invalid, CheckWay? way, DateTime? from, DateTime? to, String? search, String? sessionId
 });
 
 
@@ -845,10 +855,11 @@ class __$CheckQueryCopyWithImpl<$Res>
 
 /// Create a copy of CheckQuery
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? result = freezed,Object? way = freezed,Object? from = freezed,Object? to = freezed,Object? search = freezed,Object? sessionId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? result = freezed,Object? invalid = null,Object? way = freezed,Object? from = freezed,Object? to = freezed,Object? search = freezed,Object? sessionId = freezed,}) {
   return _then(_CheckQuery(
 result: freezed == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
-as CheckResult?,way: freezed == way ? _self.way : way // ignore: cast_nullable_to_non_nullable
+as CheckResult?,invalid: null == invalid ? _self.invalid : invalid // ignore: cast_nullable_to_non_nullable
+as bool,way: freezed == way ? _self.way : way // ignore: cast_nullable_to_non_nullable
 as CheckWay?,from: freezed == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
 as DateTime?,to: freezed == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
 as DateTime?,search: freezed == search ? _self.search : search // ignore: cast_nullable_to_non_nullable

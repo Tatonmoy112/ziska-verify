@@ -40,9 +40,11 @@ enum CheckResult implements WireValue {
 
 /// A warning's `reasons` (guide §5). [unknown] is shown as a generic
 /// reason. The same values as verification's `LookupReason`, which History
-/// may not import (rule R4). `checked_before` is no reason since backend
-/// DEC-431: a genuine repeat is kept as valid.
+/// may not import (rule R4). [checkedBefore] is an older check's only:
+/// since backend DEC-431 a genuine repeat is kept as valid, and the app
+/// reads it only so such a check stays Genuine ([CheckLook]).
 enum CheckReason implements WireValue {
+  checkedBefore('checked_before'),
   recalled('recalled'),
   expired('expired'),
   damaged('damaged'),
@@ -56,6 +58,27 @@ enum CheckReason implements WireValue {
 
   static CheckReason fromWire(String? wire) =>
       fromWireValue(values, wire, unknown);
+}
+
+/// How History shows a check: only Genuine or Invalid (the user's
+/// decision of 2026-11-29, final.md §13.4), as the result screen does: the
+/// same rule as verification's `ResultLook`, which History may not import
+/// (rule R4). Genuine is `valid`, or a warning whose only reason is
+/// `checked_before`; everything else is Invalid.
+enum CheckLook {
+  genuine,
+  invalid
+  ;
+
+  static CheckLook of(CheckResult result, List<CheckReason> reasons) =>
+      switch (result) {
+        CheckResult.valid => genuine,
+        CheckResult.warning
+            when reasons.isNotEmpty &&
+                reasons.every((r) => r == CheckReason.checkedBefore) =>
+          genuine,
+        _ => invalid,
+      };
 }
 
 /// One check in History (final.md §13.4).
@@ -83,6 +106,11 @@ abstract class CheckRecord with _$CheckRecord {
     /// not known.
     String? city,
   }) = _CheckRecord;
+
+  const CheckRecord._();
+
+  /// How it is shown: Genuine or Invalid.
+  CheckLook get look => CheckLook.of(result, reasons);
 }
 
 /// Counts of every check matching the filters (first page only).
@@ -101,7 +129,13 @@ abstract class CheckTotals with _$CheckTotals {
 @freezed
 abstract class CheckQuery with _$CheckQuery {
   const factory CheckQuery({
+    /// One result, as the backend's filter takes (Genuine is `valid`).
     CheckResult? result,
+
+    /// History's Invalid: `warning`, `not_found` and `unassigned`
+    /// together, read as one list by the repository (the user's decision
+    /// of 2026-11-29); never sent as such.
+    @Default(false) bool invalid,
     CheckWay? way,
 
     /// Calendar days, both included.
@@ -116,7 +150,13 @@ abstract class CheckQuery with _$CheckQuery {
   const CheckQuery._();
 
   bool get hasFilters =>
-      result != null || way != null || from != null || to != null;
+      picksResult || way != null || from != null || to != null;
+
+  /// A result or a group of them is picked: Genuine or Invalid.
+  bool get picksResult => result != null || invalid;
+
+  /// The same query for every result.
+  CheckQuery get anyResult => copyWith(result: null, invalid: false);
 }
 
 /// A page of checks; [totals] only on the first page.
