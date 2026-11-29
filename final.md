@@ -168,7 +168,7 @@ Only the active scanner UUID is persisted for a session, under a client/official
 
 ### 13.1 Single lookup
 
-Load `formats` once per login and validate only serial/QR inputs using that response. A QR's letters are checked in either case, one character for one, and the value is sent as read: the server reads it in capitals (guide §4, "Reading a QR"; TC-LOOK-128). Back from a scanned result, the same QR is not read again for 5 seconds, as the camera may still see it (guide §4.3, "Do not send the same QR twice in a row while it stays in front of the camera"; TC-LOOK-129). Keep serials as text, including leading zeros. Reuse normalization and QR parsing; take the value after the last `/q/` without opening the URL.
+Load `formats` once per login and validate only serial/QR inputs using that response. A QR's letters are checked in either case, one character for one, and the value is sent as read: the server reads it in capitals (guide §4, "Reading a QR"; TC-LOOK-128). Back from a scanned result, the same QR is not read again for 5 seconds, as the camera may still see it (guide §4.3, "Do not send the same QR twice in a row while it stays in front of the camera"; TC-LOOK-129). Keep serials as text, including leading zeros. Reuse normalization and QR parsing; take the value after the last `/q/` without opening the URL; the client's address may end in the path of its verification page (`https://www.ziska.com/verify/q/…`, backend DEC-430; TC-LOOK-133 … -135).
 
 Show the backend result and reference:
 

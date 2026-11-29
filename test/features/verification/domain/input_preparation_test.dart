@@ -34,6 +34,43 @@ void main() {
         expect(parser.parse(input), expected);
       });
     }
+
+    // Backend DEC-430 (D17, 2026-11-24): a client's address may end in the
+    // path of its verification page; the value is after the last `/q/`.
+    test('TC-LOOK-133 a link with the verification page path', () {
+      expect(
+        parser.parse('https://www.ziska.com/verify/q/Q8F2KD91XA7M'),
+        'Q8F2KD91XA7M',
+      );
+    });
+
+    test('TC-LOOK-134 a deeper path, its case, and what may follow', () {
+      for (final link in [
+        'https://www.ziska.com/en/products/Verify_Now/q/Q8F2KD91XA7M',
+        'https://www.ziska.com/Q/verify/q/Q8F2KD91XA7M',
+        'https://www.ziska.com/verify/q/Q8F2KD91XA7M/',
+        'https://www.ziska.com/verify/q/Q8F2KD91XA7M?src=box',
+        'https://www.ziska.com/verify/q/Q8F2KD91XA7M#top',
+      ]) {
+        expect(parser.parse(link), 'Q8F2KD91XA7M', reason: link);
+      }
+    });
+
+    test('TC-LOOK-135 a path that is not a product link', () {
+      // `/q/` in the path itself: the last one holds the value.
+      expect(
+        parser.parse('https://www.ziska.com/q/verify/q/Q8F2KD91XA7M'),
+        'Q8F2KD91XA7M',
+      );
+      for (final link in [
+        'https://www.ziska.com/verify',
+        'https://www.ziska.com/verify/q/',
+        'https://www.ziska.com/verify/Q/Q8F2KD91XA7M',
+        'https://www.ziska.com/verify/q',
+      ]) {
+        expect(parser.parse(link), isNull, reason: link);
+      }
+    });
   });
 
   group('CodeNormalizer', () {

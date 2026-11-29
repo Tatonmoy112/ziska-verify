@@ -234,6 +234,21 @@ void main() {
     });
   });
 
+  // TC-LOOK-133: a QR whose link carries the client's verification page path
+  // (backend DEC-430): the value after the last `/q/` is sent.
+  testWidgets('TC-LOOK-133 a link with a path, on the Check tab', (
+    tester,
+  ) async {
+    final app = await startApp(tester);
+    app.scanner.scan('https://www.ziska.com/verify/q/Q8F2KD91XA7M');
+    await tester.pumpAndSettle();
+    expect(app.backend.sent('POST', 'lookups').single.data, {
+      'way': 'qr',
+      'value': 'Q8F2KD91XA7M',
+    });
+    expect(find.text('Genuine product'), findsWidgets);
+  });
+
   // TC-LOOK-128: a QR in lower case finds the same item; it is sent as read
   // (guide §4, "Reading a QR"), on the Check tab and in Scanner mode.
   group('TC-LOOK-128 a QR in lower case', () {

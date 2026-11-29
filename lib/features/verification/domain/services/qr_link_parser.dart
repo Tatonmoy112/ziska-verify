@@ -1,8 +1,10 @@
 /// Takes the QR value from a scanned QR link (final.md §13.1).
 ///
 /// The QR holds the client's verification site address, then `/q/`, then
-/// the value, for example `https://www.ziskaverify.com/q/Q8F2KD91XA7M`. Any
-/// host is accepted; the link is never opened (§12).
+/// the value, for example `https://www.ziskaverify.com/q/Q8F2KD91XA7M`. The
+/// address may end in the path of the client's verification page
+/// (`https://www.ziska.com/verify/q/…`, backend DEC-430). Any host and path
+/// are accepted; the link is never opened (§12).
 class QrLinkParser {
   const QrLinkParser();
 
