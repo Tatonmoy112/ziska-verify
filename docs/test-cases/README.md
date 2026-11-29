@@ -33,11 +33,11 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | NFR | [12-device-a11y-perf.md](12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
-| UI | [15-ui.md](15-ui.md) | 166 | 26 | 91 | 49 | 153 | 0 | 13 | 0 |
+| UI | [15-ui.md](15-ui.md) | 169 | 26 | 94 | 49 | 156 | 0 | 13 | 0 |
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 95 | 52 | 38 | 5 | 94 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1106** | 336 | 521 | 249 | 978 | 4 | 124 | 0 |
+| **Total** | | **1109** | 336 | 524 | 249 | 981 | 4 | 124 | 0 |
 
 ## 3. Case Format
 
@@ -113,7 +113,7 @@ Each spec rule, the cases that cover it today, and what is missing. The step is 
 | Input formats | §13.1 | LOOK-001, -020 … -022, -024, -025 | — | 3 ✓ |
 | Input checks | §12, §13.1 | LOOK-002, -003, -016, -026 … -032, -038 … -042, SEC-016, -017 | — | 5 ✓ |
 | Results and reasons | §13.1 | LOOK-006 … -009, -043 … -050, -052 … -055 | — | 3 ✓ |
-| Result screen, loader, product picture | §12, §13.1 | LOOK-089 … -094, -096 … -117, SEC-027, -028, UI-160 … -165, -167 | — | 12 ✓ |
+| Result screen, loader, product picture | §12, §13.1 | LOOK-089 … -094, -096 … -117, SEC-027, -028, UI-160 … -165, -167, -193 … -195 | — | 12 ✓ |
 | Lookup errors | §13.1 | LOOK-014, -056 … -061, ERR-003 | — | 3 ✓ |
 | Camera | §13.1 | LOOK-015, -017 … -019, -062 … -067 | — | 3 ✓ |
 | Many items (scanner mode, serial stacks) | §13.2, §13.3 | MIG-012 … -028, -031 | — | 14 ✓ |

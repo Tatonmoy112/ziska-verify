@@ -62,6 +62,44 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
   });
+  // TC-UI-195: a wrong QR in Scanner Mode is refused on the phone: not
+  // sent, not counted, no buzz; the message and Scan Again under the
+  // counts. After a real scan, the last result stays under the message.
+  uiTest('TC-UI-195 scanner: a QR that is not a product code', (
+    tester,
+    shot,
+  ) async {
+    final app = await startApp(
+      tester,
+      profile: Roles.only(['item:bulk_lookup']),
+    );
+    await atOneX(tester);
+    await app.tap(find.byKey(const Key('verify.tool.bulk')));
+    app.scanner.scan('https://www.google.com');
+    await tester.pumpAndSettle();
+    const message = 'This QR code is not a product code of this company.';
+    expect(find.text(message), findsOneWidget);
+    expect(find.byKey(const Key('session.scanAgain')), findsOneWidget);
+    expect(find.byKey(const Key('session.live')), findsNothing);
+    expect(app.backend.sent('POST', 'lookups'), isEmpty);
+    expect(tester.takeException(), isNull);
+    await shot('screen_scanner_not_product_qr');
+
+    // A real scan (the example answers a warning: Invalid), then a wrong
+    // one: the message shows, and the last result stays under it.
+    app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsNothing);
+    app.scanner.scan('https://www.ziskaverify.com/q/abc');
+    await tester.pumpAndSettle();
+    expect(find.text(message), findsOneWidget);
+    expect(find.byKey(const Key('session.live')), findsOneWidget);
+    expect(app.backend.sent('POST', 'lookups'), hasLength(1));
+    await shot('screen_scanner_not_product_qr_after_scan');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  });
+
   uiTest('MIG serial stack composer', (tester, shot) async {
     final app = await startApp(
       tester,

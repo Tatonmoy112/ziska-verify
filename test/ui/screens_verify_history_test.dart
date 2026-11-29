@@ -347,6 +347,35 @@ void main() {
       expect(line(), 0.5, reason: 'holds still in the middle');
       expect(tester.hasRunningAnimations, isFalse);
     });
+
+    // A wrong QR is refused on the phone: nothing is sent, no screen
+    // opens, the camera keeps looking (final.md §13.1; prepare_input).
+    uiTest('TC-UI-193 the Check tab: a QR that is not a product code', (
+      tester,
+      shot,
+    ) async {
+      final app = await start(tester);
+      for (final wrong in [
+        'https://www.ziskaverify.com/q/abc',
+        'https://www.google.com',
+      ]) {
+        app.scanner.scan(wrong);
+        await tester.pumpAndSettle();
+      }
+      final camera = find.byKey(const Key('verify.camera'));
+      expect(
+        find.descendant(of: camera, matching: find.byType(ErrorBanner)),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.notProductQr), findsOneWidget);
+      // It replaces the "Looking for a QR code" line; no Scan Again.
+      expect(find.text(l10n.scanLooking), findsNothing);
+      expect(find.text(l10n.sessionScanAgain), findsNothing);
+      expect(app.backend.sent('POST', 'lookups'), isEmpty);
+      expect(find.byType(VerifyingView), findsNothing);
+      expect(app.scanner.session!.running, isTrue);
+      await shot('screen_check_not_product_qr');
+    });
   });
 
   group('Result', () {
@@ -427,6 +456,35 @@ void main() {
       expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
       expect(find.byKey(const Key('result.contactSupport')), findsOneWidget);
       expect(find.text(l10n.verifyAnother), findsNothing);
+    });
+
+    // A well-formed QR the backend does not know: the Invalid screen, what
+    // was scanned, the hints (no "scan instead": it was scanned).
+    uiTest('TC-UI-194 result: a scanned QR not found', (tester, shot) async {
+      final app = await start(
+        tester,
+        overrides: {'POST lookups': always(lookup('not_found'))},
+      );
+      app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
+      await tester.pumpAndSettle();
+      expect(app.backend.sent('POST', 'lookups').single.data, {
+        'way': 'qr',
+        'value': 'Q8F2KD91XA7M',
+      });
+      expect(find.text(l10n.resultInvalidTitle), findsNWidgets(2));
+      expect(find.text(l10n.wayQr), findsOneWidget);
+      expect(find.text('Q8F2KD91XA7M'), findsOneWidget);
+      expect(find.byKey(const Key('result.hiddenCode')), findsNothing);
+      await shot('screen_result_not_found_qr');
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('result.backToVerify')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byType(HintsCard), findsOneWidget);
+      expect(find.textContaining('Scan the QR code instead'), findsNothing);
+      expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
+      await shot('screen_result_not_found_qr_actions');
     });
 
     uiTest('TC-UI-099 result: not in a batch', (tester, shot) async {

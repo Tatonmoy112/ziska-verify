@@ -86,6 +86,7 @@ void main() {
     // A Genuine result shows the masked code it was sent.
     'TC-LOOK-145': {'a hidden code'},
     'TC-LOOK-147': {'a hidden code'},
+    'TC-UI-194': {'a hidden code'}, // None on an Invalid result.
     'TC-ARCH-111': {'bulk'}, // A label: not bulk lookup.
     // This check's own cases, which name what it looks for.
     'TC-ARCH-114': {'a hidden code'},
