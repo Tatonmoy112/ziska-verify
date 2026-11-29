@@ -8,6 +8,8 @@
 
 > **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); then 5 counter and repeat texts went and 2 came (Genuine, Invalid), so 327; then History and Profile let 16 go (the four result labels, the reasons, the sentences of each result, the old counts), so 311.
 
+> **Update 2026-11-29 (hints):** a scanned QR not found is told to type the serial (#240 added), so the app has 312 texts.
+
 > **Update 2026-11-29 (loader):** the loader's "Check Count" step is gone (#216 **Removed**), so the app has 311 texts.
 
 > **Update 2026-11-29 (hidden code):** a Genuine result shows its masked hidden code; one text is added for the screen reader (#239), so the app has 312 texts.
@@ -268,6 +270,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 237 | `sessionGenuine` | Genuine | আসল | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
 | 238 | `sessionInvalid` | Invalid | অবৈধ | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
 | 239 | `resultHiddenCodeEnding` | {label} ending {last} | {label}, শেষে {last} | **Added 2026-11-29** (what a screen reader says for the masked hidden code on a Genuine result, for example "Hidden Code ending 7K2") |
+| 240 | `hintTypeSerial` | Type the serial printed on the pack instead. | এর বদলে প্যাকে ছাপা সিরিয়ালটি লিখুন। | **Added 2026-11-29** (the hint for a scanned QR not found) |
 
 ## Written earlier (101)
 

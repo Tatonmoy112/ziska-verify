@@ -67,9 +67,10 @@ class EnteredCard extends StatelessWidget {
   }
 }
 
-/// **HINTS** for a `not_found` result, built from `GET formats` (final.md
-/// §13.1; backend D41: no fixed lengths): how many digits a serial has,
-/// and scanning the QR code when it was not scanned.
+/// **HINTS** for a `not_found` result, by how the value was entered
+/// (final.md §13.1): a typed serial is told how many digits a serial has
+/// (from `GET formats`; backend D41: no fixed lengths) and to scan the QR
+/// code; a scanned QR is told to type the serial printed on the pack.
 class HintsCard extends StatelessWidget {
   const HintsCard({required this.way, this.formats, super.key});
 
@@ -83,10 +84,13 @@ class HintsCard extends StatelessWidget {
     InputFormats? formats,
   ) {
     final f = formats;
-    return [
-      if (f != null) l10n.inputWrongSerial(f.serialMaxDigits),
-      if (way != LookupWay.qr) l10n.hintScanQr,
-    ];
+    return switch (way) {
+      LookupWay.qr => [l10n.hintTypeSerial],
+      LookupWay.serial => [
+        if (f != null) l10n.inputWrongSerial(f.serialMaxDigits),
+        l10n.hintScanQr,
+      ],
+    };
   }
 
   @override

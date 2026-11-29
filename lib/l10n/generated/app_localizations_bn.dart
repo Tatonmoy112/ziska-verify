@@ -726,6 +726,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get hintScanQr => 'লেখার বদলে QR কোড স্ক্যান করুন।';
 
   @override
+  String get hintTypeSerial => 'এর বদলে প্যাকে ছাপা সিরিয়ালটি লিখুন।';
+
+  @override
   String get tryAgainLookup => 'আবার চেষ্টা করুন';
 
   @override

@@ -483,6 +483,8 @@ void main() {
       );
       expect(find.byType(HintsCard), findsOneWidget);
       expect(find.textContaining('Scan the QR code instead'), findsNothing);
+      expect(find.text(l10n.hintTypeSerial), findsOneWidget);
+      expect(find.textContaining('A serial has digits only'), findsNothing);
       expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
       await shot('screen_result_not_found_qr_actions');
     });

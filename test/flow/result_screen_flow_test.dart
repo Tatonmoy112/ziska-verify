@@ -172,6 +172,12 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text(qrHint), findsNothing);
+    // A scan is told to type the serial instead (TC-LOOK-148).
+    expect(
+      find.text('Type the serial printed on the pack instead.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('A serial has digits only'), findsNothing);
   });
 
   testWidgets('TC-LOOK-098 Try again returns to where it started', (

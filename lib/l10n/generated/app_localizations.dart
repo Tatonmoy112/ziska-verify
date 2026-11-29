@@ -1382,6 +1382,12 @@ abstract class AppLocalizations {
   /// **'Scan the QR code instead of typing.'**
   String get hintScanQr;
 
+  /// No description provided for @hintTypeSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the serial printed on the pack instead.'**
+  String get hintTypeSerial;
+
   /// No description provided for @tryAgainLookup.
   ///
   /// In en, this message translates to:

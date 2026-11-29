@@ -214,6 +214,7 @@
   "resultRowLabel": "ফলাফল",
   "hintsTitle": "পরামর্শ",
   "hintScanQr": "লেখার বদলে QR কোড স্ক্যান করুন।",
+  "hintTypeSerial": "এর বদলে প্যাকে ছাপা সিরিয়ালটি লিখুন।",
   "tryAgainLookup": "আবার চেষ্টা করুন",
   "contactSupport": "সহায়তায় যোগাযোগ করুন",
   "backToVerify": "যাচাইয়ে ফিরে যান",

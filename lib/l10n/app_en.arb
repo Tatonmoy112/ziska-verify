@@ -387,6 +387,7 @@
   "resultRowLabel": "Result",
   "hintsTitle": "Hints",
   "hintScanQr": "Scan the QR code instead of typing.",
+  "hintTypeSerial": "Type the serial printed on the pack instead.",
   "tryAgainLookup": "Try Again",
   "contactSupport": "Contact Support",
   "backToVerify": "Back to Check",

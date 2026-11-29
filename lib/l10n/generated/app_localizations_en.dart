@@ -728,6 +728,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintScanQr => 'Scan the QR code instead of typing.';
 
   @override
+  String get hintTypeSerial => 'Type the serial printed on the pack instead.';
+
+  @override
   String get tryAgainLookup => 'Try Again';
 
   @override
