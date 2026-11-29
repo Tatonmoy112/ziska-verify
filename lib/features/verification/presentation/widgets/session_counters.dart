@@ -6,10 +6,12 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 
-/// A session's totals as the backend sends them (app API guide §4.3–4.7,
-/// SRS FR-SCN-04): scanned, valid, warning, not found, not in a batch, and
-/// how many more the session can take. Never counted in the app. One small
-/// cell per total, coloured like the results; they wrap at large text.
+/// A session's totals (app API guide §4.3–4.7, SRS FR-SCN-04): scanned,
+/// Genuine (`valid`), Invalid (warning, not found and not in a batch
+/// together: the user's decision of 2026-11-29, final.md §13.2), and how
+/// many more the session can take. Taken from the backend's totals, never
+/// counted in the app. One small cell each, coloured like the results; they
+/// wrap at large text.
 class SessionCounters extends StatelessWidget {
   const SessionCounters({required this.totals, super.key});
 
@@ -25,10 +27,12 @@ class SessionCounters extends StatelessWidget {
       runSpacing: AppSpacing.xs,
       children: [
         _Cell(l.sessionScanned, totals.scanned, AppColors.textStrong),
-        _Cell(l.sessionValid, totals.valid, AppColors.success),
-        _Cell(l.sessionWarning, totals.warning, AppColors.warning),
-        _Cell(l.sessionNotFound, totals.notFound, AppColors.danger),
-        _Cell(l.sessionUnassigned, totals.unassigned, AppColors.textBody),
+        _Cell(l.sessionGenuine, totals.valid, AppColors.success),
+        _Cell(
+          l.sessionInvalid,
+          totals.warning + totals.notFound + totals.unassigned,
+          AppColors.danger,
+        ),
         if (left != null) _Cell(l.sessionLeft, left, AppColors.textMuted),
       ],
     );

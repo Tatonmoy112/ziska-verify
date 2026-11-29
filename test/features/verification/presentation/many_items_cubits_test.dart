@@ -124,7 +124,9 @@ void main() {
           Success(scanResult(i.positionalArguments[1] as String, repeat: true)),
     );
     await cubit.scan('https://example.test/q/A1B2C3D4E5F6');
-    expect(cubit.state.repeat, isTrue);
+    // A repeat says nothing of itself: it shows as its first scan (the
+    // user's decision of 2026-11-29).
+    expect(cubit.state.notice, isNull);
     expect(cubit.state.rows, hasLength(1));
     expect(cubit.state.totals!.scanned, 1);
   });
@@ -231,7 +233,7 @@ void main() {
     await cubit.scan('https://example.test/q/A1B2C3D4E5F6');
     expect(cubit.state.failure, isNotNull);
     expect(cubit.state.latest, isNull);
-    expect(cubit.state.repeat, isFalse);
+    expect(cubit.state.notice, isNull);
   });
   // TC-MIG-016: Back sends end without blocking.
   test(
@@ -1059,7 +1061,8 @@ void main() {
       await cubit.scan(raw);
       expect(cubit.state.notice, ScanNotice.renewed);
       await cubit.scan('https://example.test/q/A1B2C3D4E5F6');
-      expect(cubit.state.notice, ScanNotice.repeat);
+      // The next answer, a repeat, clears the renewal's notice.
+      expect(cubit.state.notice, isNull);
       expect(cubit.state.renewed, isFalse);
     });
   });

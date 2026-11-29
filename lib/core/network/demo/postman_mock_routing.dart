@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:ziska_verify/core/network/api_routes.dart';
 
@@ -141,6 +142,16 @@ class PostmanMockRouting extends Interceptor {
       final value = options.extra[_scanValue];
       if (session is String && value is String) {
         _tally(session, value, data);
+      } else if (options.path == ApiRoutes.lookups.path &&
+          data['result'] != null) {
+        // Each check is made now (backend DEC-431: its own time); the
+        // examples carry one fixed time.
+        data['at'] = _now();
+      } else if (options.path == ApiRoutes.serials.path &&
+          data['items'] is List) {
+        for (final item in data['items'] as List) {
+          if (item is Map<String, dynamic>) item['at'] = _now();
+        }
       }
       final realId = options.extra[_realId];
       if (realId is String && data['id'] is String) {
@@ -173,6 +184,8 @@ class PostmanMockRouting extends Interceptor {
     } else {
       final n = ++_refs;
       data['ref'] = 'MA-MOCK-${n.toString().padLeft(6, '0')}';
+      // Its own time; a repeat keeps this first scan's (guide section 4.3).
+      data['at'] = _now();
       final item = data['item'];
       if (item is Map<String, dynamic>) item['serial'] = '${4100000 + n}';
       data
@@ -182,6 +195,8 @@ class PostmanMockRouting extends Interceptor {
     }
     data['session'] = session.json(id);
   }
+
+  static String _now() => clock.now().toUtc().toIso8601String();
 
   static Map<String, dynamic> _copy(Map<String, dynamic> data) =>
       jsonDecode(jsonEncode(data)) as Map<String, dynamic>;

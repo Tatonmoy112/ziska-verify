@@ -811,7 +811,8 @@ void main() {
         await settleScans(tester);
         app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
         await settleScans(tester);
-        expect(find.byKey(const Key('session.repeat')), findsOneWidget);
+        // The repeat shows as its first scan: no "Already scanned" line.
+        expect(find.byKey(const Key('session.repeat')), findsNothing);
         expect(app.backend.sent('POST', 'lookups'), hasLength(4));
 
         await app.tap(finish);
@@ -899,6 +900,139 @@ void main() {
       expect(find.byKey(const ValueKey('MA-Q8F2KD91XA7M')), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+    });
+    // TC-MIG-092 … -094 (the user's decision of 2026-11-29, final.md
+    // §13.2): Scanner mode and the serial stack show Genuine or Invalid, two
+    // counts, and a repeat exactly like its first scan.
+    testWidgets('TC-MIG-092 two counts: Genuine and Invalid', (tester) async {
+      final sessions = <String>[];
+      final app = await startApp(
+        tester,
+        profile: Roles.supervisor,
+        overrides: {'POST lookups': countingBackend(sessions)},
+      );
+      await app.tap(find.byKey(const Key('verify.tool.bulk')));
+      app.scanner
+        ..scan('https://example.test/q/Q8F2KD91XA7M')
+        ..scan('https://example.test/q/A1B2C3D4E5F3');
+      await settleScans(tester);
+      expect(find.bySemanticsLabel('Scanned: 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Genuine: 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Invalid: 1'), findsOneWidget);
+      for (final gone in ['Valid: ', 'Warning: ', 'Not found: ', 'Not in a ']) {
+        expect(
+          find.bySemanticsLabel(RegExp('^$gone')),
+          findsNothing,
+          reason: gone,
+        );
+      }
+      // Leaving ends the session, as a phone's Back does.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('TC-MIG-093 a repeat shows and feels like its first scan', (
+      tester,
+    ) async {
+      final sessions = <String>[];
+      final app = await startApp(
+        tester,
+        profile: Roles.supervisor,
+        overrides: {'POST lookups': countingBackend(sessions)},
+      );
+      await app.tap(find.byKey(const Key('verify.tool.bulk')));
+      final felt = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') felt.add(call.arguments);
+          return null;
+        },
+      );
+      final live = find.byKey(const Key('session.live'));
+      String title() => tester
+          .widget<Semantics>(
+            find.ancestor(of: live, matching: find.byType(Semantics)).first,
+          )
+          .properties
+          .label!;
+
+      // The same QR again in a row is a camera's frame, not a scan: another
+      // product between them makes the backend's repeat.
+      app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
+      await settleScans(tester);
+      final first = title();
+      app.scanner.scan('https://example.test/q/A1B2C3D4E5F6');
+      await settleScans(tester);
+      app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
+      await settleScans(tester);
+
+      expect(app.backend.sent('POST', 'lookups'), hasLength(3));
+      expect(title(), first);
+      expect(first, startsWith('Genuine product'));
+      expect(find.textContaining('Already scanned'), findsNothing);
+      expect(find.byKey(const Key('session.repeat')), findsNothing);
+      expect(felt, List.filled(3, 'HapticFeedbackType.mediumImpact'));
+      // Counted once, as the backend does: two products.
+      expect(find.bySemanticsLabel('Scanned: 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Genuine: 2'), findsOneWidget);
+      // Leaving ends the session, as a phone's Back does.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('TC-MIG-094 Invalid counts every result that is not valid', (
+      tester,
+    ) async {
+      final app = await startApp(
+        tester,
+        profile: Roles.supervisor,
+        overrides: {
+          'POST lookups': (r) async => ok({
+            'ref': 'MA-2026-004104',
+            'result': 'warning',
+            'reasons': ['recalled'],
+            'at': '2026-11-25T03:14:09Z',
+            'city': 'Dhaka',
+            'repeat': false,
+            'session': {
+              'id': (r.data as Map)['session_id'],
+              'scanned': 10,
+              'valid': 1,
+              'warning': 2,
+              'not_found': 3,
+              'unassigned': 4,
+              'left': 4990,
+            },
+          }),
+        },
+      );
+      await app.tap(find.byKey(const Key('verify.tool.bulk')));
+      app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
+      await settleScans(tester);
+      expect(find.bySemanticsLabel('Genuine: 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Invalid: 9'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('session.live')),
+          matching: find.text('Invalid product'),
+        ),
+        findsOneWidget,
+      );
+      // Leaving ends the session, as a phone's Back does.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      // The serial stack: its counts and rows the same way.
+      final stack = await startApp(tester, profile: Roles.supervisor);
+      await stack.tap(find.byKey(const Key('verify.tool.serials')));
+      await stack.enter(const Key('serials.input'), '1000001,1000002,1000003');
+      await stack.tap(find.byKey(const Key('serials.submit')));
+      expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
+      expect(find.bySemanticsLabel('Genuine: 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('Invalid: 2'), findsOneWidget);
+      expect(find.textContaining('Invalid product'), findsNWidgets(2));
+      expect(find.textContaining('Batch recalled'), findsNothing);
     });
   });
 }

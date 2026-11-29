@@ -1772,41 +1772,11 @@ abstract class AppLocalizations {
   /// **'Scanned'**
   String get sessionScanned;
 
-  /// No description provided for @sessionValid.
-  ///
-  /// In en, this message translates to:
-  /// **'Valid'**
-  String get sessionValid;
-
-  /// No description provided for @sessionWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'Warning'**
-  String get sessionWarning;
-
-  /// No description provided for @sessionNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Not found'**
-  String get sessionNotFound;
-
-  /// No description provided for @sessionUnassigned.
-  ///
-  /// In en, this message translates to:
-  /// **'Not in a batch'**
-  String get sessionUnassigned;
-
   /// No description provided for @sessionLeft.
   ///
   /// In en, this message translates to:
   /// **'Remaining'**
   String get sessionLeft;
-
-  /// No description provided for @sessionRepeat.
-  ///
-  /// In en, this message translates to:
-  /// **'Already scanned'**
-  String get sessionRepeat;
 
   /// No description provided for @sessionScanAgain.
   ///
@@ -2077,6 +2047,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This product could not be confirmed as genuine. Do not sell it.'**
   String get resultInvalidBody;
+
+  /// No description provided for @sessionGenuine.
+  ///
+  /// In en, this message translates to:
+  /// **'Genuine'**
+  String get sessionGenuine;
+
+  /// No description provided for @sessionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid'**
+  String get sessionInvalid;
 }
 
 class _AppLocalizationsDelegate

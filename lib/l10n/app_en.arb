@@ -508,12 +508,7 @@
   "serialStackNew": "Start another stack",
   "serialStackHistory": "View this session's checks",
   "sessionScanned": "Scanned",
-  "sessionValid": "Valid",
-  "sessionWarning": "Warning",
-  "sessionNotFound": "Not found",
-  "sessionUnassigned": "Not in a batch",
   "sessionLeft": "Remaining",
-  "sessionRepeat": "Already scanned",
   "sessionScanAgain": "Scan again",
   "sessionNoConnection": "No connection, scan again.",
   "sessionBusy": "The service is busy. Nothing was recorded; scan again.",
@@ -628,5 +623,7 @@
   "locationUnknown": "Location unknown",
   "resultInvalidTitle": "Invalid product",
   "badgeInvalid": "Check failed",
-  "resultInvalidBody": "This product could not be confirmed as genuine. Do not sell it."
+  "resultInvalidBody": "This product could not be confirmed as genuine. Do not sell it.",
+  "sessionGenuine": "Genuine",
+  "sessionInvalid": "Invalid"
 }

@@ -78,11 +78,11 @@ class _ScanSessionScreenState extends State<ScanSessionScreen>
   }
 
   Future<void> _feel(ScanSessionState state) async {
-    final outcome = state.latest?.outcome;
-    if (outcome == null) return;
-    if (state.repeat) {
-      await HapticFeedback.selectionClick();
-    } else if (outcome == LookupOutcome.valid) {
+    // Genuine or Invalid, a repeat as its first scan (the user's decision
+    // of 2026-11-29).
+    final look = state.latest?.look;
+    if (look == null) return;
+    if (look == ResultLook.genuine) {
       await HapticFeedback.mediumImpact();
     } else {
       await HapticFeedback.vibrate();
@@ -268,7 +268,6 @@ class _ScanSessionScreenState extends State<ScanSessionScreen>
                             : ScanLiveResult(
                                 key: ValueKey(state.answered),
                                 result: state.latest!,
-                                repeat: state.repeat,
                                 onTap: () => unawaited(_open(state)),
                               ),
                       ),

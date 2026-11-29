@@ -6,7 +6,7 @@
 
 > **Update 2026-11-29:** backend DEC-431 (a genuine item is genuine on every check; the check number is no longer sent): 4 texts of the check count are marked **Removed**, and the Genuine text (#110) lost its first sentence; the app now has 329 texts; 7 more were added for the check's time and place and consumers' checks ("Added 2026-11-29"), so 336.
 
-> **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); the app now has 330 texts.
+> **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); then 5 counter and repeat texts went and 2 came (Genuine, Invalid), so 327.
 
 The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the language switch could ship; the other 101 were written earlier, with the screens they belong to, and are listed at the end. Both lists are part of the review; every text is in `lib/l10n/app_bn.arb`.
 
@@ -259,6 +259,8 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 234 | `resultInvalidTitle` | Invalid product | অবৈধ পণ্য | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
 | 235 | `badgeInvalid` | Check failed | যাচাই ব্যর্থ | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
 | 236 | `resultInvalidBody` | This product could not be confirmed as genuine. Do not sell it. | এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না। | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
+| 237 | `sessionGenuine` | Genuine | আসল | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
+| 238 | `sessionInvalid` | Invalid | অবৈধ | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
 
 ## Written earlier (101)
 
@@ -328,12 +330,12 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 62 | `serialStackNew` | Start another stack | নতুন তালিকা শুরু করুন | earlier | |
 | 63 | `serialStackHistory` | View this session's checks | এই সেশনের যাচাই দেখুন | earlier | |
 | 64 | `sessionScanned` | Scanned | যাচাই হয়েছে | earlier | |
-| 65 | `sessionValid` | Valid | সঠিক | earlier | |
-| 66 | `sessionWarning` | Warning | সতর্কতা | earlier | |
-| 67 | `sessionNotFound` | Not found | পাওয়া যায়নি | earlier | |
-| 68 | `sessionUnassigned` | Not in a batch | বরাদ্দ হয়নি | earlier | |
+| 65 | `sessionValid` | Valid | সঠিক | earlier | **Removed 2026-11-29** (two counts, Genuine and Invalid; a repeat as its first scan: the user's decision): no review needed |
+| 66 | `sessionWarning` | Warning | সতর্কতা | earlier | **Removed 2026-11-29** (two counts, Genuine and Invalid; a repeat as its first scan: the user's decision): no review needed |
+| 67 | `sessionNotFound` | Not found | পাওয়া যায়নি | earlier | **Removed 2026-11-29** (two counts, Genuine and Invalid; a repeat as its first scan: the user's decision): no review needed |
+| 68 | `sessionUnassigned` | Not in a batch | বরাদ্দ হয়নি | earlier | **Removed 2026-11-29** (two counts, Genuine and Invalid; a repeat as its first scan: the user's decision): no review needed |
 | 69 | `sessionLeft` | Remaining | অবশিষ্ট | earlier | |
-| 70 | `sessionRepeat` | Already scanned | ইতিমধ্যে স্ক্যান হয়েছে | earlier | |
+| 70 | `sessionRepeat` | Already scanned | ইতিমধ্যে স্ক্যান হয়েছে | earlier | **Removed 2026-11-29** (two counts, Genuine and Invalid; a repeat as its first scan: the user's decision): no review needed |
 | 71 | `sessionScanAgain` | Scan again | আবার স্ক্যান করুন | earlier | |
 | 72 | `sessionNoConnection` | No connection, scan again. | সংযোগ নেই, আবার স্ক্যান করুন। | 2026-11-17 | |
 | 73 | `sessionBusy` | The service is busy. Nothing was recorded; scan again. | সেবাটি ব্যস্ত। কিছুই রেকর্ড হয়নি; আবার স্ক্যান করুন। | 2026-11-17 | |

@@ -55,9 +55,6 @@ enum SessionPhase {
 
 /// What an answer says beside its result; at most one, until the next.
 enum ScanNotice {
-  /// The same QR again in this session.
-  repeat,
-
   /// The session was full or had ended (`409 session_full`,
   /// `session_ended`): a new one started by itself and the scan went in it
   /// (guide section 4.3). The list starts again, and the screen says why
@@ -118,13 +115,8 @@ abstract class ScanSessionState with _$ScanSessionState {
 
   bool get finishing => phase == SessionPhase.finishing;
   bool get done => phase == SessionPhase.done;
-  bool get repeat => notice == ScanNotice.repeat;
   bool get renewed => notice == ScanNotice.renewed;
   bool get restarted => notice == ScanNotice.restarted;
-
-  /// A new scan's notices: a repeat is this answer's only, the others stay
-  /// until the next answer says otherwise.
-  ScanNotice? get _sending => repeat ? null : notice;
 }
 
 class ScanSessionCubit extends Cubit<ScanSessionState> {
@@ -367,7 +359,6 @@ class ScanSessionCubit extends Cubit<ScanSessionState> {
     emit(
       state.copyWith(
         busy: true,
-        notice: state._sending,
         failure: null,
         retryAt: null,
         notChecked: 0,
@@ -446,13 +437,10 @@ class ScanSessionCubit extends Cubit<ScanSessionState> {
                     ...state.answers,
                     row.ref: ScanAnswer(value.result, checked),
                   },
-            // A roll-over says why the list starts again; a new session
-            // has no repeat to tell.
-            notice: rolledOver
-                ? ScanNotice.renewed
-                : value.repeat
-                ? ScanNotice.repeat
-                : null,
+            // A roll-over says why the list starts again. A repeat says
+            // nothing: it shows as its first scan (the user's decision of
+            // 2026-11-29).
+            notice: rolledOver ? ScanNotice.renewed : null,
             totals: value.session,
             answered: state.answered + 1,
             pending: _waiting,
@@ -482,7 +470,6 @@ class ScanSessionCubit extends Cubit<ScanSessionState> {
             retryAt: retryAt,
             latest: null,
             checked: null,
-            notice: state._sending,
             notChecked: dropped,
             pending: _waiting,
           ),

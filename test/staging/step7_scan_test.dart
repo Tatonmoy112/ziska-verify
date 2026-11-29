@@ -203,9 +203,9 @@ void main() {
     expect(sent, hasLength(3));
     final ids = {for (final r in sent) (r.data as Map)['session_id']};
     expect(ids, hasLength(1), reason: 'one session for all three');
-    expect(find.byKey(const Key('session.repeat')), findsOneWidget);
+    expect(find.byKey(const Key('session.repeat')), findsNothing);
     expect(find.bySemanticsLabel('Scanned: 2'), findsOneWidget);
-    expect(find.bySemanticsLabel('Not found: 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Invalid: 2'), findsOneWidget);
     expect(find.bySemanticsLabel('Remaining: 4998'), findsOneWidget);
 
     await app.tap(find.byKey(const Key('session.finish')));
@@ -323,7 +323,7 @@ void main() {
         realSession,
       );
       expect(find.bySemanticsLabel('Scanned: 2'), findsOneWidget);
-      expect(find.bySemanticsLabel('Not found: 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Invalid: 2'), findsOneWidget);
       for (final ref in ['MA-2026-000031', 'MA-2026-000030']) {
         await showRow(tester, ref);
         expect(find.byKey(ValueKey(ref)), findsOneWidget, reason: ref);

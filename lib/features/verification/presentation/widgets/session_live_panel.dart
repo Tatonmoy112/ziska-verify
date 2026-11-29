@@ -137,22 +137,6 @@ class SessionLivePanel extends StatelessWidget {
                 style: AppTypography.caption,
               ),
             ),
-          if (state.repeat)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-              ),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  l.sessionRepeat,
-                  key: const Key('session.repeat'),
-                  style: AppTypography.bodyStrong.copyWith(
-                    color: AppColors.warning,
-                  ),
-                ),
-              ),
-            ),
           if (state.latest != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(

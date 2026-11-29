@@ -186,7 +186,7 @@ Every result says when and where it was checked: the answer's `at` in Bangladesh
 
 Entering scanner mode creates a UUID v4 unless recovering one. There is no start API: the first `POST lookups` with `{way: qr, value, session_id}` starts it. Persist only the UUID before scanning.
 
-Show each answer on the camera screen immediately, with authoritative `session` totals and `repeat`. Deduplicate visible rows by reference. Repeated frames are suppressed; a backend repeat shows Already scanned and adds no row. Keep the list newest first and render it lazily.
+Show each answer on the camera screen immediately, Genuine or Invalid (§13.1), with the backend's `session` totals shown as two counts, Genuine (`valid`) and Invalid (warning, not found and not in a batch together), beside Scanned and Remaining (the user's decision of 2026-11-29). Deduplicate visible rows by reference. Repeated frames are suppressed; a backend repeat shows and vibrates exactly as its first scan (no "Already scanned") and adds no row (TC-MIG-092 … -094). Keep the list newest first and render it lazily.
 
 - session_full/session_ended: create/persist a new UUID, clear the old in-memory session, retry the current scan once. Until the next scan the screen says "A new session started: the last one was full, or closed after 15 minutes without a scan.", adding "Its products are in History, then Sessions." for a role with `history:own` (TC-MIG-072; user decision 2026-11-23: the list is cleared, not kept).
 - session_not_yours: discard the ID, create a new session, require another scan.
@@ -204,7 +204,7 @@ Only the latest full live response opens full result details. Older/recovered su
 
 Type or paste serials separated by comma/whitespace/newlines. Normalize, validate, preserve first occurrence order and leading zeros, and deduplicate. Accept 1-50 distinct serials. Reject overflow without truncation or splitting.
 
-`POST lookups/serials` sends `{serials: [...]}`. Match the serial-tagged answers to the expected order, check their count, and display backend session totals plus each result/reference. A successful request is already an ended serial session; no end call is made.
+`POST lookups/serials` sends `{serials: [...]}`. Match the serial-tagged answers to the expected order, check their count, and display the backend session totals as the same two counts, plus each row's result (Genuine or Invalid, no reasons) and reference. A successful request is already an ended serial session; no end call is made.
 
 Lock the submitted payload through retries. A confirmed 503 service_unavailable retries once after one second; subsequent failures require manual retry. A valid 429 waits the server header. Transport loss is uncertain: never replay it automatically, because a committed response may have been lost. Explain that an explicit retry may create additional checks. Clear drafts/results on exit; clear the submitted draft after success.
 

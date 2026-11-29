@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ziska_verify/app/config/app_config.dart';
@@ -161,6 +162,64 @@ void main() {
     expect(data['id'], mine);
     expect(data['scanned'], 3);
     expect(data['not_found'], 1);
+  });
+
+  // TC-MIG-095 (backend DEC-431, guide §4.2, §4.3, §4.7): the mock build
+  // gives each check its own time, as a server does; a repeat in a session
+  // keeps its first scan's.
+  test('TC-MIG-095 each check its own time; a repeat its first', () async {
+    final early = DateTime.utc(2026, 11, 29, 6);
+    final later = early.add(const Duration(minutes: 5));
+    final first = await withClock(
+      Clock.fixed(early),
+      () => scan('K7M2PX4Q9AB1'),
+    );
+    expect(first['at'], early.toIso8601String());
+    final again = await withClock(Clock.fixed(later), () async {
+      final other = await scan('R3T8WZ5N2CD2');
+      expect(other['at'], later.toIso8601String());
+      return scan('K7M2PX4Q9AB1');
+    });
+    expect(again['repeat'], isTrue);
+    expect(again['at'], first['at']);
+
+    final single = await withClock(
+      Clock.fixed(later),
+      () => dio.post<Object?>(
+        'lookups',
+        data: {'way': 'serial', 'value': '1000001'},
+      ),
+    );
+    expect(
+      ((single.data! as Map)['data'] as Map)['at'],
+      later.toIso8601String(),
+    );
+
+    dio.httpClientAdapter = ScriptedAdapter(
+      (_) async => ScriptedAnswer(
+        200,
+        okBody({
+          'items': [
+            {'serial': '1', 'at': '2026-11-25T03:14:09Z'},
+            {'serial': '2', 'at': '2026-11-25T03:14:09Z'},
+          ],
+        }),
+      ),
+    );
+    final stack = await withClock(
+      Clock.fixed(later),
+      () => dio.post<Object?>(
+        'lookups/serials',
+        data: {
+          'serials': ['1', '2'],
+        },
+      ),
+    );
+    final items = ((stack.data! as Map)['data'] as Map)['items'] as List;
+    expect(items.map((i) => (i as Map)['at']), [
+      later.toIso8601String(),
+      later.toIso8601String(),
+    ]);
   });
 
   test('a session path asks for the example ID; the answer has the real '

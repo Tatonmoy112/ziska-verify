@@ -279,12 +279,7 @@
   "serialStackNew": "নতুন তালিকা শুরু করুন",
   "serialStackHistory": "এই সেশনের যাচাই দেখুন",
   "sessionScanned": "যাচাই হয়েছে",
-  "sessionValid": "সঠিক",
-  "sessionWarning": "সতর্কতা",
-  "sessionNotFound": "পাওয়া যায়নি",
-  "sessionUnassigned": "বরাদ্দ হয়নি",
   "sessionLeft": "অবশিষ্ট",
-  "sessionRepeat": "ইতিমধ্যে স্ক্যান হয়েছে",
   "sessionScanAgain": "আবার স্ক্যান করুন",
   "sessionNoConnection": "সংযোগ নেই, আবার স্ক্যান করুন।",
   "sessionBusy": "সেবাটি ব্যস্ত। কিছুই রেকর্ড হয়নি; আবার স্ক্যান করুন।",
@@ -329,5 +324,7 @@
   "locationUnknown": "অবস্থান অজানা",
   "resultInvalidTitle": "অবৈধ পণ্য",
   "badgeInvalid": "যাচাই ব্যর্থ",
-  "resultInvalidBody": "এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না।"
+  "resultInvalidBody": "এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না।",
+  "sessionGenuine": "আসল",
+  "sessionInvalid": "অবৈধ"
 }

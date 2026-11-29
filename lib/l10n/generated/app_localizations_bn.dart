@@ -945,22 +945,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get sessionScanned => 'যাচাই হয়েছে';
 
   @override
-  String get sessionValid => 'সঠিক';
-
-  @override
-  String get sessionWarning => 'সতর্কতা';
-
-  @override
-  String get sessionNotFound => 'পাওয়া যায়নি';
-
-  @override
-  String get sessionUnassigned => 'বরাদ্দ হয়নি';
-
-  @override
   String get sessionLeft => 'অবশিষ্ট';
-
-  @override
-  String get sessionRepeat => 'ইতিমধ্যে স্ক্যান হয়েছে';
 
   @override
   String get sessionScanAgain => 'আবার স্ক্যান করুন';
@@ -1125,4 +1110,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get resultInvalidBody =>
       'এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না।';
+
+  @override
+  String get sessionGenuine => 'আসল';
+
+  @override
+  String get sessionInvalid => 'অবৈধ';
 }

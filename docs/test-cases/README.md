@@ -34,10 +34,10 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
 | UI | [15-ui.md](15-ui.md) | 164 | 26 | 89 | 49 | 150 | 0 | 14 | 0 |
-| MIG | [16-mobile-migration.md](16-mobile-migration.md) | 91 | 49 | 38 | 4 | 90 | 0 | 1 | 0 |
+| MIG | [16-mobile-migration.md](16-mobile-migration.md) | 95 | 52 | 38 | 5 | 94 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 124 | 3 | 50 | 71 | 124 | 0 | 0 | 0 |
-| **Total** | | **1090** | 328 | 515 | 247 | 961 | 4 | 125 | 0 |
+| **Total** | | **1094** | 331 | 515 | 248 | 965 | 4 | 125 | 0 |
 
 ## 3. Case Format
 
@@ -89,7 +89,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 
 ## 6. Coverage Matrix
 
-Each spec rule, the cases that cover it today, and what is missing. The step is the writing step of the plan that adds the missing cases. The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61). The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61). The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61). The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61). The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61).
+Each spec rule, the cases that cover it today, and what is missing. The step is the writing step of the plan that adds the missing cases. The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61). The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61). The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61). The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61). The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61). The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61).
 
 | Area | Spec | Covered by | Missing | Step |
 |---|---|---|---|---|

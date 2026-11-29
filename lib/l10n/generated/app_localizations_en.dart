@@ -947,22 +947,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionScanned => 'Scanned';
 
   @override
-  String get sessionValid => 'Valid';
-
-  @override
-  String get sessionWarning => 'Warning';
-
-  @override
-  String get sessionNotFound => 'Not found';
-
-  @override
-  String get sessionUnassigned => 'Not in a batch';
-
-  @override
   String get sessionLeft => 'Remaining';
-
-  @override
-  String get sessionRepeat => 'Already scanned';
 
   @override
   String get sessionScanAgain => 'Scan again';
@@ -1127,4 +1112,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get resultInvalidBody =>
       'This product could not be confirmed as genuine. Do not sell it.';
+
+  @override
+  String get sessionGenuine => 'Genuine';
+
+  @override
+  String get sessionInvalid => 'Invalid';
 }

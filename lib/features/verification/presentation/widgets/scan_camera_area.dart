@@ -136,17 +136,16 @@ class ScanCameraArea extends StatelessWidget {
 }
 
 /// The last answer, over the camera: its colour, title, serial and product.
-/// Read aloud by screen readers as it changes.
+/// Read aloud by screen readers as it changes. A repeat in the session shows
+/// as its first scan did (the user's decision of 2026-11-29).
 class ScanLiveResult extends StatelessWidget {
   const ScanLiveResult({
     required this.result,
-    required this.repeat,
     required this.onTap,
     super.key,
   });
 
   final LookupResult result;
-  final bool repeat;
   final VoidCallback onTap;
 
   @override
@@ -157,7 +156,7 @@ class ScanLiveResult extends StatelessWidget {
     final detail = [
       if (item != null) ...[item.serial, item.product.name],
     ].join(' · ');
-    final title = repeat ? '${style.title} · ${l.sessionRepeat}' : style.title;
+    final title = style.title;
     return Semantics(
       liveRegion: true,
       label: [title, if (detail.isNotEmpty) detail].join('. '),

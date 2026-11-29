@@ -209,7 +209,7 @@ Open `docs/test-qr-sheet.pdf` page 2 ("Scanner mode: 8 products") on the PC scre
 3. Scan S1 again.
 4. Tap **Finish**, then a row, then Back; then **Done**.
 
-Expected: each result shows on the camera as it comes, in its colour, with a vibration, and joins the list below; "Checking… N more" while answers are on their way; nothing is skipped. S1 again: "Already scanned", the counts unchanged. Finish: "Session finished", "8 products scanned" (4 genuine, 2 needing attention, 1 not found, 1 not in a batch), every product with its result; a row opens its full result; Done returns to the Check tab. **Scan more** (try once) starts again with an empty list.
+Expected: each result shows on the camera as it comes, in its colour, with a vibration, and joins the list below; "Checking… N more" while answers are on their way; nothing is skipped. S1 again: shown and felt as its first scan, the counts unchanged. Finish: "Session finished", "8 products scanned" (Genuine 4, Invalid 4), every product with its result; a row opens its full result; Done returns to the Check tab. **Scan more** (try once) starts again with an empty list.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
