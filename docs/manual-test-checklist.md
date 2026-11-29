@@ -3,13 +3,13 @@
 > **2026-11-16 contract migration:** final.md v2.0 and [the migration acceptance cases](test-cases/16-mobile-migration.md) supersede conflicting requirements below. Hidden-code submission, the 500-item bulk endpoint, everyone scope, retail administration and certificates are retired. Old counts/status tables are historical, not current completion evidence. Use [the release backlog](release-backlog.md) for unrelated unfinished work.
 
 
-The 103 test cases of [`docs/test-cases/`](test-cases/README.md) that a person runs (102 marked ✋, and TC-PROF-006, blocked), 9 exploratory charters, and the 31 blocked cases to run once their feature is built. Everything else is automated (`flutter test`). Tick one box per case and write a note for anything that is not a Pass. Report each failure with the bug template in `test-plan.md` §11.2.
+The 118 test cases of [`docs/test-cases/`](test-cases/README.md) that a person runs (116 marked ✋, and TC-PROF-002 and TC-AUTH-095, automated but for the part only a phone or the test server shows) and 9 exploratory charters. No case is blocked. Everything else is automated (`flutter test`). Tick one box per case and write a note for anything that is not a Pass. Report each failure with the bug template in `test-plan.md` §11.2.
 
 | Session | When | Cases |
 |---|---|---|
-| A. Phone + mock build | Now | 75 |
+| A. Phone + mock build | Now | 69 |
 | B. Release build | Before a release | 4 |
-| C. Test server | When the backend sends the test server | 43 |
+| C. Test server | Now: the test server (`ziska-test`) is up since 2026-11-22 | 45 |
 | D. Exploratory charters | After A, and again after C | 9 |
 
 Tester: ______________ Date: ____________ Build: ____________ Phone / Android: ______________________
@@ -38,10 +38,10 @@ How a session is prepared, run, recorded, and retested. The plan behind it: [rem
 | A small or older phone (Android 8–10, 5.5″ or less) | NFR-001, -009, the layout cases |
 | A phone on the newest Android | NFR-010 |
 | A tablet without calling | AUTH-084, NFR-011 on a device |
-| A second phone (calls and two-phone cases) | NFR-022, E2E-010, -011, -016 |
+| A second phone (calls and two-phone cases) | NFR-022, E2E-010, -016 |
 | Four phones or installs with one login | AUTH-058 (test server) |
 | The QR sheet `docs/test-qr-sheet.pdf` (Q1–Q5) and a printed copy with a corner covered | Scanning cases, LOOK-064 |
-| 50 different product QR codes, made with `tool/make_test_qr_sheet.dart` | BULK-036 |
+| 50 different product QR codes, made with `tool/make_test_qr_sheet.dart` | Scanner mode with more products than MIG-055's eight |
 | Photos in the gallery: a normal one, a 50 MP one, a PNG, a WebP, a HEIC | REP-011, -030, -032, -033 |
 | A release APK, `adb logcat`, Android Studio "Analyze APK" or a decompiler | Session B |
 | A debuggable build (for `run-as`) | SEC-003, -010 |
@@ -173,14 +173,14 @@ Expected: "Checking…", then the result screen "Genuine product" with reference
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-#### TC-SEC-005 · A QR link is never opened · P1
+#### TC-SEC-005 · QR link never opened · P1
 1. On the Check tab, point the camera at **Q4** (google.com), then at **Q5**.
 
 Expected: for both, "This QR code is not a product code of this company." No browser opens. The camera keeps scanning.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-#### TC-LOOK-017 · The same QR held in front of the camera · P2
+#### TC-LOOK-017 · Same QR held in front of the camera · P2
 1. On the Check tab, hold **Q1** steadily in view for 5 seconds.
 
 Expected: exactly one result screen opens (the camera stops while the result is shown); pressing back once returns to the camera, not to a second result.
@@ -248,21 +248,31 @@ Expected: the mail app opens to `help@ziska.example`.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-#### TC-PROF-006 · Language · P2
-1. Profile tab → **Language** (under ACCOUNT). It says "English".
-2. The sheet offers **English** (ticked) and **বাংলা**. Tap **বাংলা**.
-
-Expected: the screen turns to Bangla at once, with no restart; the row now reads "ভাষা" with "বাংলা" under it; the tabs read যাচাই, ইতিহাস, প্রোফাইল.
-
-- [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
-
-#### TC-PROF-018 · Switch to Bangla, every screen · P2
+#### TC-PROF-018 · Switch to Bangla · P2
 With the app in Bangla (TC-PROF-006):
 1. Visit every screen: Check, a result (serial `1000001`), Scanner mode, Serial stack, Report incident, My reports, History (Checks and Sessions), Profile, Change password.
 2. Look up `1000003` (not found) and read the reference line.
 3. Log out: Login, Forgot password and Request access.
 
 Expected: every app text in Bangla, Bangla letters drawn properly (no boxes); "রেফারেন্স: …" with the reference itself unchanged; times with Bangla digits. Product names, serials and references stay as sent. Switch back to English at the end.
+
+- [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
+
+#### TC-PROF-032 · TalkBack in Bangla · P3
+*Needs:* Real phone; app in Bangla; TalkBack on.
+
+Swipe through Login, Check, a result.
+
+Expected: Every item read in Bangla.
+
+- [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
+
+#### TC-PROF-034 · A Bangla reader checks the texts · P2
+*Needs:* Real phone; app in Bangla; a Bangla reader.
+
+Visit every screen and every error.
+
+Expected: Every text correct and natural; none in English except server fallbacks.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -283,7 +293,7 @@ Expected: in every step the logo, "Track & Trace", and the progress circle or er
 ### A6. Devices, accessibility, performance
 
 #### TC-NFR-001 · Small screen · P2
-On a phone with a screen of 5.5″ or less, open: Login, code screen, Check, a result, Bulk lookup with 3 results, History, Report incident, My reports, Profile.
+On a phone with a screen of 5.5″ or less, open: Login, code screen, Check, a result, Serial stack with 3 results, Scanner mode, History, Report incident, My reports, Profile.
 
 Expected: no yellow-and-black stripes; nothing cut off; every button reachable by scrolling.
 
@@ -304,21 +314,21 @@ Expected: every button and field is read with a clear name (for example "Email",
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-NFR-005 · Slow network · P2
-Use a slow connection (weak mobile signal, or Developer options → network speed, or a phone hotspot limited to 2G/3G). Do a lookup and a 3-item bulk lookup; tap the buttons twice quickly.
+Use a slow connection (weak mobile signal, or Developer options → network speed, or a phone hotspot limited to 2G/3G). Do a lookup and a serial stack of `1000001`, `1000002`, `1000003`; tap the buttons twice quickly.
 
 Expected: a loading indicator; one result each; no duplicate check (the second tap does nothing).
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-#### TC-NFR-007 · Long bulk list · P3
-Bulk lookup → type serials `1` to `30` (Add after each) and scroll the list.
+#### TC-NFR-007 · A full serial stack · P3
+Serial stack → type or paste 50 different serials and scroll the list; then **Check serials**.
 
-Expected: scrolling stays smooth; the counter shows "30 / 500 items". (Sending shows an error on the mock, which always answers 3 results; that error is correct.)
+Expected: scrolling stays smooth; the counter shows "50 of 50 serials". On the mock, sending ends with "These checks were recorded, but their answer could not be shown…": the mock always answers its example of three serials, and the app keeps an answer that does not match what it sent from being shown, so that message is correct here.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-NFR-008 · Rotation and resume · P3
-On Check, a result, Bulk lookup with items, and Report incident with a note: rotate the phone; press Home and come back after 1 minute.
+On Check, a result, Serial stack with serials typed, and Report incident with a note: rotate the phone; press Home and come back after 1 minute.
 
 Expected: the screen keeps what was typed; nothing is lost or duplicated. If the phone closed the app in the background, the result screen returns to the Check tab (by design).
 
@@ -349,7 +359,7 @@ Expected: Home when the login finished (passes stored), Login otherwise; one log
 
 ### A9. Session (added 2026-11-14)
 
-#### TC-SESS-041 · Kill during a renewal; a wrong clock · P3
+#### TC-SESS-041 · Kill during a renewal and a wrong clock on a real phone · P3
 *Needs:* Staging; real phone.
 
 1. Leave the app 20 minutes; open **History** and kill the app at once (recent apps, swipe away); open it.
@@ -436,8 +446,6 @@ Expected: The camera starts each time; no leftover lookup.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-### A12. Bulk lookup (added 2026-11-14)
-
 ### A13. Reports and photos (added 2026-11-14)
 
 #### TC-REP-028 · App closed after filing, before the photos · P1
@@ -485,8 +493,6 @@ Expected: Spec gap 11. No crash; the report can still be filed without photos.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-### A14. Retail users (added 2026-11-14)
-
 ### A15. Errors and network (added 2026-11-14)
 
 #### TC-ERR-030 · Countdown while in the background · P3
@@ -525,12 +531,21 @@ Expected: Loads without restarting the app.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
+#### TC-ERR-036 · Offline banner · P2
+*Needs:* Real phone.
+
+Airplane mode on any screen; then off.
+
+Expected: The offline banner shows, then goes.
+
+- [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
+
 ### A16. Security (added 2026-11-14)
 
 #### TC-SEC-010 · Nothing about items or checks on disk · P1
 *Needs:* Real phone; debuggable build (`run-as`).
 
-After lookups, a bulk, and History, list the app's files and caches.
+After lookups, a serial stack, and History, list the app's files and caches.
 
 Expected: No item or check data, no queued scans, no cached answers.
 
@@ -539,7 +554,7 @@ Expected: No item or check data, no queued scans, no cached answers.
 #### TC-SEC-012 · App switcher and screenshots · P3
 *Needs:* Real phone.
 
-Open the recent apps on a result and on "… was added" with the first password shown; take a screenshot.
+Open the recent apps on a result and on Change password with a password shown; take a screenshot.
 
 Expected: Spec gap 14.
 
@@ -577,7 +592,7 @@ Expected: Everything reachable by scrolling; no overflow.
 #### TC-NFR-018 · TalkBack on every screen · P2
 *Needs:* Real phone; TalkBack on.
 
-Swipe through History, Bulk lookup, Report incident, My reports, Retail users, Profile; cause one error on each.
+Swipe through Check, a result, Scanner mode, Serial stack, Report incident, My reports, History, Profile; cause one error on each.
 
 Expected: Every item read with a clear name; errors read when they appear.
 
@@ -597,16 +612,16 @@ Expected: Spec gap 15. Every text readable.
 
 On each main screen, press Home and return.
 
-Expected: No crash; a screen whose `extra` is gone returns to its parent; no hidden code or password restored.
+Expected: No crash; a screen whose `extra` is gone returns to its parent; no password restored.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-NFR-022 · Incoming call during a request · P3
 *Needs:* Two phones.
 
-Call the test phone during a lookup, a bulk send, and a report filing; return after the call.
+Call the test phone during a lookup, a serial stack's send, and a report filing; return after the call.
 
-Expected: One result, one bulk answer, one report; nothing lost or doubled.
+Expected: One result, one stack's answers, one report; nothing lost or doubled.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -631,7 +646,7 @@ Expected: No crash; the photo is sent, or a photo message is shown.
 #### TC-NFR-027 · Keyboard never hides the field · P2
 *Needs:* A small phone.
 
-Type in every field of Login, Set a new password, Report incident, Add retail user.
+Type in every field of Login, Set a new password, Request access, Serial stack, Report incident.
 
 Expected: The field in use and its button can be seen above the keyboard (by scrolling).
 
@@ -651,7 +666,7 @@ Expected: Colours, type, and spacing as designed; where they differ, the behavio
 #### TC-E2E-013 · Connection lost along a journey · P2
 *Needs:* Real phone; mock build.
 
-Bulk lookup → History → report; turn airplane mode on and off at each step.
+Serial stack → History → report; turn airplane mode on and off at each step.
 
 Expected: Each step shows its connection message and works again online; no check or report doubled.
 
@@ -778,7 +793,7 @@ flutter build apk --release --flavor live --dart-define-from-file=config/live.js
 ```
 (`config/live.json` needs real values first; a mock release build can be made the same way with `--flavor mock` and `config/mock.json`.)
 
-#### TC-SEC-006 · Release build is obfuscated · P2
+#### TC-SEC-006 · Release build obfuscated · P2
 Open the APK in Android Studio (Build → Analyze APK) → `lib/arm64-v8a/libapp.so`, or run `strings` on it.
 
 Expected: Dart class names such as `ReportIncidentBloc` do not appear.
@@ -797,9 +812,9 @@ Expected: under 3 seconds on the main test phone.
 #### TC-SEC-008 · Release build log · P1
 *Needs:* Real phone; release build; `adb logcat`.
 
-Log in with a code; look up by hidden code; change the password; add a retail user; watch `adb logcat` the whole time.
+Request access; log in with a code; look up a serial; change the password; watch `adb logcat` the whole time.
 
-Expected: no pass, password, emailed code, hidden code, or phone ID in logcat.
+Expected: no pass, password, emailed code, looked-up serial, or phone ID in logcat.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -822,7 +837,7 @@ flutter build apk --release --flavor staging --dart-define-from-file=config/stag
 ```
 The staging app installs next to the mock app (its own name, "Track & Trace Staging"). Progress, step by step: [staging-integration-2026-11-22.md](staging-integration-2026-11-22.md).
 
-#### TC-STG-014 · Login, restart, logout, login again · P1
+#### TC-STG-014 · Login, restart, logout and login again on a phone · P1
 1. Log in with the test login; enter the code from its email.
 2. Close the app fully and open it again.
 3. Profile → **Log out** → **Log out**.
@@ -840,7 +855,7 @@ Expected: the server's name, role (Supervisor), organisation and email; the coun
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): all shown as listed; counts 0, 0, 0.
 
-#### TC-STG-025 · One check of each result · P1
+#### TC-STG-025 · One check of each result on a phone · P1
 On the Check tab, check each serial in turn: `1`, `1000001`, `1234567890`.
 
 Expected: `1` is genuine at its first check, and "Genuine, needs attention · Checked before" after that, with the check number and the last time in Bangladesh time; `1000001` is "Not in a batch"; `1234567890` is "Not found" with hints. Each shows the server's reference, and "Checking the item…" while it waits.
@@ -856,7 +871,7 @@ Expected: the server's checks newest first, with the counts on the chips, the ti
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): All 13, Valid 1, Warning 2; the newest "Today · 12:36 PM"; Valid showed the one genuine check (serial 1, 12:30 PM); no sessions yet.
 
-#### TC-STG-035 · A stack of serials · P1
+#### TC-STG-035 · A stack on a phone · P1
 1. Check → **Serial stack**; type `1, 1000001, 1234567890`; send.
 2. **New stack**; type `001, 1`; look at the count; send.
 
@@ -910,7 +925,7 @@ Expected: Check is on; the result of item 1 (serial 1).
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): "Genuine, needs attention", checked before, Napa Extra 500, serial 1. Before the recheck's fix the app refused it as a wrong format.
 
-#### TC-STG-007 · The staging app reaches the server · P1
+#### TC-STG-007 · The staging app on a phone reaches the server · P1
 1. Open the staging app: Login shows.
 2. Tap **Request access**, open the role list.
 
@@ -918,14 +933,14 @@ Expected: the roles come from the server: Distributor, Retail seller.
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (Pixel 7, staging release build): Login shows; the role list shows Distributor and Retail seller.
 
-#### TC-AUTH-012 · A trusted phone logs in without a code · P1
+#### TC-AUTH-012 · Trusted phone logs in without a code · P1
 Log in once with a code; log out; log in again.
 
 Expected: the second login has no code screen.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-#### TC-SESS-007 · The next login after logout needs no code · P1
+#### TC-SESS-007 · Next login after logout needs no code · P1
 Profile → Log out → log in again on the same phone.
 
 Expected: no code screen.
@@ -1039,7 +1054,7 @@ Expected: Every answer: "If the address has an account, a code was sent."; the 6
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-#### TC-AUTH-114 · The server's login limits · P1
+#### TC-AUTH-114 · The server's login limits on the test server · P1
 *Needs:* Staging; the backend test sheet (a blocked login); the mail page.
 
 1. Log in with the blocked login and its right password.
@@ -1093,7 +1108,7 @@ Expected: Each time the next request lands on Login.
 
 In the portal add `item:bulk_lookup` to the role; wait a minute; restart the app.
 
-Expected: The Bulk lookup tile appears (the profile loads at start, after login, and after a `403`).
+Expected: The Scanner mode and Serial stack tiles appear (the profile loads at start, after login, and after a `403`).
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -1126,8 +1141,6 @@ Expected: The picture loads over HTTPS (a skeleton first on 3G), zooms sharp, an
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-### C5. Bulk lookup (added 2026-11-14)
-
 ### C6. History (added 2026-11-14)
 
 #### TC-HIST-041 · Long scroll · P3
@@ -1139,7 +1152,7 @@ Expected: Smooth scrolling; no row twice; memory steady.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-#### TC-PROF-040 · The check counts on Profile · P3
+#### TC-PROF-040 · The counts on the phone · P3
 *Needs:* Staging; an official with checks; real phone.
 
 1. Open **Profile**; note **Checks**, **Valid**, **Not verified**.
@@ -1180,14 +1193,12 @@ Expected: "Photos can be added only within an hour of the report.".
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-### C8. Retail users (added 2026-11-14)
-
 ### C9. Devices, accessibility, performance (added 2026-11-14)
 
-#### TC-NFR-024 · 500 bulk results · P2
-*Needs:* Staging; real phone; 500 items from the test sheet.
+#### TC-NFR-024 · A full serial stack's results · P2
+*Needs:* Staging; real phone; 50 serials from the test sheet.
 
-Send 500 items; scroll the results; open 10 rows; turn the switch on and off.
+Send 50 serials; scroll the results; open 10 rows.
 
 Expected: No crash; smooth scrolling; rows open at once.
 
@@ -1333,15 +1344,7 @@ Time-boxed sessions. Explore freely inside the mission and report every problem 
 
 ## Built Since the Plan (2026-11-19)
 
-The language switch and the offline banner waited for features that are now built ([remaining-work-test-plan.md §4](remaining-work-test-plan.md#4-item-2--blocked-features)). Their AUTO cases are automated (`flow/language_flow_test`, `flow/offline_banner_flow_test`, `l10n/arb_completeness_test`, the Bangla tours of `flow/device_a11y_flow_test` and the `bn_*` goldens). The phone cases:
-
-| Case | Title | Run on | Spec |
-|---|---|---|---|
-| TC-PROF-032 | TalkBack in Bangla: swipe through Login, Check and a result | DEVICE | §14, §16 |
-| TC-PROF-034 | A Bangla reader checks every screen and error, with [bangla-drafts-for-review.md](bangla-drafts-for-review.md) | DEVICE | §16 |
-| TC-ERR-036 | Offline banner: airplane mode on any screen, then off; also listen to TalkBack read it | DEVICE | §14.2, §14 |
-
-TC-PROF-006 and -018 are in Session A (A4).
+The language switch and the offline banner, which waited for their features, are built: their phone checks are in A4 (TC-PROF-018, -032, -034) and A15 (TC-ERR-036); the rest is automated (`flow/language_flow_test`, `flow/offline_banner_flow_test`).
 
 ## Summary
 

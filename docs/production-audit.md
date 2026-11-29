@@ -8,7 +8,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 3 | The central API | Checked 2026-11-24: P-16 … P-19 (P-16 follows up step 2's P-11). **All fixed** (2026-11-25) |
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
-| 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-60 |
+| 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7+ | Data layer, UI components, state and lifecycle, security, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1879,6 +1879,33 @@ The other way round:
 - **normal:** each checklist entry names the screens its case row names;
 - **edge:** the retired-case notes keep their names;
 - **worst:** no checklist step opens a retired screen.
+
+**✅ Fixed 2026-11-29.** Widened by the user's choice to the test plan's traceability (§9, §10): it cited retired cases (HIST-009, -042, -043, LOOK-037, ROLE-015, AUTH-022, -083), and its State counts had drifted from the rows ("2. Logging in" claimed 65 ✅, 19 ✋; the rows gave 67 ✅, 12 ✋, 3 ⏳).
+- **Tests first:**
+  - TC-ARCH-122 … -124 (`architecture/manual_checklist_test`, on the new `architecture/case_tables`):
+    - each ✋ case has one checklist entry with its row's title and priority, and each entry is a ✋ case or one of two automated cases kept for their phone part (TC-PROF-002, the mail app; TC-AUTH-095, the test server's logins);
+    - the header counts each session, and each State cell of §9 and §10 counts its cases' states;
+    - a range over a case that is gone counts it in no state, and a note in parentheses or a charter is no case;
+    - no case cited by §9, §10 or the README coverage is gone, and no checklist heading stands over nothing.
+  - P-58's TC-ARCH-115 now also reads every checklist line but its migration note, and the test plan's §1, §4, §5, §9 and §10.
+  - Red before the change.
+- **The change:**
+  - **Checklist:**
+    - 14 entries walk the app as their rows do: the serial stack (50 serials; on the mock, the "recorded, but not shown" message is correct, as the mock answers its three-serial example), scanner mode, Request access, Change password, and the tiles that appear;
+    - 15 titles are their rows';
+    - the empty A12, A14, C5 and C8 are gone;
+    - TC-PROF-006 left (automated);
+    - TC-PROF-032, -034 and TC-ERR-036 are entries in A4 and A15, not a side table;
+    - the equipment no longer names BULK-036 or TC-E2E-011;
+    - the header counts 118 cases (116 ✋ and the two), 9 charters and nothing blocked, by session 69 / 4 / 45 / 9, and the test server is up.
+  - **Test plan:**
+    - §1 names the build guide's eight steps as they are;
+    - §4.1 points at `docs/postman-mock-setup.md` for what the mock build picks, and its table is checked against the collection (no `lookups/bulk` or `retail-roles`; `lookups/serials` and `lookups/sessions`; History's first page, not an empty one; a lookup's result by the value's last digit);
+    - §4.2 has no hidden code, §4.3 cites final.md §20, and §5's P2 is scanner mode and serial stacks, history, reports, the retail user picker and profile;
+    - §9 step 4a and step 6 are corrected, and §10's Bulk and Retail users rows are named for what replaced them;
+    - every cell holding a retired case is written again without it, and every State cell is recounted.
+  - **Cases README §6:** the certificate, bulk building, bulk sending, add retail user and first-password rows give way to one row for many items (MIG-012 … -028, -031), named once in a note; retired IDs leave the other rows, and the stale ⛔ notes go.
+- **Every test passes.**
 
 ### Suggested order
 1. **P-54 and P-55** first: they add the checks that keep the rest honest.

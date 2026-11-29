@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// TC-ARCH-113 … -115 (docs/test-cases/18-architecture.md): the README,
 /// AGENTS.md and the test cases describe the app as it is (production
-/// audit P-58).
+/// audit P-58), and so do the manual checklist and the test plan (P-61).
 void main() {
   String read(String path) => File(path).readAsStringSync();
 
@@ -28,10 +28,27 @@ void main() {
         }
       }
     }
-    for (final line in File('docs/test-plan.md').readAsLinesSync()) {
+    // The test plan's scope, environments, priorities and traceability
+    // (§1, §4, §5, §9, §10; production audit P-61), and its roles.
+    String? section;
+    for (final (i, line) in File(
+      'docs/test-plan.md',
+    ).readAsLinesSync().indexed) {
+      if (RegExp(r'^## (\d+)\.').firstMatch(line) case final m?) {
+        section = m[1];
+      }
       if (RegExp(r'^\| R\d ').hasMatch(line)) {
         rows['test plan ${line.split('|')[1].trim()}'] = line;
+      } else if (const {'1', '4', '5', '9', '10'}.contains(section)) {
+        rows['test plan line ${i + 1}'] = line;
       }
+    }
+    // Every line of the manual checklist but its migration note, which
+    // names what it retires (P-61).
+    for (final (i, line) in File(
+      'docs/manual-test-checklist.md',
+    ).readAsLinesSync().indexed) {
+      if (!line.startsWith('>')) rows['checklist line ${i + 1}'] = line;
     }
     return rows;
   }

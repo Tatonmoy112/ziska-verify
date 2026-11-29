@@ -17,7 +17,7 @@
 
 This plan lists every test needed before the app is released, says **where** each one runs, and links each one to the rule it proves. The cases themselves are in [`docs/test-cases/`](test-cases/README.md), one file per area (test plan §8). What is left before a release (the dependency scan, the blocked features, the open questions, and the manual runs) is planned in [`remaining-work-test-plan.md`](remaining-work-test-plan.md).
 
-In scope: the 8 build steps of the backend build guide (login, session, lookup, bulk, history, reports and photos, retail users), navigation and permissions, errors, security rules, and the device checks a person must do.
+In scope: the 8 build steps of the backend build guide (the API client, logging in, staying logged in, single lookup, scanner mode and serial stacks, history, reports and photos, the retail user picker), navigation and permissions, errors, security rules, and the device checks a person must do.
 
 Out of scope: the backend itself and the client portal.
 
@@ -65,19 +65,19 @@ Automation status in the **Auto** column:
 | Server | Postman mock `https://6df9cc6e-…mock.pstmn.io`, client `ziska` |
 | Login | Any email and password; any 6-digit code |
 
-Default answers of the mock (checked 2026-11-11). The app cannot ask for another example, so mock tests use these:
+The mock answers each request with a saved example of the collection (`docs/protectb-api/ProtectB-mobile-app.postman_collection.json`); the mock build's `PostmanMockRouting` picks among them as [`docs/postman-mock-setup.md`](postman-mock-setup.md) lists. What shapes testing (checked against the collection 2026-11-29):
 
 | Route | Answer | Effect on testing |
 |---|---|---|
-| `POST auth/login` | `code_sent` | Every login goes through the code screen |
+| `POST auth/login` | "New phone: a code was emailed" | Every login goes through the code screen; any 6 digits log in, `111111` must set a new password |
 | `GET me` | Field inspector (`history:own`, `incident:report`, `item:bulk_lookup`, `item:lookup`) | Other roles: replace the body of the Postman example "200 The profile" with a profile from `docs/USER.md` |
-| `GET formats` | Hidden code 12 digits; serial up to 19 digits; QR 12 of `A–Z 0–9` | |
-| `POST lookups` | `valid`, `MA-2026-000123` | Other results are tested by AUTO and STAGE |
-| `POST lookups/bulk` | Always 3 results | Send exactly 3 items; any other count must show an error (count mismatch) |
-| `GET checks` | Empty page | History shows its empty state |
+| `GET formats` | Serial up to 19 digits; QR 12 of `A–Z 0–9` | |
+| `POST lookups` | By the value's last digit: 1 genuine, 2 needs attention, 3 not found, 4 not in a batch, any other genuine | Each result on the mock |
+| `POST lookups/serials` | "Three serials, one sent twice" | Only that stack is shown; any other is "recorded, but the answer could not be shown" |
+| `GET lookups/sessions` | Two sessions | |
+| `GET checks` | "First page": one check of serial `1000001`, 120 in all; the next page "A later page" | |
 | `GET incidents` | One report (#1042) | |
 | `GET retail-users` | One retail user (Rahim Store) | |
-| `GET retail-roles` | Empty | Add retail user shows "no retail role yet" |
 
 ### 4.2 Staging (when the backend sends it)
 
@@ -85,7 +85,7 @@ Default answers of the mock (checked 2026-11-11). The app cannot ask for another
 |---|---|
 | Build | `flutter run --flavor staging --dart-define-from-file=config/staging.json` |
 | Server | Backend test server, client `ziska-test` |
-| Data | The backend's test sheet: 10 logins (inspectors, supervisors, a trainee, retail users, one with a forced password change, one blocked), a serial, QR value, and hidden code for every result and reason; the mail page for emailed codes |
+| Data | The backend's test sheet: 10 logins (inspectors, supervisors, a trainee, retail users, one with a forced password change, one blocked), a serial and a QR value for every result and reason; the mail page for emailed codes |
 | Rule | Never test on a live client: every check is kept for good |
 
 ### 4.3 Devices
@@ -94,14 +94,14 @@ Default answers of the mock (checked 2026-11-11). The app cannot ask for another
 |---|---|
 | A recent Android phone (Android 13+) | Main device: camera, gallery, mail, dialler |
 | An older or small Android phone (Android 8–10, ≤ 5.5″) | Layout, HEIC fallback, performance |
-| An iPhone | When the iOS flavors are set up on a Mac (`final.md` 20.3) |
+| An iPhone | When the iOS flavors are set up on a Mac (`final.md` §20) |
 
 ## 5. Priorities
 
 | Priority | Meaning | When run |
 |---|---|---|
 | **P1** | Release blocker: login and session, lookup results, permissions, never-duplicate rules, security | Every build |
-| **P2** | Main features: bulk, history, reports, retail users, profile | Before each release |
+| **P2** | Main features: scanner mode and serial stacks, history, reports, the retail user picker, profile | Before each release |
 | **P3** | Look and feel, small UX details | Before each release |
 
 ## 6. Test Case Format
@@ -151,8 +151,8 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | UI | [15-ui.md](test-cases/15-ui.md) | 164 | 27 | 88 | 49 | 150 | 0 | 14 | 0 |
 | MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 91 | 49 | 38 | 4 | 90 | 0 | 1 | 0 |
 | STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
-| ARCH | [18-architecture.md](test-cases/18-architecture.md) | 121 | 3 | 48 | 70 | 121 | 0 | 0 | 0 |
-| **Total** | | **1073** | 321 | 505 | 247 | 944 | 4 | 125 | 0 |
+| ARCH | [18-architecture.md](test-cases/18-architecture.md) | 124 | 3 | 50 | 71 | 124 | 0 | 0 | 0 |
+| **Total** | | **1076** | 321 | 507 | 248 | 947 | 4 | 125 | 0 |
 
 ---
 
@@ -162,15 +162,15 @@ The backend team's checklist (`app-build-guide.md` §5) mapped to test cases. **
 
 | Build step | Checklist items | Test cases | State |
 |---|---|---|---|
-| 1. API client and secure store | Phone ID once; typed errors; one renewal; 429 `Retry-After` | SESS-001, -004, -011 … -022, -025, ERR-001, -004, -007 … -030 | 41: 38 ✅, 3 ✋ |
-| 2. Logging in | New phone → code; resend once a minute; forced change → Home; same failed message; forgot password; password rule ticks; weak passwords stopped | AUTH-001 … -084 | 84: 65 ✅, 19 ✋ |
-| 3. Staying logged in | Silent renewal; logout keeps phone ID; `401` → Login; Home shows only permitted features | SESS-002 … -010, -023 … -032, ROLE-001 … -020, NAV-001 … -015 | 54: 46 ✅, 8 ✋ |
-| 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001 … -003, -006 … -012, -014 … -022, -024 … -032, -037 … -067, SEC-016, -017 | 61: 49 ✅, 12 ✋ |
-| 4a. Result screen and product picture | One screen for every path; the loader after 300 ms with honest steps; what was entered (hidden code masked) and hints from the formats; the picture card in each state; HTTPS only, no access pass, memory only | LOOK-089 … -094, -096 … -117, SEC-027, -028 | 30: 29 ✅, 1 ✋ |
+| 1. API client and secure store | Phone ID once; typed errors; one renewal; 429 `Retry-After` | SESS-001, -004, -011 … -022, -025, ERR-001, -004, -007 … -030 | 41: 39 ✅, 2 ✋ |
+| 2. Logging in | New phone → code; resend once a minute; forced change → Home; same failed message; forgot password; password rule ticks; weak passwords stopped | AUTH-001 … -021, -023 … -082, -084 | 82: 67 ✅, 12 ✋, 3 ⏳ |
+| 3. Staying logged in | Silent renewal; logout keeps phone ID; `401` → Login; Home shows only permitted features | SESS-002 … -010, -023 … -032, ROLE-001 … -014, -016 … -020, NAV-001 … -015 | 53: 47 ✅, 6 ✋ |
+| 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001 … -003, -006 … -012, -014 … -022, -024 … -032, -038 … -067, SEC-016, -017 | 60: 48 ✅, 12 ✋ |
+| 4a. Result screen and product picture | One screen for every path; the loader after 300 ms with honest steps; what was entered and hints from the formats; the picture card in each state; HTTPS only, no access pass, memory only | LOOK-089 … -094, -096 … -117, SEC-027, -028 | 30: 29 ✅, 1 ✋ |
 | 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; serial stacks of 1 to 50, all or nothing, a `503` sent again once; hidden without `item:bulk_lookup` | MIG-012 … -028, -046 … -049, -053 … -056 | 25: 24 ✅, 1 ✋ |
-| 6. History | Filters; paging until `null`; totals; `scope=all` only with `history:all` | HIST-001 … -046 | 46: 43 ✅, 3 ✋ |
+| 6. History | Filters; paging until `null`; totals; own checks only, no `scope` sent | HIST-001 … -008, -010 … -041, -044 … -046 | 43: 40 ✅, 3 ✋ |
 | 7. Reports and photos | `check_ref` from a result; photos shrunk, raw, retried, never duplicated; never re-filed; My reports | REP-001 … -049 | 49: 37 ✅, 12 ✋ |
-| 8. Retail users | Picker only: search by name or whole email, masked emails, cursor paging; hidden without `incident:report`; adding withdrawn (404) | REP-013, MIG-002, -030 | 3: 3 ✅ |
+| 8. The retail user picker | Picker only: search by name or whole email, masked emails, cursor paging; hidden without `incident:report`; adding withdrawn (404) | REP-013, MIG-002, -030 | 3: 3 ✅ |
 
 ## 10. Traceability: the acceptance checks (final.md §18)
 
@@ -188,18 +188,18 @@ Every acceptance check has test cases. Two need a real phone or the test server 
 | Failed login | AUTH-011, -037, -038 | 3: 3 ✅ |
 | Forgotten password | AUTH-020, -021, -075 … -082, -109, -111, -112 | 13: 11 ✅, 2 ✋ |
 | Session | SESS-003, -005, -007, -008, -011, -023, -026 … -030, SESS-035, -039 | 13: 11 ✅, 2 ✋ |
-| Permissions | ROLE-001 … -020, NAV-001, E2E-001 … -008 | 29: 28 ✅, 1 ✋ |
-| Navigation | NAV-002, -003, -008 … -015, AUTH-013, -061, SEC-004 | 13: 12 ✅, 1 ✋ |
-| Lookup | LOOK-006 … -009, -015, -020 … -022, -024 … -032, -037 … -061 | 42: 39 ✅, 3 ✋ |
-| Bulk | MIG-012 … -028, -031 | 18: 18 ✅ |
-| History | HIST-002, -003, -009, -014 … -046 | 36: 35 ✅, 1 ✋ |
+| Permissions | ROLE-001 … -014, -016 … -020, NAV-001, E2E-001 … -008 | 28: 27 ✅, 1 ✋ |
+| Navigation | NAV-002, -003, -008 … -015, AUTH-013, -061, SEC-004 | 13: 11 ✅, 1 ✋, 1 ⏳ |
+| Lookup | LOOK-006 … -009, -015, -020 … -022, -024 … -032, -038 … -061 | 41: 38 ✅, 3 ✋ |
+| Many items (scanner mode, serial stacks) | MIG-012 … -028, -031 | 18: 18 ✅ |
+| History | HIST-002, -003, -014 … -041, -044 … -046 | 33: 32 ✅, 1 ✋ |
 | Pagination | HIST-003 … -006, -029 … -035, REP-042 | 12: 12 ✅ |
 | Reports | REP-001, -004 … -006, -018 … -049 | 36: 28 ✅, 8 ✋ |
 | Photo metadata | REP-010 | 1: 0 ✅, 1 ✋ |
 | Transport | SEC-001, -018, ERR-033 | 3: 2 ✅, 1 ✋ |
 | Time display | HIST-012, -018, LOOK-052 | 3: 2 ✅, 1 ✋ |
-| Request access | AUTH-022 … -025, -083, -084 | 6: 4 ✅, 2 ✋ |
-| Retail users | REP-013, MIG-030 | 2: 2 ✅ |
+| Request access | AUTH-023 … -025, -084 | 4: 0 ✅, 2 ✋, 2 ⏳ |
+| The retail user picker | REP-013, MIG-030 | 2: 2 ✅ |
 | Password rule | AUTH-015, -016, -031, -065, -068 … -074 | 11: 11 ✅ |
 
 Not an acceptance check, but tracked the same way: the start screen and logo (`final.md` §9, §14) are covered by UI-001 … -012; device, accessibility, and performance by NFR-001 … -027; journeys by E2E-001 … -010 and -012 … -016; exploration by CH-01 … -09.

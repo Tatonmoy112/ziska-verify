@@ -36,8 +36,8 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | UI | [15-ui.md](15-ui.md) | 164 | 27 | 88 | 49 | 150 | 0 | 14 | 0 |
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 91 | 49 | 38 | 4 | 90 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
-| ARCH | [18-architecture.md](18-architecture.md) | 121 | 3 | 48 | 70 | 121 | 0 | 0 | 0 |
-| **Total** | | **1073** | 321 | 505 | 247 | 944 | 4 | 125 | 0 |
+| ARCH | [18-architecture.md](18-architecture.md) | 124 | 3 | 50 | 71 | 124 | 0 | 0 | 0 |
+| **Total** | | **1076** | 321 | 507 | 248 | 947 | 4 | 125 | 0 |
 
 ## 3. Case Format
 
@@ -89,7 +89,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 
 ## 6. Coverage Matrix
 
-Each spec rule, the cases that cover it today, and what is missing. The step is the writing step of the plan that adds the missing cases.
+Each spec rule, the cases that cover it today, and what is missing. The step is the writing step of the plan that adds the missing cases. The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61).
 
 | Area | Spec | Covered by | Missing | Step |
 |---|---|---|---|---|
@@ -103,39 +103,35 @@ Each spec rule, the cases that cover it today, and what is missing. The step is 
 | Forced change | §6, §9 | AUTH-013, -014, -055, -060 … -062 | — | 2 ✓ |
 | Voluntary change | §6, §13.7 | AUTH-019, -063, -064, -066, -067, PROF-005 | — | 2 ✓ |
 | Forgotten password | §6 | AUTH-020, -021, -075 … -082 | — | 2 ✓ |
-| Request access | §13.8 | AUTH-022 … -025, -083, -084 | — | 2 ✓ |
+| Request access | §13.8 | AUTH-023 … -025, -084 | — | 2 ✓ |
 | Passes and renewal | §6 | SESS-003, -004, -011 … -022, -031 | — | 2 ✓ |
 | Session end | §6 | SESS-005 … -009, -027 … -030 | — | 2 ✓ |
 | Start-up | §6, §9 | SESS-002, -010, -023 … -026, UI-001 … -005 | — | 2 ✓ |
-| Permissions | §7 | ROLE-001 … -018, NAV-001 | — | 3 ✓ |
+| Permissions | §7 | ROLE-001 … -014, -016 … -018, NAV-001 | — | 3 ✓ |
 | `403 forbidden` reload | §7, §9 | NAV-007 (✋), ROLE-018 … -020 | — | 3 ✓ |
 | Route guard and navigation | §9 | NAV-002 … -006, -008 … -015, ERR-006 | — | 3 ✓ |
-| Input formats | §13.1 | LOOK-001, -020 … -025 | — | 3 ✓ |
-| Input checks | §12, §13.1 | LOOK-002 … -005, -016, -026 … -042, SEC-016, -017 | — | 5 ✓ |
+| Input formats | §13.1 | LOOK-001, -020 … -022, -024, -025 | — | 3 ✓ |
+| Input checks | §12, §13.1 | LOOK-002, -003, -016, -026 … -032, -038 … -042, SEC-016, -017 | — | 5 ✓ |
 | Results and reasons | §13.1 | LOOK-006 … -009, -043 … -055 | — | 3 ✓ |
-| Result screen, loader, product picture | §12, §13.1 | LOOK-089 … -117, SEC-027, -028, UI-160 … -167 | — | 12 ✓ |
+| Result screen, loader, product picture | §12, §13.1 | LOOK-089 … -094, -096 … -117, SEC-027, -028, UI-160 … -167 | — | 12 ✓ |
 | Lookup errors | §13.1 | LOOK-014, -056 … -061, ERR-003 | — | 3 ✓ |
 | Camera | §13.1 | LOOK-015, -017 … -019, -062 … -067 | — | 3 ✓ |
-| Certificate | §13.3 | LOOK-068 … -088 (⛔ not built; entry criteria in 04-lookup.md, Certificate) | — | 3 ✓ |
-| Bulk building | §13.2 | BULK-002 … -006, -015 … -022 | — | 3 ✓ |
-| Bulk sending and results | §13.2 | BULK-007 … -012, -023 … -037 | — | 3 ✓ |
-| History filters | §13.4 | HIST-005, -009 … -011, -014 … -023, -042 | — | 4 ✓ |
+| Many items (scanner mode, serial stacks) | §13.2, §13.3 | MIG-012 … -028, -031 | — | 14 ✓ |
+| History filters | §13.4 | HIST-005, -010, -011, -014 … -023 | — | 4 ✓ |
 | Paging | §10 | HIST-002 … -006, -013, -029 … -038, -041 | — | 4 ✓ |
-| Item tracking and search | §13.4 | HIST-007, -008, -024 … -028, -043 | — | 4 ✓ |
+| Item tracking and search | §13.4 | HIST-007, -008, -024 … -028 | — | 4 ✓ |
 | History rows and data | §13.4, §16, §10 | HIST-012, -039, -040, -044, -045, -046 | — | 4 ✓ |
 | Filing a report | §13.5 | REP-001 … -004, -015, -018 … -028, -041, -048 | — | 4 ✓ |
 | Photos | §13.5 | REP-005 … -012, -029 … -040, -049 | — | 4 ✓ |
 | My reports | §13.5 | REP-016, -017, -042 … -047 | — | 4 ✓ |
-| Retail user picker and list | §13.6 | REP-013, RTL-002, -037 … -044 | — | 4 ✓ |
-| Add retail user | §13.6 | RTL-003 … -008, -012 … -031 | — | 4 ✓ |
-| Email a new first password | §13.6 | RTL-009 … -011, -032 … -036 | — | 4 ✓ |
-| Profile | §13.7 | PROF-001 … -019 (-018, -019 ⛔) | — | 4 ✓ |
+| The retail user picker | §13.6 | REP-013 | — | 4 ✓ |
+| Profile | §13.7 | PROF-001 … -019 | — | 4 ✓ |
 | Errors | §14.2, §15, §16 | ERR-001 … -024, -031 … -046 (-036 … -046: offline banner) and the request matrix in 10-errors-network.md | — | 5 ✓ |
-| Rate limits | §15 | ERR-004, -013, -025 … -030, AUTH-007, BULK-012 | — | 5 ✓ |
-| Security | §6, §9, §12, §17 | SEC-001 … -024, LOOK-013, -016, NAV-009, -015 | — | 5 ✓ |
+| Rate limits | §15 | ERR-004, -013, -025 … -030, AUTH-007 | — | 5 ✓ |
+| Security | §6, §9, §12, §17 | SEC-001 … -024, LOOK-016, NAV-009, -015 | — | 5 ✓ |
 | Device and accessibility | §14 | NFR-001 … -027 | — | 6 ✓ |
-| UI: tokens, components, screens, look | §14, §9, §13, §16 | UI-001 … -159 (15-ui.md) | — | UI ✓ |
-| Language | §16 | AUTH-017, HIST-012, -018, -044 (⛔), PROF-006 (⛔), -008, -018 … -035 (⛔), ERR-019, CH-09 | — | 6 ✓ |
+| UI: tokens, components, screens, look | §14, §9, §13, §16 | UI-001 … -068, -072 … -100, -107 … -112, -114 … -120, -130 … -159 (15-ui.md) | — | UI ✓ |
+| Language | §16 | AUTH-017, HIST-012, -018, -044, PROF-006, -008, -018 … -035, ERR-019, CH-09 | — | 6 ✓ |
 | Journeys and exploration | — | E2E-001 … -010, -012 … -016, CH-01 … -09 | — | 6 ✓ |
 
 ## 7. Open Questions (Spec Gaps)
