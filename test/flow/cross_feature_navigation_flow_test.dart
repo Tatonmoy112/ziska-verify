@@ -53,7 +53,7 @@ void main() {
       final app = await startApp(tester, profile: Roles.supervisor);
       await app.enter(const Key('verify.input'), '1000001');
       await app.tap(find.byKey(const Key('verify.submit')));
-      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.text('Genuine Product'), findsOneWidget);
 
       await app.tap(find.byKey(const Key('result.report')));
       final ref = at(tester).queryParameters['check_ref'];
@@ -72,7 +72,7 @@ void main() {
       expect(find.byKey(const Key('verify.tool.myReports')), findsNothing);
       await app.enter(const Key('verify.input'), '1000001');
       await app.tap(find.byKey(const Key('verify.submit')));
-      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.text('Genuine Product'), findsOneWidget);
       expect(find.byKey(const Key('result.report')), findsNothing);
     });
 

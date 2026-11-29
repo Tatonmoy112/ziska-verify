@@ -34,7 +34,7 @@ void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
 
   group('buttons', () {
-    const label = 'Login securely';
+    const label = 'Login Securely';
 
     uiTest('TC-UI-026 primary button', (tester, shot) async {
       await _show(tester, const AppButton(label: label, onPressed: _noop));

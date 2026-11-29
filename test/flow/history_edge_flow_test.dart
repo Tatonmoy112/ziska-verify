@@ -12,7 +12,7 @@ import 'harness.dart';
 /// and paging races are unit and BLoC tests.
 void main() {
   const general = 'Something went wrong. Try again.';
-  const refusedTitle = 'Not a serial or a reference number';
+  const refusedTitle = 'Not a Serial or a Reference Number';
   const refusedBody =
       'Type a whole serial (digits only) or a whole reference number, such '
       'as MA-2026-000123.';
@@ -78,7 +78,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     await tester.pumpAndSettle();
     await app.tap(find.byKey(const Key('history.filters')));
-    await app.tapText('Choose dates');
+    await app.tapText('Choose Dates');
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
     final fields = find.descendant(
@@ -162,14 +162,14 @@ void main() {
       },
     );
     await app.tap(find.byKey(const Key('history.chip.invalid')));
-    expect(find.text('No checks'), findsOneWidget);
+    expect(find.text('No Checks'), findsOneWidget);
     expect(find.text('No check matches these filters.'), findsOneWidget);
   });
 
   // Audit (§14.2): a new official has no checks; there is no filter to blame.
   testWidgets('TC-HIST-049 no checks yet, without filters', (tester) async {
     await openHistory(tester, overrides: {'GET checks': (r) => page([])});
-    expect(find.text('No checks'), findsOneWidget);
+    expect(find.text('No Checks'), findsOneWidget);
     expect(
       find.text('Your checks appear here after your first check.'),
       findsOneWidget,
@@ -294,13 +294,13 @@ void main() {
     expect(find.text('Too many attempts. Try again in 10 s.'), findsOneWidget);
 
     // Retry during the countdown sends nothing; nothing is retried by itself.
-    await app.tapText('Try again');
+    await app.tapText('Try Again');
     await tester.pump(const Duration(seconds: 5));
     expect(checksSent(app).where((q) => q['cursor'] != null), hasLength(1));
 
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
-    await app.tapText('Try again');
+    await app.tapText('Try Again');
     final retried = checksSent(app).where((q) => q['cursor'] != null);
     expect(retried, hasLength(2));
     expect(retried.last['cursor'], '3255');
@@ -366,7 +366,7 @@ void main() {
     );
     expect(find.text(general), findsOneWidget);
     expect(find.textContaining('req-h'), findsOneWidget);
-    await app.tapText('Try again');
+    await app.tapText('Try Again');
     expect(find.text('1000001'), findsOneWidget);
   });
 
@@ -384,7 +384,7 @@ void main() {
       findsOneWidget,
     );
     online = true;
-    await app.tapText('Try again');
+    await app.tapText('Try Again');
     expect(find.text('1000001'), findsOneWidget);
   });
 
@@ -464,7 +464,7 @@ void main() {
     await app.tap(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.text('Log out'),
+        matching: find.text('Log Out'),
       ),
     );
     who = 'R2';
@@ -489,7 +489,7 @@ void main() {
     await tester.tap(tab('History'));
     await tester.pumpAndSettle();
     expect(find.text('1000001'), findsNothing);
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
   });
 
   // TC-HIST-064, -065 (the user's decision of 2026-11-29, final.md §13.4):
@@ -577,20 +577,20 @@ void main() {
     };
     expect(
       badges['MA-2026-000301'],
-      containsAll(['Genuine', 'Genuine product']),
+      containsAll(['Genuine', 'Genuine Product']),
     );
     expect(
       badges['MA-2026-000302'],
-      containsAll(['Invalid', 'Invalid product']),
+      containsAll(['Invalid', 'Invalid Product']),
     );
     expect(
       badges['MA-2026-000303'],
-      containsAll(['Invalid', 'Invalid product']),
+      containsAll(['Invalid', 'Invalid Product']),
     );
     // An older repeat (`checked_before` alone) is Genuine.
     expect(
       badges['MA-2026-000304'],
-      containsAll(['Genuine', 'Genuine product']),
+      containsAll(['Genuine', 'Genuine Product']),
     );
     // No reasons, no amber.
     expect(find.textContaining('recalled'), findsNothing);

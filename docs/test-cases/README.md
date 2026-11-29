@@ -33,11 +33,11 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | NFR | [12-device-a11y-perf.md](12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
-| UI | [15-ui.md](15-ui.md) | 163 | 26 | 89 | 48 | 150 | 0 | 13 | 0 |
+| UI | [15-ui.md](15-ui.md) | 166 | 26 | 91 | 49 | 153 | 0 | 13 | 0 |
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 95 | 52 | 38 | 5 | 94 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1100** | 334 | 518 | 248 | 972 | 4 | 124 | 0 |
+| **Total** | | **1103** | 334 | 520 | 249 | 975 | 4 | 124 | 0 |
 
 ## 3. Case Format
 
@@ -131,7 +131,7 @@ Each spec rule, the cases that cover it today, and what is missing. The step is 
 | Security | §6, §9, §12, §17 | SEC-001 … -024, LOOK-016, NAV-009, -015 | — | 5 ✓ |
 | Device and accessibility | §14 | NFR-001 … -027 | — | 6 ✓ |
 | UI: tokens, components, screens, look | §14, §9, §13, §16 | UI-001 … -068, -072 … -100, -107 … -112, -114 … -120, -130 … -153, -155 … -159 (15-ui.md) | — | UI ✓ |
-| Language | §16 | AUTH-017, HIST-012, -018, -044, PROF-006, -008, -018 … -035, ERR-019, CH-09 | — | 6 ✓ |
+| Language | §16 | AUTH-017, HIST-012, -018, -044, PROF-006, -008, -018 … -035, ERR-019, UI-190 … -192, CH-09 | — | 6 ✓ |
 | Journeys and exploration | — | E2E-001 … -010, -012 … -016, CH-01 … -09 | — | 6 ✓ |
 
 ## 7. Open Questions (Spec Gaps)
@@ -148,7 +148,7 @@ To settle them, fill in the [decision sheet](../decision-sheet.md): each questio
 | 6 | A new password equal to the current one: neither final.md nor the API guide said whether it is refused. **Answered (guide §3.6, §3.7, e163a52): allowed; if that changes, the answer will be 403 `policy_denied`, which the app shows with the rules.** | AUTH-063 | — |
 | 7 | "Call the office" on a phone without a dialler has no message (Email has "No email app found. Write to …"). **Fixed 2026-11-16: "No phone app found. Call …" (AUTH-084).** | AUTH-084 | App |
 | 8 | Secure storage that cannot be read at start: the screen is not defined (§6 only says the phone ID is never regenerated on an error). **Fixed 2026-11-16 (decision 56): the app opens on Login; the phone ID is not replaced and is read again at the next try (SESS-034).** | SESS-025, -034 | App |
-| 9 | `GET me` without `permissions`, or with `permissions: null`: no defined display (the API guide always sends a list). App today (after the ROLE-012 fix): read as no permission, "No features yet". | ROLE-012 | App |
+| 9 | `GET me` without `permissions`, or with `permissions: null`: no defined display (the API guide always sends a list). App today (after the ROLE-012 fix): read as no permission, "No Features Yet". | ROLE-012 | App |
 | 10 | A bulk send cut off by a lost connection. **Withdrawn:** the 500-item bulk lookup is removed; a stack of serials is one request (guide §4.7; TC-MIG cases). | — | — |
 | 11 | Camera or gallery access denied while adding a report photo has no defined message (the scanner has "Camera access is off…"). | REP-040 | App |
 | 12 | `429` without `Retry-After`, or with a date. **Decided 2026-11-17/18:** a `Retry-After` in seconds, or an HTTP date still to come, counts down; otherwise "Try again later." and a manual retry at once; no wait is made up (guide §1: "never by a number written into the app"). | ERR-025, -027, -048 | — |

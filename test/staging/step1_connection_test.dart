@@ -80,7 +80,7 @@ void main() {
         ),
       },
     );
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
     final picker = find.byType(DropdownButtonFormField<int>);
     expect(picker, findsOneWidget);
     await app.tap(picker);

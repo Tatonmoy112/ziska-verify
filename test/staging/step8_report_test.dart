@@ -38,7 +38,7 @@ void main() {
   Future<void> fileWithPhoto(FlowApp app, String note) async {
     await app.enter(const Key('report.note'), note);
     await app.tap(find.byKey(const Key('report.addPhoto')));
-    await app.tapText('Choose from gallery');
+    await app.tapText('Choose from Gallery');
     await app.tap(find.byKey(const Key('report.submit')));
   }
 

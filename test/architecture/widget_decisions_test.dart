@@ -43,7 +43,7 @@ void main() {
         expect(reads.accept('Q1'), isFalse);
         expect(reads.accept('Q2'), isTrue);
         reads.forget();
-        expect(reads.accept('Q2'), isTrue, reason: 'Scan again');
+        expect(reads.accept('Q2'), isTrue, reason: 'Scan Again');
       });
     });
 

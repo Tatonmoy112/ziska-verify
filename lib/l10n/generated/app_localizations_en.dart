@@ -37,16 +37,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordLabel => 'Password';
 
   @override
-  String get showPassword => 'Show password';
+  String get showPassword => 'Show Password';
 
   @override
-  String get hidePassword => 'Hide password';
+  String get hidePassword => 'Hide Password';
 
   @override
-  String get forgotPassword => 'Forgot password?';
+  String get forgotPassword => 'Forgot Password?';
 
   @override
-  String get loginButton => 'Login securely';
+  String get loginButton => 'Login Securely';
 
   @override
   String get noAccountDivider => 'NO ACCOUNT?';
@@ -55,7 +55,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAccountQuestion => 'Don\'t have an account?';
 
   @override
-  String get requestAccessButton => 'Request access';
+  String get requestAccessButton => 'Request Access';
 
   @override
   String get authorizedOnly => 'Only authorized users can access this system';
@@ -70,7 +70,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailInvalid => 'Enter a valid email address';
 
   @override
-  String get verifyCodeTitle => 'Check your email';
+  String get verifyCodeTitle => 'Check Your Email';
 
   @override
   String verifyCodeSubtitle(String email) {
@@ -78,7 +78,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get codeLabel => 'Code from the email';
+  String get codeLabel => 'Code from the Email';
 
   @override
   String get verifyButton => 'Continue';
@@ -88,11 +88,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The code is wrong or has expired. Check the latest email, or send the code again.';
 
   @override
-  String get resendCode => 'Send the code again';
+  String get resendCode => 'Send the Code Again';
 
   @override
   String resendIn(int seconds) {
-    return 'Send again in $seconds s';
+    return 'Send Again in $seconds s';
   }
 
   @override
@@ -102,10 +102,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendLimitReached => 'No more codes can be sent. Log in again.';
 
   @override
-  String get backToLogin => 'Back to login';
+  String get backToLogin => 'Back to Login';
 
   @override
-  String get changePasswordTitle => 'Set a new password';
+  String get changePasswordTitle => 'Set a New Password';
 
   @override
   String get changePasswordForcedSubtitle =>
@@ -116,19 +116,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose a new password. Your other phones will be logged out.';
 
   @override
-  String get currentPasswordLabel => 'Current password';
+  String get currentPasswordLabel => 'Current Password';
 
   @override
-  String get newPasswordLabel => 'New password';
+  String get newPasswordLabel => 'New Password';
 
   @override
-  String get confirmPasswordLabel => 'Repeat new password';
+  String get confirmPasswordLabel => 'Repeat New Password';
 
   @override
   String get passwordsDoNotMatch => 'The passwords do not match';
 
   @override
-  String get changePasswordButton => 'Save password';
+  String get changePasswordButton => 'Save Password';
 
   @override
   String get currentPasswordWrong => 'The current password is incorrect.';
@@ -137,7 +137,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordChanged => 'Your password was changed.';
 
   @override
-  String get logout => 'Log out';
+  String get logout => 'Log Out';
 
   @override
   String get ruleLength => '8 characters or more';
@@ -156,27 +156,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'The password does not meet the rules below.';
 
   @override
-  String get forgotTitle => 'Forgot password';
+  String get forgotTitle => 'Forgot Password';
 
   @override
   String get forgotSubtitle =>
       'Enter your email. If it has an account, we will send a 6-digit code.';
 
   @override
-  String get sendCodeButton => 'Send code';
+  String get sendCodeButton => 'Send Code';
 
   @override
   String get forgotSent => 'If the address has an account, a code was sent.';
 
   @override
-  String get resetTitle => 'Reset password';
+  String get resetTitle => 'Reset Password';
 
   @override
   String get resetCodeWrong =>
       'The code is wrong or has expired. Ask for a new code.';
 
   @override
-  String get resetNewCode => 'Send a new code';
+  String get resetNewCode => 'Send a New Code';
 
   @override
   String resetSubtitle(String email) {
@@ -184,14 +184,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get resetButton => 'Reset password';
+  String get resetButton => 'Reset Password';
 
   @override
   String get resetDone =>
       'Password changed. Log in with your new password; every phone needs the emailed code at its next login.';
 
   @override
-  String get requestAccessTitle => 'Request access';
+  String get requestAccessTitle => 'Request Access';
 
   @override
   String get requestAccessSubtitle =>
@@ -214,7 +214,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingProfile => 'Loading your profile…';
 
   @override
-  String get retry => 'Try again';
+  String get retry => 'Try Again';
 
   @override
   String get errorNetwork => 'No connection. Check the internet and try again.';
@@ -251,7 +251,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabProfile => 'Profile';
 
   @override
-  String get noFeaturesTitle => 'No features yet';
+  String get noFeaturesTitle => 'No Features Yet';
 
   @override
   String get noFeaturesBody =>
@@ -270,16 +270,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionsSection => 'WHAT YOU CAN DO';
 
   @override
-  String get permissionLookup => 'Check one item';
+  String get permissionLookup => 'Check One Item';
 
   @override
-  String get permissionBulkLookup => 'Check many items';
+  String get permissionBulkLookup => 'Check Many Items';
 
   @override
-  String get permissionHistory => 'Own history';
+  String get permissionHistory => 'Own History';
 
   @override
-  String get permissionReport => 'Report incidents';
+  String get permissionReport => 'Report Incidents';
 
   @override
   String get permissionsNone => 'None. Ask your office.';
@@ -294,22 +294,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsFailed => 'Your counts couldn\'t load.';
 
   @override
-  String get changePasswordRow => 'Change password';
+  String get changePasswordRow => 'Change Password';
 
   @override
   String get languageRow => 'Language';
 
   @override
-  String get languageTitle => 'App language';
+  String get languageTitle => 'App Language';
 
   @override
-  String get supportContactRow => 'Support contact';
+  String get supportContactRow => 'Support Contact';
 
   @override
   String get supportNotSet => 'Not set by your office';
 
   @override
-  String get appVersionRow => 'App version';
+  String get appVersionRow => 'App Version';
 
   @override
   String appVersionValue(String version, String build) {
@@ -317,7 +317,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get logoutConfirmTitle => 'Log out?';
+  String get logoutConfirmTitle => 'Log Out?';
 
   @override
   String get logoutConfirmBody =>
@@ -327,16 +327,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get verifyItemTitle => 'Check authenticity';
+  String get verifyItemTitle => 'Check Authenticity';
 
   @override
   String get waySerial => 'Serial';
 
   @override
-  String get wayHiddenCode => 'Hidden code';
+  String get wayHiddenCode => 'Hidden Code';
 
   @override
-  String get wayQr => 'QR code';
+  String get wayQr => 'QR Code';
 
   @override
   String get wayOther => 'Other';
@@ -388,10 +388,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolsTitle => 'MORE';
 
   @override
-  String get toolReport => 'Report incident';
+  String get toolReport => 'Report Incident';
 
   @override
-  String get toolMyReports => 'My reports';
+  String get toolMyReports => 'My Reports';
 
   @override
   String get scannerPermissionDenied =>
@@ -405,37 +405,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scannerFailed => 'The camera could not start.';
 
   @override
-  String get openSettings => 'Open settings';
+  String get openSettings => 'Open Settings';
 
   @override
   String get torch => 'Torch';
 
   @override
-  String get resultTitle => 'Check result';
+  String get resultTitle => 'Check Result';
 
   @override
-  String get resultValidTitle => 'Genuine product';
+  String get resultValidTitle => 'Genuine Product';
 
   @override
   String get resultValidBody => 'Nothing is wrong with this item.';
 
   @override
-  String get referenceNumber => 'Reference number';
+  String get referenceNumber => 'Reference Number';
 
   @override
   String get productLabel => 'Product';
 
   @override
-  String get genericLabel => 'Generic name';
+  String get genericLabel => 'Generic Name';
 
   @override
-  String get shortNameLabel => 'Short name';
+  String get shortNameLabel => 'Short Name';
 
   @override
   String get serialLabel => 'Serial';
 
   @override
-  String get codeLabel2 => 'Hidden code';
+  String get codeLabel2 => 'Hidden Code';
 
   @override
   String get batchLabel => 'Batch';
@@ -447,13 +447,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expiresLabel => 'Expires';
 
   @override
-  String get verifyAnother => 'Check another item';
+  String get verifyAnother => 'Check Another Item';
 
   @override
   String get copied => 'Copied';
 
   @override
-  String get copyReference => 'Copy reference number';
+  String get copyReference => 'Copy Reference Number';
 
   @override
   String get removeItem => 'Remove';
@@ -483,10 +483,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyAny => 'Any';
 
   @override
-  String get historyPickDates => 'Choose dates';
+  String get historyPickDates => 'Choose Dates';
 
   @override
-  String get historyEmptyTitle => 'No checks';
+  String get historyEmptyTitle => 'No Checks';
 
   @override
   String historySession(String id) {
@@ -506,7 +506,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your checks appear here after your first check.';
 
   @override
-  String get historySearchRefusedTitle => 'Not a serial or a reference number';
+  String get historySearchRefusedTitle => 'Not a Serial or a Reference Number';
 
   @override
   String get historySearchRefusedBody =>
@@ -525,7 +525,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyItemTitle => 'Item';
 
   @override
-  String get historyTrackingLog => 'Tracking log';
+  String get historyTrackingLog => 'Tracking Log';
 
   @override
   String historyCheckCount(int count) {
@@ -540,11 +540,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String historyTracking(String serial) {
-    return 'Your checks of serial $serial';
+    return 'Your Checks of Serial $serial';
   }
 
   @override
-  String get pickRetailUser => 'Choose a retail user';
+  String get pickRetailUser => 'Choose a Retail User';
 
   @override
   String get pickRetailUserHint => 'Part of a name, or a whole email';
@@ -553,14 +553,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickRetailUserEmpty => 'No retail user found';
 
   @override
-  String get reportTitle => 'Report incident';
+  String get reportTitle => 'Report Incident';
 
   @override
   String get reportWhenNotNeeded =>
       'No report is needed for a warning: a recalled, expired, damaged, or switched-off item is already sent to your office by the lookup. Report what a lookup cannot see, such as a fake-looking label or a torn seal.';
 
   @override
-  String get reportNoteLabel => 'What did you find?';
+  String get reportNoteLabel => 'What Did You Find?';
 
   @override
   String get reportNoteHint => 'Describe the problem';
@@ -569,16 +569,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportCheckLabel => 'Check';
 
   @override
-  String get reportRetailUserLabel => 'Retail user';
+  String get reportRetailUserLabel => 'Retail User';
 
   @override
-  String get reportChooseRetailUser => 'Choose a retail user (optional)';
+  String get reportChooseRetailUser => 'Choose a Retail User (optional)';
 
   @override
-  String get reportChooseCheck => 'Link one of your checks (optional)';
+  String get reportChooseCheck => 'Link One of Your Checks (optional)';
 
   @override
-  String get pickCheck => 'Choose a check';
+  String get pickCheck => 'Choose a Check';
 
   @override
   String get reportPhotosLabel => 'Photos';
@@ -588,16 +588,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Up to 3 photos. Location and other details in the photo are removed.';
 
   @override
-  String get reportAddPhoto => 'Add photo';
+  String get reportAddPhoto => 'Add Photo';
 
   @override
-  String get reportCamera => 'Take a photo';
+  String get reportCamera => 'Take a Photo';
 
   @override
-  String get reportGallery => 'Choose from gallery';
+  String get reportGallery => 'Choose from Gallery';
 
   @override
-  String get reportFile => 'File report';
+  String get reportFile => 'File Report';
 
   @override
   String reportFiled(int id) {
@@ -615,14 +615,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'No more photos: the report has 3, or its hour is over.';
 
   @override
-  String get reportLeaveTitle => 'Photos not sent';
+  String get reportLeaveTitle => 'Photos Not Sent';
 
   @override
   String get reportLeaveBody =>
       'Some photos are still sending or can be sent again. If you leave, they are not sent.';
 
   @override
-  String get reportDiscardTitle => 'Leave this report?';
+  String get reportDiscardTitle => 'Leave This Report?';
 
   @override
   String get reportDiscardBody =>
@@ -659,10 +659,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The connection dropped. The report may have been filed: check My reports before filing it again.';
 
   @override
-  String get reportCheckMyReports => 'Check My reports';
+  String get reportCheckMyReports => 'Check My Reports';
 
   @override
-  String get myReportsTitle => 'My reports';
+  String get myReportsTitle => 'My Reports';
 
   @override
   String get myReportsEmpty => 'You have not filed any report yet.';
@@ -684,13 +684,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get newReport => 'New report';
+  String get newReport => 'New Report';
 
   @override
-  String get reportFromResult => 'Report incident';
+  String get reportFromResult => 'Report Incident';
 
   @override
-  String get pictureTitle => 'Product image';
+  String get pictureTitle => 'Product Image';
 
   @override
   String get pictureNone => 'No picture for this product';
@@ -713,10 +713,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get badgeGenuine => 'Genuine';
 
   @override
-  String get detailsProductTitle => 'Product details';
+  String get detailsProductTitle => 'Product Details';
 
   @override
-  String get enteredTitle => 'What you entered';
+  String get enteredTitle => 'What You Entered';
 
   @override
   String get resultRowLabel => 'Result';
@@ -728,16 +728,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintScanQr => 'Scan the QR code instead of typing.';
 
   @override
-  String get tryAgainLookup => 'Try again';
+  String get tryAgainLookup => 'Try Again';
 
   @override
-  String get contactSupport => 'Contact support';
+  String get contactSupport => 'Contact Support';
 
   @override
   String get backToVerify => 'Back to Check';
 
   @override
-  String get backToList => 'Back to the list';
+  String get backToList => 'Back to the List';
 
   @override
   String supportEmailSubject(String ref) {
@@ -750,20 +750,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get verifyingTitle => 'Checking the item…';
+  String get verifyingTitle => 'Checking the Item…';
 
   @override
   String get verifyingBody =>
       'Checked against the company\'s records. This usually takes under a second.';
 
   @override
-  String get stepCodeFormat => 'Code format';
+  String get stepCodeFormat => 'Code Format';
 
   @override
-  String get stepItemRecord => 'Item record';
+  String get stepItemRecord => 'Item Record';
 
   @override
-  String get stepCheckCount => 'Check count';
+  String get stepCheckCount => 'Check Count';
 
   @override
   String get stepDone => 'done';
@@ -791,7 +791,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessNoRoles => 'Ask the office for an account.';
 
   @override
-  String get accessContactOffice => 'Contact the office';
+  String get accessContactOffice => 'Contact the Office';
 
   @override
   String get accessName => 'Name';
@@ -803,37 +803,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessRoleHint => 'Choose a role';
 
   @override
-  String get accessPassword => 'Choose a password';
+  String get accessPassword => 'Choose a Password';
 
   @override
-  String get accessShowPassword => 'Show password';
+  String get accessShowPassword => 'Show Password';
 
   @override
-  String get accessHidePassword => 'Hide password';
+  String get accessHidePassword => 'Hide Password';
 
   @override
   String get accessEmail => 'Email';
 
   @override
-  String get accessCode => 'Code from the email';
+  String get accessCode => 'Code from the Email';
 
   @override
-  String get accessResend => 'Send a new code';
+  String get accessResend => 'Send a New Code';
 
   @override
-  String get accessSendCode => 'Send code';
+  String get accessSendCode => 'Send Code';
 
   @override
   String get accessCodeSent => 'A code was sent to the address.';
 
   @override
-  String get accessSubmit => 'Send request';
+  String get accessSubmit => 'Send Request';
 
   @override
-  String get scannerModeTitle => 'Scanner mode';
+  String get scannerModeTitle => 'Scanner Mode';
 
   @override
-  String get serialStackTitle => 'Serial stack';
+  String get serialStackTitle => 'Serial Stack';
 
   @override
   String get serialStackHint =>
@@ -871,26 +871,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'These checks were recorded, but their answer could not be shown. See them in History → Sessions. Do not send the same stack again.';
 
   @override
-  String get serialStackRetry => 'Send the same stack again';
+  String get serialStackRetry => 'Send the Same Stack Again';
 
   @override
-  String get serialStackResendTitle => 'Send the stack again?';
+  String get serialStackResendTitle => 'Send the Stack Again?';
 
   @override
   String get serialStackResendBody =>
       'The answer was lost, so these serials may already be recorded. Sending them again checks each one again. To look first, open History, then Sessions: a recorded stack shows there with its count.';
 
   @override
-  String get serialStackResendConfirm => 'Send again';
+  String get serialStackResendConfirm => 'Send Again';
 
   @override
-  String get serialStackSubmit => 'Check serials';
+  String get serialStackSubmit => 'Check Serials';
 
   @override
-  String get serialStackNew => 'Start another stack';
+  String get serialStackNew => 'Start Another Stack';
 
   @override
-  String get serialStackHistory => 'View this session\'s checks';
+  String get serialStackHistory => 'View This Session\'s Checks';
 
   @override
   String get sessionScanned => 'Scanned';
@@ -899,7 +899,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionLeft => 'Remaining';
 
   @override
-  String get sessionScanAgain => 'Scan again';
+  String get sessionScanAgain => 'Scan Again';
 
   @override
   String get sessionNoConnection => 'No connection, scan again.';
@@ -923,7 +923,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionsTitle => 'Sessions';
 
   @override
-  String get sessionsMore => 'Load more';
+  String get sessionsMore => 'Load More';
 
   @override
   String get sessionsAll => 'All';
@@ -935,7 +935,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionsEnded => 'Ended';
 
   @override
-  String get sessionsDates => 'Choose dates';
+  String get sessionsDates => 'Choose Dates';
 
   @override
   String get sessionsLastSevenDays => 'Showing the last 7 days';
@@ -950,10 +950,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionsStarted => 'Started';
 
   @override
-  String get sessionsLastScan => 'Last scan';
+  String get sessionsLastScan => 'Last Scan';
 
   @override
-  String get sessionChecksTitle => 'Session checks';
+  String get sessionChecksTitle => 'Session Checks';
 
   @override
   String get rateLimitedUnknown => 'Too many attempts. Try again later.';
@@ -995,7 +995,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionFinishing => 'Checking the last scans…';
 
   @override
-  String get sessionSummaryTitle => 'Session finished';
+  String get sessionSummaryTitle => 'Session Finished';
 
   @override
   String sessionSummaryCount(int count) {
@@ -1014,7 +1014,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sessionScanMore => 'Scan more';
+  String get sessionScanMore => 'Scan More';
 
   @override
   String get sessionDone => 'Done';
@@ -1025,7 +1025,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get typeSerialLabel => 'Or type the serial';
+  String get typeSerialLabel => 'Or Type the Serial';
 
   @override
   String get scanNotReady => 'Scanning waits for the code formats.';
@@ -1053,10 +1053,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationUnknown => 'Location unknown';
 
   @override
-  String get resultInvalidTitle => 'Invalid product';
+  String get resultInvalidTitle => 'Invalid Product';
 
   @override
-  String get badgeInvalid => 'Check failed';
+  String get badgeInvalid => 'Check Failed';
 
   @override
   String get resultInvalidBody =>

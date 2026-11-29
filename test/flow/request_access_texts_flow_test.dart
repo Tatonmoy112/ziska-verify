@@ -4,17 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'harness.dart';
 
 /// TC-AUTH-118: asking for an account is a request the office answers, not
-/// an account made at once (guide §3.9 "Request access"; SRS FR-REQ-01).
-/// The texts follow the guide: "Send request", and "Your request was sent.
+/// an account made at once (guide §3.9 "Request Access"; SRS FR-REQ-01).
+/// The texts follow the guide: "Send Request", and "Your request was sent.
 /// You will get an email when it is answered."
 void main() {
   testWidgets('TC-AUTH-118 Request access: the screen, the button and the '
       'answer say it is a request', (tester) async {
     final app = await startApp(tester, loggedIn: false);
     expect(find.text('Sign up'), findsNothing);
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
 
-    expect(find.text('Request access'), findsOneWidget);
+    expect(find.text('Request Access'), findsOneWidget);
     expect(
       find.text(
         'Ask for an account. Your office checks the request and emails you '
@@ -30,7 +30,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('access.submit')),
-        matching: find.text('Send request'),
+        matching: find.text('Send Request'),
       ),
       findsOneWidget,
     );

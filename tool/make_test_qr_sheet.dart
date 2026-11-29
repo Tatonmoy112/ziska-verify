@@ -35,9 +35,9 @@ const codes = <(String, String, String)>[
 ];
 
 /// Scanner mode on the mock build: 8 products, read one after another.
-/// The mock gives each QR the result of its last character (1 genuine,
-/// 2 needs attention, 3 not found, 4 not in a batch;
-/// docs/postman-mock-setup.md).
+/// The mock gives each QR the result of its last character (1 valid,
+/// 2 a warning, 3 not found, 4 not in a batch; docs/postman-mock-setup.md),
+/// shown Genuine or Invalid (final.md §19, N7).
 const scannerCodes = <(String, String)>[
   ('S1', 'K7M2PX4Q9AB1'),
   ('S2', 'R3T8WZ5N2CD2'),
@@ -50,10 +50,8 @@ const scannerCodes = <(String, String)>[
 ];
 
 String _mockResult(String code) => switch (code[code.length - 1]) {
-  '2' => 'Genuine, needs attention',
-  '3' => 'Not found',
-  '4' => 'Not in a batch',
-  _ => 'Genuine product',
+  '2' || '3' || '4' => 'Invalid Product',
+  _ => 'Genuine Product',
 };
 
 pw.Widget _scannerCode((String, String) entry) {
@@ -144,15 +142,15 @@ Future<void> main() async {
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Text(
-              'Scanner mode: 8 products',
+              'Scanner Mode: 8 products',
               style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
             ),
             pw.Text(
-              'Mock build. Check tab -> Scanner mode. Scan S1 to S8 one after '
+              'Mock build. Check tab -> Scanner Mode. Scan S1 to S8 one after '
               'another without waiting: each result shows on the camera as it '
-              'comes and joins the list below. Then scan S1 again: "Already '
-              'scanned". Tap Finish: "8 products scanned", every product with '
-              'its result.',
+              'comes and joins the list below. Then scan S1 again: the same '
+              'result as its first scan, not counted twice. Tap Finish: '
+              '"8 products scanned", every product Genuine or Invalid.',
             ),
             pw.SizedBox(height: 12),
             pw.Wrap(

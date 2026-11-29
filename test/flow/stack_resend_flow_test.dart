@@ -10,7 +10,7 @@ import 'harness.dart';
 /// that never left the phone goes again without asking.
 void main() {
   const serials = '1000001 1000002 1000003';
-  const title = 'Send the stack again?';
+  const title = 'Send the Stack Again?';
 
   /// [first] answers the first stack; then the fake backend's own answer.
   Future<FlowApp> open(WidgetTester tester, Answer first) async {

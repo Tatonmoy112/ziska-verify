@@ -9,7 +9,7 @@ import 'harness.dart';
 /// Flow tests: the verification loader (final.md §13.1, decision
 /// 48; docs/test-cases/04-lookup.md TC-LOOK-102 … -107).
 void main() {
-  const valid = 'Genuine product';
+  const valid = 'Genuine Product';
   final loader = find.byType(VerifyingView);
 
   ScriptedAnswer validAnswer() => FakeBackend.example(
@@ -40,10 +40,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     expect(loader, findsOneWidget);
 
-    expect(find.text('Checking the item…'), findsOneWidget);
+    expect(find.text('Checking the Item…'), findsOneWidget);
     // Code format ticked; the other two wait for the answer.
     final codeFormat = find.ancestor(
-      of: find.text('Code format'),
+      of: find.text('Code Format'),
       matching: find.byType(Row),
     );
     expect(
@@ -53,7 +53,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    for (final step in ['Item record', 'Check count']) {
+    for (final step in ['Item Record', 'Check Count']) {
       final row = find.ancestor(
         of: find.text(step),
         matching: find.byType(Row),

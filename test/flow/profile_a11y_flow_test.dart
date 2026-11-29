@@ -47,7 +47,7 @@ void main() {
       await openProfile(app);
       expect(find.text('Not set by your office'), findsOneWidget);
 
-      await app.tapText('Support contact');
+      await app.tapText('Support Contact');
       expect(app.launcher.emails, isEmpty);
     });
 

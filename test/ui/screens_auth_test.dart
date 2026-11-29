@@ -323,7 +323,7 @@ void main() {
     });
   });
 
-  group('Check your email', () {
+  group('Check Your Email', () {
     uiTest('TC-UI-079 check your email', (tester, shot) async {
       final app = await startApp(tester, loggedIn: false);
       await logInToCode(app);
@@ -332,7 +332,7 @@ void main() {
       expect(find.textContaining(email), findsOneWidget);
       expect(find.byKey(const Key('verify.code')), findsOneWidget);
       expect(app.enabled(const Key('verify.submit')), isFalse);
-      expect(find.textContaining('Send again in'), findsOneWidget);
+      expect(find.textContaining('Send Again in'), findsOneWidget);
       expect(find.text(l10n.backToLogin), findsOneWidget);
       expectMainButton(tester, find.byKey(const Key('verify.submit')));
       await shot('screen_code');
@@ -395,7 +395,7 @@ void main() {
     });
   });
 
-  group('Change password', () {
+  group('Change Password', () {
     uiTest('TC-UI-083 set a new password (forced)', (tester, shot) async {
       await startApp(tester, profile: forced(Roles.fieldInspector));
       await atOneX(tester);

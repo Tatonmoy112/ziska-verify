@@ -17,7 +17,7 @@ void main() {
     tester,
   ) async {
     final app = await startApp(tester, loggedIn: false);
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
     await fillAccessForm(app);
     expect(app.backend.sent('POST', 'auth/access/code'), isEmpty);
     await app.tap(find.byKey(const Key('access.sendCode')));
@@ -39,7 +39,7 @@ void main() {
     }
     expect(app.storage.values.values, isNot(contains('chosen-pass-1')));
     expect(app.logger.lines.join(), isNot(contains('chosen-pass-1')));
-    await app.tapText('Back to login');
+    await app.tapText('Back to Login');
     expect(find.text('Login to Track & Trace'), findsOneWidget);
   });
   // TC-MIG-066 (test-server integration, step 9): the name field keeps
@@ -48,7 +48,7 @@ void main() {
     tester,
   ) async {
     final app = await startApp(tester, loggedIn: false);
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
     await app.enter(const Key('access.name'), '${'a' * 99}🙂');
     expect(app.fieldText(const Key('access.name')), 'a' * 99);
     await app.enter(const Key('access.name'), '🙂' * 60);
@@ -60,7 +60,7 @@ void main() {
   // TC-MIG-008: Email edits invalidate the local code stage.
   testWidgets('an email edit requires a fresh access code', (tester) async {
     final app = await startApp(tester, loggedIn: false);
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
     await fillAccessForm(app);
     await app.tap(find.byKey(const Key('access.sendCode')));
     await app.enter(const Key('access.code'), '123456');
@@ -77,10 +77,10 @@ void main() {
       loggedIn: false,
       overrides: {'GET roles/requestable': always(ok(<Object?>[]))},
     );
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
     expect(find.text('Ask the office for an account.'), findsOneWidget);
     expect(find.byKey(const Key('access.password')), findsNothing);
-    await app.tapText('Contact the office');
+    await app.tapText('Contact the Office');
     expect(app.launcher.emails.single.to, 'office@example.com');
     expect(app.backend.sent('POST', 'auth/access/code'), isEmpty);
   });
@@ -149,14 +149,14 @@ void main() {
       final app = await startApp(tester);
       await app.tap(tab('History'));
       await app.tapText('Sessions');
-      await app.tap(find.text('Scanner mode').first);
+      await app.tap(find.text('Scanner Mode').first);
       final request = app.backend.sent('GET', 'checks').last;
       expect(request.queryParameters['session_id'], isNotNull);
       final id = request.queryParameters['session_id'];
       expect(request.queryParameters.containsKey('scope'), isFalse);
       await app.tap(find.byKey(const Key('history.filters')));
       expect(find.byKey(const Key('history.scopeAll')), findsNothing);
-      await app.tapText('Hidden code');
+      await app.tapText('Hidden Code');
       await app.tapText('Apply');
       expect(
         app.backend.sent('GET', 'checks').last.queryParameters['way'],
@@ -302,7 +302,7 @@ void main() {
       tester,
       profile: Roles.only(['history:all', 'retail_user:add']),
     );
-    expect(find.text('No features yet'), findsOneWidget);
+    expect(find.text('No Features Yet'), findsOneWidget);
     expect(find.byKey(const Key('verify.tool.retailUsers')), findsNothing);
     expect(app.backend.sent('GET', 'retail-roles'), isEmpty);
   });
@@ -329,7 +329,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final app = await startApp(tester, loggedIn: false);
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
     await fillAccessForm(app);
     expect(tester.takeException(), isNull);
     await app.tap(find.byKey(const Key('access.sendCode')));
@@ -354,7 +354,7 @@ void main() {
       expect(find.text('Showing the last 7 days'), findsOneWidget);
       // Both times of a session (SRS FR-SCN-11).
       expect(find.textContaining('Started: '), findsWidgets);
-      expect(find.textContaining('Last scan: '), findsWidgets);
+      expect(find.textContaining('Last Scan: '), findsWidgets);
 
       await app.tap(find.byKey(const Key('sessions.status.ended')));
       expect(
@@ -362,8 +362,8 @@ void main() {
         containsPair('status', 'ended'),
       );
 
-      await app.tap(find.text('Scanner mode').first);
-      expect(find.text('Session checks'), findsOneWidget);
+      await app.tap(find.text('Scanner Mode').first);
+      expect(find.text('Session Checks'), findsOneWidget);
       // Its summary on top (SRS FR-SCN-16): GET lookups/sessions/{id}.
       expect(find.byKey(const Key('session.summary')), findsOneWidget);
       expect(
@@ -406,14 +406,14 @@ void main() {
               ),
       },
     );
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
     expect(find.text('Ask the office for an account.'), findsNothing);
-    expect(find.text('Contact the office'), findsNothing);
+    expect(find.text('Contact the Office'), findsNothing);
     expect(
       find.text('No connection. Check the internet and try again.'),
       findsOneWidget,
     );
-    await app.tapText('Try again');
+    await app.tapText('Try Again');
     expect(find.byKey(const Key('access.name')), findsOneWidget);
     expect(app.backend.sent('GET', 'roles/requestable'), hasLength(2));
   });
@@ -429,7 +429,7 @@ void main() {
     await app.tap(find.text('1000003').first);
     expect(find.byType(LookupResultScreen), findsOneWidget);
     expect(find.byKey(const Key('result.backToVerify')), findsNothing);
-    await app.tap(find.text('Back to the list'));
+    await app.tap(find.text('Back to the List'));
     expect(find.byType(LookupResultScreen), findsNothing);
     expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
   });
@@ -539,7 +539,7 @@ void main() {
           ),
         },
       );
-      await app.tapText('Request access');
+      await app.tapText('Request Access');
       await fillAccessForm(app);
       await app.tap(find.byKey(const Key('access.sendCode')));
       await app.enter(const Key('access.code'), '123456');
@@ -609,13 +609,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     final live = find.byKey(const Key('session.live'));
     expect(
-      find.descendant(of: live, matching: find.text('Genuine product')),
+      find.descendant(of: live, matching: find.text('Genuine Product')),
       findsOneWidget,
     );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 100));
     expect(
-      find.descendant(of: live, matching: find.text('Invalid product')),
+      find.descendant(of: live, matching: find.text('Invalid Product')),
       findsOneWidget,
     );
     await tester.pump(const Duration(milliseconds: 500));
@@ -623,7 +623,7 @@ void main() {
     expect(
       find.descendant(
         of: live,
-        matching: find.text('Invalid product'),
+        matching: find.text('Invalid Product'),
       ),
       findsOneWidget,
     );
@@ -819,7 +819,7 @@ void main() {
         final summary = find.byKey(const Key('session.summary'));
         expect(summary, findsOneWidget);
         expect(find.byKey(const Key('session.camera')), findsNothing);
-        expect(find.text('Session finished'), findsOneWidget);
+        expect(find.text('Session Finished'), findsOneWidget);
         expect(find.text('3 products scanned'), findsOneWidget);
         for (final ref in [
           'MA-Q8F2KD91XA7M',
@@ -835,7 +835,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const ValueKey('summary.MA-A1B2C3D4E5F3')),
-            matching: find.textContaining('Invalid product'),
+            matching: find.textContaining('Invalid Product'),
           ),
           findsOneWidget,
         );
@@ -848,7 +848,7 @@ void main() {
         // A row opens its result; Back returns to the summary.
         await app.tap(find.byKey(const ValueKey('summary.MA-B1B2C3D4E5F6')));
         expect(summary, findsNothing);
-        expect(find.text('Genuine product'), findsWidgets);
+        expect(find.text('Genuine Product'), findsWidgets);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         expect(summary, findsOneWidget);
@@ -969,7 +969,7 @@ void main() {
 
       expect(app.backend.sent('POST', 'lookups'), hasLength(3));
       expect(title(), first);
-      expect(first, startsWith('Genuine product'));
+      expect(first, startsWith('Genuine Product'));
       expect(find.textContaining('Already scanned'), findsNothing);
       expect(find.byKey(const Key('session.repeat')), findsNothing);
       expect(felt, List.filled(3, 'HapticFeedbackType.mediumImpact'));
@@ -1015,7 +1015,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('session.live')),
-          matching: find.text('Invalid product'),
+          matching: find.text('Invalid Product'),
         ),
         findsOneWidget,
       );
@@ -1031,7 +1031,7 @@ void main() {
       expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
       expect(find.bySemanticsLabel('Genuine: 1'), findsOneWidget);
       expect(find.bySemanticsLabel('Invalid: 2'), findsOneWidget);
-      expect(find.textContaining('Invalid product'), findsNWidgets(2));
+      expect(find.textContaining('Invalid Product'), findsNWidgets(2));
       expect(find.textContaining('Batch recalled'), findsNothing);
     });
   });

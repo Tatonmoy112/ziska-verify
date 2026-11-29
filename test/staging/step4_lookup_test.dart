@@ -43,7 +43,7 @@ void main() {
       'way': 'serial',
       'value': '1',
     });
-    expect(find.text('Genuine product'), findsOneWidget);
+    expect(find.text('Genuine Product'), findsOneWidget);
     expect(find.text('MA-2026-000005'), findsOneWidget);
     for (final text in [
       'Napa Extra 500',
@@ -76,7 +76,7 @@ void main() {
     // The recording (a second check, once `checked_before`) is edited to
     // DEC-431's answer; it is to be re-recorded when the test server has it.
     await check(tester, '0000000000000000001');
-    expect(find.text('Genuine product'), findsOneWidget);
+    expect(find.text('Genuine Product'), findsOneWidget);
     expect(find.textContaining('check number'), findsNothing);
     expect(find.textContaining('needs attention'), findsNothing);
   });
@@ -85,7 +85,7 @@ void main() {
     tester,
   ) async {
     await check(tester, '1000001');
-    expect(find.text('Invalid product'), findsWidgets);
+    expect(find.text('Invalid Product'), findsWidgets);
     expect(find.text('MA-2026-000001'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -94,7 +94,7 @@ void main() {
     tester,
   ) async {
     await check(tester, '1234567890');
-    expect(find.text('Invalid product'), findsWidgets);
+    expect(find.text('Invalid Product'), findsWidgets);
     expect(find.text('MA-2026-000006'), findsWidgets);
     expect(find.text('1234567890'), findsWidgets);
   });
@@ -109,7 +109,7 @@ void main() {
       'way': 'qr',
       'value': 'Q8F2KD91XA7M',
     });
-    expect(find.text('Invalid product'), findsWidgets);
+    expect(find.text('Invalid Product'), findsWidgets);
     expect(find.text('MA-2026-000008'), findsWidgets);
   });
 

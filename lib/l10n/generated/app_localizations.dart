@@ -155,25 +155,25 @@ abstract class AppLocalizations {
   /// No description provided for @showPassword.
   ///
   /// In en, this message translates to:
-  /// **'Show password'**
+  /// **'Show Password'**
   String get showPassword;
 
   /// No description provided for @hidePassword.
   ///
   /// In en, this message translates to:
-  /// **'Hide password'**
+  /// **'Hide Password'**
   String get hidePassword;
 
   /// No description provided for @forgotPassword.
   ///
   /// In en, this message translates to:
-  /// **'Forgot password?'**
+  /// **'Forgot Password?'**
   String get forgotPassword;
 
   /// No description provided for @loginButton.
   ///
   /// In en, this message translates to:
-  /// **'Login securely'**
+  /// **'Login Securely'**
   String get loginButton;
 
   /// No description provided for @noAccountDivider.
@@ -191,7 +191,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestAccessButton.
   ///
   /// In en, this message translates to:
-  /// **'Request access'**
+  /// **'Request Access'**
   String get requestAccessButton;
 
   /// No description provided for @authorizedOnly.
@@ -221,7 +221,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyCodeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Check your email'**
+  /// **'Check Your Email'**
   String get verifyCodeTitle;
 
   /// No description provided for @verifyCodeSubtitle.
@@ -233,7 +233,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeLabel.
   ///
   /// In en, this message translates to:
-  /// **'Code from the email'**
+  /// **'Code from the Email'**
   String get codeLabel;
 
   /// No description provided for @verifyButton.
@@ -251,13 +251,13 @@ abstract class AppLocalizations {
   /// No description provided for @resendCode.
   ///
   /// In en, this message translates to:
-  /// **'Send the code again'**
+  /// **'Send the Code Again'**
   String get resendCode;
 
   /// No description provided for @resendIn.
   ///
   /// In en, this message translates to:
-  /// **'Send again in {seconds} s'**
+  /// **'Send Again in {seconds} s'**
   String resendIn(int seconds);
 
   /// No description provided for @codeResent.
@@ -275,13 +275,13 @@ abstract class AppLocalizations {
   /// No description provided for @backToLogin.
   ///
   /// In en, this message translates to:
-  /// **'Back to login'**
+  /// **'Back to Login'**
   String get backToLogin;
 
   /// No description provided for @changePasswordTitle.
   ///
   /// In en, this message translates to:
-  /// **'Set a new password'**
+  /// **'Set a New Password'**
   String get changePasswordTitle;
 
   /// No description provided for @changePasswordForcedSubtitle.
@@ -299,19 +299,19 @@ abstract class AppLocalizations {
   /// No description provided for @currentPasswordLabel.
   ///
   /// In en, this message translates to:
-  /// **'Current password'**
+  /// **'Current Password'**
   String get currentPasswordLabel;
 
   /// No description provided for @newPasswordLabel.
   ///
   /// In en, this message translates to:
-  /// **'New password'**
+  /// **'New Password'**
   String get newPasswordLabel;
 
   /// No description provided for @confirmPasswordLabel.
   ///
   /// In en, this message translates to:
-  /// **'Repeat new password'**
+  /// **'Repeat New Password'**
   String get confirmPasswordLabel;
 
   /// No description provided for @passwordsDoNotMatch.
@@ -323,7 +323,7 @@ abstract class AppLocalizations {
   /// No description provided for @changePasswordButton.
   ///
   /// In en, this message translates to:
-  /// **'Save password'**
+  /// **'Save Password'**
   String get changePasswordButton;
 
   /// No description provided for @currentPasswordWrong.
@@ -341,7 +341,7 @@ abstract class AppLocalizations {
   /// No description provided for @logout.
   ///
   /// In en, this message translates to:
-  /// **'Log out'**
+  /// **'Log Out'**
   String get logout;
 
   /// No description provided for @ruleLength.
@@ -377,7 +377,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgotTitle.
   ///
   /// In en, this message translates to:
-  /// **'Forgot password'**
+  /// **'Forgot Password'**
   String get forgotTitle;
 
   /// No description provided for @forgotSubtitle.
@@ -389,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @sendCodeButton.
   ///
   /// In en, this message translates to:
-  /// **'Send code'**
+  /// **'Send Code'**
   String get sendCodeButton;
 
   /// No description provided for @forgotSent.
@@ -401,7 +401,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reset password'**
+  /// **'Reset Password'**
   String get resetTitle;
 
   /// No description provided for @resetCodeWrong.
@@ -413,7 +413,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetNewCode.
   ///
   /// In en, this message translates to:
-  /// **'Send a new code'**
+  /// **'Send a New Code'**
   String get resetNewCode;
 
   /// No description provided for @resetSubtitle.
@@ -425,7 +425,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetButton.
   ///
   /// In en, this message translates to:
-  /// **'Reset password'**
+  /// **'Reset Password'**
   String get resetButton;
 
   /// No description provided for @resetDone.
@@ -437,7 +437,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestAccessTitle.
   ///
   /// In en, this message translates to:
-  /// **'Request access'**
+  /// **'Request Access'**
   String get requestAccessTitle;
 
   /// No description provided for @requestAccessSubtitle.
@@ -473,7 +473,7 @@ abstract class AppLocalizations {
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Try Again'**
   String get retry;
 
   /// No description provided for @errorNetwork.
@@ -539,7 +539,7 @@ abstract class AppLocalizations {
   /// No description provided for @noFeaturesTitle.
   ///
   /// In en, this message translates to:
-  /// **'No features yet'**
+  /// **'No Features Yet'**
   String get noFeaturesTitle;
 
   /// No description provided for @noFeaturesBody.
@@ -575,25 +575,25 @@ abstract class AppLocalizations {
   /// No description provided for @permissionLookup.
   ///
   /// In en, this message translates to:
-  /// **'Check one item'**
+  /// **'Check One Item'**
   String get permissionLookup;
 
   /// No description provided for @permissionBulkLookup.
   ///
   /// In en, this message translates to:
-  /// **'Check many items'**
+  /// **'Check Many Items'**
   String get permissionBulkLookup;
 
   /// No description provided for @permissionHistory.
   ///
   /// In en, this message translates to:
-  /// **'Own history'**
+  /// **'Own History'**
   String get permissionHistory;
 
   /// No description provided for @permissionReport.
   ///
   /// In en, this message translates to:
-  /// **'Report incidents'**
+  /// **'Report Incidents'**
   String get permissionReport;
 
   /// No description provided for @permissionsNone.
@@ -623,7 +623,7 @@ abstract class AppLocalizations {
   /// No description provided for @changePasswordRow.
   ///
   /// In en, this message translates to:
-  /// **'Change password'**
+  /// **'Change Password'**
   String get changePasswordRow;
 
   /// Profile row that opens the language choice; its subtitle names the current language.
@@ -635,13 +635,13 @@ abstract class AppLocalizations {
   /// Title of the sheet offering English and Bangla.
   ///
   /// In en, this message translates to:
-  /// **'App language'**
+  /// **'App Language'**
   String get languageTitle;
 
   /// No description provided for @supportContactRow.
   ///
   /// In en, this message translates to:
-  /// **'Support contact'**
+  /// **'Support Contact'**
   String get supportContactRow;
 
   /// No description provided for @supportNotSet.
@@ -653,7 +653,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionRow.
   ///
   /// In en, this message translates to:
-  /// **'App version'**
+  /// **'App Version'**
   String get appVersionRow;
 
   /// No description provided for @appVersionValue.
@@ -665,7 +665,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoutConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Log out?'**
+  /// **'Log Out?'**
   String get logoutConfirmTitle;
 
   /// No description provided for @logoutConfirmBody.
@@ -683,7 +683,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyItemTitle.
   ///
   /// In en, this message translates to:
-  /// **'Check authenticity'**
+  /// **'Check Authenticity'**
   String get verifyItemTitle;
 
   /// No description provided for @waySerial.
@@ -695,13 +695,13 @@ abstract class AppLocalizations {
   /// No description provided for @wayHiddenCode.
   ///
   /// In en, this message translates to:
-  /// **'Hidden code'**
+  /// **'Hidden Code'**
   String get wayHiddenCode;
 
   /// No description provided for @wayQr.
   ///
   /// In en, this message translates to:
-  /// **'QR code'**
+  /// **'QR Code'**
   String get wayQr;
 
   /// No description provided for @wayOther.
@@ -791,13 +791,13 @@ abstract class AppLocalizations {
   /// No description provided for @toolReport.
   ///
   /// In en, this message translates to:
-  /// **'Report incident'**
+  /// **'Report Incident'**
   String get toolReport;
 
   /// No description provided for @toolMyReports.
   ///
   /// In en, this message translates to:
-  /// **'My reports'**
+  /// **'My Reports'**
   String get toolMyReports;
 
   /// No description provided for @scannerPermissionDenied.
@@ -821,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @openSettings.
   ///
   /// In en, this message translates to:
-  /// **'Open settings'**
+  /// **'Open Settings'**
   String get openSettings;
 
   /// No description provided for @torch.
@@ -833,13 +833,13 @@ abstract class AppLocalizations {
   /// No description provided for @resultTitle.
   ///
   /// In en, this message translates to:
-  /// **'Check result'**
+  /// **'Check Result'**
   String get resultTitle;
 
   /// No description provided for @resultValidTitle.
   ///
   /// In en, this message translates to:
-  /// **'Genuine product'**
+  /// **'Genuine Product'**
   String get resultValidTitle;
 
   /// No description provided for @resultValidBody.
@@ -851,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @referenceNumber.
   ///
   /// In en, this message translates to:
-  /// **'Reference number'**
+  /// **'Reference Number'**
   String get referenceNumber;
 
   /// No description provided for @productLabel.
@@ -863,13 +863,13 @@ abstract class AppLocalizations {
   /// No description provided for @genericLabel.
   ///
   /// In en, this message translates to:
-  /// **'Generic name'**
+  /// **'Generic Name'**
   String get genericLabel;
 
   /// No description provided for @shortNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Short name'**
+  /// **'Short Name'**
   String get shortNameLabel;
 
   /// No description provided for @serialLabel.
@@ -881,7 +881,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeLabel2.
   ///
   /// In en, this message translates to:
-  /// **'Hidden code'**
+  /// **'Hidden Code'**
   String get codeLabel2;
 
   /// No description provided for @batchLabel.
@@ -905,7 +905,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyAnother.
   ///
   /// In en, this message translates to:
-  /// **'Check another item'**
+  /// **'Check Another Item'**
   String get verifyAnother;
 
   /// No description provided for @copied.
@@ -917,7 +917,7 @@ abstract class AppLocalizations {
   /// No description provided for @copyReference.
   ///
   /// In en, this message translates to:
-  /// **'Copy reference number'**
+  /// **'Copy Reference Number'**
   String get copyReference;
 
   /// No description provided for @removeItem.
@@ -977,13 +977,13 @@ abstract class AppLocalizations {
   /// No description provided for @historyPickDates.
   ///
   /// In en, this message translates to:
-  /// **'Choose dates'**
+  /// **'Choose Dates'**
   String get historyPickDates;
 
   /// No description provided for @historyEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No checks'**
+  /// **'No Checks'**
   String get historyEmptyTitle;
 
   /// The scanner session or stack a check belongs to, by the first 8 characters of its ID.
@@ -1013,7 +1013,7 @@ abstract class AppLocalizations {
   /// History search: the text is neither a whole serial nor a whole reference number, so nothing was searched (guide §5).
   ///
   /// In en, this message translates to:
-  /// **'Not a serial or a reference number'**
+  /// **'Not a Serial or a Reference Number'**
   String get historySearchRefusedTitle;
 
   /// No description provided for @historySearchRefusedBody.
@@ -1049,7 +1049,7 @@ abstract class AppLocalizations {
   /// Title above a serial's numbered checks; shown in capitals.
   ///
   /// In en, this message translates to:
-  /// **'Tracking log'**
+  /// **'Tracking Log'**
   String get historyTrackingLog;
 
   /// No description provided for @historyCheckCount.
@@ -1061,13 +1061,13 @@ abstract class AppLocalizations {
   /// No description provided for @historyTracking.
   ///
   /// In en, this message translates to:
-  /// **'Your checks of serial {serial}'**
+  /// **'Your Checks of Serial {serial}'**
   String historyTracking(String serial);
 
   /// No description provided for @pickRetailUser.
   ///
   /// In en, this message translates to:
-  /// **'Choose a retail user'**
+  /// **'Choose a Retail User'**
   String get pickRetailUser;
 
   /// No description provided for @pickRetailUserHint.
@@ -1085,7 +1085,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportTitle.
   ///
   /// In en, this message translates to:
-  /// **'Report incident'**
+  /// **'Report Incident'**
   String get reportTitle;
 
   /// No description provided for @reportWhenNotNeeded.
@@ -1097,7 +1097,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportNoteLabel.
   ///
   /// In en, this message translates to:
-  /// **'What did you find?'**
+  /// **'What Did You Find?'**
   String get reportNoteLabel;
 
   /// No description provided for @reportNoteHint.
@@ -1115,25 +1115,25 @@ abstract class AppLocalizations {
   /// No description provided for @reportRetailUserLabel.
   ///
   /// In en, this message translates to:
-  /// **'Retail user'**
+  /// **'Retail User'**
   String get reportRetailUserLabel;
 
   /// No description provided for @reportChooseRetailUser.
   ///
   /// In en, this message translates to:
-  /// **'Choose a retail user (optional)'**
+  /// **'Choose a Retail User (optional)'**
   String get reportChooseRetailUser;
 
   /// No description provided for @reportChooseCheck.
   ///
   /// In en, this message translates to:
-  /// **'Link one of your checks (optional)'**
+  /// **'Link One of Your Checks (optional)'**
   String get reportChooseCheck;
 
   /// No description provided for @pickCheck.
   ///
   /// In en, this message translates to:
-  /// **'Choose a check'**
+  /// **'Choose a Check'**
   String get pickCheck;
 
   /// No description provided for @reportPhotosLabel.
@@ -1151,25 +1151,25 @@ abstract class AppLocalizations {
   /// No description provided for @reportAddPhoto.
   ///
   /// In en, this message translates to:
-  /// **'Add photo'**
+  /// **'Add Photo'**
   String get reportAddPhoto;
 
   /// No description provided for @reportCamera.
   ///
   /// In en, this message translates to:
-  /// **'Take a photo'**
+  /// **'Take a Photo'**
   String get reportCamera;
 
   /// No description provided for @reportGallery.
   ///
   /// In en, this message translates to:
-  /// **'Choose from gallery'**
+  /// **'Choose from Gallery'**
   String get reportGallery;
 
   /// No description provided for @reportFile.
   ///
   /// In en, this message translates to:
-  /// **'File report'**
+  /// **'File Report'**
   String get reportFile;
 
   /// No description provided for @reportFiled.
@@ -1199,7 +1199,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportLeaveTitle.
   ///
   /// In en, this message translates to:
-  /// **'Photos not sent'**
+  /// **'Photos Not Sent'**
   String get reportLeaveTitle;
 
   /// No description provided for @reportLeaveBody.
@@ -1211,7 +1211,7 @@ abstract class AppLocalizations {
   /// Back on a report not filed yet, with a note, photos, a check, or a retail user entered (emulator run, finding F-5).
   ///
   /// In en, this message translates to:
-  /// **'Leave this report?'**
+  /// **'Leave This Report?'**
   String get reportDiscardTitle;
 
   /// No description provided for @reportDiscardBody.
@@ -1271,13 +1271,13 @@ abstract class AppLocalizations {
   /// No description provided for @reportCheckMyReports.
   ///
   /// In en, this message translates to:
-  /// **'Check My reports'**
+  /// **'Check My Reports'**
   String get reportCheckMyReports;
 
   /// No description provided for @myReportsTitle.
   ///
   /// In en, this message translates to:
-  /// **'My reports'**
+  /// **'My Reports'**
   String get myReportsTitle;
 
   /// No description provided for @myReportsEmpty.
@@ -1301,19 +1301,19 @@ abstract class AppLocalizations {
   /// No description provided for @newReport.
   ///
   /// In en, this message translates to:
-  /// **'New report'**
+  /// **'New Report'**
   String get newReport;
 
   /// No description provided for @reportFromResult.
   ///
   /// In en, this message translates to:
-  /// **'Report incident'**
+  /// **'Report Incident'**
   String get reportFromResult;
 
   /// No description provided for @pictureTitle.
   ///
   /// In en, this message translates to:
-  /// **'Product image'**
+  /// **'Product Image'**
   String get pictureTitle;
 
   /// No description provided for @pictureNone.
@@ -1355,13 +1355,13 @@ abstract class AppLocalizations {
   /// No description provided for @detailsProductTitle.
   ///
   /// In en, this message translates to:
-  /// **'Product details'**
+  /// **'Product Details'**
   String get detailsProductTitle;
 
   /// No description provided for @enteredTitle.
   ///
   /// In en, this message translates to:
-  /// **'What you entered'**
+  /// **'What You Entered'**
   String get enteredTitle;
 
   /// No description provided for @resultRowLabel.
@@ -1385,13 +1385,13 @@ abstract class AppLocalizations {
   /// No description provided for @tryAgainLookup.
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
+  /// **'Try Again'**
   String get tryAgainLookup;
 
   /// No description provided for @contactSupport.
   ///
   /// In en, this message translates to:
-  /// **'Contact support'**
+  /// **'Contact Support'**
   String get contactSupport;
 
   /// No description provided for @backToVerify.
@@ -1403,7 +1403,7 @@ abstract class AppLocalizations {
   /// No description provided for @backToList.
   ///
   /// In en, this message translates to:
-  /// **'Back to the list'**
+  /// **'Back to the List'**
   String get backToList;
 
   /// No description provided for @supportEmailSubject.
@@ -1421,7 +1421,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Checking the item…'**
+  /// **'Checking the Item…'**
   String get verifyingTitle;
 
   /// No description provided for @verifyingBody.
@@ -1433,19 +1433,19 @@ abstract class AppLocalizations {
   /// No description provided for @stepCodeFormat.
   ///
   /// In en, this message translates to:
-  /// **'Code format'**
+  /// **'Code Format'**
   String get stepCodeFormat;
 
   /// No description provided for @stepItemRecord.
   ///
   /// In en, this message translates to:
-  /// **'Item record'**
+  /// **'Item Record'**
   String get stepItemRecord;
 
   /// No description provided for @stepCheckCount.
   ///
   /// In en, this message translates to:
-  /// **'Check count'**
+  /// **'Check Count'**
   String get stepCheckCount;
 
   /// No description provided for @stepDone.
@@ -1493,7 +1493,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessContactOffice.
   ///
   /// In en, this message translates to:
-  /// **'Contact the office'**
+  /// **'Contact the Office'**
   String get accessContactOffice;
 
   /// No description provided for @accessName.
@@ -1517,19 +1517,19 @@ abstract class AppLocalizations {
   /// No description provided for @accessPassword.
   ///
   /// In en, this message translates to:
-  /// **'Choose a password'**
+  /// **'Choose a Password'**
   String get accessPassword;
 
   /// No description provided for @accessShowPassword.
   ///
   /// In en, this message translates to:
-  /// **'Show password'**
+  /// **'Show Password'**
   String get accessShowPassword;
 
   /// No description provided for @accessHidePassword.
   ///
   /// In en, this message translates to:
-  /// **'Hide password'**
+  /// **'Hide Password'**
   String get accessHidePassword;
 
   /// No description provided for @accessEmail.
@@ -1541,19 +1541,19 @@ abstract class AppLocalizations {
   /// No description provided for @accessCode.
   ///
   /// In en, this message translates to:
-  /// **'Code from the email'**
+  /// **'Code from the Email'**
   String get accessCode;
 
   /// No description provided for @accessResend.
   ///
   /// In en, this message translates to:
-  /// **'Send a new code'**
+  /// **'Send a New Code'**
   String get accessResend;
 
   /// No description provided for @accessSendCode.
   ///
   /// In en, this message translates to:
-  /// **'Send code'**
+  /// **'Send Code'**
   String get accessSendCode;
 
   /// No description provided for @accessCodeSent.
@@ -1565,19 +1565,19 @@ abstract class AppLocalizations {
   /// No description provided for @accessSubmit.
   ///
   /// In en, this message translates to:
-  /// **'Send request'**
+  /// **'Send Request'**
   String get accessSubmit;
 
   /// No description provided for @scannerModeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Scanner mode'**
+  /// **'Scanner Mode'**
   String get scannerModeTitle;
 
   /// No description provided for @serialStackTitle.
   ///
   /// In en, this message translates to:
-  /// **'Serial stack'**
+  /// **'Serial Stack'**
   String get serialStackTitle;
 
   /// No description provided for @serialStackHint.
@@ -1631,13 +1631,13 @@ abstract class AppLocalizations {
   /// No description provided for @serialStackRetry.
   ///
   /// In en, this message translates to:
-  /// **'Send the same stack again'**
+  /// **'Send the Same Stack Again'**
   String get serialStackRetry;
 
   /// No description provided for @serialStackResendTitle.
   ///
   /// In en, this message translates to:
-  /// **'Send the stack again?'**
+  /// **'Send the Stack Again?'**
   String get serialStackResendTitle;
 
   /// No description provided for @serialStackResendBody.
@@ -1649,25 +1649,25 @@ abstract class AppLocalizations {
   /// No description provided for @serialStackResendConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Send again'**
+  /// **'Send Again'**
   String get serialStackResendConfirm;
 
   /// No description provided for @serialStackSubmit.
   ///
   /// In en, this message translates to:
-  /// **'Check serials'**
+  /// **'Check Serials'**
   String get serialStackSubmit;
 
   /// No description provided for @serialStackNew.
   ///
   /// In en, this message translates to:
-  /// **'Start another stack'**
+  /// **'Start Another Stack'**
   String get serialStackNew;
 
   /// No description provided for @serialStackHistory.
   ///
   /// In en, this message translates to:
-  /// **'View this session\'s checks'**
+  /// **'View This Session\'s Checks'**
   String get serialStackHistory;
 
   /// No description provided for @sessionScanned.
@@ -1685,7 +1685,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionScanAgain.
   ///
   /// In en, this message translates to:
-  /// **'Scan again'**
+  /// **'Scan Again'**
   String get sessionScanAgain;
 
   /// No description provided for @sessionNoConnection.
@@ -1727,7 +1727,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionsMore.
   ///
   /// In en, this message translates to:
-  /// **'Load more'**
+  /// **'Load More'**
   String get sessionsMore;
 
   /// No description provided for @sessionsAll.
@@ -1751,7 +1751,7 @@ abstract class AppLocalizations {
   /// No description provided for @sessionsDates.
   ///
   /// In en, this message translates to:
-  /// **'Choose dates'**
+  /// **'Choose Dates'**
   String get sessionsDates;
 
   /// No description provided for @sessionsLastSevenDays.
@@ -1781,13 +1781,13 @@ abstract class AppLocalizations {
   /// No description provided for @sessionsLastScan.
   ///
   /// In en, this message translates to:
-  /// **'Last scan'**
+  /// **'Last Scan'**
   String get sessionsLastScan;
 
   /// No description provided for @sessionChecksTitle.
   ///
   /// In en, this message translates to:
-  /// **'Session checks'**
+  /// **'Session Checks'**
   String get sessionChecksTitle;
 
   /// No description provided for @rateLimitedUnknown.
@@ -1859,7 +1859,7 @@ abstract class AppLocalizations {
   /// Title of the summary after Finish in scanner mode.
   ///
   /// In en, this message translates to:
-  /// **'Session finished'**
+  /// **'Session Finished'**
   String get sessionSummaryTitle;
 
   /// How many different products the finished session scanned.
@@ -1877,7 +1877,7 @@ abstract class AppLocalizations {
   /// On the summary: starts a new scanner session.
   ///
   /// In en, this message translates to:
-  /// **'Scan more'**
+  /// **'Scan More'**
   String get sessionScanMore;
 
   /// On the summary: back to the Check tab.
@@ -1895,7 +1895,7 @@ abstract class AppLocalizations {
   /// No description provided for @typeSerialLabel.
   ///
   /// In en, this message translates to:
-  /// **'Or type the serial'**
+  /// **'Or Type the Serial'**
   String get typeSerialLabel;
 
   /// No description provided for @scanNotReady.
@@ -1937,13 +1937,13 @@ abstract class AppLocalizations {
   /// No description provided for @resultInvalidTitle.
   ///
   /// In en, this message translates to:
-  /// **'Invalid product'**
+  /// **'Invalid Product'**
   String get resultInvalidTitle;
 
   /// No description provided for @badgeInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Check failed'**
+  /// **'Check Failed'**
   String get badgeInvalid;
 
   /// No description provided for @resultInvalidBody.

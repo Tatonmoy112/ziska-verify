@@ -26,7 +26,7 @@ void main() {
       final app = await startApp(tester);
       await lookUpSerial(app, '1000001');
 
-      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.text('Genuine Product'), findsOneWidget);
       expect(find.text('Paracetamol 500'), findsOneWidget);
       expect(find.text('*****7K2'), findsOneWidget);
       expect(find.text('B-1042'), findsOneWidget);
@@ -40,7 +40,7 @@ void main() {
     testWidgets('TC-LOOK-010 the reference can be copied', (tester) async {
       final app = await startApp(tester);
       await lookUpSerial(app, '1000001');
-      await app.tap(find.byTooltip('Copy reference number'));
+      await app.tap(find.byTooltip('Copy Reference Number'));
       expect(find.text('Copied'), findsWidgets);
     });
 
@@ -49,7 +49,7 @@ void main() {
     ) async {
       // The actions follow the cards: scrolled to the end first.
       Future<void> toEnd() => tester.scrollUntilVisible(
-        find.text('Check another item'),
+        find.text('Check Another Item'),
         300,
         scrollable: find.byType(Scrollable).last,
       );
@@ -61,7 +61,7 @@ void main() {
 
       app = await startApp(tester, profile: Roles.auditor);
       await lookUpSerial(app, '1000001');
-      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.text('Genuine Product'), findsOneWidget);
       await toEnd();
       expect(find.byKey(const Key('result.report')), findsNothing);
     });

@@ -20,8 +20,8 @@ void main() {
       AppPasswordField(
         fieldKey: const Key('pw'),
         label: 'Password',
-        showLabel: 'Show password',
-        hideLabel: 'Hide password',
+        showLabel: 'Show Password',
+        hideLabel: 'Hide Password',
         controller: controller,
       ),
     );

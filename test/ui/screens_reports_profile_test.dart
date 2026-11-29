@@ -41,7 +41,7 @@ void main() {
     await app.tap(find.byKey(key));
   }
 
-  group('Report incident', () {
+  group('Report Incident', () {
     /// The report screen's own list (not the Verify list under it).
     Finder reportList(WidgetTester tester) {
       final list = find
@@ -76,7 +76,7 @@ void main() {
 
     Future<void> addPhoto(FlowApp app) async {
       await app.tap(find.byKey(const Key('report.addPhoto')));
-      await app.tapText('Choose from gallery');
+      await app.tapText('Choose from Gallery');
     }
 
     uiTest('TC-UI-114 report incident', (tester, shot) async {
@@ -155,7 +155,7 @@ void main() {
     });
   });
 
-  group('My reports', () {
+  group('My Reports', () {
     Map<String, Object?> report(int id) => {
       'id': id,
       'at': '2026-11-1${id % 10}T04:30:00Z',

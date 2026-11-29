@@ -92,14 +92,14 @@ void main() {
   ) async {
     final app = await sendStack(tester, '1, 1000001, 1234567890');
     await tester.scrollUntilVisible(
-      find.text("View this session's checks"),
+      find.text("View This Session's Checks"),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await app.tapText("View this session's checks");
+    await app.tapText("View This Session's Checks");
     final sent = app.backend.sent('GET', 'checks').last;
     expect(sent.queryParameters['session_id'], isNotNull);
-    expect(find.text('Session checks'), findsOneWidget);
+    expect(find.text('Session Checks'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('1000001'),
       300,

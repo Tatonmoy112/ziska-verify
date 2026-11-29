@@ -140,7 +140,7 @@ The manual part is done when, together with [test-plan §11.3](test-plan.md#113-
    - a typed serial ending in 1 is Genuine, 2 (a warning), 3 (not found) and 4 (not in a batch) Invalid, anything else Genuine;
    - in Scanner mode a QR ending in 3 is not found, any other the "first scan" example;
    - a stack of serials always answers the collection's three-serial example;
-   - the login asks for a code, and any 6 digits are accepted; the code `111111` logs in to a forced password change (only **Set a new password** and **Log out**: there is no "Not now", D65);
+   - the login asks for a code, and any 6 digits are accepted; the code `111111` logs in to a forced password change (only **Set a New Password** and **Log Out**: there is no "Not now", D65);
    - photos are numbered 1, 2, 3 per report.
 
 ---
@@ -169,7 +169,7 @@ Expected: the dialler opens with `+8800000000000` (the mock's office number). No
 1. Open the Check tab: the camera starts at once. Allow the camera.
 2. Point at **Q1**.
 
-Expected: "Checking…", then the result screen "Genuine product" with reference `MA-2026-000123`.
+Expected: "Checking…", then the result screen "Genuine Product" with reference `MA-2026-000123`.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -191,7 +191,7 @@ Expected: exactly one result screen opens (the camera stops while the result is 
 1. Settings → Apps → Track & Trace Mock → Permissions → Camera → **Don't allow**.
 2. Open the Check tab (the camera starts by itself).
 
-Expected: "Camera access is off. Allow it in Settings to scan QR codes." with **Open settings**, which opens the app's settings page. Allow the camera again afterwards.
+Expected: "Camera access is off. Allow it in Settings to scan QR codes." with **Open Settings**, which opens the app's settings page. Allow the camera again afterwards.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -204,36 +204,36 @@ Expected: the torch turns on, then off.
 
 #### TC-MIG-055 · Scanner mode on a phone with the test sheet · P1
 Open `docs/test-qr-sheet.pdf` page 2 ("Scanner mode: 8 products") on the PC screen.
-1. Check tab → **Scanner mode**. **Finish** is off.
+1. Check tab → **Scanner Mode**. **Finish** is off.
 2. Scan S1 to S8 one after another, without waiting for each answer.
 3. Scan S1 again.
 4. Tap **Finish**, then a row, then Back; then **Done**.
 
-Expected: each result shows on the camera as it comes, in its colour, with a vibration, and joins the list below; "Checking… N more" while answers are on their way; nothing is skipped. S1 again: shown and felt as its first scan, the counts unchanged. Finish: "Session finished", "8 products scanned" (Genuine 4, Invalid 4), every product with its result; a row opens its full result; Done returns to the Check tab. **Scan more** (try once) starts again with an empty list.
+Expected: each result shows on the camera as it comes, in its colour, with a vibration, and joins the list below; "Checking… N more" while answers are on their way; nothing is skipped. S1 again: shown and felt as its first scan, the counts unchanged. Finish: "Session Finished", "8 products scanned" (Genuine 4, Invalid 4), every product with its result; a row opens its full result; Done returns to the Check tab. **Scan More** (try once) starts again with an empty list.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 ### A3. Reports and photos
 
 #### TC-REP-012 · Camera and gallery · P1
-1. Check tab → MORE → **Report incident** → **Add photo** → **Take a photo** → take one.
-2. **Add photo** → **Choose from gallery** → choose one.
+1. Check tab → MORE → **Report Incident** → **Add Photo** → **Take a Photo** → take one.
+2. **Add Photo** → **Choose from Gallery** → choose one.
 
-Expected: two thumbnails. Then type a note → **File report** → "Report 1042 filed." and both photos show "Photo 1" (the mock always answers photo 1).
+Expected: two thumbnails. Then type a note → **File Report** → "Report 1042 filed." and both photos show "Photo 1" (the mock always answers photo 1).
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-REP-011 · HEIC photo · P2
 1. Put a `.heic` photo in the gallery (from an iPhone, or a phone camera set to HEIF).
-2. **Report incident** → **Add photo** → **Choose from gallery** → choose it.
+2. **Report Incident** → **Add Photo** → **Choose from Gallery** → choose it.
 
 Expected: the thumbnail appears (converted to JPEG); no "could not be read" message.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-REP-015 · Filing on a lost connection · P1
-1. **Report incident** → type a note.
-2. Turn on **Airplane mode** → **File report**.
+1. **Report Incident** → type a note.
+2. Turn on **Airplane mode** → **File Report**.
 
 Expected: "The connection dropped. The report may have been filed: check My reports before filing it again." The form stays editable. Turn Airplane mode off.
 
@@ -242,7 +242,7 @@ Expected: "The connection dropped. The report may have been filed: check My repo
 ### A4. Profile
 
 #### TC-PROF-002 · Support contact · P2
-1. Profile tab → **Support contact**.
+1. Profile tab → **Support Contact**.
 
 Expected: the mail app opens to `help@ziska.example`.
 
@@ -284,9 +284,9 @@ The splash shows for a moment when the app opens while logged in (and right afte
 2. Airplane mode on, open the app: the error splash stays on screen.
 3. Settings → Display → **Font size** and **Display size** to the largest; open the app again (still in Airplane mode).
 4. Rotate the phone to landscape.
-5. Airplane mode off → scroll if needed → **Try again**.
+5. Airplane mode off → scroll if needed → **Try Again**.
 
-Expected: in every step the logo, "Track & Trace", and the progress circle or error message are centred on the screen, not on the left; the logo is the same size at every font size and "ZISKA" stays on one line; no yellow-and-black stripes; **Try again** can be reached and opens the Check tab. Put the font and display size back afterwards.
+Expected: in every step the logo, "Track & Trace", and the progress circle or error message are centred on the screen, not on the left; the logo is the same size at every font size and "ZISKA" stays on one line; no yellow-and-black stripes; **Try Again** can be reached and opens the Check tab. Put the font and display size back afterwards.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -309,7 +309,7 @@ Expected: text wraps; no stripes; buttons still usable.
 #### TC-NFR-003 · Screen reader · P2
 Settings → Accessibility → **TalkBack** on. Swipe through Login, the Check tab, and a result.
 
-Expected: every button and field is read with a clear name (for example "Email", "Show password", "Check", "Torch"); the result title is read first. Turn TalkBack off afterwards.
+Expected: every button and field is read with a clear name (for example "Email", "Show Password", "Check", "Torch"); the result title is read first. Turn TalkBack off afterwards.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -321,7 +321,7 @@ Expected: a loading indicator; one result each; no duplicate check (the second t
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-NFR-007 · A full serial stack · P3
-Serial stack → type or paste 50 different serials and scroll the list; then **Check serials**.
+Serial stack → type or paste 50 different serials and scroll the list; then **Check Serials**.
 
 Expected: scrolling stays smooth; the counter shows "50 of 50 serials". On the mock, sending ends with "These checks were recorded, but their answer could not be shown…": the mock always answers its example of three serials, and the app keeps an answer that does not match what it sent from being shown, so that message is correct here.
 
@@ -351,7 +351,7 @@ Expected: no `access_token`, `refresh_token`, or phone ID in plain text. The sec
 #### TC-AUTH-043 · Back pressed while logging in · P3
 *Needs:* Real phone; slow network.
 
-Tap **Login securely**, then Android back at once; open the app again.
+Tap **Login Securely**, then Android back at once; open the app again.
 
 Expected: Home when the login finished (passes stored), Login otherwise; one login only, never a half session.
 
@@ -395,7 +395,7 @@ Expected: The app is not offered or opened for either; the browser handles the w
 #### TC-LOOK-062 · Camera permanently denied · P2
 *Needs:* Real phone.
 
-Deny the camera with "Don't ask again"; open the Check tab; **Open settings**; allow; return.
+Deny the camera with "Don't ask again"; open the Check tab; **Open Settings**; allow; return.
 
 Expected: "Camera access is off. Allow it in Settings to scan QR codes."; settings open; the camera works after returning.
 
@@ -487,7 +487,7 @@ Expected: Shrunk to 2048 px on the longer side and at most 1 MB; no crash; the s
 #### TC-REP-040 · Camera or gallery permission denied · P2
 *Needs:* Real phone.
 
-Deny camera, then gallery access; **Add photo**.
+Deny camera, then gallery access; **Add Photo**.
 
 Expected: Spec gap 11. No crash; the report can still be filed without photos.
 
@@ -525,7 +525,7 @@ Expected: Every request fails with the connection message; nothing readable in t
 #### TC-ERR-035 · Back online · P2
 *Needs:* Real phone.
 
-Airplane mode; open History (error); airplane mode off; **Try again**.
+Airplane mode; open History (error); airplane mode off; **Try Again**.
 
 Expected: Loads without restarting the app.
 
@@ -833,7 +833,7 @@ The staging app installs next to the mock app (its own name, "Track & Trace Stag
 #### TC-STG-014 · Login, restart, logout and login again on a phone · P1
 1. Log in with the test login; enter the code from its email.
 2. Close the app fully and open it again.
-3. Profile → **Log out** → **Log out**.
+3. Profile → **Log Out** → **Log Out**.
 4. Log in again.
 
 Expected: in after the code (the account's name and organisation shown); still in after the restart; Login after logging out; the second login needs no code.
@@ -851,7 +851,7 @@ Expected: the server's name, role (Supervisor), organisation and email; the coun
 #### TC-STG-025 · One check of each result on a phone · P1
 On the Check tab, check each serial in turn: `1`, `1000001`, `1234567890`.
 
-Expected: `1` is "Genuine product" at every check, the first and later ones (backend DEC-431), with no check number; `1000001` and `1234567890` are "Invalid product", the second with hints. Each shows the server's reference, and "Checking the item…" while it waits.
+Expected: `1` is "Genuine Product" at every check, the first and later ones (backend DEC-431), with no check number; `1000001` and `1234567890` are "Invalid Product", the second with hints. Each shows the server's reference, and "Checking the Item…" while it waits.
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build). `1` was check 3 (the checker had checked it twice): checked before, last check 12:30 PM; all product fields from the server. `1000001` not in a batch; `1234567890` not found with hints for up to 19 digits.
 
@@ -865,7 +865,7 @@ Expected: the server's checks newest first, with the counts on the chips, the ti
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): All 13, Valid 1, Warning 2; the newest "Today · 12:36 PM"; Valid showed the one genuine check (serial 1, 12:30 PM); no sessions yet.
 
 #### TC-STG-035 · A stack on a phone · P1
-1. Check → **Serial stack**; type `1, 1000001, 1234567890`; send.
+1. Check → **Serial Stack**; type `1, 1000001, 1234567890`; send.
 2. **New stack**; type `001, 1`; look at the count; send.
 
 Expected: a row for each serial, Genuine or Invalid (`1` Genuine; `1000001` and `1234567890` Invalid), "Scanned: 3", "Genuine: 1", "Invalid: 2"; for `001, 1`: "1 of 50 serials · 1 repeated, sent once", one row `001`, never "cannot be shown".
@@ -873,7 +873,7 @@ Expected: a row for each serial, Genuine or Invalid (`1` Genuine; `1000001` and 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): `001 1` counted "1 of 50 serials · 1 repeated, sent once"; one row `001`, checked before, Scanned 1. `1, 1000001, 1234567890`: checked before, not in a batch, not found; Scanned 3.
 
 #### TC-STG-040 · Scanner mode on a phone · P1
-1. Check → **Scanner mode**; look; then Back.
+1. Check → **Scanner Mode**; look; then Back.
 2. History → **Sessions**; open a scanner session.
 
 Expected: the camera and the frame, counters at 0, **Finish** off; the server's sessions with their counts; a session's checks with "QR code · Session …".
@@ -881,30 +881,30 @@ Expected: the camera and the frame, counters at 0, **Finish** off; the server's 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): Scanner mode opened (camera, frame, five counters at 0, Finish off); Back. Sessions: the checker's two scanner sessions, ended, 1 and 2 scanned (not found), and the stack of step 6. The 2-scan session's checks: MA-2026-000031 and -000030, "QR code · Session 4A7A81BB". The emulator's camera cannot read a QR, so no scan was made on the phone.
 
 #### TC-STG-046 · A report on a phone · P1
-1. Check → **Report incident**; type a note with two spaces before and after it.
-2. **Choose a retail user**; look; close it.
+1. Check → **Report Incident**; type a note with two spaces before and after it.
+2. **Choose a Retail User**; look; close it.
 3. **Link one of your checks**; pick one.
-4. **Add photo** → **Take a photo**; take and keep it.
-5. **File report**; then **Done** → **My reports**.
+4. **Add Photo** → **Take a Photo**; take and keep it.
+5. **File Report**; then **Done** → **My Reports**.
 
 Expected: the counter leaves out the spaces; the picker says "No retail user found" (the server has none); "Report N filed." and "Photo 1"; My reports shows the report first, with "1 photo" and the check.
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): "Test from the phone: seal cut." with two spaces before and after counted 30/1000; "No retail user found"; check MA-2026-000031 linked; a photo from the emulator's camera; "Report 4 filed.", "Photo 1"; My reports: #4 "1 photo", MA-2026-000031, then #3, #2 and #1 filed by the checker.
 
 #### TC-STG-050 · Request access on a phone · P1
-1. Log out; **Request access**.
-2. Fill the name, a role, a password and a new email address; **Send code**.
-3. Type the emailed code; **Send request**.
+1. Log out; **Request Access**.
+2. Fill the name, a role, a password and a new email address; **Send Code**.
+3. Type the emailed code; **Send Request**.
 
 Expected: the server's roles; the password hints met; "A code was sent to the address."; then "Your request was sent. You will get an email when it is answered."
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): "Test Signup mobile app check", Retail seller, a random password, a `+signup` address of the test inbox; the code came by email; the request is pending with the office.
 
 #### TC-STG-054 · Reset and change on a phone · P1
-1. Logged out: **Forgot password?**; the email; **Send code**.
-2. Type the emailed code and a new password twice; **Reset password**.
+1. Logged out: **Forgot Password?**; the email; **Send Code**.
+2. Type the emailed code and a new password twice; **Reset Password**.
 3. Log in with it; type the next emailed code.
-4. Profile → **Change password**: a wrong current password first; then the right one.
+4. Profile → **Change Password**: a wrong current password first; then the right one.
 
 Expected: back to Login after the reset; the login asks for a code (this phone is no longer trusted); "The current password is incorrect." with its reference, still logged in; the change saved, this phone still logged in, its data loading.
 
@@ -920,7 +920,7 @@ Expected: Check is on; the result of item 1 (serial 1).
 
 #### TC-STG-007 · The staging app on a phone reaches the server · P1
 1. Open the staging app: Login shows.
-2. Tap **Request access**, open the role list.
+2. Tap **Request Access**, open the role list.
 
 Expected: the roles come from the server: Distributor, Retail seller.
 
@@ -1041,7 +1041,7 @@ Expected: B goes to Login at its next request; B's next login asks for an emaile
 #### TC-AUTH-082 · More than 5 codes in 15 minutes · P3
 *Needs:* Staging build, backend test sheet.
 
-Forgot password; **Send code** 6 times within 15 minutes.
+Forgot password; **Send Code** 6 times within 15 minutes.
 
 Expected: Every answer: "If the address has an account, a code was sent."; the 6th mail never arrives.
 
@@ -1053,7 +1053,7 @@ Expected: Every answer: "If the address has an account, a code was sent."; the 6
 1. Log in with the blocked login and its right password.
 2. Log in with a wrong password 5 times, then the right one; again 15 minutes later.
 3. Log in; wait 6 minutes; enter the emailed code.
-4. Log in; **Send the code again**; enter the first code, then the second.
+4. Log in; **Send the Code Again**; enter the first code, then the second.
 5. Log in; enter 5 wrong codes, then the right one.
 
 Expected: step 1 and the 5 wrong tries: "Email or password is incorrect."; the right password works only after 15 minutes. Step 3 and the first code in step 4: "The code is wrong or has expired…"; the second code logs in. Step 5: the right code is refused after 5 wrong ones; a new login gets a new code.
@@ -1068,9 +1068,9 @@ Backend D59, D65 (guide §3.2): there is no "Not now". Automated in `flow/forced
 2. Try Android back; look for any way past the screen.
 3. Set a new password.
 4. Log out; log in with the unticked account.
-5. Open **Profile** → **Change password**.
+5. Open **Profile** → **Change Password**.
 
-Expected: steps 1–2: only **Set a new password** and **Log out**; back does nothing; no **Not now**, no bottom bar. Step 3: the Check tab opens. Step 4: the app as usual. Step 5: the password can be changed.
+Expected: steps 1–2: only **Set a New Password** and **Log Out**; back does nothing; no **Not now**, no bottom bar. Step 3: the Check tab opens. Step 4: the app as usual. Step 5: the password can be changed.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -1211,7 +1211,7 @@ Expected: No Login screen; no slowdown; memory steady.
 #### TC-E2E-009 · A suspect item reported · P1
 *Needs:* Staging; an inspector login; the test sheet's `not_found` item.
 
-Look the item up; **Report incident** with 2 photos; open My reports; ask the office to open the report in the portal.
+Look the item up; **Report Incident** with 2 photos; open My reports; ask the office to open the report in the portal.
 
 Expected: My reports lists it with 2 photos and the reference; the office sees the same report and photos.
 

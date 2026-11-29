@@ -32,10 +32,10 @@ void main() {
     expect(find.text('Supervisor'), findsWidgets);
     expect(find.text('official@example.com'), findsOneWidget);
     for (final permission in [
-      'Check one item',
-      'Check many items',
-      'Own history',
-      'Report incidents',
+      'Check One Item',
+      'Check Many Items',
+      'Own History',
+      'Report Incidents',
     ]) {
       expect(find.text(permission), findsOneWidget, reason: permission);
     }

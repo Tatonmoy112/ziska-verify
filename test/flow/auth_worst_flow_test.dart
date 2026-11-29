@@ -103,7 +103,7 @@ void main() {
     await tester.pump();
     // The check is still running (its spinner never settles): tap and step
     // through the frames by hand.
-    await tester.tap(find.text('Back to login'));
+    await tester.tap(find.text('Back to Login'));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -162,7 +162,7 @@ void main() {
       tester,
     ) async {
       final app = await startApp(tester, loggedIn: false);
-      await app.tapText('Forgot password?');
+      await app.tapText('Forgot Password?');
       await app.enter(const Key('forgot.email'), 'official@example.com');
       await app.tap(find.byKey(const Key('forgot.submit')));
       await app.enter(const Key('reset.code'), '১২৩৪৫৬');

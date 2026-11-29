@@ -64,11 +64,11 @@ void main() {
     final app = await startApp(tester, loggedIn: false);
     await goOffline(app);
     expect(banner, findsOneWidget, reason: 'Login');
-    await app.tapText('Forgot password?');
-    expect(banner, findsOneWidget, reason: 'Forgot password');
+    await app.tapText('Forgot Password?');
+    expect(banner, findsOneWidget, reason: 'Forgot Password');
     await back(tester);
-    await app.tapText('Request access');
-    expect(banner, findsOneWidget, reason: 'Request access');
+    await app.tapText('Request Access');
+    expect(banner, findsOneWidget, reason: 'Request Access');
   });
 
   testWidgets('TC-ERR-040 the banner never blocks: a check is still tried', (

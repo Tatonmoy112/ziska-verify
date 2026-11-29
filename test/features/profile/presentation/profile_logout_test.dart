@@ -87,7 +87,7 @@ void main() {
   ) async {
     await pump(tester);
     await openDialog(tester);
-    await tester.tap(_inDialog('Log out'));
+    await tester.tap(_inDialog('Log Out'));
     await tester.pumpAndSettle();
     expect(logouts, 1);
     expect(find.byType(AlertDialog), findsNothing);
@@ -117,7 +117,7 @@ void main() {
       shown.value = false;
       await tester.pump();
       expect(find.byType(ProfileScreen), findsNothing);
-      await tester.tap(_inDialog('Log out'));
+      await tester.tap(_inDialog('Log Out'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(logouts, 0, reason: 'the login is already over');

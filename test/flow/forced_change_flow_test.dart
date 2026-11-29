@@ -58,7 +58,7 @@ void main() {
       mustChange: true,
       extra: {'password_change_skippable': true},
     );
-    expect(find.text('Set a new password'), findsOneWidget);
+    expect(find.text('Set a New Password'), findsOneWidget);
     expect(find.byKey(notNow), findsNothing);
     expect(find.text('Not now'), findsNothing);
     expect(find.byKey(const Key('change.logout')), findsOneWidget);
@@ -87,7 +87,7 @@ void main() {
     final app = await start(tester, mustChange: true);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Set a new password'), findsOneWidget);
+    expect(find.text('Set a New Password'), findsOneWidget);
 
     await app.tap(find.byKey(const Key('change.logout')));
     expect(find.text('Login to Track & Trace'), findsOneWidget);

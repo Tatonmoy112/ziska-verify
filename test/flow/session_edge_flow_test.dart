@@ -16,7 +16,7 @@ void main() {
   );
   final confirmLogout = find.descendant(
     of: find.byType(AlertDialog),
-    matching: find.text('Log out'),
+    matching: find.text('Log Out'),
   );
 
   testWidgets('TC-SESS-011 a refused renewal lands on Login and keeps the '
@@ -42,9 +42,9 @@ void main() {
     await logInToCode(app);
     await tester.pump(const Duration(seconds: 61));
     await tester.pumpAndSettle();
-    await app.tapText('Send the code again');
-    await app.tapText('Back to login');
-    await app.tapText('Forgot password?');
+    await app.tapText('Send the Code Again');
+    await app.tapText('Back to Login');
+    await app.tapText('Forgot Password?');
     await app.enter(const Key('forgot.email'), 'official@example.com');
     await app.tap(find.byKey(const Key('forgot.submit')));
     await app.enter(const Key('reset.code'), '123456');

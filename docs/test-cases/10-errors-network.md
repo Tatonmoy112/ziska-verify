@@ -46,7 +46,7 @@
 | TC-ERR-032 | Unknown host or no internet behind Wi-Fi | NET | P2 | DEVICE | ✋ | Real phone; Wi-Fi with no internet | Log in; open History; look up | The connection message each time | §15 |
 | TC-ERR-033 | Untrusted certificate | SEC | P1 | DEVICE | ✋ | Real phone; a proxy with a certificate the phone does not trust | Use the app through the proxy | Every request fails with the connection message; nothing readable in the proxy | §12 Transport |
 | TC-ERR-034 | Connection lost during a next page | NET | P2 | AUTO | ✅ `flow/errors_edge_flow_test` | Fake backend | History page 2 fails with no connection | Page 1 rows kept; a footer with Retry | §10 |
-| TC-ERR-035 | Back online | STATE | P2 | DEVICE | ✋ | Real phone | Airplane mode; open History (error); airplane mode off; **Try again** | Loads without restarting the app | §14.2 |
+| TC-ERR-035 | Back online | STATE | P2 | DEVICE | ✋ | Real phone | Airplane mode; open History (error); airplane mode off; **Try Again** | Loads without restarting the app | §14.2 |
 
 ## Offline Banner
 

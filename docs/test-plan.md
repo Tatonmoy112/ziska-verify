@@ -123,7 +123,7 @@ Each case has: **ID**, **Title**, **Type**, **Priority**, **Run on**, **Auto**, 
 | R4 Senior seller | `history:own`, `item:bulk_lookup`, `item:lookup` | Tabs Check, History, Profile; tiles Scanner mode and Serial stack only; History shows own checks only |
 | R5 Retail seller | `history:own`, `item:lookup` (the portal's default for a retail role, backend D53) | Tabs Check, History, Profile; lookup form and Scan QR only; History shows own checks only |
 | R6 Incident reporter | `incident:report` | Tabs Check, Profile; no lookup form; tiles Report incident, My reports |
-| R7 Trainee | none | Tabs Check, Profile; "No features yet" |
+| R7 Trainee | none | Tabs Check, Profile; "No Features Yet" |
 | R8 Retail seller, history off | `item:lookup` | Tabs Check, Profile; lookup form and Scan QR only |
 
 ---
@@ -148,11 +148,11 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | NFR | [12-device-a11y-perf.md](test-cases/12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](test-cases/13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](test-cases/14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
-| UI | [15-ui.md](test-cases/15-ui.md) | 163 | 26 | 89 | 48 | 150 | 0 | 13 | 0 |
+| UI | [15-ui.md](test-cases/15-ui.md) | 166 | 26 | 91 | 49 | 153 | 0 | 13 | 0 |
 | MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 95 | 52 | 38 | 5 | 94 | 0 | 1 | 0 |
 | STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1100** | 334 | 518 | 248 | 972 | 4 | 124 | 0 |
+| **Total** | | **1103** | 334 | 520 | 249 | 975 | 4 | 124 | 0 |
 
 ---
 
@@ -268,7 +268,7 @@ Remaining work (the dependency scan, the blocked features, the open questions, t
 | TC-SESS-024 | With only one of the two passes stored, requests went out without a pass and the start screen stayed on "Something went wrong" | A login needs both passes: with one left, both are cleared and Login shows; the phone stays trusted |
 | TC-SESS-030 | Log out could be confirmed twice while the first logout ran: two `auth/logout` | One logout at a time; a second press joins the first |
 | TC-ROLE-018, -020 | A `403 forbidden` never reloaded the profile (§7), and a screen whose permission was gone stayed open (go_router checks only the base location) | `ForbiddenSignal` → background profile reload (no splash, one at a time); every pushed screen is checked against the guard and the official goes Home |
-| TC-ROLE-012 | `GET me` with `permissions: null` crashed the profile parsing | Missing or `null` reads as no permission ("No features yet") |
+| TC-ROLE-012 | `GET me` with `permissions: null` crashed the profile parsing | Missing or `null` reads as no permission ("No Features Yet") |
 | TC-LOOK-030 | A serial pasted with a letter (`10O0001`) was silently changed to `100001`, then looked up and recorded (§13.1: refused) | `SerialInputFormatter`: a typed letter does not enter; a paste stays as it is and is refused with its message |
 | TC-LOOK-050 | A long product or generic name overflowed the result screen by 2 809 px | Detail values take the remaining width and wrap |
 | TC-HIST-032 | A failed next page (a `429`, or offline) was asked for again on every rebuild: 28 requests in 15 s (§10: never retried in a loop) | A next page is asked for by itself only after a page that arrived; a failed one waits for Retry |
@@ -287,15 +287,15 @@ Remaining work (the dependency scan, the blocked features, the open questions, t
 | TC-UI-029 | A disabled outlined button kept its full navy border, so it looked almost enabled | The border fades with the fill (45 %) |
 | TC-UI-036 | A disabled field drew its text in the normal dark colour, with a border darker than an enabled field's: it looked editable (Bulk lookup while sending) | Disabled text `textMuted`, fill `surfaceMuted`, the plain `border` (theme `disabledBorder`) |
 | TC-UI-063 | Item details, Profile rows, and the Bulk lookup counter row: the right-hand value (or Clear list) stopped half-way across, not at the edge (a `Flexible` label left its unused share at the end of the row) | The rows put the unused space between the two sides (`spaceBetween`): values end at the card edge |
-| TC-UI-062 | The copy buttons for the reference and the first password were named "Copied" before anything was copied (their tooltip and screen-reader label) | "Copy reference number" and "Copy password" |
+| TC-UI-062 | The copy buttons for the reference and the first password were named "Copied" before anything was copied (their tooltip and screen-reader label) | "Copy Reference Number" and "Copy password" |
 | TC-UI-072, -018 | Sheets, dialogs, menus, and switch tracks were tinted lavender, and list text, outlines, and dividers used colours Material made from the navy, not the tokens | The colour scheme maps those roles to tokens (`background`, `textStrong`, `textBody`, `textMuted`, `border`); the chosen-segment colour waits for decision sheet Q21 |
 | TC-UI-075 | Login: the "NO ACCOUNT?" divider's right line stopped near the middle (the label kept 3/5 of the row) | The label is as wide as its text (at most 60 %); the two lines share the rest equally |
 | TC-UI-082, -018 | Snack bars used a dark grey Material made from the navy, not a token | Snack bars: `textStrong` surface, `onPrimary` text |
 | TC-UI-103, -030 | A loading button (Login, Check, Bulk lookup) showed only a spinner, and a screen reader heard an unnamed button; "Checking 3 items…" was never shown or read | The spinner carries the button's label for screen readers |
 | TC-UI-102, -103 | Bulk lookup: each "Added …" snack bar covered **Check N items** for 4 s; a tap there hit the snack bar | The send bar is the screen's bottom bar, so snack bars float above it |
-| TC-UI-095 | Scanner with camera access off: the viewfinder frame and the "Point your camera…" hint were drawn over the message and **Open settings** | Both are hidden once the camera fails |
+| TC-UI-095 | Scanner with camera access off: the viewfinder frame and the "Point your camera…" hint were drawn over the message and **Open Settings** | Both are hidden once the camera fails |
 | TC-UI-130, -063 | Profile cut the email to "official@example.…" with room to spare, and item details wrapped values at half the width (the label side kept half the row) | `LabelValueRow` (shared): the label takes its own width, at most 40 %; the value gets the rest |
-| TC-UI-168 | The tonal button (**Back to Check** on a not-found result, **Back to login** on Sign up) was invisible on the grey screens: its fill was the screen colour and it had no border, so it read as a text link (seen on the emulator) | The tonal button is white with a light border (`border`, 1.5) and navy text, visible on grey and white screens |
+| TC-UI-168 | The tonal button (**Back to Check** on a not-found result, **Back to Login** on Sign up) was invisible on the grey screens: its fill was the screen colour and it had no border, so it read as a text link (seen on the emulator) | The tonal button is white with a light border (`border`, 1.5) and navy text, visible on grey and white screens |
 | TC-AUTH-087 | After a voluntary change from the Profile reminder, the change screen came back: the router ran its guard on every profile change, and the profile refresh right after the pop rebuilt the popped page (seen in the flow test) | The router runs its guard again only when the session, a loaded profile, or its permissions change (decision 55) |
 | TC-AUTH-097 | A login, code, change, or Not now answer of the wrong shape threw a TypeError that `guard()` did not catch: the spinner turned forever | `guard()` turns parser errors into "Something went wrong" |
 | TC-SESS-033 | A renewal answer with a pass of the wrong type threw past both catches | Checked by type; not renewed, the login kept |
@@ -312,7 +312,7 @@ Remaining work (the dependency scan, the blocked features, the open questions, t
 | TC-AUTH-084 | **Call the office** without a phone app showed the email message | "No phone app found. Call …" |
 | TC-AUTH-025 | A second **Email the office** without a mail app showed nothing (the same result twice) | The result goes back to idle first |
 | TC-AUTH-110 | Any text with an `@` passed the email check (a full-width ＠ did not, but zero-width characters did) | One `@` with text on both sides, no spaces or invisible characters |
-| TC-UI-118, -121, -018 | **New report** and **Add retail user** (floating buttons) were lavender, a colour Material made from the navy | Floating main actions use `primary` and `onPrimary`, like every main button |
+| TC-UI-118, -121, -018 | **New Report** and **Add retail user** (floating buttons) were lavender, a colour Material made from the navy | Floating main actions use `primary` and `onPrimary`, like every main button |
 | TC-UI-134 | History, My reports, Retail users, and the list errors sat 16 px from the sides; every other screen 24 px (`AppSpacing.screen`) | All at `AppSpacing.screen` |
 | TC-UI-135 | Log out and Choose dates were plain Material buttons outside `AppButton` | `AppButton` gained the danger variant (Log out, as in the Figma); Choose dates is an outlined `AppButton` |
 | TC-UI-136 | Three copies of a search field (History, Retail users, the picker) and the report note were built from bare `TextField`s | `AppSearchField` (named in §14.1) for the searches; the note is an `AppTextField` (several lines, a counter) |

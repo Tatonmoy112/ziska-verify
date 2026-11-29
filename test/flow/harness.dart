@@ -744,7 +744,7 @@ Future<void> expectRole(
     );
   }
   expect(
-    find.text('No features yet'),
+    find.text('No Features Yet'),
     noFeatures ? findsOneWidget : findsNothing,
   );
 }

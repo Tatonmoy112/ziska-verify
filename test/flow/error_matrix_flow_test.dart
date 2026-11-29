@@ -93,12 +93,12 @@ void main() {
             await logInToCode(app);
             await app.tester.pump(const Duration(seconds: 61));
             await app.tester.pumpAndSettle();
-            await app.tapText('Send the code again');
+            await app.tapText('Send the Code Again');
           },
           // A 429 restarts the resend wait (TC-AUTH-007).
           own: {
             401: 'No more codes can be sent. Log in again.',
-            429: 'Send again in',
+            429: 'Send Again in',
           },
         ),
         (
@@ -107,7 +107,7 @@ void main() {
           loggedIn: false,
           gated: false,
           trigger: (app) async {
-            await app.tapText('Forgot password?');
+            await app.tapText('Forgot Password?');
             await app.enter(const Key('forgot.email'), 'official@example.com');
             await app.tap(find.byKey(const Key('forgot.submit')));
           },
@@ -119,7 +119,7 @@ void main() {
           loggedIn: false,
           gated: false,
           trigger: (app) async {
-            await app.tapText('Forgot password?');
+            await app.tapText('Forgot Password?');
             await app.enter(const Key('forgot.email'), 'official@example.com');
             await app.tap(find.byKey(const Key('forgot.submit')));
             await app.enter(const Key('reset.code'), '123456');
@@ -136,7 +136,7 @@ void main() {
           gated: false,
           trigger: (app) async {
             await app.tap(tab('Profile'));
-            await app.tapText('Change password');
+            await app.tapText('Change Password');
             await app.enter(const Key('change.old'), 'old-pass-1');
             await app.enter(const Key('change.new'), 'abcd1234');
             await app.enter(const Key('change.repeat'), 'abcd1234');
@@ -212,7 +212,7 @@ void main() {
           trigger: (app) async {
             await tile(app, 'verify.tool.report');
             await app.tap(find.byKey(const Key('report.addPhoto')));
-            await app.tapText('Choose from gallery');
+            await app.tapText('Choose from Gallery');
             await fillReport(app);
           },
           own: {
@@ -254,7 +254,7 @@ void main() {
             await app.tap(
               find.descendant(
                 of: find.byType(AlertDialog),
-                matching: find.text('Log out'),
+                matching: find.text('Log Out'),
               ),
             );
           },

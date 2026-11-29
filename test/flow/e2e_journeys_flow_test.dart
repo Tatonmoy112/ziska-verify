@@ -37,7 +37,7 @@ void main() {
     await app.tap(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.text('Log out'),
+        matching: find.text('Log Out'),
       ),
     );
     expect(find.text(loginTitle), findsOneWidget);
@@ -76,10 +76,10 @@ void main() {
     final app = await logIn(tester, Roles.supervisor);
 
     await lookUp(app, '1000001');
-    expect(find.text('Genuine product'), findsOneWidget);
+    expect(find.text('Genuine Product'), findsOneWidget);
     await app.tap(find.byKey(const Key('result.report')));
     await app.tap(find.byKey(const Key('report.addPhoto')));
-    await app.tapText('Choose from gallery');
+    await app.tapText('Choose from Gallery');
     await fileReport(app, 'Seal is cut');
     expect(find.text('Report 1042 filed.'), findsOneWidget);
     await app.tapText('Done');
@@ -109,7 +109,7 @@ void main() {
     // The Check tab is the camera: the scan is the trigger.
     app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
     await tester.pumpAndSettle();
-    expect(find.text('Genuine product'), findsOneWidget);
+    expect(find.text('Genuine Product'), findsOneWidget);
     await back(tester);
 
     await app.tap(find.byKey(const Key('verify.tool.serials')));
@@ -170,7 +170,7 @@ void main() {
     final app = await logIn(tester, Roles.retailSeller);
     await app.enter(const Key('verify.input'), '1000001');
     await app.tap(find.byKey(const Key('verify.submit')));
-    expect(find.text('Genuine product'), findsOneWidget);
+    expect(find.text('Genuine Product'), findsOneWidget);
     await back(tester);
     expect(app.fieldText(const Key('verify.input')), '1000001');
 
@@ -200,9 +200,9 @@ void main() {
 
   testWidgets("TC-E2E-007 a trainee's day", (tester) async {
     final app = await logIn(tester, Roles.trainee);
-    expect(find.text('No features yet'), findsOneWidget);
+    expect(find.text('No Features Yet'), findsOneWidget);
     await app.tap(tab('Profile'));
-    await app.tapText('Change password');
+    await app.tapText('Change Password');
     await app.enter(const Key('change.old'), 'old-pass-1');
     await app.enter(const Key('change.new'), 'abcd1234');
     await app.enter(const Key('change.repeat'), 'abcd1234');
@@ -215,7 +215,7 @@ void main() {
     final app = await logIn(tester, Roles.retailSellerNoHistory);
     expect(tab('History'), findsNothing);
     await lookUp(app, '1000001');
-    expect(find.text('Genuine product'), findsOneWidget);
+    expect(find.text('Genuine Product'), findsOneWidget);
     await back(tester);
     expect(tab('History'), findsNothing);
     await logOut(app);
@@ -265,7 +265,7 @@ void main() {
       'must_change_password': true,
     };
     await logInWithCode(app);
-    expect(find.text('Set a new password'), findsOneWidget);
+    expect(find.text('Set a New Password'), findsOneWidget);
     app.backend.profile = Roles.fieldInspector;
     await app.enter(const Key('change.old'), 'first-pass');
     await app.enter(const Key('change.new'), 'abcd1234');
@@ -273,13 +273,13 @@ void main() {
     await app.tap(find.byKey(const Key('change.submit')));
     expect(find.text('Welcome back,'), findsOneWidget);
     await lookUp(app, '1000001');
-    expect(find.text('Genuine product'), findsOneWidget);
+    expect(find.text('Genuine Product'), findsOneWidget);
     await back(tester);
     await logOut(app);
 
     forced = false;
     await logInToCode(app);
     expect(find.text('Welcome back,'), findsOneWidget);
-    expect(find.text('Set a new password'), findsNothing);
+    expect(find.text('Set a New Password'), findsNothing);
   });
 }

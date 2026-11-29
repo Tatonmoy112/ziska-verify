@@ -127,7 +127,7 @@ void main() {
     });
 
     /// The Invalid look (the user's decision of 2026-11-29): the Figma
-    /// "Invalid product".
+    /// "Invalid Product".
     void expectInvalid(WidgetTester tester) {
       expectLook(
         tester,

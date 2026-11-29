@@ -204,7 +204,7 @@ void main() {
       await app.tap(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text('Log out'),
+          matching: find.text('Log Out'),
         ),
       );
     }
@@ -253,7 +253,7 @@ void main() {
       tester,
     ) async {
       final app = await startApp(tester, loggedIn: false);
-      await app.tapText('Forgot password?');
+      await app.tapText('Forgot Password?');
       await app.enter(const Key('forgot.email'), '  official@example.com  ');
       await app.tap(find.byKey(const Key('forgot.submit')));
       expect(
@@ -286,7 +286,7 @@ void main() {
       tester,
     ) async {
       final app = await startApp(tester, loggedIn: false);
-      await app.tapText('Forgot password?');
+      await app.tapText('Forgot Password?');
       await app.enter(const Key('forgot.email'), 'official@example.com');
       await app.tap(find.byKey(const Key('forgot.submit')));
       await app.enter(const Key('reset.new'), 'abcd1234');
@@ -315,7 +315,7 @@ void main() {
           ),
         },
       );
-      await app.tapText('Forgot password?');
+      await app.tapText('Forgot Password?');
       await app.enter(const Key('forgot.email'), 'official@example.com');
       await tester.tap(find.byKey(const Key('forgot.submit')));
       await tester.pump();
@@ -344,7 +344,7 @@ void main() {
           ),
         },
       );
-      await app.tapText('Forgot password?');
+      await app.tapText('Forgot Password?');
       await app.enter(const Key('forgot.email'), 'official@example.com');
       await app.tap(find.byKey(const Key('forgot.submit')));
       await app.enter(const Key('reset.code'), '123456');
@@ -385,9 +385,9 @@ void main() {
       await logInToCode(app);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Send the code again'));
+      await tester.tap(find.text('Send the Code Again'));
       await tester.pump();
-      await tester.tap(find.text('Send the code again'), warnIfMissed: false);
+      await tester.tap(find.text('Send the Code Again'), warnIfMissed: false);
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
       expect(app.backend.sent('POST', 'auth/resend-code'), hasLength(1));
@@ -451,7 +451,7 @@ void main() {
 
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      await app.tapText('Send the code again');
+      await app.tapText('Send the Code Again');
       await app.enter(const Key('verify.code'), '222222');
       await app.tap(find.byKey(const Key('verify.submit')));
       expect(find.byKey(const Key('verify.input')), findsOneWidget);
@@ -484,7 +484,7 @@ void main() {
         await app.tap(find.byKey(const Key('verify.submit')));
         expect(find.text(wrongCode), findsOneWidget, reason: 'try ${i + 1}');
       }
-      await app.tapText('Back to login');
+      await app.tapText('Back to Login');
       await logInToCode(app);
       expect(logins, 2);
       await app.enter(const Key('verify.code'), '123456');
@@ -560,10 +560,10 @@ void main() {
       () async {
         final app = await startApp(tester, loggedIn: false);
         await logInToCode(app);
-        expect(find.textContaining('Send again in 60 s'), findsOneWidget);
+        expect(find.textContaining('Send Again in 60 s'), findsOneWidget);
         await tester.pump(const Duration(seconds: 61));
         await tester.pumpAndSettle();
-        expect(find.text('Send the code again'), findsOneWidget);
+        expect(find.text('Send the Code Again'), findsOneWidget);
       },
     );
   });
@@ -579,7 +579,7 @@ void main() {
         'POST auth/password/reset': always(apiError(401, 'unauthenticated')),
       },
     );
-    await app.tapText('Forgot password?');
+    await app.tapText('Forgot Password?');
     await app.enter(const Key('forgot.email'), 'official@example.com');
     await app.tap(find.byKey(const Key('forgot.submit')));
     await app.enter(const Key('reset.code'), '123456');

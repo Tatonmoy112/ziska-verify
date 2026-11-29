@@ -103,7 +103,7 @@ void main() {
     await app.tap(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.text('Log out'),
+        matching: find.text('Log Out'),
       ),
     );
     final sent = app.backend.sent('POST', 'auth/logout').single;

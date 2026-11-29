@@ -41,7 +41,7 @@ void main() {
         'POST auth/password/reset': real(answer),
       },
     );
-    await app.tapText('Forgot password?');
+    await app.tapText('Forgot Password?');
     await app.enter(const Key('forgot.email'), 'official@example.com');
     await app.tap(find.byKey(const Key('forgot.submit')));
     await app.enter(const Key('reset.code'), '123456');

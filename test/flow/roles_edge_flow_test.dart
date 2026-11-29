@@ -205,7 +205,7 @@ void main() {
       }
       await app.tap(tab('Profile'));
       await openAndBack(
-        () => app.tapText('Change password'),
+        () => app.tapText('Change Password'),
         find.byKey(const Key('profile.logout')),
       );
     });

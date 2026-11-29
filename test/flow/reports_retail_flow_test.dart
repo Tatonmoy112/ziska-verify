@@ -23,7 +23,7 @@ void main() {
 
       await app.enter(const Key('report.note'), 'Seal is cut');
       await app.tap(find.byKey(const Key('report.addPhoto')));
-      await app.tapText('Choose from gallery');
+      await app.tapText('Choose from Gallery');
       await app.tap(find.byKey(const Key('report.submit')));
 
       expect(find.text('Report 1042 filed.'), findsOneWidget);
@@ -44,7 +44,7 @@ void main() {
       final app = await startApp(tester);
       await openTile(app, const Key('verify.tool.report'));
       await app.tap(find.byKey(const Key('report.check')));
-      expect(find.text('Choose a check'), findsOneWidget);
+      expect(find.text('Choose a Check'), findsOneWidget);
       // The history example's first page: one check, MA-2026-000124.
       const ref = 'MA-2026-000124';
       await app.tap(find.text(ref).first);
@@ -70,7 +70,7 @@ void main() {
       await app.enter(const Key('checkPicker.search'), 'MA-2026');
       await app.settleAfter(const Duration(milliseconds: 500));
       expect(app.backend.sent('GET', 'checks'), hasLength(before));
-      expect(find.text('Not a serial or a reference number'), findsOneWidget);
+      expect(find.text('Not a Serial or a Reference Number'), findsOneWidget);
 
       await app.enter(const Key('checkPicker.search'), 'MA-2026-000124');
       await app.settleAfter(const Duration(milliseconds: 500));
@@ -203,7 +203,7 @@ void main() {
       final before = app.backend.sent('GET', 'incidents').length;
 
       await app.tap(find.byKey(const Key('reports.new')));
-      expect(find.text('Report incident'), findsWidgets);
+      expect(find.text('Report Incident'), findsWidgets);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 

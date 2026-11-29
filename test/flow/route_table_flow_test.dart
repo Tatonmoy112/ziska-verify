@@ -161,7 +161,7 @@ void main() {
       await startApp(tester, profile: Roles.supervisor);
       await go(tester, '/no-such-page');
       expect(find.text('Not available.'), findsOneWidget);
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Try Again'));
       await tester.pumpAndSettle();
       expect(at(tester), RoutePaths.home);
     });

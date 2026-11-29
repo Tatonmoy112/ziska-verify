@@ -62,7 +62,7 @@ void main() {
           ),
         );
         expect(find.byIcon(LucideIcons.cameraOff), findsOneWidget);
-        await tester.tap(find.text('Open settings'));
+        await tester.tap(find.text('Open Settings'));
         expect(opened, 1);
         if (layout == CameraProblemLayout.fullScreen) {
           expect(find.byKey(const Key('scanner.problem')), findsOneWidget);

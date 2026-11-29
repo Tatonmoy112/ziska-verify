@@ -84,7 +84,7 @@ void main() {
     });
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     expect(find.textContaining('req-s'), findsOneWidget);
-    await app.tapText('Try again');
+    await app.tapText('Try Again');
     expect(find.byKey(const Key('sessions.row.$a')), findsOneWidget);
   });
 }

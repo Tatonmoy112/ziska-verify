@@ -113,7 +113,7 @@ void main() {
     expectTrackingLog('1');
     // The heading as TalkBack reads it: always the official's own.
     expect(
-      find.bySemanticsLabel(RegExp('Your checks of serial 1')),
+      find.bySemanticsLabel(RegExp('Your Checks of Serial 1')),
       findsOneWidget,
     );
     expect(find.text('Napa Extra 500'), findsWidgets);

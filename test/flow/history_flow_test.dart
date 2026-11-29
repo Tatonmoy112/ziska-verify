@@ -27,7 +27,7 @@ void main() {
       },
     );
     await openHistory(app);
-    expect(find.text('No checks'), findsOneWidget);
+    expect(find.text('No Checks'), findsOneWidget);
   });
 
   testWidgets('first page: rows and totals (TC-HIST-002 on screen)', (

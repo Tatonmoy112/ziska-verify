@@ -35,7 +35,7 @@ void main() {
       expect(read('flow/device_a11y_flow_test.dart'), contains('Serial stack'));
       expect(
         read('ui/consistency_fit_test.dart'),
-        contains("labels(['serials.input'], 'Serial stack')"),
+        contains("labels(['serials.input'], 'Serial Stack')"),
       );
     });
   });

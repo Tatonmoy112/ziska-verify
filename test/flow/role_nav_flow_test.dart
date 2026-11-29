@@ -141,7 +141,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Not available.'), findsOneWidget);
 
-      await app.tapText('Try again');
+      await app.tapText('Try Again');
       expect(find.text('Welcome back,'), findsOneWidget);
     });
   });

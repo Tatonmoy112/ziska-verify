@@ -62,7 +62,7 @@ void main() {
 
   Future<void> addPhoto(FlowApp app) async {
     await app.tap(find.byKey(const Key('report.addPhoto')));
-    await app.tapText('Choose from gallery');
+    await app.tapText('Choose from Gallery');
   }
 
   Map<String, dynamic> filed(FlowApp app) =>
@@ -367,7 +367,7 @@ void main() {
       await file(app, 'Torn seal');
       expect(find.text('Not sent. Tap to send again.'), findsOneWidget);
       await app.tap(find.byKey(const Key('report.done')));
-      expect(find.text('Photos not sent'), findsOneWidget);
+      expect(find.text('Photos Not Sent'), findsOneWidget);
       await app.tapText('Stay');
       expect(find.byKey(const Key('report.done')), findsOneWidget);
       await app.tap(find.byKey(const Key('report.done')));
@@ -464,7 +464,7 @@ void main() {
     });
   });
 
-  group('My reports', () {
+  group('My Reports', () {
     Map<String, Object?> report(
       int id, {
       String note = 'Seal is cut',
@@ -530,7 +530,7 @@ void main() {
       );
       expect(find.text(general), findsOneWidget);
       expect(find.textContaining('req-m'), findsOneWidget);
-      await app.tapText('Try again');
+      await app.tapText('Try Again');
       expect(find.textContaining('1042'), findsWidgets);
     });
 
@@ -612,7 +612,7 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Photos not sent'), findsOneWidget);
+      expect(find.text('Photos Not Sent'), findsOneWidget);
       await app.tapText('Stay');
       expect(find.byKey(const Key('report.done')), findsOneWidget);
 
@@ -629,7 +629,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('report.note')), findsNothing);
-      expect(find.text('Photos not sent'), findsNothing);
+      expect(find.text('Photos Not Sent'), findsNothing);
       expect(app.backend.sent('POST', 'incidents'), isEmpty);
     });
 
@@ -637,7 +637,7 @@ void main() {
     // yet, with something entered, asks before dropping it; Stay keeps it
     // all, Leave leaves. Nothing is ever sent by Back.
     group('TC-REP-069 Back on a report not filed asks first', () {
-      const title = 'Leave this report?';
+      const title = 'Leave This Report?';
 
       testWidgets('a note: Stay keeps it, Leave leaves', (tester) async {
         final app = await openReport(tester);
@@ -688,7 +688,7 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         expect(find.text(title), findsOneWidget);
-        expect(find.text('Photos not sent'), findsNothing);
+        expect(find.text('Photos Not Sent'), findsNothing);
         expect(app.backend.sent('POST', photosPath), isEmpty);
       });
 

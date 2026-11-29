@@ -105,7 +105,7 @@ void main() {
     expect(find.byType(RefreshProgressIndicator), findsNothing);
     await tester.pumpAndSettle();
     expect(app.backend.sent('GET', 'checks'), isEmpty);
-    expect(find.text('Change password'), findsOneWidget);
+    expect(find.text('Change Password'), findsOneWidget);
   });
 
   testWidgets('TC-PROF-048 a 429 on the counts: one line with Try again; '
@@ -121,11 +121,11 @@ void main() {
     expect(find.byKey(stats), findsNothing);
     expect(find.text("Your counts couldn't load."), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(failed), matching: find.text('Try again')),
+      find.descendant(of: find.byKey(failed), matching: find.text('Try Again')),
       findsOneWidget,
     );
     expect(find.byKey(const Key('profile.permissions')), findsOneWidget);
-    expect(find.text('Change password'), findsOneWidget);
+    expect(find.text('Change Password'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -217,7 +217,7 @@ void main() {
       },
     );
     await app.tap(
-      find.descendant(of: find.byKey(failed), matching: find.text('Try again')),
+      find.descendant(of: find.byKey(failed), matching: find.text('Try Again')),
     );
     expect(countRequests(app), hasLength(2));
     expect(statCount(tester, 'Checks'), '120');

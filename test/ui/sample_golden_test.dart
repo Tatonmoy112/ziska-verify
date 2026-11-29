@@ -24,7 +24,7 @@ void main() {
         padding: EdgeInsets.all(AppSpacing.screen),
         child: Column(
           children: [
-            AppButton(label: 'Login securely', onPressed: _noop),
+            AppButton(label: 'Login Securely', onPressed: _noop),
             SizedBox(height: AppSpacing.md),
             Icon(LucideIcons.shieldCheck, size: 32),
             SizedBox(height: AppSpacing.md),

@@ -23,12 +23,12 @@ void main() {
       profile: Roles.supervisor,
       loggedIn: false,
     );
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
     await fillAccessForm(app);
     await app.tap(find.byKey(const Key('access.sendCode')));
     await app.enter(const Key('access.code'), '123456');
     await app.tap(find.byKey(const Key('access.submit')));
-    await app.tapText('Back to login');
+    await app.tapText('Back to Login');
     await app.enter(const Key('login.email'), 'official@example.com');
     await app.enter(const Key('login.password'), 'login-secret-1');
     await app.tap(find.byKey(const Key('login.submit')));
@@ -41,7 +41,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await app.tap(tab('Profile'));
-    await app.tapText('Change password');
+    await app.tapText('Change Password');
     await app.enter(const Key('change.old'), 'login-secret-1');
     await app.enter(const Key('change.new'), 'new-secret-22');
     await app.enter(const Key('change.repeat'), 'new-secret-22');
@@ -147,7 +147,7 @@ void main() {
     var app = await startApp(tester, loggedIn: false);
     expect(hidden(const Key('login.password')), isTrue);
 
-    await app.tapText('Forgot password?');
+    await app.tapText('Forgot Password?');
     await app.enter(const Key('forgot.email'), 'official@example.com');
     await app.tap(find.byKey(const Key('forgot.submit')));
     expect(hidden(const Key('reset.new')), isTrue);
@@ -155,13 +155,13 @@ void main() {
 
     app = await startApp(tester, profile: Roles.supervisor);
     await app.tap(tab('Profile'));
-    await app.tapText('Change password');
+    await app.tapText('Change Password');
     for (final key in ['change.old', 'change.new', 'change.repeat']) {
       expect(hidden(Key(key)), isTrue, reason: key);
     }
 
     app = await startApp(tester, loggedIn: false);
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
     expect(hidden(const Key('access.password')), isTrue);
   });
 

@@ -45,7 +45,7 @@ void main() {
       findsOneWidget,
     );
     await app.tap(row);
-    expect(find.text('App language'), findsOneWidget);
+    expect(find.text('App Language'), findsOneWidget);
     final english = tester.widget<ListTile>(
       find.byKey(const Key('language.en')),
     );

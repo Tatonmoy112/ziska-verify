@@ -27,11 +27,11 @@ void main() {
     tester,
   ) async {
     final titles = {
-      LookupOutcome.valid: 'Genuine product',
-      LookupOutcome.warning: 'Invalid product',
-      LookupOutcome.notFound: 'Invalid product',
-      LookupOutcome.unassigned: 'Invalid product',
-      LookupOutcome.unknown: 'Invalid product',
+      LookupOutcome.valid: 'Genuine Product',
+      LookupOutcome.warning: 'Invalid Product',
+      LookupOutcome.notFound: 'Invalid Product',
+      LookupOutcome.unassigned: 'Invalid Product',
+      LookupOutcome.unknown: 'Invalid Product',
     };
     for (final MapEntry(key: outcome, value: title) in titles.entries) {
       await pump(
@@ -59,8 +59,8 @@ void main() {
         at: DateTime.utc(2026, 11, 25, 3, 14),
       ),
     );
-    expect(find.text('Genuine product'), findsNothing);
-    expect(find.text('Invalid product'), findsOneWidget);
+    expect(find.text('Genuine Product'), findsNothing);
+    expect(find.text('Invalid Product'), findsOneWidget);
   });
 
   // TC-LOOK-008: a problem item is Invalid, its reasons not shown.
@@ -82,7 +82,7 @@ void main() {
         at: DateTime.utc(2026, 11, 25, 3, 14),
       ),
     );
-    expect(find.text('Invalid product'), findsOneWidget);
+    expect(find.text('Invalid Product'), findsOneWidget);
     expect(find.text('CHECK FAILED'), findsOneWidget);
     for (final label in [
       'Batch recalled',

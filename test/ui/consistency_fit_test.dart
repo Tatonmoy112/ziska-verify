@@ -165,10 +165,10 @@ void main() {
 
       sides(find.byKey(const Key('verify.tool.serials')), 'Check');
       await openTile(app, const Key('verify.tool.serials'));
-      sides(find.byKey(const Key('serials.input')), 'Serial stack');
+      sides(find.byKey(const Key('serials.input')), 'Serial Stack');
       await back();
       await openTile(app, const Key('verify.tool.report'));
-      sides(find.byKey(const Key('report.note')), 'Report incident');
+      sides(find.byKey(const Key('report.note')), 'Report Incident');
       await back();
       await openTile(app, const Key('verify.tool.myReports'));
       sides(
@@ -177,7 +177,7 @@ void main() {
               w.key is ValueKey<String> &&
               (w.key! as ValueKey<String>).value.startsWith('reports.row.'),
         ),
-        'My reports',
+        'My Reports',
       );
       await back();
       await app.tap(tab(l10n.tabHistory));
@@ -270,14 +270,14 @@ void main() {
       var app = await start(tester, loggedIn: false);
       labels(['login.email', 'login.password'], 'Login');
       await logInToCode(app);
-      labels(['verify.code'], 'Check your email');
+      labels(['verify.code'], 'Check Your Email');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await app.tapText(l10n.forgotPassword);
-      labels(['forgot.email'], 'Forgot password');
+      labels(['forgot.email'], 'Forgot Password');
       await app.enter(const Key('forgot.email'), 'official@example.com');
       await app.tap(find.byKey(const Key('forgot.submit')));
-      labels(['reset.code', 'reset.new', 'reset.repeat'], 'Reset password');
+      labels(['reset.code', 'reset.new', 'reset.repeat'], 'Reset Password');
 
       app = await start(
         tester,
@@ -288,11 +288,11 @@ void main() {
       app = await start(tester, profile: Roles.supervisor);
       labels(['verify.input'], 'Check');
       await openTile(app, const Key('verify.tool.serials'));
-      labels(['serials.input'], 'Serial stack');
+      labels(['serials.input'], 'Serial Stack');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await openTile(app, const Key('verify.tool.report'));
-      labels(['report.note'], 'Report incident');
+      labels(['report.note'], 'Report Incident');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       app = await start(tester, loggedIn: false);
@@ -301,7 +301,7 @@ void main() {
         'access.name',
         'access.password',
         'access.email',
-      ], 'Request access');
+      ], 'Request Access');
     });
 
     test('TC-UI-138 one error banner look', () {

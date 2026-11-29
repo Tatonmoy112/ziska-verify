@@ -27,8 +27,8 @@ void main() {
   }
 
   void expectNoResult() {
-    expect(find.text('Genuine product'), findsNothing);
-    expect(find.text('Check result'), findsNothing);
+    expect(find.text('Genuine Product'), findsNothing);
+    expect(find.text('Check Result'), findsNothing);
   }
 
   testWidgets('TC-ERR-008 413 and 415 are handled as 400', (tester) async {
@@ -63,7 +63,7 @@ void main() {
     );
     await second.tap(find.byKey(const Key('verify.tool.report')));
     await second.tap(find.byKey(const Key('report.addPhoto')));
-    await second.tapText('Choose from gallery');
+    await second.tapText('Choose from Gallery');
     await second.enter(const Key('report.note'), 'Seal is cut');
     await second.tap(find.byKey(const Key('report.submit')));
     // On the tile, and with its reference under the photos (guide §1).
@@ -204,7 +204,7 @@ void main() {
     testWidgets('GET me', (tester) async {
       await startApp(tester, overrides: {'GET me': always(noData)});
       expect(find.text('Welcome back,'), findsNothing);
-      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Try Again'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -216,7 +216,7 @@ void main() {
 
     testWidgets('GET checks', (tester) async {
       await history(tester, always(noData));
-      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Try Again'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -251,7 +251,7 @@ void main() {
         tester,
         always(ScriptedAnswer.raw(200, body, contentType: 'application/json')),
       );
-      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Try Again'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -274,7 +274,7 @@ void main() {
     expect(app.storage.values[SecureKeys.refreshToken], isNotNull);
 
     portal = false;
-    await app.tapText('Try again');
+    await app.tapText('Try Again');
     expect(find.text('Welcome back,'), findsOneWidget);
   });
 
@@ -366,7 +366,7 @@ void main() {
       find.text('No connection. Check the internet and try again.'),
       findsOneWidget,
     );
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
   });
 
   testWidgets('TC-ERR-034 the connection lost during a next page', (
@@ -381,7 +381,7 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
     expect(find.text('1000001'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
     expect(
       app.backend
           .sent('GET', 'checks')

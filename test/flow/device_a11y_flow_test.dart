@@ -37,7 +37,7 @@ void main() {
     await tester.pumpAndSettle();
     await check('Login');
     await logInToCode(app);
-    await check('Check your email');
+    await check('Check Your Email');
 
     // Logged in as a supervisor (every feature).
     app = await startApp(
@@ -77,20 +77,20 @@ void main() {
     await back();
 
     await openTile('verify.tool.report');
-    await check('Report incident');
+    await check('Report Incident');
     await back();
     await openTile('verify.tool.myReports');
-    await check('My reports');
+    await check('My Reports');
     await back();
     await openTile('verify.tool.bulk');
-    await check('Scanner mode');
+    await check('Scanner Mode');
     await back();
     await app.tap(tab(text('History', 'ইতিহাস')));
     await check('History');
     await app.tap(tab(text('Profile', 'প্রোফাইল')));
     await check('Profile');
-    await app.tapText(text('Change password', 'পাসওয়ার্ড বদলান'));
-    await check('Change password');
+    await app.tapText(text('Change Password', 'পাসওয়ার্ড বদলান'));
+    await check('Change Password');
   }
 
   Future<void> noOverflow(WidgetTester tester, String screen) async {
@@ -193,10 +193,10 @@ void main() {
     final titles = <String>{};
     // Genuine or Invalid only (the user's decision of 2026-11-29).
     for (final (result, title) in [
-      ('valid', 'Genuine product'),
-      ('warning', 'Invalid product'),
-      ('not_found', 'Invalid product'),
-      ('unassigned', 'Invalid product'),
+      ('valid', 'Genuine Product'),
+      ('warning', 'Invalid Product'),
+      ('not_found', 'Invalid Product'),
+      ('unassigned', 'Invalid Product'),
     ]) {
       final app = await startApp(
         tester,
@@ -283,7 +283,7 @@ void main() {
     // Verify-tab screens first: once History is open, its list is also in
     // the tree.
     await open('verify.tool.myReports');
-    await expectLoading('My reports');
+    await expectLoading('My Reports');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await tester.tap(tab('History'));

@@ -114,10 +114,10 @@ void main() {
           .obscureText;
 
       expect(hidden(), isTrue);
-      await tester.tap(find.text('Show password'));
+      await tester.tap(find.text('Show Password'));
       await tester.pumpAndSettle();
       expect(hidden(), isFalse);
-      await tester.tap(find.text('Hide password'));
+      await tester.tap(find.text('Hide Password'));
       await tester.pumpAndSettle();
       expect(hidden(), isTrue);
     });
@@ -150,7 +150,7 @@ void main() {
     ) async {
       var app = await startApp(tester, loggedIn: false);
       await logInToCode(app);
-      expect(find.text('Check your email'), findsOneWidget);
+      expect(find.text('Check Your Email'), findsOneWidget);
 
       app = await startApp(
         tester,
@@ -275,12 +275,12 @@ void main() {
     ) async {
       final first = await startApp(tester, loggedIn: false);
       await logInToCode(first);
-      expect(find.text('Check your email'), findsOneWidget);
+      expect(find.text('Check Your Email'), findsOneWidget);
 
       final second = await startApp(tester, storage: first.storage);
       expect(find.text(loginTitle), findsOneWidget);
       await logInToCode(second);
-      expect(find.text('Check your email'), findsOneWidget);
+      expect(find.text('Check Your Email'), findsOneWidget);
       expect(second.backend.sent('POST', 'auth/login'), hasLength(1));
     });
   });
@@ -337,7 +337,7 @@ void main() {
       await app.enter(const Key('verify.code'), '123456');
       await app.tap(find.byKey(const Key('verify.submit')));
       expect(find.text(noConnection), findsOneWidget);
-      expect(find.text('Check your email'), findsOneWidget);
+      expect(find.text('Check Your Email'), findsOneWidget);
     });
 
     testWidgets('TC-AUTH-054 code check rate limited', (tester) async {
@@ -376,7 +376,7 @@ void main() {
       );
       app.backend.profile = forced(Roles.fieldInspector);
       await logInWithCode(app);
-      expect(find.text('Set a new password'), findsOneWidget);
+      expect(find.text('Set a New Password'), findsOneWidget);
       expect(
         find.text(
           'Your password was set by someone else. Choose your own password '
@@ -392,14 +392,14 @@ void main() {
       await logInToCode(app);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      await app.tapText('Send the code again');
+      await app.tapText('Send the Code Again');
 
       final challenge =
           (app.backend.sent('POST', 'auth/resend-code').single.data
               as Map<String, dynamic>)['challenge_id'];
       expect(challenge, isNotNull);
       expect(find.text('A new code was sent.'), findsOneWidget);
-      expect(find.textContaining('Send again in'), findsOneWidget);
+      expect(find.textContaining('Send Again in'), findsOneWidget);
     });
 
     testWidgets('TC-AUTH-057 resend offline', (tester) async {
@@ -411,9 +411,9 @@ void main() {
       await logInToCode(app);
       await tester.pump(const Duration(seconds: 61));
       await tester.pumpAndSettle();
-      await app.tapText('Send the code again');
+      await app.tapText('Send the Code Again');
       expect(find.text(noConnection), findsOneWidget);
-      expect(find.text('Check your email'), findsOneWidget);
+      expect(find.text('Check Your Email'), findsOneWidget);
     });
   });
 
@@ -424,8 +424,8 @@ void main() {
         profile: forced(Roles.fieldInspector),
       );
       final phoneId = app.storage.values[SecureKeys.phoneId];
-      expect(find.text('Set a new password'), findsOneWidget);
-      await app.tapText('Log out');
+      expect(find.text('Set a New Password'), findsOneWidget);
+      await app.tapText('Log Out');
 
       expect(find.text(loginTitle), findsOneWidget);
       expect(app.storage.values[SecureKeys.accessToken], isNull);
@@ -440,17 +440,17 @@ void main() {
         tester,
         profile: forced(Roles.fieldInspector),
       );
-      expect(find.text('Set a new password'), findsOneWidget);
+      expect(find.text('Set a New Password'), findsOneWidget);
 
       await startApp(
         tester,
         profile: forced(Roles.fieldInspector),
         storage: first.storage,
       );
-      expect(find.text('Set a new password'), findsOneWidget);
+      expect(find.text('Set a New Password'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Set a new password'), findsOneWidget);
+      expect(find.text('Set a New Password'), findsOneWidget);
     });
 
     testWidgets('TC-AUTH-062 a forced change in the middle of a session', (
@@ -469,7 +469,7 @@ void main() {
           matching: find.text('History'),
         ),
       );
-      expect(find.text('Set a new password'), findsOneWidget);
+      expect(find.text('Set a New Password'), findsOneWidget);
     });
 
     Future<void> fillChange(FlowApp app, {String next = 'abcd1234'}) async {
@@ -487,7 +487,7 @@ void main() {
       await fillChange(app);
       await app.tap(find.byKey(const Key('change.submit')));
       expect(find.text(noConnection), findsOneWidget);
-      expect(find.text('Set a new password'), findsOneWidget);
+      expect(find.text('Set a New Password'), findsOneWidget);
       expect(app.storage.values[SecureKeys.refreshToken], isNotNull);
     });
 
@@ -527,7 +527,7 @@ void main() {
         },
       );
       await app.tapText('Profile');
-      await app.tapText('Change password');
+      await app.tapText('Change Password');
       await fillChange(app);
       await app.tap(find.byKey(const Key('change.submit')));
       await app.tap(
@@ -558,7 +558,7 @@ void main() {
         },
       );
       await app.tapText('Profile');
-      await app.tapText('Change password');
+      await app.tapText('Change Password');
       await fillChange(app);
       await doubleTap(tester, find.byKey(const Key('change.submit')));
 
@@ -584,13 +584,13 @@ void main() {
       // Voluntary change.
       final second = await startApp(tester);
       await second.tapText('Profile');
-      await second.tapText('Change password');
+      await second.tapText('Change Password');
       expectRules(const Key('change.submit'));
       expect(second.enabled(const Key('change.submit')), isFalse);
 
       // Reset.
       final third = await startApp(tester, loggedIn: false);
-      await third.tapText('Forgot password?');
+      await third.tapText('Forgot Password?');
       await third.enter(const Key('forgot.email'), 'official@example.com');
       await third.tap(find.byKey(const Key('forgot.submit')));
       expectRules(const Key('reset.submit'));
@@ -626,7 +626,7 @@ void main() {
   });
 
   group('Forgotten password', () {
-    Future<void> openForgot(FlowApp app) => app.tapText('Forgot password?');
+    Future<void> openForgot(FlowApp app) => app.tapText('Forgot Password?');
 
     testWidgets('TC-AUTH-075 an address without @ is not sent', (
       tester,

@@ -96,10 +96,10 @@ void main() {
     // The check's time is the top card's (backend DEC-431), not a row here.
     expect(row('Checked at'), findsNothing);
     expect(row('Result'), findsOneWidget);
-    // "Invalid product" as the title and as the result row, in red.
+    // "Invalid Product" as the title and as the result row, in red.
     final result = find.descendant(
       of: find.ancestor(of: row('Result'), matching: find.byType(Row)).first,
-      matching: find.text('Invalid product'),
+      matching: find.text('Invalid Product'),
     );
     expect(result, findsOneWidget);
     expect(
@@ -233,8 +233,8 @@ void main() {
     tester,
   ) async {
     for (final (result, title) in [
-      ('unassigned', 'Invalid product'),
-      ('something_new', 'Invalid product'),
+      ('unassigned', 'Invalid Product'),
+      ('something_new', 'Invalid Product'),
     ]) {
       await lookUp(
         tester,
@@ -248,7 +248,7 @@ void main() {
       expect(find.text(title), findsNWidgets(2), reason: result);
       expect(find.text('WHAT YOU ENTERED'), findsOneWidget);
       expect(find.text('HINTS'), findsNothing);
-      expect(find.text('Genuine product'), findsNothing);
+      expect(find.text('Genuine Product'), findsNothing);
       await tester.scrollUntilVisible(
         find.byKey(const Key('result.backToVerify')),
         300,
@@ -302,7 +302,7 @@ void main() {
     await genuineOf(tester);
     for (final label in [
       'Product',
-      'Short name',
+      'Short Name',
       'Batch',
       'Made',
       'Expires',
@@ -370,9 +370,9 @@ void main() {
 
     /// What an Invalid result never shows.
     void expectInvalid(WidgetTester tester, String why) {
-      expect(find.text('Invalid product'), findsWidgets, reason: why);
+      expect(find.text('Invalid Product'), findsWidgets, reason: why);
       expect(find.text('CHECK FAILED'), findsOneWidget, reason: why);
-      expect(find.text('Genuine product'), findsNothing, reason: why);
+      expect(find.text('Genuine Product'), findsNothing, reason: why);
       expect(find.byType(ItemDetailsCard), findsNothing, reason: why);
       expect(find.byType(ProductPictureCard), findsNothing, reason: why);
       expect(find.text('WHAT YOU ENTERED'), findsOneWidget, reason: why);
@@ -433,7 +433,7 @@ void main() {
       tester,
     ) async {
       await lookUp(tester, value: '1000001', answer: found());
-      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.text('Genuine Product'), findsOneWidget);
       expect(find.text('GENUINE'), findsOneWidget);
       expect(find.byType(ItemDetailsCard), findsOneWidget);
 
@@ -466,7 +466,7 @@ void main() {
         value: '1000001',
         answer: found(result: 'warning', reasons: ['checked_before']),
       );
-      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.text('Genuine Product'), findsOneWidget);
       expect(find.byType(ItemDetailsCard), findsOneWidget);
 
       await lookUp(

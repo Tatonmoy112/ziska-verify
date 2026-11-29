@@ -24,7 +24,7 @@ void main() {
       'way': 'qr',
       'value': 'Q8F2KD91XA7M',
     });
-    expect(find.text('Genuine product'), findsWidgets);
+    expect(find.text('Genuine Product'), findsWidgets);
     expect(camera.running, isFalse, reason: 'the result is on top');
 
     await tester.binding.handlePopRoute();
@@ -115,7 +115,7 @@ void main() {
       final app = await startApp(tester);
       app.scanner.scan(qr);
       await tester.pumpAndSettle();
-      expect(find.text('Genuine product'), findsWidgets);
+      expect(find.text('Genuine Product'), findsWidgets);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('verify.camera')), findsOneWidget);
@@ -246,7 +246,7 @@ void main() {
       'way': 'qr',
       'value': 'Q8F2KD91XA7M',
     });
-    expect(find.text('Genuine product'), findsWidgets);
+    expect(find.text('Genuine Product'), findsWidgets);
   });
 
   // TC-LOOK-128: a QR in lower case finds the same item; it is sent as read
@@ -262,7 +262,7 @@ void main() {
         'way': 'qr',
         'value': 'q8f2kd91xa7m',
       });
-      expect(find.text('Genuine product'), findsWidgets);
+      expect(find.text('Genuine Product'), findsWidgets);
     });
 
     testWidgets('in Scanner mode: sent as read, with the session', (

@@ -94,7 +94,7 @@ void main() {
       expect(find.textContaining('req-f'), findsOneWidget);
       expect(input, findsNothing);
 
-      await app.tapText('Try again');
+      await app.tapText('Try Again');
       expect(input, findsOneWidget);
     });
 
@@ -109,7 +109,7 @@ void main() {
       expect(find.textContaining(formatsFailed), findsOneWidget);
       expect(find.textContaining('No connection.'), findsOneWidget);
       online = true;
-      await app.tapText('Try again');
+      await app.tapText('Try Again');
       expect(input, findsOneWidget);
     });
 
@@ -226,7 +226,7 @@ void main() {
       );
       // Invalid, its reasons not shown (the user's decision of
       // 2026-11-29; final.md §13.1).
-      expect(find.text('Invalid product'), findsWidgets);
+      expect(find.text('Invalid Product'), findsWidgets);
       expect(find.text('CHECK FAILED'), findsOneWidget);
       expect(find.textContaining('check number'), findsNothing);
       for (final reason in [
@@ -248,7 +248,7 @@ void main() {
       );
       // Invalid: an unknown reason is never taken as fine; neither reason
       // shown. TC-LOOK-093: what was entered, no product details.
-      expect(find.text('Invalid product'), findsWidgets);
+      expect(find.text('Invalid Product'), findsWidgets);
       expect(find.text('Expired'), findsNothing);
       expect(find.text('Needs attention'), findsNothing);
       expect(find.text('WHAT YOU ENTERED'), findsOneWidget);
@@ -298,8 +298,8 @@ void main() {
       tester,
     ) async {
       await lookUp(tester, always(lookup(result: 'warning')));
-      expect(find.text('Invalid product'), findsWidgets);
-      expect(find.text('Genuine product'), findsNothing);
+      expect(find.text('Invalid Product'), findsWidgets);
+      expect(find.text('Genuine Product'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -322,7 +322,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.text('Genuine Product'), findsOneWidget);
       expect(find.textContaining('null'), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -337,7 +337,7 @@ void main() {
       testWidgets('TC-LOOK-049 $result shows no item', (tester) async {
         await lookUp(tester, always(lookup(result: result)));
         // Invalid: the title, and the result row of WHAT YOU ENTERED.
-        expect(find.text('Invalid product'), findsNWidgets(2));
+        expect(find.text('Invalid Product'), findsNWidgets(2));
         expect(
           find.text(
             'This product could not be confirmed as genuine. Do not sell it.',
@@ -394,7 +394,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.text('Genuine Product'), findsOneWidget);
     });
   });
 
@@ -428,7 +428,7 @@ void main() {
       await tester.pump(const Duration(seconds: 15));
       await tester.pumpAndSettle();
       await app.tap(find.byKey(const Key('verify.submit')));
-      expect(find.text('Genuine product'), findsOneWidget);
+      expect(find.text('Genuine Product'), findsOneWidget);
     });
 
     testWidgets('TC-LOOK-058 client switched off', (tester) async {
@@ -470,8 +470,8 @@ void main() {
         tester,
       ) async {
         await lookUp(tester, always(answer));
-        expect(find.text('Genuine product'), findsNothing);
-        expect(find.text('Check result'), findsNothing);
+        expect(find.text('Genuine Product'), findsNothing);
+        expect(find.text('Check Result'), findsNothing);
         expect(input, findsOneWidget);
         expect(tester.takeException(), isNull);
       });
@@ -539,7 +539,7 @@ void main() {
     app.scanner.scan(qr);
     await tester.pumpAndSettle();
     expect(app.backend.sent('POST', 'lookups'), hasLength(2));
-    expect(find.text('Genuine product'), findsWidgets);
+    expect(find.text('Genuine Product'), findsWidgets);
   });
 
   // Data-flow audit A2 (guide §1): the scanner says the formats failed and

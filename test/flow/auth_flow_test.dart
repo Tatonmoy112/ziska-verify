@@ -40,7 +40,7 @@ void main() {
       await app.enter(const Key('login.password'), 'secret-pass');
       await app.tap(find.byKey(const Key('login.submit')));
 
-      expect(find.text('Check your email'), findsOneWidget);
+      expect(find.text('Check Your Email'), findsOneWidget);
       expect(find.textContaining('official@example.com'), findsOneWidget);
       final body =
           app.backend.sent('POST', 'auth/login').single.data
@@ -90,12 +90,12 @@ void main() {
       await app.enter(const Key('login.password'), 'secret-pass');
       await app.tap(find.byKey(const Key('login.submit')));
 
-      await app.tapText('Back to login');
+      await app.tapText('Back to Login');
       expect(find.text('Login to Track & Trace'), findsOneWidget);
 
       // Android back does the same.
       await app.tap(find.byKey(const Key('login.submit')));
-      expect(find.text('Check your email'), findsOneWidget);
+      expect(find.text('Check Your Email'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Login to Track & Trace'), findsOneWidget);
@@ -115,12 +115,12 @@ void main() {
         },
       );
       await logInWithCode(app);
-      expect(find.text('Set a new password'), findsOneWidget);
+      expect(find.text('Set a New Password'), findsOneWidget);
 
       // Back does not leave it.
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Set a new password'), findsOneWidget);
+      expect(find.text('Set a New Password'), findsOneWidget);
 
       await app.enter(const Key('change.old'), 'first-pass');
       await app.enter(const Key('change.new'), 'abcd1234');
@@ -160,7 +160,7 @@ void main() {
     testWidgets('TC-AUTH-020 forgot password always confirms; '
         'TC-AUTH-021 reset returns to Login', (tester) async {
       final app = await startApp(tester, loggedIn: false);
-      await app.tapText('Forgot password?');
+      await app.tapText('Forgot Password?');
       await app.enter(const Key('forgot.email'), 'official@example.com');
       await app.tap(find.byKey(const Key('forgot.submit')));
 
@@ -168,7 +168,7 @@ void main() {
         find.text('If the address has an account, a code was sent.'),
         findsOneWidget,
       );
-      expect(find.text('Reset password'), findsWidgets);
+      expect(find.text('Reset Password'), findsWidgets);
 
       await app.enter(const Key('reset.code'), '123456');
       await app.enter(const Key('reset.new'), 'abcd1234');
@@ -212,7 +212,7 @@ void main() {
       await app.tap(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text('Log out'),
+          matching: find.text('Log Out'),
         ),
       );
 
@@ -243,7 +243,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.text('Log out'),
+          matching: find.text('Log Out'),
         ),
       );
       await tester.pump();

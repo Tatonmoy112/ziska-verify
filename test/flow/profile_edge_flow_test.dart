@@ -68,7 +68,7 @@ void main() {
       expect(find.text('Not set by your office'), findsOneWidget);
       expect(find.byKey(const Key('profile.supportEmail')), findsNothing);
       expect(find.byKey(const Key('profile.supportPhone')), findsNothing);
-      await app.tapText('Support contact');
+      await app.tapText('Support Contact');
       expect(app.launcher.emails, isEmpty);
       expect(app.launcher.calls, isEmpty);
     });
@@ -115,7 +115,7 @@ void main() {
       ...Roles.fieldInspector,
       'support': {'email': 'help@ziska.example', 'phone': null},
     });
-    await app.tapText('Support contact');
+    await app.tapText('Support Contact');
     expect(app.launcher.emails.single.to, 'help@ziska.example');
     expect(app.launcher.calls, isEmpty);
   });
@@ -127,7 +127,7 @@ void main() {
       ...Roles.fieldInspector,
       'support': {'email': null, 'phone': '+91 80 0000 0000'},
     });
-    await app.tapText('Support contact');
+    await app.tapText('Support Contact');
     expect(app.launcher.calls.single, '+91 80 0000 0000');
     expect(app.launcher.emails, isEmpty);
   });
@@ -136,7 +136,7 @@ void main() {
     tester,
   ) async {
     final app = await openProfile(tester, Roles.fieldInspector);
-    await app.tapText('Change password');
+    await app.tapText('Change Password');
     expect(
       find.text('Choose a new password. Your other phones will be logged out.'),
       findsOneWidget,
@@ -153,7 +153,7 @@ void main() {
 
   testWidgets('TC-PROF-015 back from a voluntary change', (tester) async {
     final app = await openProfile(tester, Roles.fieldInspector);
-    await app.tapText('Change password');
+    await app.tapText('Change Password');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('profile.logout')), findsOneWidget);
@@ -176,7 +176,7 @@ void main() {
   testWidgets('TC-PROF-017 the log out confirm text', (tester) async {
     final app = await openProfile(tester, Roles.fieldInspector);
     await app.tap(find.byKey(const Key('profile.logout')));
-    expect(find.text('Log out?'), findsOneWidget);
+    expect(find.text('Log Out?'), findsOneWidget);
     expect(
       find.text(
         'This phone stays trusted, so the next login needs no emailed code.',
@@ -203,10 +203,10 @@ void main() {
       final app = await openProfile(tester, Roles.supervisor);
       final card = await permissions(app);
       for (final (key, title) in [
-        ('item:lookup', 'Check one item'),
-        ('item:bulk_lookup', 'Check many items'),
-        ('history:own', 'Own history'),
-        ('incident:report', 'Report incidents'),
+        ('item:lookup', 'Check One Item'),
+        ('item:bulk_lookup', 'Check Many Items'),
+        ('history:own', 'Own History'),
+        ('incident:report', 'Report Incidents'),
       ]) {
         expect(find.byKey(Key(row(key))), findsOneWidget, reason: key);
         expect(

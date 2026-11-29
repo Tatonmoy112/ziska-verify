@@ -22,7 +22,7 @@ void main() {
         'POST auth/access': real(answer),
       },
     );
-    await app.tapText('Request access');
+    await app.tapText('Request Access');
     await fillAccessForm(app);
     await app.tap(find.byKey(const Key('access.sendCode')));
     await app.enter(const Key('access.code'), '123456');
@@ -38,7 +38,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const Key('access.code')), findsOneWidget);
-    expect(find.text('Send a new code'), findsOneWidget);
+    expect(find.text('Send a New Code'), findsOneWidget);
     expect(find.textContaining('Your request was sent.'), findsNothing);
     expect(app.backend.sent('POST', 'auth/access'), hasLength(1));
   });

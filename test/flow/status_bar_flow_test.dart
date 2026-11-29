@@ -61,7 +61,7 @@ void main() {
     ) async {
       final app = await start(tester);
       await app.tap(tab('Profile'));
-      await app.tapText('Change password');
+      await app.tapText('Change Password');
       expect(
         find.text(
           'Choose a new password. Your other phones will be '
@@ -84,7 +84,7 @@ void main() {
       await app.tap(tab('History'));
       expect(icons(), Brightness.light, reason: "History's navy bar");
       await app.tap(find.byKey(const Key('history.filters')));
-      await app.tapText('Choose dates');
+      await app.tapText('Choose Dates');
       expect(find.text('Select range'), findsOneWidget);
       expect(icons(), Brightness.dark);
     });
