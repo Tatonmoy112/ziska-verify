@@ -761,9 +761,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get stepItemRecord => 'পণ্যের রেকর্ড';
 
   @override
-  String get stepCheckCount => 'যাচাইয়ের সংখ্যা';
-
-  @override
   String get stepDone => 'সম্পন্ন';
 
   @override

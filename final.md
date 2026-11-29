@@ -241,7 +241,7 @@ Always show the same code-sent confirmation, including for existing accounts. Em
 - The Check tab keeps its camera and the tools when the formats fail; only the serial form waits for them, and the camera says "Scanning waits for the code formats."
 - After a failed single QR lookup, **Scan Again** restarts the camera so the same QR can be read; nothing is sent again by itself.
 - Scanner mode clears the previous card on a failure and says "No connection, scan again."; a `session_not_yours` restart says "A new session started."
-- The result card shows every field of a found item, a missing one as "—", with the check count; from scanner mode or a stack, the result goes back to its list, never Home.
+- The result card shows every field of a found item, a missing one as "—" (no check count: backend DEC-431); from scanner mode or a stack, the result goes back to its list, never Home.
 - History has its own empty text for "no checks yet"; one session's checks open under a summary of that session (`GET lookups/sessions/{id}`).
 - Profile lists both support channels the office set, each with a fallback text when the phone has no mail or phone app.
 - Scanner mode has the Check tab's camera look: dark, the frame and its hint; the counters show zeros before the first scan; **Scan Again** shows only after a failure; the latest card names the serial and product. A QR that is not a product code is refused on the phone: not sent, not counted, no buzz; "This QR code is not a product code of this company." shows and the last product's strip, frame colour and card go, so nothing reads as this QR's result; **Scan Again** clears the message (TC-MIG-096, -097; the user's request of 2026-11-29).

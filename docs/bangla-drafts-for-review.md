@@ -8,6 +8,8 @@
 
 > **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); then 5 counter and repeat texts went and 2 came (Genuine, Invalid), so 327; then History and Profile let 16 go (the four result labels, the reasons, the sentences of each result, the old counts), so 311.
 
+> **Update 2026-11-29 (loader):** the loader's "Check Count" step is gone (#216 **Removed**), so the app has 311 texts.
+
 > **Update 2026-11-29 (hidden code):** a Genuine result shows its masked hidden code; one text is added for the screen reader (#239), so the app has 312 texts.
 
 > **Update 2026-11-29 (Title Case):** the English titles, buttons and labels are now in Title Case (the user's decision; final.md §16): 105 rows' English column changed, for example "Check result" to "Check Result". The Bangla texts are unchanged; Bangla has no letter case.
@@ -242,7 +244,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 213 | `verifyingBody` | Checked against the company's records. This usually takes under a second. | কোম্পানির রেকর্ডের সাথে মেলানো হচ্ছে। সাধারণত এক সেকেন্ডের কম সময় লাগে। | |
 | 214 | `stepCodeFormat` | Code Format | কোডের ফরম্যাট | |
 | 215 | `stepItemRecord` | Item Record | পণ্যের রেকর্ড | |
-| 216 | `stepCheckCount` | Check Count | যাচাইয়ের সংখ্যা | |
+| 216 | `stepCheckCount` | Check Count | যাচাইয়ের সংখ্যা | **Removed 2026-11-29** (the loader's check-count step: the app no longer counts checks): no review needed |
 | 217 | `stepDone` | done | সম্পন্ন | |
 | 218 | `stepWaiting` | waiting | অপেক্ষমাণ | |
 | 219 | `sessionFinish` | Finish | শেষ করুন | |

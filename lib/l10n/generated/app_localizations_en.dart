@@ -763,9 +763,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepItemRecord => 'Item Record';
 
   @override
-  String get stepCheckCount => 'Check Count';
-
-  @override
   String get stepDone => 'done';
 
   @override

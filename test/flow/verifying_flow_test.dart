@@ -41,7 +41,8 @@ void main() {
     expect(loader, findsOneWidget);
 
     expect(find.text('Checking the Item…'), findsOneWidget);
-    // Code format ticked; the other two wait for the answer.
+    // Code format ticked; the item record waits for the answer. No check
+    // count: the app no longer counts checks (backend DEC-431).
     final codeFormat = find.ancestor(
       of: find.text('Code Format'),
       matching: find.byType(Row),
@@ -53,7 +54,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    for (final step in ['Item Record', 'Check Count']) {
+    expect(find.text('Check Count'), findsNothing);
+    for (final step in ['Item Record']) {
       final row = find.ancestor(
         of: find.text(step),
         matching: find.byType(Row),

@@ -43,7 +43,7 @@ void main() {
     'expiresLabel', 'copyReference', 'verifyAnother', 'pictureTitle',
     'detailsProductTitle', 'enteredTitle', 'resultRowLabel', 'hintsTitle',
     'tryAgainLookup', 'contactSupport', 'backToVerify', 'backToList',
-    'verifyingTitle', 'stepCodeFormat', 'stepItemRecord', 'stepCheckCount',
+    'verifyingTitle', 'stepCodeFormat', 'stepItemRecord',
     // History.
     'historyPickDates', 'historyEmptyTitle', 'historySearchRefusedTitle',
     'historyItemTitle', 'historyTrackingLog', 'historyTracking',

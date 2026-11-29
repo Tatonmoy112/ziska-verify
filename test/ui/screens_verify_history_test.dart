@@ -517,13 +517,11 @@ void main() {
       expect(find.byType(VerifyingView), findsOneWidget);
       expect(find.text(l10n.verifyingTitle), findsOneWidget);
       expect(find.text(l10n.verifyingBody), findsOneWidget);
-      for (final step in [
-        l10n.stepCodeFormat,
-        l10n.stepItemRecord,
-        l10n.stepCheckCount,
-      ]) {
+      for (final step in [l10n.stepCodeFormat, l10n.stepItemRecord]) {
         expect(find.text(step), findsOneWidget, reason: step);
       }
+      // No check count: the app no longer counts checks (DEC-431).
+      expect(find.text('Check Count'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsWidgets);
       // The Figma marks: a filled navy shield; a filled green circle with a
       // white tick for the done step; a navy dot for the waiting ones.
@@ -541,7 +539,7 @@ void main() {
       expect(done.color, AppColors.success);
       expect(
         find.byKey(const Key('verifying.step.waiting')),
-        findsNWidgets(2),
+        findsOneWidget,
       );
       await shot('screen_verifying');
       await tester.pump(const Duration(seconds: 2));

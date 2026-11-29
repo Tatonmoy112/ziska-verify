@@ -41,9 +41,10 @@ class VerifyingLoader {
 }
 
 /// The check loader (final.md §13.1): a shield in a
-/// progress ring, "Checking the item…", and three steps. **Code format** is
+/// progress ring, "Checking the Item…", and two steps. **Code Format** is
 /// ticked: the input was checked on the phone against `GET formats` before
-/// it was sent. **Item record** and **Check count** wait for the answer.
+/// it was sent. **Item Record** waits for the answer. No check count: the
+/// app no longer counts checks (backend DEC-431).
 class VerifyingView extends StatelessWidget {
   const VerifyingView({super.key});
 
@@ -105,7 +106,6 @@ class VerifyingView extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xl),
                   _Step(label: l10n.stepCodeFormat, done: true),
                   _Step(label: l10n.stepItemRecord, done: false),
-                  _Step(label: l10n.stepCheckCount, done: false),
                 ],
               ),
             ),

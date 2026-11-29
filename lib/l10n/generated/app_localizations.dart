@@ -1442,12 +1442,6 @@ abstract class AppLocalizations {
   /// **'Item Record'**
   String get stepItemRecord;
 
-  /// No description provided for @stepCheckCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Check Count'**
-  String get stepCheckCount;
-
   /// No description provided for @stepDone.
   ///
   /// In en, this message translates to:

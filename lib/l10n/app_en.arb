@@ -420,7 +420,6 @@
   "verifyingBody": "Checked against the company's records. This usually takes under a second.",
   "stepCodeFormat": "Code Format",
   "stepItemRecord": "Item Record",
-  "stepCheckCount": "Check Count",
   "stepDone": "done",
   "stepWaiting": "waiting",
   "accessPending": "Your request was sent. You will get an email when it is answered.",
