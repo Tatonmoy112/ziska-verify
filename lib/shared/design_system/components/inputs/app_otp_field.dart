@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/utils/ascii_digits.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_text_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
@@ -43,7 +44,9 @@ class AppOtpField extends StatelessWidget {
       maxLength: length,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
-      style: AppTypography.headline.copyWith(letterSpacing: 10),
+      prefixIcon: LucideIcons.keyRound,
+      // Spaced digits at the Login field's height (final.md §19 N12).
+      style: AppTypography.bodyStrong.copyWith(letterSpacing: 8),
     );
   }
 }

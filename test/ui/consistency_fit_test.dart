@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -299,9 +300,158 @@ void main() {
       await app.tapText(l10n.requestAccessButton);
       labels([
         'access.name',
+        'access.role',
         'access.password',
         'access.email',
       ], 'Request Access');
+    });
+
+    // TC-UI-199 … -201: every input is the Login field (the user's
+    // decision of 2026-11-30, final.md §19 N12): the same box height and
+    // text, a leading icon on a one-line field.
+    final heights = <String, double>{};
+
+    /// The box of the input [key] names (a TextField or a dropdown).
+    InputDecorator boxOf(WidgetTester tester, String key) =>
+        tester.widget<InputDecorator>(
+          find
+              .descendant(
+                of: find.byKey(Key(key)),
+                matching: find.byType(InputDecorator),
+              )
+              .first,
+        );
+    double heightOf(WidgetTester tester, String key) => tester
+        .getSize(
+          find
+              .descendant(
+                of: find.byKey(Key(key)),
+                matching: find.byType(InputDecorator),
+              )
+              .first,
+        )
+        .height;
+
+    void sameBox(WidgetTester tester, List<String> keys, String screen) {
+      for (final k in keys) {
+        heights['$screen $k'] = heightOf(tester, k);
+        expect(
+          boxOf(tester, k).decoration.prefixIcon,
+          isNotNull,
+          reason: '$screen $k: a one-line field has a leading icon',
+        );
+      }
+    }
+
+    uiTest('TC-UI-199 every one-line input: one height, an icon', (
+      tester,
+      _,
+    ) async {
+      heights.clear();
+      var app = await start(tester, loggedIn: false);
+      sameBox(tester, ['login.email', 'login.password'], 'Login');
+      await logInToCode(app);
+      sameBox(tester, ['verify.code'], 'Check Your Email');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await app.tapText(l10n.forgotPassword);
+      sameBox(tester, ['forgot.email'], 'Forgot Password');
+      await app.enter(const Key('forgot.email'), 'official@example.com');
+      await app.tap(find.byKey(const Key('forgot.submit')));
+      sameBox(
+        tester,
+        ['reset.code', 'reset.new', 'reset.repeat'],
+        'Reset Password',
+      );
+      app = await start(
+        tester,
+        profile: {...Roles.supervisor, 'must_change_password': true},
+      );
+      sameBox(
+        tester,
+        ['change.old', 'change.new', 'change.repeat'],
+        'Set password',
+      );
+      app = await start(tester, profile: Roles.supervisor);
+      sameBox(tester, ['verify.input'], 'Check');
+      app = await start(tester, loggedIn: false);
+      await app.tapText(l10n.requestAccessButton);
+      sameBox(
+        tester,
+        ['access.name', 'access.role', 'access.password', 'access.email'],
+        'Request Access',
+      );
+      final login = heights['Login login.email']!;
+      for (final MapEntry(key: where, value: h) in heights.entries) {
+        expect(h, moreOrLessEquals(login, epsilon: 0.5), reason: where);
+      }
+    });
+
+    uiTest('TC-UI-200 the dropdown, the searches and the dates match', (
+      tester,
+      _,
+    ) async {
+      var app = await start(tester, loggedIn: false);
+      final field = heightOf(tester, 'login.email');
+      // The role: the typed text's style, a Lucide chevron.
+      await app.tapText(l10n.requestAccessButton);
+      expect(heightOf(tester, 'access.role'), moreOrLessEquals(field));
+      expect(find.byIcon(Icons.arrow_drop_down), findsNothing);
+      expect(find.byIcon(LucideIcons.chevronDown), findsOneWidget);
+
+      // History: the search, then the filter sheet's dates.
+      app = await start(tester);
+      await app.tap(tab(l10n.tabHistory));
+      expect(heightOf(tester, 'history.search'), moreOrLessEquals(field));
+      expect(
+        tester.widget<TextField>(find.byKey(const Key('history.search'))).style,
+        AppTypography.body,
+      );
+      await app.tap(find.byKey(const Key('history.filters')));
+      expect(heightOf(tester, 'history.dates'), moreOrLessEquals(field));
+      expect(
+        boxOf(tester, 'history.dates').decoration.prefixIcon,
+        isNotNull,
+      );
+      expect(find.text(l10n.historyPickDates), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      // Sessions: the same date field, with its label.
+      await app.tap(find.text(l10n.sessionsTitle));
+      expect(heightOf(tester, 'sessions.dates'), moreOrLessEquals(field));
+      expect(find.text(l10n.historyDates.toUpperCase()), findsOneWidget);
+
+      // A picker's search: 24 from the side, and a clear button once typed.
+      app = await start(tester, profile: Roles.supervisor);
+      await openTile(app, const Key('verify.tool.report'));
+      await app.tap(find.byKey(const Key('report.check')));
+      final search = find.byKey(const Key('checkPicker.search'));
+      expect(tester.getRect(search).left, AppSpacing.screen);
+      expect(heightOf(tester, 'checkPicker.search'), moreOrLessEquals(field));
+      await app.enter(const Key('checkPicker.search'), '1000');
+      expect(
+        find.descendant(of: search, matching: find.byIcon(LucideIcons.x)),
+        findsOneWidget,
+      );
+    });
+
+    test('TC-UI-201 no input is built outside the input components', () {
+      // A dropdown and a date-range picker as well as a text field
+      // (TC-UI-136): only lib/shared/design_system/components/inputs/.
+      final left = [
+        for (final MapEntry(key: path, value: text) in sources().entries)
+          if (!path.contains('shared/design_system/components/inputs/'))
+            for (final p in [
+              'DropdownButtonFormField',
+              'DropdownButton<',
+              'DropdownMenu<',
+              'showDateRangePicker(',
+              'showDatePicker(',
+            ])
+              if (text.contains(p)) '$path: $p',
+      ];
+      expect(left, isEmpty);
     });
 
     test('TC-UI-138 one error banner look', () {

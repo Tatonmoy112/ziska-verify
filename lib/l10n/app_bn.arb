@@ -311,5 +311,7 @@
   "resultInvalidBody": "এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না।",
   "sessionGenuine": "আসল",
   "sessionInvalid": "অবৈধ",
-  "resultHiddenCodeEnding": "{label}, শেষে {last}"
+  "resultHiddenCodeEnding": "{label}, শেষে {last}",
+  "accessNameHint": "আপনার পুরো নাম",
+  "serialStackFieldHint": "1000001, 1000002, 1000003"
 }

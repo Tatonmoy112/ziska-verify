@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,6 +9,7 @@ import 'package:ziska_verify/features/verification/presentation/bloc/sessions_cu
 import 'package:ziska_verify/features/verification/presentation/widgets/session_counters.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/chips/count_chip.dart';
+import 'package:ziska_verify/shared/design_system/components/inputs/app_date_range_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
@@ -96,7 +96,6 @@ class _Filters extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final cubit = context.read<SessionsCubit>();
     final query = state.query;
-    final locale = Localizations.localeOf(context).toLanguageTag();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -121,50 +120,27 @@ class _Filters extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                query.from == null
-                    ? l.sessionsLastSevenDays
-                    : '${DisplayTime.date(query.from!, locale)} – '
-                          '${DisplayTime.date(query.to!, locale)}',
-                key: const Key('sessions.range'),
-                style: AppTypography.caption,
-              ),
-            ),
-            if (query.from != null)
-              TextButton(
-                key: const Key('sessions.clearDates'),
-                onPressed: () => unawaited(
-                  cubit.load(query.copyWith(from: null, to: null)),
-                ),
-                child: Text(l.clear),
-              ),
-            TextButton.icon(
-              key: const Key('sessions.dates'),
-              icon: const Icon(LucideIcons.calendar, size: 18),
-              label: Text(l.sessionsDates),
-              onPressed: () async {
-                final now = DisplayTime.inZone(clock.now());
-                final range = await showDateRangePicker(
-                  context: context,
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime(now.year, now.month, now.day),
-                  initialDateRange: query.from == null
-                      ? null
-                      : DateTimeRange(start: query.from!, end: query.to!),
-                );
-                if (range != null) {
-                  await cubit.load(
-                    query.copyWith(from: range.start, to: range.end),
-                  );
-                }
-              },
-            ),
-          ],
+        const SizedBox(height: AppSpacing.md),
+        // The same days field as History's filters (final.md §19 N12).
+        AppDateRangeField(
+          fieldKey: const Key('sessions.dates'),
+          label: l.historyDates,
+          placeholder: l.sessionsDates,
+          range: query.from == null
+              ? null
+              : DateTimeRange(start: query.from!, end: query.to!),
+          onChanged: (days) => unawaited(
+            cubit.load(query.copyWith(from: days?.start, to: days?.end)),
+          ),
         ),
+        if (query.from == null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l.sessionsLastSevenDays,
+            key: const Key('sessions.range'),
+            style: AppTypography.caption,
+          ),
+        ],
       ],
     );
   }

@@ -462,7 +462,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearSearch => 'Clear the search';
 
   @override
-  String get historySearchHint => 'Search a serial or a reference number';
+  String get historySearchHint => 'Serial or reference number';
 
   @override
   String get historyFilters => 'Filters';
@@ -1072,4 +1072,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String resultHiddenCodeEnding(String label, String last) {
     return '$label ending $last';
   }
+
+  @override
+  String get accessNameHint => 'Your full name';
+
+  @override
+  String get serialStackFieldHint => '1000001, 1000002, 1000003';
 }

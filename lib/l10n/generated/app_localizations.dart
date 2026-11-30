@@ -935,7 +935,7 @@ abstract class AppLocalizations {
   /// No description provided for @historySearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search a serial or a reference number'**
+  /// **'Serial or reference number'**
   String get historySearchHint;
 
   /// No description provided for @historyFilters.
@@ -1969,6 +1969,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{label} ending {last}'**
   String resultHiddenCodeEnding(String label, String last);
+
+  /// No description provided for @accessNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your full name'**
+  String get accessNameHint;
+
+  /// No description provided for @serialStackFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1000001, 1000002, 1000003'**
+  String get serialStackFieldHint;
 }
 
 class _AppLocalizationsDelegate

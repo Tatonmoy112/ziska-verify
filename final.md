@@ -283,7 +283,10 @@ Use existing design tokens and shared controls; no new design system or Figma AP
 | Component | Purpose |
 |---|---|
 | `AppButton` | Main actions and loading/disabled states |
-| `AppTextField` | Labels and serial/name/email/note input |
+| `AppTextField` | Labels and serial/name/email/note input: the Login field look every input shares (N12) |
+| `AppDropdownField<T>` | A choice among a few values (the Request Access role), in the same box |
+| `AppSearchField` | Search boxes (History, the pickers): the same box, a hint and no label, a clear button |
+| `AppDateRangeField` | Days to filter by (History filters, Sessions): the same box, the date-range picker |
 | `AppPasswordField` | Secret input and visibility |
 | `AppOtpField` | Normalized six-digit code input |
 | `PasswordRules` | Live Unicode-aware password requirements |
@@ -378,6 +381,7 @@ Approved for this migration: full Flutter contract migration; serial entry limit
 | N9 | **The Check tab's serial card is off** (2026-11-29): "Or Type the Serial" with **Check** and **Clear** is not shown; the code stays and `"SHOW_SERIAL_FORM": true` in `config/<flavor>.json` brings it back without a code change. The Check tab reaches items by QR; Serial Stack still takes typed serials for roles with `item:bulk_lookup`. (TC-UI-196 … -198) | User decision 2026-11-29 |
 | N10 | **Times in the phone's own time zone** (2026-11-30): every time the app shows (a result, History, Sessions, Scanner Mode's summary, My Reports) is in the phone's zone with its date, and a day (Today, Yesterday, the History and Sessions day filters) is the phone's day over the backend's UTC days, as the backend's notice of 2026-11-25 and guide §4.2 say. It replaces Bangladesh time (DEC-205). `DisplayTime` is the only place a time is formatted; the tests fix the phone in Dhaka. (TC-HIST-067 … -069) | User decision 2026-11-30 |
 | N11 | **An answer without its time is accepted** (2026-11-30): the backend's notice of 2026-11-25 says the lookup change is built but not yet on the test server, which answers as before (no `at`, no `city`, with `count` and `checked_before`). Such an answer is read (`at` is `null`), shown as usual with no "Checked … · …" line and no made-up time; a time of the wrong form is still refused. Scanner Mode and the serial stack take it too. History's `at` stays required. (TC-LOOK-151 … -153) | User decision 2026-11-30 |
+| N12 | **One design for every input and component** (2026-11-30). (1) Every input is the Login field: the upper-case label above, white fill, a thin light border, radius 12, padding 16, one height, a leading icon on a one-line field, a hint, navy when focused, red when wrong; password show/hide stays a link below. (2) A search box is the same box with a hint inside and no label. (3) One Genuine/Invalid badge, tinted, everywhere. (4) Three kinds of button: a screen's main action filled navy, every second action outlined, small in-line actions one link style. Built in steps: inputs (TC-UI-199 … -201), then buttons, cards and badges, sheets and states. | User decision 2026-11-30 |
 
 ## 20. Remaining dependencies
 

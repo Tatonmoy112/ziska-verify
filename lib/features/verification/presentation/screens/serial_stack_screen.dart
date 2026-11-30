@@ -203,6 +203,7 @@ class _SerialStackScreenState extends State<SerialStackScreen>
                     label: l.serialStackTitle,
                     fieldKey: const Key('serials.input'),
                     controller: _input,
+                    hint: l.serialStackFieldHint,
                     minLines: 4,
                     maxLines: 8,
                     enabled: !state.busy && !state.submitted,

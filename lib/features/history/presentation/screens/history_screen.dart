@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ziska_verify/core/utils/display_time.dart';
 import 'package:ziska_verify/features/history/domain/entities/check.dart';
 import 'package:ziska_verify/features/history/domain/services/history_search.dart';
 import 'package:ziska_verify/features/history/presentation/bloc/history_bloc.dart';
@@ -12,6 +10,7 @@ import 'package:ziska_verify/features/history/presentation/widgets/check_tile.da
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/components/chips/count_chip.dart';
+import 'package:ziska_verify/shared/design_system/components/inputs/app_date_range_field.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_search_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
@@ -505,28 +504,9 @@ class _FilterSheet extends StatefulWidget {
 class _FilterSheetState extends State<_FilterSheet> {
   late CheckQuery _query = widget.query;
 
-  Future<void> _pickDates() async {
-    final now = DisplayTime.inZone(clock.now());
-    final today = DateTime(now.year, now.month, now.day);
-    final range = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(today.year - 5),
-      lastDate: today,
-      initialDateRange: _query.from != null && _query.to != null
-          ? DateTimeRange(start: _query.from!, end: _query.to!)
-          : null,
-    );
-    if (range != null) {
-      setState(
-        () => _query = _query.copyWith(from: range.start, to: range.end),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final ways = [
       (null, l10n.historyAny),
       (CheckWay.qr, l10n.wayQr),
@@ -569,30 +549,18 @@ class _FilterSheetState extends State<_FilterSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(
-              l10n.historyDates.toUpperCase(),
-              style: AppTypography.fieldLabel,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            AppButton(
-              variant: AppButtonVariant.outlined,
-              onPressed: () => unawaited(_pickDates()),
-              icon: LucideIcons.calendar,
-              label: _query.from == null
-                  ? l10n.historyPickDates
-                  : '${DisplayTime.date(_query.from!, locale)} – '
-                        '${DisplayTime.date(_query.to!, locale)}',
-            ),
-            if (_query.from != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () => setState(
-                    () => _query = _query.copyWith(from: null, to: null),
-                  ),
-                  child: Text(l10n.historyReset),
-                ),
+            AppDateRangeField(
+              fieldKey: const Key('history.dates'),
+              label: l10n.historyDates,
+              placeholder: l10n.historyPickDates,
+              range: _query.from != null && _query.to != null
+                  ? DateTimeRange(start: _query.from!, end: _query.to!)
+                  : null,
+              onChanged: (days) => setState(
+                () =>
+                    _query = _query.copyWith(from: days?.start, to: days?.end),
               ),
+            ),
             const SizedBox(height: AppSpacing.lg),
             AppButton(
               label: l10n.historyApply,

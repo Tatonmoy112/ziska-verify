@@ -239,7 +239,7 @@
   "copyReference": "Copy Reference Number",
   "removeItem": "Remove",
   "clearSearch": "Clear the search",
-  "historySearchHint": "Search a serial or a reference number",
+  "historySearchHint": "Serial or reference number",
   "historyFilters": "Filters",
   "historyApply": "Apply",
   "historyReset": "Reset",
@@ -618,5 +618,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "accessNameHint": "Your full name",
+  "serialStackFieldHint": "1000001, 1000002, 1000003"
 }

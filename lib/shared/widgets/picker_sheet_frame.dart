@@ -30,11 +30,19 @@ class PickerSheetFrame extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screen,
+              ),
               child: Text(title, style: AppTypography.headline),
             ),
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              // The page's sides (24), as History's search.
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                AppSpacing.md,
+                AppSpacing.screen,
+                AppSpacing.md,
+              ),
               child: search,
             ),
             Expanded(child: list),

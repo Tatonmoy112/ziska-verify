@@ -322,8 +322,12 @@ void main() {
       await _finishAnimations(tester);
       final input = tester.widget<EditableText>(find.byType(EditableText));
       expect(input.controller.text, '123456');
-      expect(input.style.fontSize, AppTypography.headline.fontSize);
-      expect(input.style.letterSpacing, 10);
+      // The Login field's height: spaced digits in bodyStrong, a key icon
+      // (final.md §19 N12).
+      expect(input.style.fontSize, AppTypography.bodyStrong.fontSize);
+      expect(input.style.fontWeight, AppTypography.bodyStrong.fontWeight);
+      expect(input.style.letterSpacing, 8);
+      expect(find.byIcon(LucideIcons.keyRound), findsOneWidget);
       await shot('otp_filled');
     });
   });

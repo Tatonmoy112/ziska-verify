@@ -13,6 +13,7 @@ import 'package:ziska_verify/features/authentication/presentation/bloc/request_a
 import 'package:ziska_verify/features/authentication/presentation/widgets/password_rules.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
+import 'package:ziska_verify/shared/design_system/components/inputs/app_dropdown_field.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_otp_field.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_password_field.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_text_field.dart';
@@ -199,6 +200,8 @@ class _RequestAccessScreenState extends State<RequestAccessScreen> {
                             fieldKey: const Key('access.name'),
                             controller: _name,
                             enabled: !state.busy,
+                            hint: l.accessNameHint,
+                            prefixIcon: LucideIcons.user,
                             // UTF-16 units, as the server counts a name (B5).
                             inputFormatters: const [
                               Utf16Limit(AccessRequest.nameMaxLength),
@@ -206,22 +209,19 @@ class _RequestAccessScreenState extends State<RequestAccessScreen> {
                             onChanged: (_) => setState(() {}),
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          Text(
-                            l.accessRole.toUpperCase(),
-                            style: AppTypography.fieldLabel,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          DropdownButtonFormField<int>(
-                            isDense: false,
+                          AppDropdownField<int>(
+                            // A new list of roles starts the field again.
                             key: ValueKey((
                               _role,
                               state.roles.map((r) => r.id).join(','),
                             )),
-                            initialValue: state.roles.any((r) => r.id == _role)
+                            fieldKey: const Key('access.role'),
+                            label: l.accessRole,
+                            value: state.roles.any((r) => r.id == _role)
                                 ? _role
                                 : null,
-                            isExpanded: true,
-                            hint: Text(l.accessRoleHint),
+                            hint: l.accessRoleHint,
+                            prefixIcon: LucideIcons.briefcase,
                             items: [
                               for (final role in state.roles)
                                 DropdownMenuItem(

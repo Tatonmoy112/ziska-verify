@@ -1070,4 +1070,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String resultHiddenCodeEnding(String label, String last) {
     return '$label, শেষে $last';
   }
+
+  @override
+  String get accessNameHint => 'আপনার পুরো নাম';
+
+  @override
+  String get serialStackFieldHint => '1000001, 1000002, 1000003';
 }
