@@ -8,7 +8,16 @@ import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_logo.dart';
 
-/// The page of Login and Sign Up (final.md §13.8, §19 N13): white, the
+/// One spacing round the error banner on every sign-in form (final.md
+/// §19 N12): a small gap above it, and the same gap before the form's
+/// button whether or not a banner shows.
+abstract final class AuthSpacing {
+  static const double bannerAbove = AppSpacing.sm;
+  static const double beforeButton = AppSpacing.md;
+}
+
+/// The page of every logged-out screen: Login, Sign Up, Forgot and Reset
+/// Password, Check Your Email (final.md §13.8, §19 N13): white, the
 /// logo and the tagline, a headline [title] and its [subtitle], the page's
 /// [children], and [AuthFooter] at the bottom. With [onBack], a back arrow
 /// at the top left, beside the logo (it never moves the logo).

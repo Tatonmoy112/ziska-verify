@@ -5,6 +5,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
@@ -16,10 +17,14 @@ import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_empty_state.dart';
 import 'package:ziska_verify/shared/widgets/app_logo.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/gradient_header.dart';
+import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 import '../fakes/fake_preferences_service.dart';
@@ -849,7 +854,7 @@ void main() {
       expect(find.byType(AppLogo), findsOneWidget);
       expect(find.text(l10n.brandTagline), findsOneWidget);
       expect(find.byType(GradientHeader), findsNothing);
-      final drawn = drawnStyle(tester, find.text(title));
+      final drawn = drawnStyle(tester, find.text(title).first);
       expect(drawn.fontSize, AppTypography.headline.fontSize);
       expect(drawn.fontWeight, AppTypography.headline.fontWeight);
       expect(drawn.color, AppTypography.headline.color);
@@ -860,7 +865,7 @@ void main() {
       // Login's places: the logo above the tagline above the title.
       final logo = tester.getRect(find.byType(AppLogo));
       final tagline = tester.getRect(find.text(l10n.brandTagline));
-      final heading = tester.getRect(find.text(title));
+      final heading = tester.getRect(find.text(title).first);
       expect(logo.bottom, lessThanOrEqualTo(tagline.top));
       expect(tagline.bottom, lessThan(heading.top));
       expect(heading.left, AppSpacing.screen);
@@ -1007,6 +1012,257 @@ void main() {
       expect(en, isNot(contains('": "Request Access"')));
       expect(en, isNot(contains('": "Send Request"')));
       expect(en, isNot(contains('"Sign up"')));
+    });
+
+    // TC-UI-214 … -217: one sheet, one spinner, one empty state, and every
+    // logged-out screen on Login's page (final.md §19 N12 step 4, N13).
+
+    /// The open sheet: one `AppBottomSheet`, its handle, its title in
+    /// `headline` as a header at the 24 px side; then closes it.
+    Future<void> expectSheet(WidgetTester tester, String where) async {
+      expect(find.byType(AppBottomSheet), findsOneWidget, reason: where);
+      expect(
+        tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle,
+        isTrue,
+        reason: where,
+      );
+      final sheet = tester.widget<AppBottomSheet>(find.byType(AppBottomSheet));
+      final title = find.descendant(
+        of: find.byType(AppBottomSheet),
+        matching: find.text(sheet.title!),
+      );
+      expect(
+        drawnStyle(tester, title).fontSize,
+        AppTypography.headline.fontSize,
+        reason: where,
+      );
+      expect(tester.getRect(title).left, AppSpacing.screen, reason: where);
+      expect(
+        find.ancestor(
+          of: title,
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && (w.properties.header ?? false),
+          ),
+        ),
+        findsWidgets,
+        reason: '$where: the title is a header',
+      );
+      Navigator.of(tester.element(find.byType(AppBottomSheet))).pop();
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> scrollTo(WidgetTester tester, Key key) =>
+        tester.scrollUntilVisible(
+          find.byKey(key),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+
+    uiTest('TC-UI-214 every bottom sheet is one AppBottomSheet', (
+      tester,
+      _,
+    ) async {
+      final app = await start(tester, profile: Roles.supervisor);
+      await app.tap(tab(l10n.tabHistory));
+      await app.tap(find.byKey(const Key('history.filters')));
+      await expectSheet(tester, 'History filters');
+
+      await app.tap(tab(l10n.tabProfile));
+      await scrollTo(tester, const Key('profile.language'));
+      await app.tap(find.byKey(const Key('profile.language')));
+      await expectSheet(tester, 'Language');
+
+      await app.tap(tab(l10n.tabVerify));
+      await openTile(app, const Key('verify.tool.myReports'));
+      await app.tap(
+        find
+            .byWidgetPredicate(
+              (w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>).value.startsWith(
+                    'reports.row.',
+                  ),
+            )
+            .first,
+      );
+      await expectSheet(tester, 'A report');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await openTile(app, const Key('verify.tool.report'));
+      for (final (key, where) in [
+        ('report.check', 'Check picker'),
+        ('report.retailUser', 'Retail user picker'),
+        ('report.addPhoto', 'Photo source'),
+      ]) {
+        await scrollTo(tester, Key(key));
+        await app.tap(find.byKey(Key(key)));
+        await expectSheet(tester, where);
+      }
+    });
+
+    uiTest("TC-UI-215 every logged-out screen is Login's page", (
+      tester,
+      _,
+    ) async {
+      var app = await start(tester, loggedIn: false);
+      final loginTitle = tester.getRect(find.text(l10n.loginTitle)).top;
+
+      Future<void> page(String title, String subtitle) async {
+        expectBrandTop(tester, title, subtitle);
+        expect(tester.getRect(find.text(title).first).top, loginTitle);
+        expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
+        expect(find.byType(NavyStatusBar), findsNothing);
+        await scrollTo(tester, const Key('login.footer'));
+        expect(find.byKey(const Key('login.copyright')), findsOneWidget);
+      }
+
+      await app.tapText(l10n.forgotPassword);
+      await page(l10n.forgotTitle, l10n.forgotSubtitle);
+      await app.enter(const Key('forgot.email'), 'official@example.com');
+      await app.tap(find.byKey(const Key('forgot.submit')));
+      await page(l10n.resetTitle, l10n.resetSubtitle('official@example.com'));
+
+      app = await start(tester, loggedIn: false);
+      await logInToCode(app);
+      await page(
+        l10n.verifyCodeTitle,
+        l10n.verifyCodeSubtitle('official@example.com'),
+      );
+      // Back is Login, as before.
+      await app.tap(find.byIcon(LucideIcons.arrowLeft));
+      expect(find.byKey(const Key('login.email')), findsOneWidget);
+    });
+
+    uiTest('TC-UI-216 one empty state, one spinner, one grey', (
+      tester,
+      _,
+    ) async {
+      // A place that does not exist: the empty state with Try Again.
+      var app = await start(tester);
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/nowhere');
+      await tester.pumpAndSettle();
+      expect(
+        find.ancestor(
+          of: find.text(l10n.errorNotAvailable),
+          matching: find.byType(AppEmptyState),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppEmptyState),
+          matching: find.byType(RetryButton),
+        ),
+        findsOneWidget,
+      );
+
+      // Sign Up with no role to ask for.
+      app = await start(
+        tester,
+        loggedIn: false,
+        overrides: {'GET roles/requestable': always(ok(<Object?>[]))},
+      );
+      await app.tapText('Sign Up');
+      expect(
+        find.ancestor(
+          of: find.text(l10n.accessNoRoles),
+          matching: find.byType(AppEmptyState),
+        ),
+        findsOneWidget,
+      );
+
+      // Loading the roles: the page spinner, 32 px.
+      final held = Completer<ScriptedAnswer>();
+      app = await start(
+        tester,
+        loggedIn: false,
+        overrides: {'GET roles/requestable': (_) => held.future},
+      );
+      await tester.tap(find.text('Sign Up'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(AppSpinner), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(CircularProgressIndicator)),
+        const Size.square(32),
+      );
+      held.complete(ok(<Object?>[]));
+      await tester.pumpAndSettle();
+
+      // A sent request: the pending state.
+      app = await start(tester, loggedIn: false);
+      await app.tapText('Sign Up');
+      await fillAccessForm(app);
+      await app.tap(find.byKey(const Key('access.sendCode')));
+      await app.enter(const Key('access.code'), '123456');
+      await app.tap(find.byKey(const Key('access.submit')));
+      expect(
+        find.ancestor(
+          of: find.byKey(const Key('access.pending')),
+          matching: find.byType(AppEmptyState),
+        ),
+        findsOneWidget,
+      );
+
+      // Serial Stack is grey like every other pushed screen.
+      app = await start(tester, profile: Roles.supervisor);
+      await openTile(app, const Key('verify.tool.serials'));
+      expect(
+        tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
+        AppColors.surfaceMuted,
+      );
+    });
+
+    test('TC-UI-217 no sheet, spinner, message or header by hand', () {
+      const shared = 'lib/shared/';
+      final left = [
+        for (final MapEntry(key: path, value: text) in sources().entries)
+          if (!path.startsWith(shared))
+            for (final (name, pattern) in [
+              ('a bottom sheet', RegExp(r'showModalBottomSheet\b')),
+              ('a snack bar', RegExp(r'\bSnackBar\(')),
+              ('a spinner', RegExp(r'CircularProgressIndicator\(')),
+            ])
+              // The loader's ring is the loader, not a spinner.
+              if (pattern.hasMatch(text) &&
+                  !(name == 'a spinner' &&
+                      path.endsWith('verifying_view.dart')))
+                '$path: $name',
+      ];
+      expect(left, isEmpty);
+
+      const screens = 'lib/features/authentication/presentation/screens/';
+      final code = sources();
+      for (final screen in [
+        'login_screen',
+        'request_access_screen',
+        'forgot_password_screen',
+        'reset_password_screen',
+        'verify_code_screen',
+      ]) {
+        final text = code['$screens$screen.dart']!;
+        expect(text, contains('AuthPage('), reason: screen);
+        expect(text, isNot(contains('GradientHeader(')), reason: screen);
+      }
+      // One spacing above every error banner on a sign-in form.
+      for (final screen in [
+        'login_screen',
+        'forgot_password_screen',
+        'reset_password_screen',
+        'verify_code_screen',
+        'change_password_screen',
+      ]) {
+        final text = code['$screens$screen.dart']!;
+        for (final m in RegExp(r'(Failure|Error)Banner\(').allMatches(text)) {
+          final before = text.substring(m.start - 120, m.start);
+          expect(
+            before,
+            contains('AuthSpacing.bannerAbove'),
+            reason: '$screen: the gap above its banner',
+          );
+        }
+      }
     });
   });
 

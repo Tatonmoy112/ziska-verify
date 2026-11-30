@@ -17,6 +17,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
@@ -88,6 +89,8 @@ class _SerialStackScreenState extends State<SerialStackScreen>
     return PopScope(
       canPop: !busy,
       child: Scaffold(
+        // Grey like every pushed screen (§19 N12).
+        backgroundColor: AppColors.surfaceMuted,
         appBar: NavyAppBar(title: l.serialStackTitle),
         body: BlocBuilder<SerialStackCubit, SerialStackState>(
           builder: (_, state) {
@@ -161,7 +164,7 @@ class _SerialStackScreenState extends State<SerialStackScreen>
               );
             }
             if (state.formats == null && state.failure == null) {
-              return const Center(child: CircularProgressIndicator());
+              return const AppSpinner.page();
             }
             return RetryCountdown(
               until: state.retryAt,

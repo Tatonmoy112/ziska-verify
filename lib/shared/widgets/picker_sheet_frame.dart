@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 
 /// A picker in a bottom sheet: its title, its search, and its list, kept
 /// above the keyboard while searching (production audit P-40: the check
-/// and retail user pickers' frame, written once).
+/// and retail user pickers' frame, written once), on [AppBottomSheet].
 class PickerSheetFrame extends StatelessWidget {
   const PickerSheetFrame({
     required this.title,
@@ -21,33 +21,26 @@ class PickerSheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return AppBottomSheet(
       key: const Key('picker.frame'),
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.8,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screen,
-              ),
-              child: Text(title, style: AppTypography.headline),
+      title: title,
+      fill: true,
+      padded: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            // The page's sides (24), as History's search.
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              0,
+              AppSpacing.screen,
+              AppSpacing.md,
             ),
-            Padding(
-              // The page's sides (24), as History's search.
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screen,
-                AppSpacing.md,
-                AppSpacing.screen,
-                AppSpacing.md,
-              ),
-              child: search,
-            ),
-            Expanded(child: list),
-          ],
-        ),
+            child: search,
+          ),
+          Expanded(child: list),
+        ],
       ),
     );
   }

@@ -8,12 +8,14 @@ import 'package:ziska_verify/core/navigation/route_names.dart';
 import 'package:ziska_verify/features/authentication/domain/services/password_policy.dart';
 import 'package:ziska_verify/features/authentication/presentation/bloc/password_cubits.dart';
 import 'package:ziska_verify/features/authentication/presentation/bloc/submit_state.dart';
+import 'package:ziska_verify/features/authentication/presentation/widgets/auth_page.dart';
 import 'package:ziska_verify/features/authentication/presentation/widgets/password_rules.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_password_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
+import 'package:ziska_verify/shared/widgets/app_message.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/gradient_header.dart';
 import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
@@ -67,9 +69,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           // loaded (final.md §9).
           context.goNamed(RouteNames.home);
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.passwordChanged)),
-          );
+          showAppMessage(context, l10n.passwordChanged);
           // `true`: Profile reloads, so its reminder goes.
           unawaited(Navigator.of(context).maybePop(true));
         }
@@ -132,14 +132,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     onChanged: (_) => setState(() {}),
                   ),
                   if (failed != null) ...[
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AuthSpacing.bannerAbove),
                     FailureBanner(
                       failure: failed.failure!,
                       retryAt: failed.retryAt,
                       message: _errorText(l10n, failed),
                     ),
-                    const SizedBox(height: AppSpacing.md),
                   ],
+                  const SizedBox(height: AuthSpacing.beforeButton),
                   RetryCountdown(
                     until: state.retryAt,
                     builder: (context, seconds) => AppButton(

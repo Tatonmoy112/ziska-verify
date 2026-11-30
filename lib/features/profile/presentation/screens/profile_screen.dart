@@ -11,7 +11,9 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_shadow.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_message.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/icon_action_tile.dart';
@@ -98,26 +100,15 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
   Future<void> _chooseLanguage(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final current = Localizations.localeOf(context).languageCode;
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
+    final picked = await AppBottomSheet.show<String>(
+      context,
+      builder: (context) => AppBottomSheet(
+        title: l10n.languageTitle,
+        padded: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screen,
-                0,
-                AppSpacing.screen,
-                AppSpacing.xs,
-              ),
-              child: Semantics(
-                header: true,
-                child: Text(l10n.languageTitle, style: AppTypography.heading),
-              ),
-            ),
             for (final (code, name) in _languages)
               ListTile(
                 key: Key('language.$code'),
@@ -131,7 +122,6 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
                     : null,
                 onTap: () => Navigator.of(context).pop(code),
               ),
-            const SizedBox(height: AppSpacing.md),
           ],
         ),
       ),
@@ -151,12 +141,9 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
     final messenger = ScaffoldMessenger.of(context);
     final opened = await widget.onContactSupport(email: email, phone: phone);
     if (opened) return;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          email != null ? l10n.noMailApp(email) : l10n.noPhoneApp(phone!),
-        ),
-      ),
+    // The messenger was taken before the wait: this page may be gone.
+    messenger.showAppMessage(
+      email != null ? l10n.noMailApp(email) : l10n.noPhoneApp(phone!),
     );
   }
 

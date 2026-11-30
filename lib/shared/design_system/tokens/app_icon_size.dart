@@ -28,4 +28,13 @@ abstract final class AppIconSize {
 
   /// Every chevron that opens something.
   static const double chevron = lg;
+
+  /// A spinner in a pill (the scanner's status).
+  static const double spinnerSmall = xs;
+
+  /// A spinner in a button.
+  static const spinnerMedium = 22.0;
+
+  /// A page's spinner, Splash's and a photo's.
+  static const double spinnerLarge = xxl;
 }

@@ -19,10 +19,11 @@ import 'package:ziska_verify/shared/design_system/components/inputs/app_otp_fiel
 import 'package:ziska_verify/shared/design_system/components/inputs/app_password_field.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_text_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
+import 'package:ziska_verify/shared/widgets/app_empty_state.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
@@ -104,29 +105,20 @@ class _RequestAccessScreenState extends State<RequestAccessScreen> {
           a.codeVersion != b.codeVersion,
       builder: (_, state) {
         if (state.stage == AccessStage.loading) {
-          return page(const [
-            SizedBox(height: AppSpacing.xxl),
-            Center(child: CircularProgressIndicator()),
-          ]);
+          return page(const [AppSpinner.page()]);
         }
         if (state.stage == AccessStage.pending) {
           return page([
-            const Icon(
-              LucideIcons.mailCheck,
-              size: AppIconSize.empty,
-              color: AppColors.success,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              l.accessPending,
-              key: const Key('access.pending'),
-              textAlign: TextAlign.center,
-              style: AppTypography.bodyStrong,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              label: l.backToLogin,
-              onPressed: () => context.pop(),
+            AppEmptyState(
+              icon: LucideIcons.mailCheck,
+              iconColor: AppColors.success,
+              title: l.accessPending,
+              titleKey: const Key('access.pending'),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              action: AppButton(
+                label: l.backToLogin,
+                onPressed: () => context.pop(),
+              ),
             ),
           ]);
         }
@@ -163,18 +155,26 @@ class _RequestAccessScreenState extends State<RequestAccessScreen> {
                 onPressed: () => unawaited(cubit.load()),
               ),
             ] else if (state.roles.isEmpty) ...[
-              Text(l.accessNoRoles, style: AppTypography.body),
-              const SizedBox(height: AppSpacing.lg),
-              if (widget.onContactOffice != null) ...[
-                AppButton(
-                  label: l.accessContactOffice,
-                  onPressed: widget.onContactOffice,
+              AppEmptyState(
+                icon: LucideIcons.userX,
+                title: l.accessNoRoles,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                action: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.onContactOffice != null) ...[
+                      AppButton(
+                        label: l.accessContactOffice,
+                        onPressed: widget.onContactOffice,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+                    RetryButton(
+                      retryAt: state.retryAt,
+                      onPressed: () => unawaited(cubit.load()),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-              RetryButton(
-                retryAt: state.retryAt,
-                onPressed: () => unawaited(cubit.load()),
               ),
             ] else ...[
               AppTextField(

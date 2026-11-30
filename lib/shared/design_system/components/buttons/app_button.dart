@@ -5,6 +5,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 
 enum AppButtonVariant {
   /// Filled navy ("Login securely").
@@ -58,15 +59,12 @@ class AppButton extends StatelessWidget {
     };
 
     final child = loading
-        ? SizedBox.square(
-            dimension: 22,
-            child: CircularProgressIndicator(
-              // A screen reader still hears what the button does, or is
-              // doing.
-              semanticsLabel: label,
-              strokeWidth: 2.5,
-              color: foreground,
-            ),
+        ? AppSpinner(
+            size: AppSpinnerSize.medium,
+            color: foreground,
+            // A screen reader still hears what the button does, or is
+            // doing.
+            semanticsLabel: label,
           )
         : Row(
             mainAxisSize: MainAxisSize.min,

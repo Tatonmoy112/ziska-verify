@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ziska_verify/app/config/app_config.dart';
@@ -24,6 +23,7 @@ import 'package:ziska_verify/features/authentication/presentation/screens/reset_
 import 'package:ziska_verify/features/authentication/presentation/screens/splash_screen.dart';
 import 'package:ziska_verify/features/authentication/presentation/screens/verify_code_screen.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
+import 'package:ziska_verify/shared/widgets/app_message.dart';
 
 /// The start, login, password and access-request pages (final.md §6, §9).
 List<RouteBase> authRoutes(RouteDeps d) {
@@ -57,7 +57,10 @@ List<RouteBase> authRoutes(RouteDeps d) {
                 resendCode: locator<ResendCode>(),
                 cancelCode: locator<CancelCode>(),
               ),
-              child: VerifyCodeScreen(email: email),
+              child: VerifyCodeScreen(
+                email: email,
+                versionInfo: locator<AppInfoService>().versionInfo(),
+              ),
             );
           },
         ),
@@ -69,6 +72,7 @@ List<RouteBase> authRoutes(RouteDeps d) {
       builder: (_, state) => BlocProvider(
         create: (_) => ForgotPasswordCubit(locator<RequestPasswordReset>()),
         child: ForgotPasswordScreen(
+          versionInfo: locator<AppInfoService>().versionInfo(),
           initialEmail: state.extra is String ? state.extra! as String : null,
         ),
       ),
@@ -82,7 +86,10 @@ List<RouteBase> authRoutes(RouteDeps d) {
               state.extra is String ? null : RoutePaths.forgotPassword,
           builder: (_, state) => BlocProvider(
             create: (_) => ResetPasswordCubit(locator<ResetPassword>()),
-            child: ResetPasswordScreen(email: state.extra! as String),
+            child: ResetPasswordScreen(
+              email: state.extra! as String,
+              versionInfo: locator<AppInfoService>().versionInfo(),
+            ),
           ),
         ),
       ],
@@ -119,14 +126,11 @@ List<RouteBase> authRoutes(RouteDeps d) {
                         : await launcher.call(config.officePhone);
                     if (!ok && context.mounted) {
                       final l = AppLocalizations.of(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            email.isNotEmpty
-                                ? l.noMailApp(email)
-                                : l.noPhoneApp(config.officePhone),
-                          ),
-                        ),
+                      showAppMessage(
+                        context,
+                        email.isNotEmpty
+                            ? l.noMailApp(email)
+                            : l.noPhoneApp(config.officePhone),
                       );
                     }
                   },

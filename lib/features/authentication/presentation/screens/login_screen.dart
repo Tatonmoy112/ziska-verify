@@ -110,14 +110,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 onSubmitted: (_) => _submit(),
               ),
               if (state.status == SubmitStatus.failure) ...[
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: AuthSpacing.bannerAbove),
                 FailureBanner(
                   failure: state.failure!,
                   retryAt: state.retryAt,
                   message: _errorText(l10n, state),
                 ),
               ],
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AuthSpacing.beforeButton),
               // Disabled while a 429 countdown runs (guide §1).
               RetryCountdown(
                 until: state.retryAt,

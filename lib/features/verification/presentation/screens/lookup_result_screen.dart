@@ -20,6 +20,7 @@ import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
+import 'package:ziska_verify/shared/widgets/app_message.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
 
 /// The lookup result (final.md §13.1, decisions 46, 47, 49),
@@ -185,7 +186,7 @@ class LookupResultScreen extends StatelessWidget {
       ),
     );
     if (!sent) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.noMailApp(email))));
+      messenger.showAppMessage(l10n.noMailApp(email));
     }
   }
 }

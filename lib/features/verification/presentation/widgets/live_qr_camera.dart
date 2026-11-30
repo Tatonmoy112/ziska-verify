@@ -9,11 +9,11 @@ import 'package:ziska_verify/features/verification/presentation/widgets/scan_fra
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 import 'package:ziska_verify/shared/widgets/glass_icon_button.dart';
 import 'package:ziska_verify/shared/widgets/pattern_background.dart';
@@ -281,12 +281,9 @@ class _Status extends StatelessWidget {
         tone: PillTone.onDark,
         label: busy ? l10n.verifying : l10n.scanLooking,
         leading: busy
-            ? const SizedBox.square(
-                dimension: AppIconSize.xs,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.onPrimary,
-                ),
+            ? const AppSpinner(
+                size: AppSpinnerSize.small,
+                color: AppColors.onPrimary,
               )
             : const DecoratedBox(
                 decoration: BoxDecoration(

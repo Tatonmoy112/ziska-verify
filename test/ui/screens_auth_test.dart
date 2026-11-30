@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:ziska_verify/core/errors/app_exception.dart';
 import 'package:ziska_verify/core/errors/result.dart';
 import 'package:ziska_verify/features/authentication/presentation/screens/splash_screen.dart';
+import 'package:ziska_verify/features/authentication/presentation/widgets/auth_page.dart';
 import 'package:ziska_verify/features/authentication/presentation/widgets/password_rules.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -371,7 +372,9 @@ void main() {
       final app = await startApp(tester, loggedIn: false);
       await app.tapText(l10n.forgotPassword);
       await atOneX(tester);
-      expect(find.byType(GradientHeader), findsOneWidget);
+      // Login's page (final.md §19 N13), not the navy header.
+      expect(find.byType(AuthPage), findsOneWidget);
+      expect(find.byType(GradientHeader), findsNothing);
       expect(back, findsOneWidget);
       expect(find.text(l10n.forgotTitle), findsOneWidget);
       expect(find.text(l10n.forgotSubtitle), findsOneWidget);

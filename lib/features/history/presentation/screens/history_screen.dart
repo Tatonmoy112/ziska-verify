@@ -16,6 +16,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
@@ -81,10 +82,8 @@ class _HistoryScreenState extends State<HistoryScreen> with TabVisibility {
   }
 
   Future<void> _openFilters(CheckQuery query) async {
-    final picked = await showModalBottomSheet<CheckQuery>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
+    final picked = await AppBottomSheet.show<CheckQuery>(
+      context,
       builder: (_) => _FilterSheet(query: query),
     );
     if (picked != null && mounted) {
@@ -492,57 +491,47 @@ class _FilterSheetState extends State<_FilterSheet> {
       (CheckWay.hiddenCode, l10n.wayHiddenCode),
     ];
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screen,
-          0,
-          AppSpacing.screen,
-          AppSpacing.screen,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.historyFilters, style: AppTypography.headline),
-            // The result is picked with the chips on the screen.
-            const SizedBox(height: AppSpacing.md),
-            SectionLabel(l10n.historyWay),
-            const SizedBox(height: AppSpacing.xs),
-            // The same chip as the result chips on the screen (one style).
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final (value, label) in ways)
-                  CountChip(
-                    key: Key('history.way.${value?.name ?? 'any'}'),
-                    label: label,
-                    selected: _query.way == value,
-                    onTap: () =>
-                        setState(() => _query = _query.copyWith(way: value)),
-                  ),
-              ],
+    return AppBottomSheet(
+      title: l10n.historyFilters,
+      // The result is picked with the chips on the screen.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionLabel(l10n.historyWay),
+          const SizedBox(height: AppSpacing.xs),
+          // The same chip as the result chips on the screen (one style).
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final (value, label) in ways)
+                CountChip(
+                  key: Key('history.way.${value?.name ?? 'any'}'),
+                  label: label,
+                  selected: _query.way == value,
+                  onTap: () =>
+                      setState(() => _query = _query.copyWith(way: value)),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppDateRangeField(
+            fieldKey: const Key('history.dates'),
+            label: l10n.historyDates,
+            placeholder: l10n.historyPickDates,
+            range: _query.from != null && _query.to != null
+                ? DateTimeRange(start: _query.from!, end: _query.to!)
+                : null,
+            onChanged: (days) => setState(
+              () => _query = _query.copyWith(from: days?.start, to: days?.end),
             ),
-            const SizedBox(height: AppSpacing.md),
-            AppDateRangeField(
-              fieldKey: const Key('history.dates'),
-              label: l10n.historyDates,
-              placeholder: l10n.historyPickDates,
-              range: _query.from != null && _query.to != null
-                  ? DateTimeRange(start: _query.from!, end: _query.to!)
-                  : null,
-              onChanged: (days) => setState(
-                () =>
-                    _query = _query.copyWith(from: days?.start, to: days?.end),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              label: l10n.historyApply,
-              onPressed: () => Navigator.of(context).pop(_query),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          AppButton(
+            label: l10n.historyApply,
+            onPressed: () => Navigator.of(context).pop(_query),
+          ),
+        ],
       ),
     );
   }

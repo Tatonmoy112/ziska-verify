@@ -154,7 +154,12 @@ void main() {
         ),
       );
       final padding = tester.widget<Padding>(
-        find.byKey(const Key('picker.frame')),
+        find
+            .descendant(
+              of: find.byKey(const Key('picker.frame')),
+              matching: find.byType(Padding),
+            )
+            .first,
       );
       expect((padding.padding as EdgeInsets).bottom, greaterThan(0));
       expect(find.text('Pick a check'), findsOneWidget);

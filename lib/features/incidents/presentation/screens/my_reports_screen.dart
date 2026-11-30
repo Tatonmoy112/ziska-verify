@@ -14,6 +14,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
@@ -147,50 +148,37 @@ class _ReportTile extends StatelessWidget {
 Future<void> _showReport(BuildContext context, Report report) {
   final l10n = AppLocalizations.of(context);
   final locale = Localizations.localeOf(context).toLanguageTag();
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) => SingleChildScrollView(
+  return AppBottomSheet.show<void>(
+    context,
+    // Across the screen whatever the note's length (F-6): the sheet's.
+    builder: (_) => AppBottomSheet(
       key: const Key('reports.detail'),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screen,
-        0,
-        AppSpacing.screen,
-        AppSpacing.screen,
-      ),
-      // Across the screen whatever the note's length: a column alone takes
-      // its widest line's width, so a short note made a narrow sheet (F-6).
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('#${report.id}', style: AppTypography.headline),
-            Text(
-              DisplayTime.dateTime(report.at, locale),
-              style: AppTypography.caption,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            SelectableText(report.note, style: AppTypography.body),
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.xs,
-              children: [
-                _Meta(
-                  icon: LucideIcons.image,
-                  text: l10n.myReportsPhotos(report.photos),
-                ),
-                if (report.checkRef != null)
-                  _Meta(icon: LucideIcons.fileCheck, text: report.checkRef!),
-                if (report.retailUserName != null)
-                  _Meta(icon: LucideIcons.store, text: report.retailUserName!),
-              ],
-            ),
-          ],
-        ),
+      title: '#${report.id}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            DisplayTime.dateTime(report.at, locale),
+            style: AppTypography.caption,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SelectableText(report.note, style: AppTypography.body),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.xs,
+            children: [
+              _Meta(
+                icon: LucideIcons.image,
+                text: l10n.myReportsPhotos(report.photos),
+              ),
+              if (report.checkRef != null)
+                _Meta(icon: LucideIcons.fileCheck, text: report.checkRef!),
+              if (report.retailUserName != null)
+                _Meta(icon: LucideIcons.store, text: report.retailUserName!),
+            ],
+          ),
+        ],
       ),
     ),
   );

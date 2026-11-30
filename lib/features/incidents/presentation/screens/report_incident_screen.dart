@@ -20,6 +20,9 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
+import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
+import 'package:ziska_verify/shared/widgets/app_message.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/info_panel.dart';
@@ -65,23 +68,27 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
 
   Future<void> _addPhoto() async {
     final l10n = AppLocalizations.of(context);
-    final source = await showModalBottomSheet<PhotoSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
+    final source = await AppBottomSheet.show<PhotoSource>(
+      context,
+      builder: (context) => AppBottomSheet(
+        title: l10n.reportAddPhoto,
+        padded: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: const Icon(LucideIcons.camera),
-              title: Text(l10n.reportCamera),
-              onTap: () => Navigator.of(context).pop(PhotoSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(LucideIcons.image),
-              title: Text(l10n.reportGallery),
-              onTap: () => Navigator.of(context).pop(PhotoSource.gallery),
-            ),
+            for (final (source, icon, label) in [
+              (PhotoSource.camera, LucideIcons.camera, l10n.reportCamera),
+              (PhotoSource.gallery, LucideIcons.image, l10n.reportGallery),
+            ])
+              ListTile(
+                // The sheet's 24 px sides.
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screen,
+                ),
+                leading: Icon(icon, color: AppColors.primary),
+                title: Text(label, style: AppTypography.bodyStrong),
+                onTap: () => Navigator.of(context).pop(source),
+              ),
           ],
         ),
       ),
@@ -206,16 +213,13 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
       listener: (context, state) {
         final previous = _shownSame;
         _shownSame = state.samePhotoCount;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              state.samePhotoCount != previous
-                  ? l10n.reportPhotoSame
-                  : state.photoProblem == PhotoProblem.tooLarge
-                  ? l10n.reportPhotoTooLarge
-                  : l10n.reportPhotoUnreadable,
-            ),
-          ),
+        showAppMessage(
+          context,
+          state.samePhotoCount != previous
+              ? l10n.reportPhotoSame
+              : state.photoProblem == PhotoProblem.tooLarge
+              ? l10n.reportPhotoTooLarge
+              : l10n.reportPhotoUnreadable,
         );
       },
       builder: (context, state) {
@@ -463,7 +467,7 @@ class _PhotoTile extends StatelessWidget {
     final (overlay, hint) = switch (photo.status) {
       PhotoStatus.waiting => (null, null),
       PhotoStatus.sending => (
-        const CircularProgressIndicator(color: AppColors.onPrimary),
+        const AppSpinner(color: AppColors.onPrimary),
         null,
       ),
       PhotoStatus.sent => (

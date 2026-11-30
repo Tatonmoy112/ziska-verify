@@ -18,6 +18,7 @@ import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
@@ -208,7 +209,7 @@ class _ScanSessionScreenState extends State<ScanSessionScreen>
           builder: (_, state) {
             switch (state.phase) {
               case SessionPhase.starting:
-                return const Center(child: CircularProgressIndicator());
+                return const AppSpinner.page();
               case SessionPhase.done:
                 return SessionSummaryView(
                   state: state,

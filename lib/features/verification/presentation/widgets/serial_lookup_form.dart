@@ -13,6 +13,7 @@ import 'package:ziska_verify/shared/design_system/components/inputs/app_text_fie
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/button_pair.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
@@ -178,12 +179,7 @@ class _FormsUnavailable extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final formatsFailure = failure;
     if (formatsFailure == null) {
-      return const Padding(
-        padding: EdgeInsets.all(AppSpacing.xl),
-        child: Center(
-          child: CircularProgressIndicator(key: Key('verify.formatsLoading')),
-        ),
-      );
+      return const AppSpinner.page(spinnerKey: Key('verify.formatsLoading'));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

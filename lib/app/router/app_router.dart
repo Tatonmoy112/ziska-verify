@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/app/router/app_navigation_observer.dart';
 import 'package:ziska_verify/app/router/route_guard.dart';
 import 'package:ziska_verify/app/router/route_paths.dart';
@@ -22,7 +23,7 @@ import 'package:ziska_verify/core/services/session/session_service.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
+import 'package:ziska_verify/shared/widgets/app_empty_state.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 /// Builds the app's single `GoRouter` (final.md §9): the guard, the
@@ -147,18 +148,12 @@ class _NotAvailableScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screen),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(l10n.errorNotAvailable),
-              const SizedBox(height: AppSpacing.md),
-              RetryButton(
-                // The guard sends the official where the session allows.
-                onPressed: () => context.goNamed(RouteNames.splash),
-              ),
-            ],
+        child: AppEmptyState(
+          icon: LucideIcons.circleAlert,
+          title: l10n.errorNotAvailable,
+          action: RetryButton(
+            // The guard sends the official where the session allows.
+            onPressed: () => context.goNamed(RouteNames.splash),
           ),
         ),
       ),

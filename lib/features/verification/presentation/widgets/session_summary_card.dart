@@ -14,6 +14,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
@@ -34,12 +35,7 @@ class SessionSummaryCard extends StatelessWidget {
           final session = state.session;
           final failure = state.failure;
           if (state.status == SessionSummaryStatus.loading) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(AppSpacing.sm),
-                child: CircularProgressIndicator(),
-              ),
-            );
+            return const AppSpinner.page();
           }
           if (session != null) return _Summary(session: session);
           if (failure == null) return const SizedBox.shrink();

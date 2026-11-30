@@ -15,6 +15,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_logo.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/pattern_background.dart';
 import 'package:ziska_verify/shared/widgets/reference_text.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
@@ -178,14 +179,10 @@ class _SplashContent extends StatelessWidget {
               if (failure != null)
                 _SplashFailure(failure: failure)
               else
-                SizedBox.square(
-                  dimension: 28,
-                  child: CircularProgressIndicator(
-                    key: const Key('splash.progress'),
-                    color: AppColors.onPrimary,
-                    strokeWidth: 3,
-                    semanticsLabel: l10n.loadingProfile,
-                  ),
+                AppSpinner(
+                  spinnerKey: const Key('splash.progress'),
+                  color: AppColors.onPrimary,
+                  semanticsLabel: l10n.loadingProfile,
                 ),
             ],
           ),

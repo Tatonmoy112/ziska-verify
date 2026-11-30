@@ -13,6 +13,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 
 /// The camera of scanner mode: dark, with the overlay, the frame, and its
 /// hint, as the single scanner (SRS 7.1 "Scanner mode: the camera …").
@@ -237,12 +238,9 @@ class _Waiting extends StatelessWidget {
     key: const Key('session.checking'),
     tone: PillTone.onDark,
     label: text,
-    leading: const SizedBox.square(
-      dimension: AppIconSize.xs,
-      child: CircularProgressIndicator(
-        strokeWidth: 2,
-        color: AppColors.onPrimary,
-      ),
+    leading: const AppSpinner(
+      size: AppSpinnerSize.small,
+      color: AppColors.onPrimary,
     ),
   );
 }

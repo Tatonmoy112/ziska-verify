@@ -230,7 +230,7 @@ Profile shows identity, role, organisation, support, language (Section 16), vers
 
 ### 13.8 Public access requests
 
-The screen is **Sign Up**, laid out like Login (N13): white, the logo and **TRACK · TRACE · CHECK**, the headline "Sign Up to Track & Trace" and its line, the fields, Login's footer at the bottom, and a back arrow to Login at the top left instead of a navy header. Every stage (loading the roles, the form, the code, the answer) keeps that top. Login and Sign Up are one `AuthPage`.
+The screen is **Sign Up**, laid out like Login (N13): white, the logo and **TRACK · TRACE · CHECK**, the headline "Sign Up to Track & Trace" and its line, the fields, Login's footer at the bottom, and a back arrow to Login at the top left instead of a navy header. Every stage (loading the roles, the form, the code, the answer) keeps that top. Every logged-out screen (Login, Sign Up, Forgot and Reset Password, Check Your Email) is one `AuthPage`; Change Password, reached logged in, keeps the navy header.
 
 Fetch requestable roles without authorization. If none exist, show Ask the office for an account with the configured contact fallback. Collect name (1-100 characters), role, chosen password and email before sending an email code. Then collect the six-digit code and submit exactly those five documented fields.
 
@@ -291,7 +291,10 @@ Use existing design tokens and shared controls; no new design system or Figma AP
 | `AppDateRangeField` | Days to filter by (History filters, Sessions): the same box, the date-range picker |
 | `RetryButton` | Every Try Again: the outlined button, counting a 429 wait down in its label |
 | `GlassIconButton` | The white-on-navy icon button: a header's back, the Check header's profile, the camera torch |
-| `AuthPage` | Login and Sign Up: the logo, the tagline, the headline title and its line, the page, the footer (`AuthFooter`); an optional back arrow (N13) |
+| `AuthPage` | Every logged-out screen (Login, Sign Up, Forgot and Reset Password, Check Your Email): the logo, the tagline, the headline title and its line, the page, the footer (`AuthFooter`); an optional back arrow; `AuthSpacing`: one gap above an error banner and before the form's button (N13) |
+| `AppBottomSheet` | Every bottom sheet: the drag handle, out of the system bars, the title in `headline` read as a header, the content at the 24 px sides; `fill` for a picker (`PickerSheetFrame` is built on it) |
+| `AppSpinner` | Every spinner but the loader's ring: small (in a pill), medium (in a button), large (a page, Splash, a photo); `AppSpinner.page()` centred with one padding |
+| `showAppMessage` | Every short message at the bottom of the screen (copied, sent, no email app…); `messenger.showAppMessage` after a wait |
 | `showConfirmDialog` | Every confirm dialog: Cancel and the action as links, a destructive action in red |
 | `AppCard` | Every card: white, radius 16, the thin border, padding 16, an optional upper-case title; tappable with its ripple inside; a result's own tint |
 | `AppPill` | Every pill: the Genuine/Invalid badge (`ResultBadge`), a status, a role, a count, the scanner's status |
@@ -308,7 +311,7 @@ Use existing design tokens and shared controls; no new design system or Figma AP
 | `CheckTile` | Own historical check summaries |
 | `FailureBanner` | Error reference and optional cooldown |
 | `AppPaginatedList<T>` | Existing check/report/picker paging |
-| `AppEmptyState` | Empty/permission states |
+| `AppEmptyState` | Empty/permission states, and every state that is a message on its own (the page not available, Sign Up's no roles and request sent), with what to do next under it (`action`) |
 
 ### 14.2 UI States
 
@@ -381,7 +384,7 @@ Approved for this migration: full Flutter contract migration; serial entry limit
 | M2 | **Sessions live in the History tab**, behind a Checks / Sessions switch; one session's checks open above it. | User decision; SRS UC-06, FR-SCN-16 |
 | M3 | **Two Check tiles**, Scanner mode and Serial stack, both with `item:bulk_lookup`. | User decision; SRS FR-SCN-01, FR-STK-01 |
 | M4 | **Profile lists the permissions** by their SRS names. | SRS FR-ACC-15 |
-| M5 | **Request access looks like the other sign-in screens**: the navy header with its subtitle, labels above the fields. | Design tokens (Section 14) |
+| M5 | **Request access looks like the other sign-in screens**: the navy header with its subtitle, labels above the fields. Superseded 2026-11-30 by N13: every logged-out screen is Login's page. | Design tokens (Section 14) |
 | N1 | **One header style for pushed screens and History**: the navy gradient app bar (`NavyAppBar`) with white title and Back, on History, Result, Stack of serials, Report incident, My reports and Session checks; the sign-in screens keep the tall `GradientHeader`; the camera screens keep their dark camera layout. | User decision 2026-11-17 |
 | N2 | **The History tracking log is the official's own**: a searched serial shows "Your checks of serial X", never suggesting other officials' checks. | User decision 2026-11-17; backend D61 |
 | N3 | **Report incident links one of the official's own checks** through a picker of the own history (search by serial or reference); offered only with `history:own`. | User decision 2026-11-17; SRS UC-08 |
@@ -393,8 +396,8 @@ Approved for this migration: full Flutter contract migration; serial entry limit
 | N9 | **The Check tab's serial card is off** (2026-11-29): "Or Type the Serial" with **Check** and **Clear** is not shown; the code stays and `"SHOW_SERIAL_FORM": true` in `config/<flavor>.json` brings it back without a code change. The Check tab reaches items by QR; Serial Stack still takes typed serials for roles with `item:bulk_lookup`. (TC-UI-196 … -198) | User decision 2026-11-29 |
 | N10 | **Times in the phone's own time zone** (2026-11-30): every time the app shows (a result, History, Sessions, Scanner Mode's summary, My Reports) is in the phone's zone with its date, and a day (Today, Yesterday, the History and Sessions day filters) is the phone's day over the backend's UTC days, as the backend's notice of 2026-11-25 and guide §4.2 say. It replaces Bangladesh time (DEC-205). `DisplayTime` is the only place a time is formatted; the tests fix the phone in Dhaka. (TC-HIST-067 … -069) | User decision 2026-11-30 |
 | N11 | **An answer without its time is accepted** (2026-11-30): the backend's notice of 2026-11-25 says the lookup change is built but not yet on the test server, which answers as before (no `at`, no `city`, with `count` and `checked_before`). Such an answer is read (`at` is `null`), shown as usual with no "Checked … · …" line and no made-up time; a time of the wrong form is still refused. Scanner Mode and the serial stack take it too. History's `at` stays required. (TC-LOOK-151 … -153) | User decision 2026-11-30 |
-| N12 | **One design for every input and component** (2026-11-30). (1) Every input is the Login field: the upper-case label above, white fill, a thin light border, radius 12, padding 16, one height, a leading icon on a one-line field, a hint, navy when focused, red when wrong; password show/hide stays a link below. (2) A search box is the same box with a hint inside and no label. (3) One Genuine/Invalid badge, tinted, everywhere. (4) Three kinds of button: a screen's main action filled navy, every second action outlined, small in-line actions one link style. Built in steps: inputs (TC-UI-199 … -201), then buttons, cards and badges, sheets and states. | User decision 2026-11-30 |
-| N13 | **Sign Up laid out like Login** (2026-11-30). Request Access is called **Sign Up** again: Login's outlined button, the screen's title "Sign Up to Track & Trace" and its last button (was "Send Request"); the line under the title and the answer still say it is a request the office answers (guide §3.9). The screen has Login's layout: the logo and tagline, the headline title, the fields, Login's footer, and a back arrow instead of the navy header, in every stage (TC-UI-211 … -213, TC-AUTH-118). | User decision 2026-11-30 |
+| N12 | **One design for every input and component** (2026-11-30). (1) Every input is the Login field: the upper-case label above, white fill, a thin light border, radius 12, padding 16, one height, a leading icon on a one-line field, a hint, navy when focused, red when wrong; password show/hide stays a link below. (2) A search box is the same box with a hint inside and no label. (3) One Genuine/Invalid badge, tinted, everywhere. (4) Three kinds of button: a screen's main action filled navy, every second action outlined, small in-line actions one link style. Built in steps: inputs (TC-UI-199 … -201), then buttons, cards and badges, then sheets and states. Step 4 done: one bottom sheet (`AppBottomSheet`), one spinner (`AppSpinner`), one message (`showAppMessage`), `AppEmptyState` for every message-only state, one banner spacing on the sign-in forms, Serial Stack grey like every pushed screen (TC-UI-214 … -217). | User decision 2026-11-30 |
+| N13 | **Sign Up laid out like Login** (2026-11-30). Request Access is called **Sign Up** again: Login's outlined button, the screen's title "Sign Up to Track & Trace" and its last button (was "Send Request"); the line under the title and the answer still say it is a request the office answers (guide §3.9). The screen has Login's layout: the logo and tagline, the headline title, the fields, Login's footer, and a back arrow instead of the navy header, in every stage (TC-UI-211 … -213, TC-AUTH-118). Forgot and Reset Password and Check Your Email take the same page (step 4 of N12, TC-UI-215); Change Password keeps the navy header. | User decision 2026-11-30 |
 
 ## 20. Remaining dependencies
 

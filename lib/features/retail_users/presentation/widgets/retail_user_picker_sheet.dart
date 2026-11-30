@@ -8,6 +8,7 @@ import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_search_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/picker_sheet_frame.dart';
 
@@ -16,11 +17,8 @@ import 'package:ziska_verify/shared/widgets/picker_sheet_frame.dart';
 Future<({String id, String name})?> showRetailUserPicker(
   BuildContext context, {
   required SearchRetailUsers search,
-}) => showModalBottomSheet<({String id, String name})>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  useSafeArea: true,
+}) => AppBottomSheet.show<({String id, String name})>(
+  context,
   builder: (_) => BlocProvider(
     create: (_) => RetailUserPickerBloc(search)..add(const PickerStarted()),
     child: const _PickerSheet(),

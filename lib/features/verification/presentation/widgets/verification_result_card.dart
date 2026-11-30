@@ -11,6 +11,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_shadow.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_message.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 
 /// The look of a result: only Genuine or Invalid (the user's decision of
@@ -206,9 +207,7 @@ class _ReferenceRow extends StatelessWidget {
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: reference));
             if (!context.mounted) return;
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(l10n.copied)));
+            showAppMessage(context, l10n.copied);
           },
         ),
       ],

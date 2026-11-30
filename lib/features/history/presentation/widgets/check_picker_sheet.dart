@@ -8,6 +8,7 @@ import 'package:ziska_verify/features/history/presentation/bloc/history_bloc.dar
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_search_field.dart';
+import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/picker_sheet_frame.dart';
 
@@ -17,11 +18,8 @@ import 'package:ziska_verify/shared/widgets/picker_sheet_frame.dart';
 Future<String?> showCheckPicker(
   BuildContext context, {
   required GetChecks getChecks,
-}) => showModalBottomSheet<String>(
-  context: context,
-  isScrollControlled: true,
-  showDragHandle: true,
-  useSafeArea: true,
+}) => AppBottomSheet.show<String>(
+  context,
   builder: (_) => BlocProvider(
     create: (_) =>
         HistoryBloc(getChecks)..add(const HistoryQueryChanged(CheckQuery())),

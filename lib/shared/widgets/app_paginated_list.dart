@@ -6,6 +6,7 @@ import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/app_empty_state.dart';
+import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
@@ -145,10 +146,7 @@ class _Footer<T> extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return switch (state.status) {
       PaginationStatus.loadingMore ||
-      PaginationStatus.loadingFirst => const Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: Center(child: CircularProgressIndicator()),
-      ),
+      PaginationStatus.loadingFirst => const AppSpinner.page(),
       PaginationStatus.failureMore => Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.screen,
