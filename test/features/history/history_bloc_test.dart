@@ -66,11 +66,11 @@ void main() {
 
   HistoryBloc build() => HistoryBloc(GetChecks(repo));
 
-  // TC-HIST-052 and TC-HIST-054: with Bangladesh days chosen, the server's
+  // TC-HIST-052 and TC-HIST-054: with Dhaka days chosen, the server's
   // totals count UTC days (guide §5), so the repository gives none. The
   // counts are the kept checks', once the whole list is in, and kept
   // through a refresh; nothing is asked with `limit=1` to count.
-  group('Bangladesh days: the counts', () {
+  group('Dhaka days: the counts', () {
     final day = DateTime(2026, 11, 23);
     CheckRecord record(String ref, CheckResult result) => CheckRecord(
       ref: ref,

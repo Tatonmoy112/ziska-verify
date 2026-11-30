@@ -3,13 +3,13 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:ziska_verify/core/utils/local_days.dart';
 
 /// TC-HIST-051: the backend's `from`/`to` are whole UTC days (guide §4.5,
-/// §5); the app shows Bangladesh days, so it asks for the UTC days a
-/// Bangladesh day overlaps and keeps what falls inside it.
+/// §5); the app shows Dhaka days, so it asks for the UTC days a
+/// Dhaka day overlaps and keeps what falls inside it.
 void main() {
   setUpAll(tz_data.initializeTimeZones);
 
   group('LocalDays.utcDays', () {
-    test('one Bangladesh day overlaps that UTC day and the one before', () {
+    test('one Dhaka day overlaps that UTC day and the one before', () {
       final days = LocalDays.utcDays(
         from: DateTime(2026, 11, 23),
         to: DateTime(2026, 11, 23),
@@ -47,7 +47,7 @@ void main() {
       expect(on(instant, DateTime(2026, 11, 22)), isFalse);
     });
 
-    test('the Bangladesh day runs from 18:00 UTC the day before to 18:00', () {
+    test('the Dhaka day runs from 18:00 UTC the day before to 18:00', () {
       expect(on(DateTime.utc(2026, 11, 22, 18), day), isTrue);
       expect(on(DateTime.utc(2026, 11, 22, 17, 59, 59), day), isFalse);
       expect(on(DateTime.utc(2026, 11, 23, 17, 59, 59), day), isTrue);

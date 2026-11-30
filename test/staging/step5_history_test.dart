@@ -25,7 +25,7 @@ void main() {
   }
 
   testWidgets('TC-STG-026 the real first page: the counts, the rows, who '
-      'checked, Bangladesh time', (tester) async {
+      'checked, Dhaka time', (tester) async {
     await openHistory(tester);
     // The recording is edited to backend DEC-431 (its two checked-before
     // checks are genuine now, as the server brings old checks); it is

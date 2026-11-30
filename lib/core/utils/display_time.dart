@@ -1,21 +1,33 @@
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// Times are shown in Bangladesh time whatever the phone's time zone
-/// (ProtectB DEC-205; final.md §16). `timezone` data is loaded in
-/// `bootstrap`.
+/// Times are shown in the phone's own time zone, with their date (the
+/// backend's notice of 2026-11-25, app API guide §4.2; final.md §16, N10).
+/// Every time the app shows goes through here.
 abstract final class DisplayTime {
-  static const zone = 'Asia/Dhaka';
+  /// The zone times are shown in: `null`, the phone's own, in every build.
+  /// The tests fix one (Dhaka), so a shown time is the same on every
+  /// machine (`test/flutter_test_config.dart`).
+  static tz.Location? fixedZone;
 
-  static tz.TZDateTime inZone(DateTime instant) =>
-      tz.TZDateTime.from(instant, tz.getLocation(zone));
+  /// [instant] on the phone's clock: its date and time where the phone is.
+  static DateTime inZone(DateTime instant) => switch (fixedZone) {
+    null => instant.toLocal(),
+    final zone => tz.TZDateTime.from(instant, zone),
+  };
+
+  /// 00:00 on [day]'s date where the phone is, as a UTC instant.
+  static DateTime startOfDay(DateTime day) => switch (fixedZone) {
+    null => DateTime(day.year, day.month, day.day),
+    final zone => tz.TZDateTime(zone, day.year, day.month, day.day),
+  }.toUtc();
 
   /// For example "12 Oct 2026, 3:14 PM".
   static String dateTime(DateTime instant, String locale) =>
       DateFormat.yMMMd(locale).add_jm().format(inZone(instant));
 
   /// "Today · 4:02 PM", "Yesterday · 9:08 AM", or "Oct 12, 2026 · 3:14 PM":
-  /// the day counted in Bangladesh time against [now].
+  /// the day counted where the phone is, against [now].
   static String dayAndTime(
     DateTime instant,
     String locale, {

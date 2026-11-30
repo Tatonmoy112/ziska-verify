@@ -93,7 +93,7 @@ void main() {
     return find.byType(DateRangePickerDialog).evaluate().isEmpty;
   }
 
-  group('Dates (Bangladesh calendar)', () {
+  group('Dates (Dhaka calendar)', () {
     // 2026-11-10 06:00 in Dhaka.
     final now = DateTime.utc(2026, 11, 10);
 
@@ -121,7 +121,7 @@ void main() {
           isTrue,
         );
         await app.tapText('Apply');
-        // Whole UTC days (guide §5): the Bangladesh 28th starts at 18:00
+        // Whole UTC days (guide §5): the Dhaka 28th starts at 18:00
         // UTC on the 27th, so the 27th and 28th are asked (TC-HIST-051).
         expect(checksSent(app).last['from'], '2026-10-27');
         expect(checksSent(app).last['to'], '2026-10-28');
@@ -137,7 +137,7 @@ void main() {
       });
     });
 
-    testWidgets('TC-HIST-018 "today" is the Bangladesh date', (tester) async {
+    testWidgets('TC-HIST-018 "today" is the Dhaka date', (tester) async {
       // 20:00 UTC on 9 Nov is already 02:00 on 10 Nov in Dhaka.
       await withClock(Clock.fixed(DateTime.utc(2026, 11, 9, 20)), () async {
         final app = await openHistory(tester);

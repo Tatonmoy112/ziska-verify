@@ -3,11 +3,12 @@ import 'package:ziska_verify/core/pagination/page_request.dart';
 import 'package:ziska_verify/core/utils/local_days.dart';
 
 /// A safety cap on pages read in a row that keep no row. With the stop at
-/// the first day, only the hours after the last day (00:00 to 06:00 in
-/// Dhaka) are skipped, so it is not reached in practice.
+/// the first day, only the hours of the last UTC day after the phone's
+/// last day (at most a day's) are skipped, so it is not reached in
+/// practice.
 const localDayPagesCap = 50;
 
-/// One page of a list on the official's Bangladesh days [from] to [to]
+/// One page of a list on the phone's days [from] to [to]
 /// (production audit P-28). The backend's days are whole UTC days (guide
 /// §4.5, §5), so [fetch] is asked for the UTC days they overlap, and only
 /// the rows whose [keptBy] time falls inside the days are kept.

@@ -14,7 +14,7 @@ _Row _row(String id, DateTime at, [DateTime? sorted]) =>
 
 /// TC-HIST-058 … -060 (docs/test-cases/06-history.md): one helper reads a
 /// list's pages on the backend's UTC days and keeps the rows of the
-/// official's Bangladesh days (guide §4.5, §5; production audit P-28).
+/// official's Dhaka days (guide §4.5, §5; production audit P-28).
 void main() {
   setUpAll(tz_data.initializeTimeZones);
 

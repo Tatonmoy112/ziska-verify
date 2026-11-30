@@ -139,7 +139,7 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | ROLE and NAV | [03-roles-nav.md](test-cases/03-roles-nav.md) | 46 | 17 | 23 | 6 | 43 | 0 | 3 | 0 |
 | LOOK | [04-lookup.md](test-cases/04-lookup.md) | 121 | 53 | 51 | 17 | 108 | 0 | 13 | 0 |
 | BULK | [05-bulk.md](test-cases/05-bulk.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| HIST | [06-history.md](test-cases/06-history.md) | 63 | 20 | 33 | 10 | 60 | 0 | 3 | 0 |
+| HIST | [06-history.md](test-cases/06-history.md) | 66 | 21 | 35 | 10 | 63 | 0 | 3 | 0 |
 | REP | [07-reports.md](test-cases/07-reports.md) | 77 | 21 | 43 | 13 | 65 | 0 | 12 | 0 |
 | RTL | [08-retail-users.md](test-cases/08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | PROF | [09-profile.md](test-cases/09-profile.md) | 54 | 3 | 32 | 19 | 49 | 0 | 5 | 0 |
@@ -152,7 +152,7 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 97 | 53 | 39 | 5 | 96 | 0 | 1 | 0 |
 | STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1120** | 340 | 530 | 250 | 992 | 4 | 124 | 0 |
+| **Total** | | **1123** | 341 | 532 | 250 | 995 | 4 | 124 | 0 |
 
 ---
 
@@ -168,13 +168,13 @@ The backend team's checklist (`app-build-guide.md` §5) mapped to test cases. **
 | 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001 … -003, -006 … -012, -014 … -022, -024 … -032, -038 … -050, -052 … -067, -133 … -138, SEC-016, -017 | 65: 53 ✅, 12 ✋ |
 | 4a. Result screen and product picture | One screen for every path; the loader after 300 ms with honest steps; what was entered and hints from the formats; the picture card in each state; HTTPS only, no access pass, memory only | LOOK-089 … -094, -096 … -117, -139 … -153, SEC-027, -028 | 45: 44 ✅, 1 ✋ |
 | 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; serial stacks of 1 to 50, all or nothing, a `503` sent again once; hidden without `item:bulk_lookup` | MIG-012 … -028, -046 … -049, -053 … -056, -092 … -097 | 31: 30 ✅, 1 ✋ |
-| 6. History | Filters; paging until `null`; totals; own checks only, no `scope` sent | HIST-001 … -008, -010 … -041, -044 … -046, -061 … -066 | 49: 46 ✅, 3 ✋ |
+| 6. History | Filters; paging until `null`; totals; own checks only, no `scope` sent | HIST-001 … -008, -010 … -041, -044 … -046, -061 … -069 | 52: 49 ✅, 3 ✋ |
 | 7. Reports and photos | `check_ref` from a result; photos shrunk, raw, retried, never duplicated; never re-filed; My reports | REP-001 … -049 | 49: 37 ✅, 12 ✋ |
 | 8. The retail user picker | Picker only: search by name or whole email, masked emails, cursor paging; hidden without `incident:report`; adding withdrawn (404) | REP-013, MIG-002, -030 | 3: 3 ✅ |
 
 ## 10. Traceability: the acceptance checks (final.md §18)
 
-Every acceptance check has test cases. Two need a real phone or the test server by nature: photo metadata (REP-010) and Bangladesh time on a phone set to another zone (HIST-012). Certificates are withdrawn by the backend (SRS v1.2 FR-LKP-13).
+Every acceptance check has test cases. Two need a real phone or the test server by nature: photo metadata (REP-010) and the phone's own time zone on a phone set to another zone (HIST-012). Certificates are withdrawn by the backend (SRS v1.2 FR-LKP-13).
 
 | Acceptance check | Test cases | State |
 |---|---|---|

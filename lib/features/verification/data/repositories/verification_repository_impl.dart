@@ -117,7 +117,7 @@ class VerificationRepositoryImpl implements VerificationRepository {
         nextCursor: dto.nextCursor,
       );
     }
-    // Bangladesh days on the backend's UTC days (guide §4.5): the sessions
+    // The phone's days on the backend's UTC days (guide §4.5): the sessions
     // that started inside them. The list is newest first by the last scan:
     // a session last scanned before the first day also started before it.
     return readLocalDayPages<ScanSessionSummary>(

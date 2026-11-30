@@ -222,7 +222,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
         );
         // With a result picked, the page's totals count that result only:
         // the chips are counted by one more request of a single check
-        // (`limit=1`) without the result, sent alongside. With Bangladesh
+        // (`limit=1`) without the result, sent alongside. With the phone's
         // days the server counts UTC days (guide §5), so nothing is asked:
         // the kept checks are counted instead (_counted).
         _counting = query.picksResult && !keepChips && !dated
@@ -268,7 +268,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
   static bool _dated(CheckQuery query) =>
       query.from != null || query.to != null;
 
-  /// With Bangladesh days chosen (guide §5), the counts are the kept
+  /// With the phone's days chosen (guide §5), the counts are the kept
   /// checks', given once the whole list is in. With a result picked they
   /// count that result's checks only, so the chips are left as they are.
   static HistoryState _counted(HistoryState state) {

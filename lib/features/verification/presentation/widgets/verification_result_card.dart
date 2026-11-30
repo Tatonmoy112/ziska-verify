@@ -41,7 +41,7 @@ outcomeStyle(ResultLook look, AppLocalizations l10n) => switch (look) {
 
 /// The top card of the result screen (final.md §13.1, decision
 /// 46): a round icon, the title, a badge, what the result means, when and
-/// where the check was made (backend DEC-431: in Bangladesh time;
+/// where the check was made (backend DEC-431: in the phone's time zone;
 /// "Location unknown" without a city), and the reference number. No
 /// reasons: a result is Genuine or Invalid only.
 class VerificationResultCard extends StatelessWidget {

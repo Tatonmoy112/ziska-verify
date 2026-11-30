@@ -275,7 +275,7 @@ void main() {
       'limit': 50,
       'cursor': 'opaque',
       'status': 'ended',
-      // The UTC days the Bangladesh days overlap (TC-HIST-051).
+      // The UTC days the Dhaka days overlap (TC-HIST-051).
       'from': '2026-10-31',
       'to': '2026-11-16',
     });

@@ -16,7 +16,7 @@ import '../../fakes/fake_session_service.dart';
 import '../../fakes/scripted_adapter.dart';
 
 /// TC-HIST-051 and TC-HIST-053: `from`/`to` are whole UTC days (guide §4.5,
-/// §5). A Bangladesh day is asked as the UTC days it overlaps; only the rows
+/// §5). A Dhaka day is asked as the UTC days it overlaps; only the rows
 /// inside it are kept; the server's totals count UTC days, so none are
 /// given. Rows come newest first, so the list ends at the first day.
 void main() {
@@ -83,7 +83,7 @@ void main() {
                 as Success<CheckPage>)
             .value;
 
-    test('one Bangladesh day: the UTC days it overlaps are asked, and only '
+    test('one Dhaka day: the UTC days it overlaps are asked, and only '
         'its checks are kept', () async {
       byCursor = {
         null: checksPage([
@@ -221,7 +221,7 @@ void main() {
                 as Success<CursorPage<ScanSessionSummary>>)
             .value;
 
-    test('sessions of a Bangladesh day, by when they started', () async {
+    test('sessions of a Dhaka day, by when they started', () async {
       byCursor = {
         null: sessionsPage([
           session(

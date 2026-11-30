@@ -70,7 +70,7 @@ class HistoryRepositoryImpl implements HistoryRepository {
     if (query.from == null && query.to == null) {
       return (await _api.getChecks(query, page)).toEntity();
     }
-    // Bangladesh days on the backend's UTC days (guide §5). The totals
+    // The phone's days on the backend's UTC days (guide §5). The totals
     // count the UTC days asked, so none are given.
     final kept = await readLocalDayPages<CheckRecord>(
       from: query.from,

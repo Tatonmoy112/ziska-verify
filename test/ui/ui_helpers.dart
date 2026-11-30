@@ -125,7 +125,7 @@ void uiTest(
   );
 }
 
-/// The time every UI test starts at: 15 Nov 2026, 12:23 in Bangladesh.
+/// The time every UI test starts at: 15 Nov 2026, 12:23 in Dhaka.
 final uiTestStart = DateTime.utc(2026, 11, 15, 6, 23);
 
 /// Runs [body] on a clock that starts at [uiTestStart] and moves with the

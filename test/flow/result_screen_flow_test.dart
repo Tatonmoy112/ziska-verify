@@ -396,7 +396,7 @@ void main() {
       }
     }
 
-    testWidgets("TC-LOOK-052 the check's time in Bangladesh time", (
+    testWidgets("TC-LOOK-052 the check's time in Dhaka time", (
       tester,
     ) async {
       await lookUp(

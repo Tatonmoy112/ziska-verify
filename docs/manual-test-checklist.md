@@ -862,7 +862,7 @@ Expected: `1` is "Genuine Product" at every check, the first and later ones (bac
 2. Tap **Valid**.
 3. Tap **Sessions**.
 
-Expected: the server's checks newest first, with the counts on the chips, the time in Bangladesh time and "Checked by …"; Genuine shows only the genuine checks, Invalid the rest; Sessions shows the sessions of the last 7 days ("No sessions found." before any).
+Expected: the server's checks newest first, with the counts on the chips, the time in the phone's zone and "Checked by …"; Genuine shows only the genuine checks, Invalid the rest; Sessions shows the sessions of the last 7 days ("No sessions found." before any).
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): All 13, Valid 1, Warning 2; the newest "Today · 12:36 PM"; Valid showed the one genuine check (serial 1, 12:30 PM); no sessions yet.
 
@@ -957,16 +957,16 @@ Expected: the History tab disappears (after the next request or a restart).
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-HIST-010 · Date range · P2
-History → Filters → choose today only → Apply. Do a lookup between 00:00 and 06:00 Bangladesh time if possible.
+History → Filters → choose today only → Apply. Do a lookup just after the phone's midnight if possible.
 
-Expected: only today's checks. Record whether a check made after midnight Bangladesh time appears under today (this answers the backend question in `final.md` 20.2).
+Expected: only today's checks. Record whether a check made just after the phone's midnight appears under today (this answers the backend question in `final.md` 20.2).
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-#### TC-HIST-012 · Times in Bangladesh time · P1
+#### TC-HIST-012 · Times in the phone's time zone · P1
 Set the phone's time zone to another country (Settings → System → Date & time). Open History and a result.
 
-Expected: the times shown are Bangladesh time, not the phone's.
+Expected: every time shown is in the phone's zone, with its date: London shows 6 hours earlier than Dhaka in winter.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -1119,7 +1119,7 @@ Expected: Accepted under the new format.
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-LOOK-053 · Expiry on the day itself · P2
-*Needs:* Staging; a batch expiring today (Bangladesh date).
+*Needs:* Staging; a batch expiring today (the phone's date).
 
 Look the item up today; again tomorrow.
 
@@ -1329,7 +1329,7 @@ Time-boxed sessions. Explore freely inside the mission and report every problem 
 #### CH-09 · Time and dates · P2
 *Setup:* Staging; real phone; 45 minutes.
 
-**Mission:** Confuse the clock. Other time zones, 12- and 24-hour settings, a wrong date, around midnight Bangladesh time.
+**Mission:** Confuse the clock. Other time zones, 12- and 24-hour settings, a wrong date, around the phone's midnight.
 
 **Note:** Wrong times, History date filters that miss checks, wrong expiry warnings.
 
