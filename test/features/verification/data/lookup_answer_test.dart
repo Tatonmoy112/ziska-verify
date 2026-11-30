@@ -16,11 +16,14 @@ import '../../../fakes/fake_session_service.dart';
 import '../../../fakes/postman_examples.dart';
 import '../../../fakes/scripted_adapter.dart';
 
-/// TC-LOOK-136 … -138 (docs/test-cases/04-lookup.md): the lookup answer of
-/// backend DEC-431 (D66): a genuine item is valid on every check; every
-/// answer has the check's time and city; `count` is gone (app API guide
-/// §4.2, §4.3, §4.7). What consumers did (`consumer`) is not read: the app
-/// does not show it (the user's decision of 2026-11-29).
+/// TC-LOOK-136 … -138, -151 … -153 (docs/test-cases/04-lookup.md): the
+/// lookup answer of backend DEC-431 (D66): a genuine item is valid on every
+/// check; an answer has the check's time and city; `count` is gone (app API
+/// guide §4.2, §4.3, §4.7). What consumers did (`consumer`) is not read: the
+/// app does not show it (the user's decision of 2026-11-29). Until the
+/// change reaches the test server, its answers come without `at` and
+/// `city` (the notice of 2026-11-25): accepted, with no time (the user's
+/// decision of 2026-11-30).
 void main() {
   late ScriptedAdapter adapter;
   late VerificationRepositoryImpl repository;
@@ -137,13 +140,14 @@ void main() {
       expect(failure.exception.reason, CoreReason.answerShape);
     }
 
-    test('no time, or a time without its zone', () async {
-      await refused({'ref': 'R', 'result': 'not_found', 'city': 'Dhaka'});
+    test('a time without its zone, or no time at all in it', () async {
       await refused({
         'ref': 'R',
         'result': 'not_found',
         'at': '2026-11-25T03:14:09',
       });
+      await refused({'ref': 'R', 'result': 'valid', 'at': 'yesterday'});
+      await refused({'ref': 'R', 'result': 'valid', 'at': 20261125});
     });
 
     test('consumers of any shape are not read, never a refusal', () async {
@@ -166,6 +170,114 @@ void main() {
         final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
         expect(result, isA<Success<LookupResult>>(), reason: '$consumer');
       }
+    });
+  });
+
+  // The test server's answer until the change reaches it (the notice of
+  // 2026-11-25): no `at`, no `city`, a `count`, a repeat as
+  // `checked_before`.
+  Map<String, Object?> today({
+    String result = 'valid',
+    List<String> reasons = const [],
+  }) => {
+    'ref': 'MA-2026-000123',
+    'result': result,
+    'reasons': reasons,
+    'count': {'this_check': 1, 'last_at': null},
+    'item': {
+      'serial': '1000001',
+      'code': '*****7K2',
+      'product': {'name': 'Paracetamol 500'},
+      'batch': {'number': 'B-1042', 'made': null, 'expires': null},
+    },
+  };
+
+  ScriptedAnswer answer(Map<String, Object?> data) => ScriptedAnswer(200, {
+    'success': true,
+    'message': 'Lookup done.',
+    'data': data,
+  });
+
+  group('TC-LOOK-151 normal: the test server answer of today is read', () {
+    test('genuine, with no time and no city', () async {
+      next = answer(today());
+      final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
+      final r = (result as Success<LookupResult>).value;
+      expect(r.look, ResultLook.genuine);
+      expect(r.at, isNull);
+      expect(r.city, isNull);
+      expect(r.item!.serial, '1000001');
+    });
+  });
+
+  group('TC-LOOK-152 edge: an old answer, each part', () {
+    LookupResult read(Map<String, Object?> data) =>
+        LookupResultDto.fromJson(data).toEntity();
+
+    test('an old repeat is Genuine; a real reason Invalid', () {
+      expect(
+        read(today(result: 'warning', reasons: ['checked_before'])).look,
+        ResultLook.genuine,
+      );
+      expect(
+        read(today(result: 'warning', reasons: ['expired'])).look,
+        ResultLook.invalid,
+      );
+    });
+
+    test('a time given without a city; a null time', () {
+      final r = read({...today(), 'at': '2026-11-25T03:14:09Z'});
+      expect(r.at, DateTime.utc(2026, 11, 25, 3, 14, 9));
+      expect(r.city, isNull);
+      expect(read({...today(), 'at': null}).at, isNull);
+    });
+  });
+
+  group('TC-LOOK-153 worst: a scan and a stack of today', () {
+    test('a scan without a time is answered and counted', () async {
+      next = answer({
+        ...today(),
+        'repeat': false,
+        'session': {
+          'id': sessionId,
+          'scanned': 1,
+          'valid': 1,
+          'warning': 0,
+          'not_found': 0,
+          'unassigned': 0,
+          'left': 4999,
+        },
+      });
+      final scan = await repository.scan('Q8F2KD91XA7M', sessionId);
+      final scanned = (scan as Success<ScanResult>).value;
+      expect(scanned.result.at, isNull);
+      expect(scanned.result.look, ResultLook.genuine);
+    });
+
+    test('each serial of a stack without a time', () async {
+      next = answer({
+        'session': {
+          'id': sessionId,
+          'scanned': 2,
+          'valid': 1,
+          'warning': 0,
+          'not_found': 1,
+          'unassigned': 0,
+        },
+        'items': [
+          {'serial': '1000001', ...today()},
+          {
+            'serial': '1000002',
+            'ref': 'MA-2026-000124',
+            'result': 'not_found',
+          },
+        ],
+      });
+      final stack = await repository.serials(['1000001', '1000002']);
+      final rows = (stack as Success<SerialStackResult>).value.items;
+      expect(rows.map((r) => r.result.at), everyElement(isNull));
+      expect(rows.first.result.look, ResultLook.genuine);
+      expect(rows.last.result.look, ResultLook.invalid);
     });
   });
 }

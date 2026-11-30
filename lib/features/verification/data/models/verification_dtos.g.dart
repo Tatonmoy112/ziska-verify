@@ -24,7 +24,7 @@ LookupResultDto _$LookupResultDtoFromJson(Map<String, dynamic> json) =>
     LookupResultDto(
       ref: json['ref'] as String,
       result: json['result'] as String,
-      at: json['at'] as String,
+      at: json['at'] as String?,
       reasons:
           (json['reasons'] as List<dynamic>?)
               ?.map((e) => e as String)

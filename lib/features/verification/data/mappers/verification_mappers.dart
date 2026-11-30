@@ -17,7 +17,7 @@ extension LookupResultMapper on LookupResultDto {
     // Unknown values fail safe: never valid (final.md §13.1).
     outcome: LookupOutcome.fromWire(result),
     reasons: List.unmodifiable(reasons.map(LookupReason.fromWire)),
-    at: ApiDates.instant(at),
+    at: at == null ? null : ApiDates.instant(at!),
     city: city,
     item: item == null
         ? null

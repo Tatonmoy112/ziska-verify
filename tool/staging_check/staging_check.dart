@@ -630,7 +630,8 @@ class StagingCheck {
             'reasons ${result.reasons.map((r) => r.name).join('+')}',
           'ref ${result.ref}',
           // Backend DEC-431: the check's time and city; no check number.
-          'at ${result.at.toIso8601String()}',
+          // No `at` until the change reaches the test server.
+          'at ${result.at?.toIso8601String() ?? 'none (not yet sent)'}',
           'city ${result.city ?? '-'}',
           'shown ${result.look.name}',
           if (item != null) 'item ${item.serial} "${item.product.name}"',

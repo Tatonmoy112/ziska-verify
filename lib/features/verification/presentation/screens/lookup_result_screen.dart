@@ -177,7 +177,11 @@ class LookupResultScreen extends StatelessWidget {
         view.result.ref,
         wayName(view.input.way, l10n),
         view.input.shown,
-        DisplayTime.dateTime(view.result.at, locale),
+        switch (view.result.at) {
+          final at? => DisplayTime.dateTime(at, locale),
+          // No time from the server: none made up.
+          null => '—',
+        },
       ),
     );
     if (!sent) {

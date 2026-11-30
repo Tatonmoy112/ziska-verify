@@ -133,8 +133,10 @@ abstract class LookupResult with _$LookupResult {
     required LookupOutcome outcome,
     required List<LookupReason> reasons,
 
-    /// When this check was made, on every result.
-    required DateTime at,
+    /// When this check was made. `null` in an answer of the test server
+    /// before the change of the 2026-11-25 notice reaches it: shown with no
+    /// time (the user's decision of 2026-11-30).
+    DateTime? at,
 
     /// Where it was made, from the phone's network address; `null` when
     /// not known.

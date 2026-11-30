@@ -639,4 +639,53 @@ void main() {
       expect(lineOf(tester), 'Hidden Code: 7K2');
     });
   });
+
+  // TC-LOOK-151, -152 on screen: the test server's answer until the change
+  // reaches it (the notice of 2026-11-25): no `at`, no `city`, a `count`.
+  // Shown as usual, without the time and place (the user's decision of
+  // 2026-11-30).
+  group('an answer without its time', () {
+    const today = {
+      'ref': 'MA-2026-000123',
+      'result': 'valid',
+      'count': {'this_check': 1, 'last_at': null},
+      'item': {
+        'serial': '1000001',
+        'code': '*****7K2',
+        'product': {'name': 'Paracetamol 500', 'picture_url': null},
+        'batch': {'number': 'B-1042', 'made': null, 'expires': null},
+      },
+    };
+    const notFoundToday = {'ref': 'MA-2026-000999', 'result': 'not_found'};
+    final checkedAt = find.byKey(const Key('result.checkedAt'));
+
+    testWidgets('TC-LOOK-151 Genuine, with no time line', (tester) async {
+      await lookUp(tester, value: '1000001', answer: today);
+      expect(find.text('Genuine Product'), findsOneWidget);
+      expect(checkedAt, findsNothing);
+      expect(find.textContaining('Location unknown'), findsNothing);
+      // The rest as usual: the hidden code, the details, the reference.
+      expect(find.text('Hidden Code: *****7K2'), findsOneWidget);
+      expect(find.byType(ItemDetailsCard), findsOneWidget);
+      expect(find.text('MA-2026-000123'), findsOneWidget);
+    });
+
+    testWidgets('TC-LOOK-152 not found, with no time; the support mail', (
+      tester,
+    ) async {
+      final app = await lookUp(tester, answer: notFoundToday);
+      expect(find.text('Invalid Product'), findsWidgets);
+      expect(checkedAt, findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('result.contactSupport')),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await app.tap(find.byKey(const Key('result.contactSupport')));
+      final mail = app.launcher.emails.single;
+      expect(mail.body, contains('MA-2026-000999'));
+      // No time from the server: none made up.
+      expect(mail.body, contains('Checked at: —'));
+    });
+  });
 }

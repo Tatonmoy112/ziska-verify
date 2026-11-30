@@ -1388,8 +1388,10 @@ $BatchCopyWith<$Res> get batch {
 mixin _$LookupResult {
 
 /// The check's reference number, on every result.
- String get ref; LookupOutcome get outcome; List<LookupReason> get reasons;/// When this check was made, on every result.
- DateTime get at;/// Where it was made, from the phone's network address; `null` when
+ String get ref; LookupOutcome get outcome; List<LookupReason> get reasons;/// When this check was made. `null` in an answer of the test server
+/// before the change of the 2026-11-25 notice reaches it: shown with no
+/// time (the user's decision of 2026-11-30).
+ DateTime? get at;/// Where it was made, from the phone's network address; `null` when
 /// not known.
  String? get city; ItemDetails? get item;
 /// Create a copy of LookupResult
@@ -1422,7 +1424,7 @@ abstract mixin class $LookupResultCopyWith<$Res>  {
   factory $LookupResultCopyWith(LookupResult value, $Res Function(LookupResult) _then) = _$LookupResultCopyWithImpl;
 @useResult
 $Res call({
- String ref, LookupOutcome outcome, List<LookupReason> reasons, DateTime at, String? city, ItemDetails? item
+ String ref, LookupOutcome outcome, List<LookupReason> reasons, DateTime? at, String? city, ItemDetails? item
 });
 
 
@@ -1439,13 +1441,13 @@ class _$LookupResultCopyWithImpl<$Res>
 
 /// Create a copy of LookupResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ref = null,Object? outcome = null,Object? reasons = null,Object? at = null,Object? city = freezed,Object? item = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ref = null,Object? outcome = null,Object? reasons = null,Object? at = freezed,Object? city = freezed,Object? item = freezed,}) {
   return _then(_self.copyWith(
 ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as String,outcome: null == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
 as LookupOutcome,reasons: null == reasons ? _self.reasons : reasons // ignore: cast_nullable_to_non_nullable
-as List<LookupReason>,at: null == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
-as DateTime,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as List<LookupReason>,at: freezed == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
+as DateTime?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,item: freezed == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
 as ItemDetails?,
   ));
@@ -1544,7 +1546,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime at,  String? city,  ItemDetails? item)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime? at,  String? city,  ItemDetails? item)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LookupResult() when $default != null:
 return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.item);case _:
@@ -1565,7 +1567,7 @@ return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime at,  String? city,  ItemDetails? item)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime? at,  String? city,  ItemDetails? item)  $default,) {final _that = this;
 switch (_that) {
 case _LookupResult():
 return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.item);case _:
@@ -1585,7 +1587,7 @@ return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime at,  String? city,  ItemDetails? item)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime? at,  String? city,  ItemDetails? item)?  $default,) {final _that = this;
 switch (_that) {
 case _LookupResult() when $default != null:
 return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.item);case _:
@@ -1600,7 +1602,7 @@ return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.
 
 
 class _LookupResult extends LookupResult {
-  const _LookupResult({required this.ref, required this.outcome, required final  List<LookupReason> reasons, required this.at, this.city, this.item}): _reasons = reasons,super._();
+  const _LookupResult({required this.ref, required this.outcome, required final  List<LookupReason> reasons, this.at, this.city, this.item}): _reasons = reasons,super._();
   
 
 /// The check's reference number, on every result.
@@ -1613,8 +1615,10 @@ class _LookupResult extends LookupResult {
   return EqualUnmodifiableListView(_reasons);
 }
 
-/// When this check was made, on every result.
-@override final  DateTime at;
+/// When this check was made. `null` in an answer of the test server
+/// before the change of the 2026-11-25 notice reaches it: shown with no
+/// time (the user's decision of 2026-11-30).
+@override final  DateTime? at;
 /// Where it was made, from the phone's network address; `null` when
 /// not known.
 @override final  String? city;
@@ -1650,7 +1654,7 @@ abstract mixin class _$LookupResultCopyWith<$Res> implements $LookupResultCopyWi
   factory _$LookupResultCopyWith(_LookupResult value, $Res Function(_LookupResult) _then) = __$LookupResultCopyWithImpl;
 @override @useResult
 $Res call({
- String ref, LookupOutcome outcome, List<LookupReason> reasons, DateTime at, String? city, ItemDetails? item
+ String ref, LookupOutcome outcome, List<LookupReason> reasons, DateTime? at, String? city, ItemDetails? item
 });
 
 
@@ -1667,13 +1671,13 @@ class __$LookupResultCopyWithImpl<$Res>
 
 /// Create a copy of LookupResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ref = null,Object? outcome = null,Object? reasons = null,Object? at = null,Object? city = freezed,Object? item = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ref = null,Object? outcome = null,Object? reasons = null,Object? at = freezed,Object? city = freezed,Object? item = freezed,}) {
   return _then(_LookupResult(
 ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as String,outcome: null == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
 as LookupOutcome,reasons: null == reasons ? _self._reasons : reasons // ignore: cast_nullable_to_non_nullable
-as List<LookupReason>,at: null == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
-as DateTime,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as List<LookupReason>,at: freezed == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
+as DateTime?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,item: freezed == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
 as ItemDetails?,
   ));

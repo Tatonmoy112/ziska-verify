@@ -134,15 +134,18 @@ class VerificationResultCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
             ],
-            Text(
-              l10n.resultCheckedAtPlace(
-                DisplayTime.dateTime(result.at, locale),
-                result.city ?? l10n.locationUnknown,
+            // No time from the server (an answer before the 2026-11-25
+            // change reaches it): no line, never a made-up time.
+            if (result.at case final at?)
+              Text(
+                l10n.resultCheckedAtPlace(
+                  DisplayTime.dateTime(at, locale),
+                  result.city ?? l10n.locationUnknown,
+                ),
+                key: const Key('result.checkedAt'),
+                style: AppTypography.caption,
+                textAlign: TextAlign.center,
               ),
-              key: const Key('result.checkedAt'),
-              style: AppTypography.caption,
-              textAlign: TextAlign.center,
-            ),
             const Divider(height: AppSpacing.xl),
             _ReferenceRow(reference: result.ref),
           ],

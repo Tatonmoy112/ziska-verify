@@ -39,8 +39,10 @@ class SerialFormatDto {
 }
 
 /// `POST lookups` → `data` (app API guide §4.2; backend DEC-431). Every
-/// answer has `ref`, `result`, `at` and `city`; `item` is missing for
-/// `not_found` and `unassigned`; `reasons` only with `warning`. The
+/// answer has `ref`, `result`, `at` and `city` (`at` and `city` missing
+/// until the change reaches the test server: notice of 2026-11-25);
+/// `item` is missing for `not_found` and `unassigned`; `reasons` only with
+/// `warning`. The
 /// consumers' checks (`consumer`) are not read: the app does not show them
 /// (the user's decision of 2026-11-29).
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
@@ -48,7 +50,7 @@ class LookupResultDto {
   const LookupResultDto({
     required this.ref,
     required this.result,
-    required this.at,
+    this.at,
     this.reasons = const [],
     this.city,
     this.item,
@@ -62,8 +64,9 @@ class LookupResultDto {
   @JsonKey(defaultValue: <String>[])
   final List<String> reasons;
 
-  /// The check's time, in UTC.
-  final String at;
+  /// The check's time, in UTC; `null` in an answer of the test server
+  /// before the change reaches it. A time of the wrong form is refused.
+  final String? at;
 
   /// `null` when not known.
   final String? city;
