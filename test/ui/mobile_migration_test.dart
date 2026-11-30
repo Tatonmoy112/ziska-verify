@@ -133,7 +133,7 @@ void main() {
   uiTest('MIG access request code stage', (tester, shot) async {
     final app = await startApp(tester, loggedIn: false);
     await atOneX(tester);
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     await fillAccessForm(app);
     await app.tap(find.byKey(const Key('access.sendCode')));
     await tester.ensureVisible(find.byKey(const Key('access.code')));
@@ -144,7 +144,7 @@ void main() {
   uiTest('MIG access request pending', (tester, shot) async {
     final app = await startApp(tester, loggedIn: false);
     await atOneX(tester);
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     await fillAccessForm(app);
     await app.tap(find.byKey(const Key('access.sendCode')));
     await app.enter(const Key('access.code'), '123456');

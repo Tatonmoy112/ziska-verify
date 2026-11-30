@@ -55,7 +55,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAccountQuestion => 'Don\'t have an account?';
 
   @override
-  String get requestAccessButton => 'Request Access';
+  String get requestAccessButton => 'Sign Up';
 
   @override
   String get authorizedOnly => 'Only authorized users can access this system';
@@ -191,7 +191,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password changed. Log in with your new password; every phone needs the emailed code at its next login.';
 
   @override
-  String get requestAccessTitle => 'Request Access';
+  String get requestAccessTitle => 'Sign Up to Track & Trace';
 
   @override
   String get requestAccessSubtitle =>
@@ -821,7 +821,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessCodeSent => 'A code was sent to the address.';
 
   @override
-  String get accessSubmit => 'Send Request';
+  String get accessSubmit => 'Sign Up';
 
   @override
   String get scannerModeTitle => 'Scanner Mode';

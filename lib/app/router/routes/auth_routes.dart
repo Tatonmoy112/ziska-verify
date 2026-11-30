@@ -103,6 +103,7 @@ List<RouteBase> authRoutes(RouteDeps d) {
             return cubit;
           },
           child: RequestAccessScreen(
+            versionInfo: locator<AppInfoService>().versionInfo(),
             onContactOffice:
                 config.officeEmail.isEmpty && config.officePhone.isEmpty
                 ? null

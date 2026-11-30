@@ -54,7 +54,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noAccountQuestion => 'আপনার কি অ্যাকাউন্ট নেই?';
 
   @override
-  String get requestAccessButton => 'অ্যাকাউন্টের আবেদন';
+  String get requestAccessButton => 'সাইন আপ';
 
   @override
   String get authorizedOnly =>
@@ -190,7 +190,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'পাসওয়ার্ড বদলানো হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন; পরের লগইনে প্রতিটি ফোনে ইমেইলের কোড লাগবে।';
 
   @override
-  String get requestAccessTitle => 'অ্যাকাউন্টের আবেদন';
+  String get requestAccessTitle => 'Track & Trace-এ সাইন আপ';
 
   @override
   String get requestAccessSubtitle =>
@@ -819,7 +819,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get accessCodeSent => 'ঠিকানায় একটি কোড পাঠানো হয়েছে।';
 
   @override
-  String get accessSubmit => 'আবেদন পাঠান';
+  String get accessSubmit => 'সাইন আপ';
 
   @override
   String get scannerModeTitle => 'স্ক্যানার মোড';

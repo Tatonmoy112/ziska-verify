@@ -8,6 +8,8 @@
 
 > **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); then 5 counter and repeat texts went and 2 came (Genuine, Invalid), so 327; then History and Profile let 16 go (the four result labels, the reasons, the sentences of each result, the old counts), so 311.
 
+> **Update 2026-11-30 (Sign Up):** Request Access is called Sign Up again and laid out like Login (N13): `requestAccessButton`, `requestAccessTitle` and `accessSubmit` are **Changed** (drafts "সাইন আপ", "Track & Trace-এ সাইন আপ", "সাইন আপ"); the line under the title still says it is a request; the app has 311 texts.
+
 > **Update 2026-11-30 (no result sentence):** the result card has no sentence under its badge, so `resultValidBody` and `resultInvalidBody` are **Removed**; the app has 311 texts.
 
 > **Update 2026-11-30 (one card design):** the result's badge says "Genuine" or "Invalid" like every list, so `badgeGenuine` and `badgeInvalid` are **Removed**; "More", "Account" and "What You Can Do" are written in Title Case (the label makes them upper case; Bangla unchanged); the app has 313 texts.
@@ -288,14 +290,14 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | # | Key | English | Bangla | Drafted | Review |
 |---|---|---|---|---|---|
 | 1 | `appTitle` | Track & Trace | Track & Trace | earlier | |
-| 2 | `requestAccessButton` | Request Access | অ্যাকাউন্টের আবেদন | 2026-11-23 (guide §3.9: a request, not "Sign up") | |
+| 2 | `requestAccessButton` | Sign Up | সাইন আপ | **Changed** 2026-11-30 (N13: Sign Up again) | |
 | 3 | `changePasswordChoiceSubtitle` | Your password was set by someone else. Choose your own now, or later from Profile. | আপনার পাসওয়ার্ড অন্য কেউ সেট করেছে। এখনই নিজের পাসওয়ার্ড বেছে নিন, অথবা পরে প্রোফাইল থেকে। | 2026-11-17 | **Removed 2026-11-23** (no "Not now", backend D65): no review needed |
 | 4 | `changePasswordLater` | Not now | এখন নয় | 2026-11-17 | **Removed 2026-11-23** (no "Not now", backend D65): no review needed |
 | 5 | `passwordLaterRefused` | Not now is not available for your account. Choose a new password or log out. | আপনার অ্যাকাউন্টে "এখন নয়" নেই। নতুন পাসওয়ার্ড বেছে নিন বা লগ আউট করুন। | 2026-11-17 | **Removed 2026-11-23** (no "Not now", backend D65): no review needed |
 | 6 | `ruleNoControl` | no tabs or line breaks | ট্যাব বা লাইন ব্রেক নয় | 2026-11-17 | |
 | 7 | `resetCodeWrong` | The code is wrong or has expired. Ask for a new code. | কোডটি ভুল বা মেয়াদোত্তীর্ণ। নতুন কোড চান। | 2026-11-17 | |
 | 8 | `resetNewCode` | Send a New Code | নতুন কোড পাঠান | 2026-11-17 | |
-| 9 | `requestAccessTitle` | Request Access | অ্যাকাউন্টের আবেদন | 2026-11-23 (guide §3.9: a request, not "Sign up") | |
+| 9 | `requestAccessTitle` | Sign Up to Track & Trace | Track & Trace-এ সাইন আপ | **Changed** 2026-11-30 (N13: Sign Up again) | |
 | 10 | `requestAccessSubtitle` | Ask for an account. Your office checks the request and emails you its answer. | একটি অ্যাকাউন্ট চান। অফিস আবেদনটি যাচাই করে ইমেইলে উত্তর জানাবে। | 2026-11-23 (guide §3.9: a request, not "Sign up") | |
 | 11 | `permissionsSection` | What You Can Do | আপনি যা করতে পারেন | 2026-11-17 | |
 | 12 | `permissionLookup` | Check One Item | একটি পণ্য যাচাই | 2026-11-17 | |
@@ -335,7 +337,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 46 | `accessResend` | Send a New Code | নতুন কোড পাঠান | earlier | |
 | 47 | `accessSendCode` | Send Code | কোড পাঠান | earlier | |
 | 48 | `accessCodeSent` | A code was sent to the address. | ঠিকানায় একটি কোড পাঠানো হয়েছে। | earlier | |
-| 49 | `accessSubmit` | Send Request | আবেদন পাঠান | 2026-11-23 (guide §3.9: a request, not "Sign up") | |
+| 49 | `accessSubmit` | Sign Up | সাইন আপ | **Changed** 2026-11-30 (N13: Sign Up again) | |
 | 50 | `scannerModeTitle` | Scanner Mode | স্ক্যানার মোড | earlier | |
 | 51 | `serialStackTitle` | Serial Stack | সিরিয়ালের তালিকা | earlier | |
 | 52 | `serialStackHint` | Type or paste up to 50 serials, separated by spaces, commas, or new lines. Repeated serials are checked once. | সর্বোচ্চ ৫০টি সিরিয়াল লিখুন বা পেস্ট করুন। স্পেস, কমা বা নতুন লাইন দিয়ে আলাদা করুন। একই সিরিয়াল একবারই যাচাই হবে। | earlier | |

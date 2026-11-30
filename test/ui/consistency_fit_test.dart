@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
@@ -16,7 +17,9 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_logo.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
+import 'package:ziska_verify/shared/widgets/gradient_header.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 import '../fakes/fake_preferences_service.dart';
@@ -312,7 +315,7 @@ void main() {
         'access.role',
         'access.password',
         'access.email',
-      ], 'Request Access');
+      ], 'Sign Up');
     });
 
     // TC-UI-199 … -201: every input is the Login field (the user's
@@ -388,7 +391,7 @@ void main() {
       sameBox(
         tester,
         ['access.name', 'access.role', 'access.password', 'access.email'],
-        'Request Access',
+        'Sign Up',
       );
       final login = heights['Login login.email']!;
       for (final MapEntry(key: where, value: h) in heights.entries) {
@@ -837,6 +840,173 @@ void main() {
             '$path: a card or pill shape',
       ];
       expect(left, isEmpty);
+    });
+
+    // TC-UI-211 … -213: Sign Up is laid out like Login (the user's decision
+    // of 2026-11-30, final.md §19 N13): the brand top, the headline title,
+    // the fields, Login's footer, a back arrow instead of the navy header.
+    void expectBrandTop(WidgetTester tester, String title, String subtitle) {
+      expect(find.byType(AppLogo), findsOneWidget);
+      expect(find.text(l10n.brandTagline), findsOneWidget);
+      expect(find.byType(GradientHeader), findsNothing);
+      final drawn = drawnStyle(tester, find.text(title));
+      expect(drawn.fontSize, AppTypography.headline.fontSize);
+      expect(drawn.fontWeight, AppTypography.headline.fontWeight);
+      expect(drawn.color, AppTypography.headline.color);
+      expect(
+        drawnStyle(tester, find.text(subtitle)).fontSize,
+        AppTypography.subtitle.fontSize,
+      );
+      // Login's places: the logo above the tagline above the title.
+      final logo = tester.getRect(find.byType(AppLogo));
+      final tagline = tester.getRect(find.text(l10n.brandTagline));
+      final heading = tester.getRect(find.text(title));
+      expect(logo.bottom, lessThanOrEqualTo(tagline.top));
+      expect(tagline.bottom, lessThan(heading.top));
+      expect(heading.left, AppSpacing.screen);
+    }
+
+    uiTest('TC-UI-211 Sign Up looks like Login', (tester, shot) async {
+      final app = await start(tester, loggedIn: false);
+      expectBrandTop(tester, l10n.loginTitle, l10n.loginSubtitle);
+      final loginLogo = tester.getRect(find.byType(AppLogo));
+      final loginTitle = tester.getRect(find.text(l10n.loginTitle));
+      expect(l10n.requestAccessButton, 'Sign Up');
+      expect(
+        tester
+            .widget<AppButton>(
+              find.ancestor(
+                of: find.text('Sign Up'),
+                matching: find.byType(AppButton),
+              ),
+            )
+            .variant,
+        AppButtonVariant.outlined,
+      );
+
+      await app.tapText('Sign Up');
+      expect(l10n.requestAccessTitle, 'Sign Up to Track & Trace');
+      expectBrandTop(
+        tester,
+        l10n.requestAccessTitle,
+        l10n.requestAccessSubtitle,
+      );
+      // The same places as on Login.
+      expect(tester.getRect(find.byType(AppLogo)), loginLogo);
+      expect(
+        tester.getRect(find.text(l10n.requestAccessTitle)).top,
+        loginTitle.top,
+      );
+      for (final key in ['access.name', 'access.email']) {
+        final field = tester.getRect(find.byKey(Key(key)));
+        expect(
+          field.left,
+          greaterThanOrEqualTo(AppSpacing.screen),
+          reason: key,
+        );
+        expect(
+          field.right,
+          lessThanOrEqualTo(phone.width - AppSpacing.screen),
+          reason: key,
+        );
+      }
+      // Login's footer, below the form.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('login.footer')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text(l10n.authorizedOnly), findsOneWidget);
+      expect(find.byKey(const Key('login.copyright')), findsOneWidget);
+      expect(
+        tester.getRect(find.byKey(const Key('login.footer'))).top,
+        greaterThan(
+          tester.getRect(find.byKey(const Key('access.sendCode'))).bottom,
+        ),
+      );
+    });
+
+    uiTest('TC-UI-212 every Sign Up stage keeps the top; back is Login', (
+      tester,
+      _,
+    ) async {
+      // Loading the roles: the spinner under the brand top.
+      final held = Completer<ScriptedAnswer>();
+      var app = await start(
+        tester,
+        loggedIn: false,
+        overrides: {'GET roles/requestable': (_) => held.future},
+      );
+      await tester.tap(find.text('Sign Up'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expectBrandTop(
+        tester,
+        l10n.requestAccessTitle,
+        l10n.requestAccessSubtitle,
+      );
+      expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
+      held.complete(
+        FakeBackend.example(
+          200,
+          '1. The roles that can be requested',
+          '200 The roles',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('access.name')), findsOneWidget);
+
+      // The back arrow returns to Login.
+      await app.tap(find.byIcon(LucideIcons.arrowLeft));
+      expect(find.byKey(const Key('login.email')), findsOneWidget);
+      expect(find.text(l10n.loginTitle), findsOneWidget);
+
+      // The code stage's last button, then the answer.
+      app = await start(tester, loggedIn: false);
+      await app.tapText('Sign Up');
+      await fillAccessForm(app);
+      await app.tap(find.byKey(const Key('access.sendCode')));
+      await app.enter(const Key('access.code'), '123456');
+      expect(l10n.accessSubmit, 'Sign Up');
+      expect(
+        tester.widget<AppButton>(find.byKey(const Key('access.submit'))).label,
+        'Sign Up',
+      );
+      await app.tap(find.byKey(const Key('access.submit')));
+      expect(find.byKey(const Key('access.pending')), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byType(AppLogo),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expectBrandTop(
+        tester,
+        l10n.requestAccessTitle,
+        l10n.requestAccessSubtitle,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    test('TC-UI-213 one page for Login and Sign Up; no "Request Access"', () {
+      final code = sources();
+      const auth = 'lib/features/authentication/presentation/';
+      for (final screen in ['login_screen', 'request_access_screen']) {
+        final text = code['${auth}screens/$screen.dart']!;
+        expect(text, contains('AuthPage('), reason: screen);
+        expect(text, isNot(contains('GradientHeader(')), reason: screen);
+        expect(text, isNot(contains('NavyStatusBar(')), reason: screen);
+        expect(text, isNot(contains('AppLogo(')), reason: screen);
+        expect(text, isNot(contains('Footer extends')), reason: screen);
+      }
+      expect(
+        code['${auth}widgets/auth_page.dart'],
+        contains('class AuthFooter'),
+      );
+      final en = File('lib/l10n/app_en.arb').readAsStringSync();
+      expect(en, isNot(contains('": "Request Access"')));
+      expect(en, isNot(contains('": "Send Request"')));
+      expect(en, isNot(contains('"Sign up"')));
     });
   });
 

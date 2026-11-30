@@ -20,7 +20,7 @@ The integration runs one step at a time. For each step, the cases come first (no
 | TC-STG-004 | Request access offers the server's roles | POS | P1 | AUTO | ✅ `staging/step1_connection_test` | The real roles answer through the whole app | Login → Request access → open the role list | Distributor and Retail seller offered | Guide §3.9 |
 | TC-STG-005 | The server address: host alone, https | WORST | P1 | AUTO | ✅ `app/config/app_config_test` | `API_BASE_URL` as the whole API address, with a path, a query, a fragment, a login, a placeholder, no scheme; with spaces, two slashes, capitals, a port | Start a build | The whole API address refused with a message naming the host to use and `CLIENT_SLUG`; the other bad ones refused; the good ones read as `https://host[:port]` | final.md §12, §17 |
 | TC-STG-006 | The client name | WORST | P1 | AUTO | ✅ `app/config/app_config_test` | `CLIENT_SLUG` `ziska-test`, `ziska`; then with capitals, a space, `/`, `_`, a leading `-`, empty, a placeholder; with surrounding spaces | Start a build | Lower-case letters, digits and `-` accepted (spaces around removed); the rest refused at start (the server answers 404 for any other name) | Backend review 2026-11-18 |
-| TC-STG-007 | The staging app on a phone reaches the server | E2E | P1 | DEVICE | ✋ | Staging build on the emulator or a phone | Open the app; Login → Request access | Login shows; Request access's role list comes from the server (Distributor, Retail seller) | final.md §17 |
+| TC-STG-007 | The staging app on a phone reaches the server | E2E | P1 | DEVICE | ✋ | Staging build on the emulator or a phone | Open the app; Login → Sign Up | Login shows; Sign Up's role list comes from the server (Distributor, Retail seller) | final.md §17 |
 
 ## Step 2. Login and staying logged in
 
@@ -103,7 +103,7 @@ The integration runs one step at a time. For each step, the cases come first (no
 | TC-STG-047 | The real 401 for a used code | NEG | P1 | AUTO | ✅ `staging/step9_signup_test` | The server's real answer to a code already used | Send the request | "The code is wrong or expired…"; the code step stays, with "Send a New Code"; not "Your request was sent" | Guide §3.9 |
 | TC-STG-048 | The real 404 "Role not found." | NEG | P2 | AUTO | ✅ `staging/step9_signup_test` | The real 404 | Send the request | "This role is no longer available. Choose another role." | Guide §3.9 |
 | TC-STG-049 | The real 400s for a name | NEG | P2 | AUTO | ✅ `staging/step9_signup_test` | The real 400s for 101 letters, and for 99 letters and an emoji | Read them | Validation errors (the app refuses both before sending: TC-MIG-065) | Guide §3.9; B5 |
-| TC-STG-050 | Request access on a phone | E2E | P1 | DEVICE | ✋ | Staging build, logged out; a new address; its emailed code | Fill the form; Send code; type the code; Request access | "A code was sent to the address."; then "Your request was sent…" | Guide §3.9 |
+| TC-STG-050 | Sign Up on a phone | E2E | P1 | DEVICE | ✋ | Staging build, logged out; a new address; its emailed code | Fill the form; Send Code; type the code; Sign Up | "A code was sent to the address."; then "Your request was sent…" | Guide §3.9 |
 
 ## Step 10. Password reset and change
 

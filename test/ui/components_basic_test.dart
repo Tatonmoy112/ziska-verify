@@ -426,8 +426,8 @@ void main() {
         tester,
         _inList(
           GradientHeader(
-            title: l10n.requestAccessTitle,
-            subtitle: l10n.requestAccessSubtitle,
+            title: l10n.forgotTitle,
+            subtitle: l10n.forgotSubtitle,
             onBack: () => back++,
           ),
         ),
@@ -444,10 +444,10 @@ void main() {
       );
       expect(tile.color, AppColors.onPrimary.withValues(alpha: 0.15));
       expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
-      final title = drawnStyle(tester, find.text(l10n.requestAccessTitle));
+      final title = drawnStyle(tester, find.text(l10n.forgotTitle));
       expect(title.fontSize, AppTypography.title.fontSize);
       expect(title.color, AppColors.onPrimary);
-      final sub = drawnStyle(tester, find.text(l10n.requestAccessSubtitle));
+      final sub = drawnStyle(tester, find.text(l10n.forgotSubtitle));
       expect(sub.fontSize, AppTypography.subtitle.fontSize);
       expect(sub.color, AppColors.onPrimary.withValues(alpha: 0.85));
       await tester.tap(find.byType(IconButton));
@@ -458,12 +458,12 @@ void main() {
     uiTest('TC-UI-046 header without back', (tester, shot) async {
       await pumpUi(
         tester,
-        _inList(GradientHeader(title: l10n.requestAccessTitle)),
+        _inList(GradientHeader(title: l10n.forgotTitle)),
         size: const Size(390, 200),
       );
       expect(tester.getSize(find.byType(GradientHeader)).width, phone.width);
       expect(find.byType(IconButton), findsNothing);
-      final title = tester.getRect(find.text(l10n.requestAccessTitle));
+      final title = tester.getRect(find.text(l10n.forgotTitle));
       expect(title.top, AppSpacing.md);
       expect(title.left, AppSpacing.screen);
       await shot('header_no_back');

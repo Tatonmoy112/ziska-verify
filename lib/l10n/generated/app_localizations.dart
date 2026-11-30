@@ -191,7 +191,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestAccessButton.
   ///
   /// In en, this message translates to:
-  /// **'Request Access'**
+  /// **'Sign Up'**
   String get requestAccessButton;
 
   /// No description provided for @authorizedOnly.
@@ -437,7 +437,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestAccessTitle.
   ///
   /// In en, this message translates to:
-  /// **'Request Access'**
+  /// **'Sign Up to Track & Trace'**
   String get requestAccessTitle;
 
   /// No description provided for @requestAccessSubtitle.
@@ -1553,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessSubmit.
   ///
   /// In en, this message translates to:
-  /// **'Send Request'**
+  /// **'Sign Up'**
   String get accessSubmit;
 
   /// No description provided for @scannerModeTitle.

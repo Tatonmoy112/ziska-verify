@@ -17,7 +17,7 @@ void main() {
     tester,
   ) async {
     final app = await startApp(tester, loggedIn: false);
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     await fillAccessForm(app);
     expect(app.backend.sent('POST', 'auth/access/code'), isEmpty);
     await app.tap(find.byKey(const Key('access.sendCode')));
@@ -48,7 +48,7 @@ void main() {
     tester,
   ) async {
     final app = await startApp(tester, loggedIn: false);
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     await app.enter(const Key('access.name'), '${'a' * 99}🙂');
     expect(app.fieldText(const Key('access.name')), 'a' * 99);
     await app.enter(const Key('access.name'), '🙂' * 60);
@@ -60,7 +60,7 @@ void main() {
   // TC-MIG-008: Email edits invalidate the local code stage.
   testWidgets('an email edit requires a fresh access code', (tester) async {
     final app = await startApp(tester, loggedIn: false);
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     await fillAccessForm(app);
     await app.tap(find.byKey(const Key('access.sendCode')));
     await app.enter(const Key('access.code'), '123456');
@@ -77,7 +77,7 @@ void main() {
       loggedIn: false,
       overrides: {'GET roles/requestable': always(ok(<Object?>[]))},
     );
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     expect(find.text('Ask the office for an account.'), findsOneWidget);
     expect(find.byKey(const Key('access.password')), findsNothing);
     await app.tapText('Contact the Office');
@@ -329,7 +329,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final app = await startApp(tester, loggedIn: false);
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     await fillAccessForm(app);
     expect(tester.takeException(), isNull);
     await app.tap(find.byKey(const Key('access.sendCode')));
@@ -406,7 +406,7 @@ void main() {
               ),
       },
     );
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     expect(find.text('Ask the office for an account.'), findsNothing);
     expect(find.text('Contact the Office'), findsNothing);
     expect(
@@ -539,7 +539,7 @@ void main() {
           ),
         },
       );
-      await app.tapText('Request Access');
+      await app.tapText('Sign Up');
       await fillAccessForm(app);
       await app.tap(find.byKey(const Key('access.sendCode')));
       await app.enter(const Key('access.code'), '123456');

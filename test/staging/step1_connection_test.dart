@@ -80,7 +80,7 @@ void main() {
         ),
       },
     );
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     final picker = find.byType(DropdownButtonFormField<int>);
     expect(picker, findsOneWidget);
     await app.tap(picker);

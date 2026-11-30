@@ -22,7 +22,7 @@ void main() {
         'POST auth/access': real(answer),
       },
     );
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     await fillAccessForm(app);
     await app.tap(find.byKey(const Key('access.sendCode')));
     await app.enter(const Key('access.code'), '123456');

@@ -23,7 +23,7 @@ void main() {
       profile: Roles.supervisor,
       loggedIn: false,
     );
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     await fillAccessForm(app);
     await app.tap(find.byKey(const Key('access.sendCode')));
     await app.enter(const Key('access.code'), '123456');
@@ -161,7 +161,7 @@ void main() {
     }
 
     app = await startApp(tester, loggedIn: false);
-    await app.tapText('Request Access');
+    await app.tapText('Sign Up');
     expect(hidden(const Key('access.password')), isTrue);
   });
 
