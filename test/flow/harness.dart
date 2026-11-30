@@ -796,7 +796,7 @@ Future<void> fillAccessForm(
   String email = 'person@example.com',
 }) async {
   await app.enter(const Key('access.name'), 'Rahim Store');
-  await app.tap(find.byType(DropdownButtonFormField<int>));
+  await app.tap(find.byKey(const Key('access.role')));
   await app.tap(find.text('Retail seller').last);
   await app.enter(const Key('access.password'), 'chosen-pass-1');
   await app.enter(const Key('access.email'), email);

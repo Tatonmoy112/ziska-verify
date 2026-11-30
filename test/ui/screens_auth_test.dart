@@ -462,7 +462,7 @@ void main() {
     await app.tapText(l10n.requestAccessButton);
     await atOneX(tester);
     expect(find.byKey(const Key('access.name')), findsOneWidget);
-    expect(find.byType(DropdownButtonFormField<int>), findsOneWidget);
+    expect(find.byKey(const Key('access.role')), findsOneWidget);
     expect(find.byType(PasswordRules), findsOneWidget);
     expect(find.byKey(const Key('access.email')), findsOneWidget);
     expect(find.byKey(const Key('access.code')), findsNothing);

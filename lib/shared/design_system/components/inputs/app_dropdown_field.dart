@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 
 /// A choice among a few values, drawn as the Login field (the user's
 /// decision of 2026-11-30, final.md §19 N12): the upper-case label above,
-/// the same box, height and text, a leading icon, and a chevron.
+/// the same box, height and text, a leading icon, and a chevron. Its menu
+/// opens under the field at the field's width, or above it when there is
+/// no room below; never over it (TC-UI-218 … -220).
 class AppDropdownField<T> extends StatelessWidget {
   const AppDropdownField({
     required this.label,
@@ -21,7 +25,9 @@ class AppDropdownField<T> extends StatelessWidget {
   });
 
   final String label;
-  final List<DropdownMenuItem<T>> items;
+
+  /// Each choice: its value and the text shown for it.
+  final List<({T value, String label})> items;
 
   /// `null` holds the field (while a request runs).
   final ValueChanged<T?>? onChanged;
@@ -30,45 +36,91 @@ class AppDropdownField<T> extends StatelessWidget {
   final IconData? prefixIcon;
   final String? errorText;
 
-  /// Key of the inner dropdown, for tests.
+  /// Key of the inner field, for tests.
   final Key? fieldKey;
 
-  /// Flutter's dense dropdown row; the text field's line is the body
-  /// style's. The difference comes off the box's padding, so both are one
-  /// height.
-  static const _denseRow = 24.0;
-  static final double _trim =
-      (_denseRow - AppTypography.body.fontSize! * AppTypography.body.height!) /
-      2;
+  /// The menu shows this many rows, then scrolls.
+  static const _rows = 5;
+  static const _rowHeight = 48.0;
+
+  /// The chevron's button: the icon and its padding.
+  static const double _iconButton = AppIconSize.lg + 2 * AppSpacing.xs;
 
   @override
   Widget build(BuildContext context) {
+    // On the inherited style, as a TextField's text: the theme's font.
+    final text = DefaultTextStyle.of(context).style.merge(AppTypography.body);
+    final rowStyle = MenuItemButton.styleFrom(
+      textStyle: text,
+      foregroundColor: AppColors.textStrong,
+      // The field's text line: its icon, then the text.
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+      minimumSize: const Size.fromHeight(_rowHeight),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label.toUpperCase(), style: AppTypography.fieldLabel),
         const SizedBox(height: AppSpacing.xs),
-        DropdownButtonFormField<T>(
+        DropdownMenu<T>(
           key: fieldKey,
-          initialValue: value,
-          // Dense (the default): the text field's height, not a menu row's.
-          isExpanded: true,
-          items: items,
-          onChanged: onChanged,
-          // On the inherited style, as a TextField's text: the theme's font.
-          style: DefaultTextStyle.of(context).style.merge(AppTypography.body),
-          icon: const Icon(LucideIcons.chevronDown, size: AppIconSize.lg),
-          decoration: InputDecoration(
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.md - _trim,
+          // A new value from outside starts the field again.
+          initialSelection: value,
+          enabled: onChanged != null,
+          onSelected: onChanged,
+          // Tap to open; no keyboard, nothing typed.
+          requestFocusOnTap: false,
+          // The field and its menu fill the column: the menu is the
+          // field's width.
+          expandedInsets: EdgeInsets.zero,
+          hintText: hint,
+          errorText: errorText,
+          textStyle: text,
+          // The app's own field box (the Login field), not Material's.
+          // The chevron's button no taller than the text line and its
+          // padding, so the box keeps the Login field's height.
+          inputDecorationTheme: Theme.of(context).inputDecorationTheme.copyWith(
+            suffixIconConstraints: const BoxConstraints(
+              minWidth: _rowHeight,
+              maxHeight: _iconButton,
             ),
-            hintText: hint,
-            prefixIcon: prefixIcon == null
-                ? null
-                : Icon(prefixIcon, size: AppIconSize.lg),
-            errorText: errorText,
           ),
+          leadingIcon: prefixIcon == null
+              ? null
+              : Icon(prefixIcon, size: AppIconSize.lg),
+          trailingIcon: const Icon(
+            LucideIcons.chevronDown,
+            size: AppIconSize.lg,
+          ),
+          selectedTrailingIcon: const Icon(
+            LucideIcons.chevronUp,
+            size: AppIconSize.lg,
+          ),
+          // A small gap under the field.
+          alignmentOffset: const Offset(0, AppSpacing.xxs),
+          menuHeight: items.length > _rows ? _rows * _rowHeight : null,
+          menuStyle: const MenuStyle(
+            backgroundColor: WidgetStatePropertyAll(AppColors.background),
+            surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+            elevation: WidgetStatePropertyAll(4),
+            padding: WidgetStatePropertyAll(
+              EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+            ),
+            shape: WidgetStatePropertyAll(
+              RoundedRectangleBorder(
+                borderRadius: AppRadius.input,
+                side: BorderSide(color: AppColors.border),
+              ),
+            ),
+          ),
+          dropdownMenuEntries: [
+            for (final item in items)
+              DropdownMenuEntry<T>(
+                value: item.value,
+                label: item.label,
+                style: rowStyle,
+              ),
+          ],
         ),
       ],
     );

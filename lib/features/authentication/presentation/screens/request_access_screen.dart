@@ -204,10 +204,7 @@ class _RequestAccessScreenState extends State<RequestAccessScreen> {
                 prefixIcon: LucideIcons.briefcase,
                 items: [
                   for (final role in state.roles)
-                    DropdownMenuItem(
-                      value: role.id,
-                      child: Text(role.name),
-                    ),
+                    (value: role.id, label: role.name),
                 ],
                 onChanged: state.busy
                     ? null

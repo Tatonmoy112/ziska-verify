@@ -12,6 +12,7 @@ import 'package:ziska_verify/features/verification/presentation/widgets/item_det
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
+import 'package:ziska_verify/shared/design_system/components/inputs/app_dropdown_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
@@ -1263,6 +1264,121 @@ void main() {
           );
         }
       }
+    });
+
+    // TC-UI-218 … -220: a dropdown's menu opens under its field, at its
+    // width, never over it (the user's report of 2026-11-30).
+
+    /// The box of the field [key] names.
+    Rect fieldBox(WidgetTester tester, String key) => tester.getRect(
+      find
+          .descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(InputDecorator),
+          )
+          .first,
+    );
+
+    /// The menu's panel: the white, rounded, bordered box round [item].
+    Finder menuOf(String item) => find
+        .ancestor(
+          of: find.text(item).last,
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Material &&
+                w.color == AppColors.background &&
+                w.shape is RoundedRectangleBorder &&
+                (w.shape! as RoundedRectangleBorder).borderRadius ==
+                    AppRadius.input &&
+                (w.shape! as RoundedRectangleBorder).side.color ==
+                    AppColors.border,
+          ),
+        )
+        .first;
+
+    uiTest('TC-UI-218 the menu opens under its field', (tester, shot) async {
+      final app = await start(tester, loggedIn: false);
+      await app.tapText('Sign Up');
+      await app.tap(find.byKey(const Key('access.role')));
+      // Where the field is once open (the tap scrolls it into view first).
+      final field = fieldBox(tester, 'access.role');
+      final menu = tester.getRect(menuOf('Retail seller'));
+      expect(menu.top, greaterThanOrEqualTo(field.bottom), reason: 'under');
+      expect(menu.left, moreOrLessEquals(field.left), reason: 'its left');
+      expect(menu.right, moreOrLessEquals(field.right), reason: 'its right');
+      await shot('screen_request_access_role_open');
+
+      await app.tap(find.text('Retail seller').last);
+      expect(find.text('Distributor'), findsNothing, reason: 'closed');
+      expect(
+        tester
+            .widget<TextField>(
+              find.descendant(
+                of: find.byKey(const Key('access.role')),
+                matching: find.byType(TextField),
+              ),
+            )
+            .controller!
+            .text,
+        'Retail seller',
+      );
+      // The field keeps its place: the password box is where it was.
+      expect(fieldBox(tester, 'access.role'), field);
+    });
+
+    uiTest('TC-UI-219 no room below: the menu opens above, not on it', (
+      tester,
+      _,
+    ) async {
+      final app = await start(tester, loggedIn: false);
+      await app.tapText('Sign Up');
+      // A short screen: the field near its bottom edge, tapped where it
+      // is (no scrolling first).
+      tester.view.physicalSize = const Size(390, 470);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpAndSettle();
+      final field = fieldBox(tester, 'access.role');
+      expect(field.bottom, lessThanOrEqualTo(470), reason: 'on screen');
+      expect(470 - field.bottom, lessThan(100), reason: 'little room below');
+      await tester.tap(find.byKey(const Key('access.role')));
+      await tester.pumpAndSettle();
+      expect(fieldBox(tester, 'access.role'), field, reason: 'not scrolled');
+      final menu = tester.getRect(menuOf('Retail seller'));
+      expect(menu.bottom, lessThanOrEqualTo(field.top), reason: 'above');
+      expect(menu.top, greaterThanOrEqualTo(0), reason: 'on screen');
+      expect(menu.left, moreOrLessEquals(field.left));
+      expect(menu.right, moreOrLessEquals(field.right));
+    });
+
+    uiTest('TC-UI-220 one dropdown, and a held one does not open', (
+      tester,
+      _,
+    ) async {
+      final code = sources();
+      final left = [
+        for (final MapEntry(key: path, value: text) in code.entries)
+          for (final p in ['DropdownButtonFormField', 'DropdownButton<'])
+            if (text.contains(p)) '$path: $p',
+      ];
+      expect(left, isEmpty);
+      expect(
+        code['lib/shared/design_system/components/inputs/app_dropdown_field.dart'],
+        contains('DropdownMenu<T>('),
+      );
+
+      await pumpUi(
+        tester,
+        const AppDropdownField<int>(
+          label: 'Role',
+          fieldKey: Key('held'),
+          items: [(value: 1, label: 'One')],
+          onChanged: null,
+        ),
+      );
+      await tester.tap(find.byKey(const Key('held')), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('One'), findsNothing);
     });
   });
 

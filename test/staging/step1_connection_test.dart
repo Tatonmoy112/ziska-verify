@@ -81,7 +81,7 @@ void main() {
       },
     );
     await app.tapText('Sign Up');
-    final picker = find.byType(DropdownButtonFormField<int>);
+    final picker = find.byKey(const Key('access.role'));
     expect(picker, findsOneWidget);
     await app.tap(picker);
     expect(find.text('Distributor'), findsWidgets);

@@ -286,7 +286,7 @@ Use existing design tokens and shared controls; no new design system or Figma AP
 |---|---|
 | `AppButton` | Main actions (primary), second actions (outlined) and Log Out (danger), with loading/disabled states; text buttons take the theme's one link style |
 | `AppTextField` | Labels and serial/name/email/note input: the Login field look every input shares (N12) |
-| `AppDropdownField<T>` | A choice among a few values (the Sign Up role), in the same box |
+| `AppDropdownField<T>` | A choice among a few values (the Sign Up role), in the same box; its menu opens under the field at the field's width (above it when there is no room below), never over it: white, radius 12, the thin border (`DropdownMenu`) |
 | `AppSearchField` | Search boxes (History, the pickers): the same box, a hint and no label, a clear button |
 | `AppDateRangeField` | Days to filter by (History filters, Sessions): the same box, the date-range picker |
 | `RetryButton` | Every Try Again: the outlined button, counting a 429 wait down in its label |
