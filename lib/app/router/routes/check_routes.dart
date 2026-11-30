@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ziska_verify/app/bridges/recovered_scans.dart';
+import 'package:ziska_verify/app/config/app_config.dart';
 import 'package:ziska_verify/app/router/route_paths.dart';
 import 'package:ziska_verify/app/router/routes/route_deps.dart';
 import 'package:ziska_verify/core/navigation/route_names.dart';
@@ -60,6 +61,7 @@ List<RouteBase> checkRoutes(RouteDeps d) {
         }
         return LookupResultScreen(
           view: view,
+          canTypeSerial: locator<AppConfig>().showSerialForm,
           pictures: locator<PictureImageService>(),
           launcher: locator<LauncherService>(),
           // The report carries this check's reference (§13.5).
@@ -143,6 +145,7 @@ StatefulShellBranch checkBranch(RouteDeps d) {
             onMyReports: () => context.pushNamed<void>(RouteNames.myReports),
             scanner: locator<ScannerService>(),
             onOpenSettings: locator<PermissionService>().openSettings,
+            showSerialForm: locator<AppConfig>().showSerialForm,
           ),
         ),
       ),

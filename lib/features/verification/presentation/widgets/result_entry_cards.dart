@@ -70,22 +70,32 @@ class EnteredCard extends StatelessWidget {
 /// **HINTS** for a `not_found` result, by how the value was entered
 /// (final.md §13.1): a typed serial is told how many digits a serial has
 /// (from `GET formats`; backend D41: no fixed lengths) and to scan the QR
-/// code; a scanned QR is told to type the serial printed on the pack.
+/// code; a scanned QR is told to type the serial printed on the pack, when
+/// the Check tab has the serial card (`SHOW_SERIAL_FORM`).
 class HintsCard extends StatelessWidget {
-  const HintsCard({required this.way, this.formats, super.key});
+  const HintsCard({
+    required this.way,
+    this.formats,
+    this.canType = true,
+    super.key,
+  });
 
   final LookupWay way;
   final InputFormats? formats;
+
+  /// The Check tab has the serial card: a scan may be told to type.
+  final bool canType;
 
   /// The hints, in order.
   static List<String> hints(
     AppLocalizations l10n,
     LookupWay way,
-    InputFormats? formats,
-  ) {
+    InputFormats? formats, {
+    bool canType = true,
+  }) {
     final f = formats;
     return switch (way) {
-      LookupWay.qr => [l10n.hintTypeSerial],
+      LookupWay.qr => [if (canType) l10n.hintTypeSerial],
       LookupWay.serial => [
         if (f != null) l10n.inputWrongSerial(f.serialMaxDigits),
         l10n.hintScanQr,
@@ -126,7 +136,7 @@ class HintsCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            for (final hint in hints(l10n, way, formats))
+            for (final hint in hints(l10n, way, formats, canType: canType))
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                 child: Row(

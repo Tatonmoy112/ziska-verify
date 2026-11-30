@@ -567,7 +567,19 @@ class FlowApp {
   }
 }
 
+/// The tests' build: the serial card on, so a flow can type a serial on
+/// the Check tab (every real build has it off: `SHOW_SERIAL_FORM`).
 const testConfig = AppConfig(
+  flavor: AppFlavor.mock,
+  baseUrl: 'https://api.example.test',
+  clientSlug: 'ziska',
+  officeEmail: 'office@example.com',
+  officePhone: '+8800000000000',
+  showSerialForm: true,
+);
+
+/// [testConfig] as every real build has it: no serial card.
+const testConfigNoSerialForm = AppConfig(
   flavor: AppFlavor.mock,
   baseUrl: 'https://api.example.test',
   clientSlug: 'ziska',
@@ -588,6 +600,9 @@ Future<FlowApp> startApp(
   /// The phone's preferences; the same one again is a restart.
   FakePreferencesService? preferences,
   Map<String, Answer> overrides = const {},
+
+  /// The Check tab's serial card (`SHOW_SERIAL_FORM`); on in the tests.
+  bool showSerialForm = true,
 }) async {
   if (!_timezonesLoaded) {
     tz_data.initializeTimeZones();
@@ -623,7 +638,7 @@ Future<FlowApp> startApp(
   final prefs = preferences ?? FakePreferencesService();
 
   registerCore(
-    config: testConfig,
+    config: showSerialForm ? testConfig : testConfigNoSerialForm,
     logger: logger,
     // The fakes are handed in; no registration is replaced (P-35).
     platform: PlatformServices(

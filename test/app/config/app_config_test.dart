@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ziska_verify/app/config/app_config.dart';
 
@@ -135,5 +138,39 @@ void main() {
       officePhone: '',
     );
     expect(config.apiRoot, 'https://api.example.com/v1/clients/demo-pharma/');
+  });
+
+  // TC-UI-198: the Check tab's serial card is off unless a build turns
+  // SHOW_SERIAL_FORM on (the user's decision of 2026-11-29).
+  group('the serial card switch', () {
+    test('off when not set; on when set', () {
+      final unset = AppConfig.fromValues(
+        flavorName: 'staging',
+        baseUrl: 'https://testapp.protecb.com',
+        clientSlug: 'ziska-test',
+        officeEmail: '',
+        officePhone: '',
+      );
+      expect(unset.showSerialForm, isFalse);
+      final on = AppConfig.fromValues(
+        flavorName: 'staging',
+        baseUrl: 'https://testapp.protecb.com',
+        clientSlug: 'ziska-test',
+        officeEmail: '',
+        officePhone: '',
+        showSerialForm: true,
+      );
+      expect(on.showSerialForm, isTrue);
+    });
+
+    test('no build turns it on today', () {
+      for (final f in Directory('config').listSync().whereType<File>()) {
+        if (!f.path.endsWith('.json') || f.path.endsWith('.example.json')) {
+          continue;
+        }
+        final c = jsonDecode(f.readAsStringSync()) as Map<String, Object?>;
+        expect(c['SHOW_SERIAL_FORM'], isNot(true), reason: f.path);
+      }
+    });
   });
 }

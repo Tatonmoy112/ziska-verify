@@ -57,7 +57,9 @@ D:\flutter\bin\flutter build apk --release --flavor staging --dart-define-from-f
 & $adb install -r build\app\outputs\flutter-apk\app-x86_64-staging-release.apk
 & $adb shell monkey -p com.ziskapharma.trackandtrace.staging -c android.intent.category.LAUNCHER 1
 ```
-The first login on a phone asks for a 6-digit code emailed to the login's inbox (valid 5 minutes). Check the build's exit status, not just its last line: a build that failed leaves the old APK in place.
+The first login on a phone asks for a 6-digit code emailed to the login's inbox (valid 5 minutes). The mock build never sends email: any 6-digit code works there.
+
+**The serial card** ("Or Type the Serial" on the Check tab) is off in every build (user decision 2026-11-29). To show it, add `"SHOW_SERIAL_FORM": true` to `config/<flavor>.json` and rebuild; no code change. Check the build's exit status, not just its last line: a build that failed leaves the old APK in place.
 
 **The checker** asks the server what the app asks, through the app's own services and parsers, and saves every answer as a JSON file:
 ```powershell

@@ -5,6 +5,8 @@
 
 The 118 test cases of [`docs/test-cases/`](test-cases/README.md) that a person runs (116 marked ✋, and TC-PROF-002 and TC-AUTH-095, automated but for the part only a phone or the test server shows) and 9 exploratory charters. No case is blocked. Everything else is automated (`flutter test`). Tick one box per case and write a note for anything that is not a Pass. Report each failure with the bug template in `test-plan.md` §11.2.
 
+Since 2026-11-29 the Check tab's serial card is off in every build (final.md §19, N9). An entry that types a serial on the Check tab needs a build with `"SHOW_SERIAL_FORM": true` in its `config/<flavor>.json` (`docs/run.md`).
+
 | Session | When | Cases |
 |---|---|---|
 | A. Phone + mock build | Now | 68 |

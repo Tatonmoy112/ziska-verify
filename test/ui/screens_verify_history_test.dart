@@ -376,6 +376,78 @@ void main() {
       expect(app.scanner.session!.running, isTrue);
       await shot('screen_check_not_product_qr');
     });
+
+    // The serial card is off unless the build turns on SHOW_SERIAL_FORM
+    // (the user's decision of 2026-11-29); its code is kept.
+    final noCard = [
+      find.byKey(const Key('verify.input')),
+      find.byKey(const Key('verify.submit')),
+      find.text(l10n.typeSerialLabel.toUpperCase()),
+      find.text(l10n.clear),
+    ];
+
+    uiTest('TC-UI-196 the Check tab without the serial card', (
+      tester,
+      shot,
+    ) async {
+      await startApp(
+        tester,
+        profile: Roles.supervisor,
+        showSerialForm: false,
+      );
+      await atOneX(tester);
+      expect(find.byKey(const Key('verify.camera')), findsOneWidget);
+      for (final f in noCard) {
+        expect(f, findsNothing, reason: '$f');
+      }
+      // The tools follow the camera.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('verify.tool.bulk')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byKey(const Key('verify.tool.bulk')), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('verify.camera')),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await shot('screen_check_no_serial');
+    });
+
+    uiTest('TC-UI-197 without the card: failed formats still offer a retry; '
+        'with it on, the card is back', (tester, _) async {
+      await startApp(
+        tester,
+        showSerialForm: false,
+        overrides: {'GET formats': offline()},
+      );
+      // Scanning needs the formats: their retry stays.
+      expect(find.byKey(const Key('verify.formatsRetry')), findsOneWidget);
+      expect(find.byKey(const Key('verify.input')), findsNothing);
+
+      await startApp(tester);
+      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(find.byKey(const Key('verify.submit')), findsOneWidget);
+    });
+
+    uiTest('TC-UI-198 without the card: no hint to type a serial', (
+      tester,
+      _,
+    ) async {
+      final app = await startApp(
+        tester,
+        showSerialForm: false,
+        overrides: {'POST lookups': always(lookup('not_found'))},
+      );
+      app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.resultInvalidTitle), findsWidgets);
+      // Nowhere to type it: no hint, so no Hints card.
+      expect(find.text(l10n.hintTypeSerial), findsNothing);
+      expect(find.byType(HintsCard), findsNothing);
+      expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
+    });
   });
 
   group('Result', () {

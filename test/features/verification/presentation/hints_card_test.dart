@@ -48,6 +48,18 @@ void main() {
       expect(hints, isNot(contains(scanQr)));
     });
 
+    test('with the serial card off, a scan is not told to type', () {
+      // TC-UI-198: nowhere to type it (SHOW_SERIAL_FORM off).
+      expect(
+        HintsCard.hints(l10n, LookupWay.qr, formats, canType: false),
+        isEmpty,
+      );
+      expect(
+        HintsCard.hints(l10n, LookupWay.serial, formats, canType: false),
+        [serialRule, scanQr],
+      );
+    });
+
     test('a typed serial is never told to type the serial', () {
       for (final f in [formats, null]) {
         expect(

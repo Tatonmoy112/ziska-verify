@@ -34,6 +34,7 @@ class SerialLookupForm extends StatelessWidget {
     required this.tools,
     super.key,
     this.header,
+    this.showSerialForm = false,
   });
 
   /// Scrolls with the page at a large font.
@@ -53,6 +54,11 @@ class SerialLookupForm extends StatelessWidget {
   /// Asks for the formats again after they failed.
   final VoidCallback onRetryFormats;
   final List<Widget> tools;
+
+  /// The "Or Type the Serial" card (`SHOW_SERIAL_FORM`). Off unless the
+  /// build turns it on (the user's decision of 2026-11-29, final.md §19,
+  /// N9); its code is kept here on purpose, not removed.
+  final bool showSerialForm;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +82,7 @@ class SerialLookupForm extends StatelessWidget {
                   retryAt: state.formatsRetryAt,
                   onRetry: onRetryFormats,
                 )
-              else
+              else if (showSerialForm)
                 DecoratedBox(
                   decoration: const BoxDecoration(
                     color: AppColors.background,
@@ -148,7 +154,9 @@ class SerialLookupForm extends StatelessWidget {
                   ),
                 ),
               if (tools.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xl),
+                // Space only below something: the formats' retry or the card.
+                if (formats == null || showSerialForm)
+                  const SizedBox(height: AppSpacing.xl),
                 ToolsSection(tools: tools),
               ],
             ],

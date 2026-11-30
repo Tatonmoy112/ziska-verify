@@ -40,6 +40,7 @@ class VerifyScreen extends StatefulWidget {
     required this.onMyReports,
     required this.scanner,
     required this.onOpenSettings,
+    this.showSerialForm = false,
     super.key,
   });
 
@@ -55,6 +56,10 @@ class VerifyScreen extends StatefulWidget {
 
   /// Opens the phone's settings, when the camera was refused.
   final Future<bool> Function() onOpenSettings;
+
+  /// The "Or Type the Serial" card: off unless the build turns on
+  /// `SHOW_SERIAL_FORM` (the user's decision of 2026-11-29).
+  final bool showSerialForm;
 
   @override
   State<VerifyScreen> createState() => _VerifyScreenState();
@@ -403,6 +408,7 @@ class _VerifyScreenState extends State<VerifyScreen>
                             const FormatsRequested(),
                           ),
                           tools: tools,
+                          showSerialForm: widget.showSerialForm,
                           header: scrollingHeader ? header : null,
                         ),
                       ),

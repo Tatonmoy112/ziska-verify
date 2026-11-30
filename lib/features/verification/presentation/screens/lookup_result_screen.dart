@@ -33,6 +33,7 @@ class LookupResultScreen extends StatelessWidget {
     required this.pictures,
     required this.launcher,
     required this.onReport,
+    this.canTypeSerial = false,
     super.key,
   });
 
@@ -44,6 +45,10 @@ class LookupResultScreen extends StatelessWidget {
   /// Opens New report, a page of the reports feature, for the check
   /// `checkRef`; wired by the router (final.md §9).
   final Future<void> Function(String checkRef) onReport;
+
+  /// The Check tab has the serial card (`SHOW_SERIAL_FORM`): a scanned QR
+  /// not found may be told to type its serial.
+  final bool canTypeSerial;
 
   @override
   Widget build(BuildContext context) {
@@ -84,9 +89,19 @@ class LookupResultScreen extends StatelessWidget {
               EnteredCard(view: view),
               // Typing hints only when nothing matched; an item not in a
               // batch exists, and an unknown answer is not about typing.
-              if (result.outcome == LookupOutcome.notFound) ...[
+              if (result.outcome == LookupOutcome.notFound &&
+                  HintsCard.hints(
+                    l10n,
+                    view.input.way,
+                    view.formats,
+                    canType: canTypeSerial,
+                  ).isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
-                HintsCard(way: view.input.way, formats: view.formats),
+                HintsCard(
+                  way: view.input.way,
+                  formats: view.formats,
+                  canType: canTypeSerial,
+                ),
               ],
             ],
             const SizedBox(height: AppSpacing.xl),
