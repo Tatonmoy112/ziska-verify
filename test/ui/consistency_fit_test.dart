@@ -736,6 +736,80 @@ void main() {
       }
     });
 
+    // TC-UI-208 … -210: the result card says Genuine or Invalid with its
+    // badge, and no sentence under it (the user's decision of 2026-11-30).
+    const genuineSentence = 'Nothing is wrong with this item.';
+    const invalidSentence = 'Do not sell it';
+
+    uiTest('TC-UI-208 a Genuine card without its sentence', (tester, _) async {
+      final app = await start(tester);
+      await app.enter(const Key('verify.input'), '1000001');
+      await app.tap(find.byKey(const Key('verify.submit')));
+      final card = find.byType(VerificationResultCard);
+      Finder inCard(Finder f) => find.descendant(of: card, matching: f);
+      expect(inCard(find.text(l10n.resultValidTitle)), findsOneWidget);
+      expect(inCard(find.byType(AppPill)), findsOneWidget);
+      expect(
+        inCard(find.byKey(const Key('result.hiddenCode'))),
+        findsOneWidget,
+      );
+      expect(inCard(find.byKey(const Key('result.checkedAt'))), findsOneWidget);
+      expect(find.text(genuineSentence), findsNothing);
+    });
+
+    uiTest('TC-UI-209 an Invalid card, and Scanner Mode, without it', (
+      tester,
+      _,
+    ) async {
+      for (final answer in [
+        {
+          'ref': 'R',
+          'result': 'warning',
+          'reasons': ['recalled'],
+          'at': '2026-11-25T03:14:09Z',
+        },
+        {'ref': 'R', 'result': 'not_found', 'at': '2026-11-25T03:14:09Z'},
+        {'ref': 'R', 'result': 'something_new', 'at': '2026-11-25T03:14:09Z'},
+      ]) {
+        final app = await start(
+          tester,
+          overrides: {'POST lookups': always(ok(answer))},
+        );
+        await app.enter(const Key('verify.input'), '1000999');
+        await app.tap(find.byKey(const Key('verify.submit')));
+        expect(find.text(l10n.resultInvalidTitle), findsWidgets);
+        expect(
+          find.textContaining(invalidSentence),
+          findsNothing,
+          reason: '${answer['result']}',
+        );
+      }
+      // Scanner Mode's live result is the same card.
+      final app = await start(
+        tester,
+        profile: Roles.only(['item:bulk_lookup']),
+      );
+      await app.tap(find.byKey(const Key('verify.tool.bulk')));
+      app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
+      await tester.pumpAndSettle();
+      expect(find.byType(VerificationResultCard), findsOneWidget);
+      expect(find.textContaining(invalidSentence), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    });
+
+    test('TC-UI-210 the two sentences are gone from the texts', () {
+      for (final file in ['lib/l10n/app_en.arb', 'lib/l10n/app_bn.arb']) {
+        final texts = File(file).readAsStringSync();
+        expect(texts, isNot(contains('"resultValidBody"')), reason: file);
+        expect(texts, isNot(contains('"resultInvalidBody"')), reason: file);
+      }
+      expect(
+        File('lib/l10n/app_en.arb').readAsStringSync(),
+        isNot(contains(invalidSentence)),
+      );
+    });
+
     test('TC-UI-207 no hand-made card, pill, size, opacity or shadow', () {
       const tokens = 'shared/design_system/tokens/';
       final left = [

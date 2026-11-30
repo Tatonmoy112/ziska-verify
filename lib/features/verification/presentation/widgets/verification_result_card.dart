@@ -14,15 +14,15 @@ import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 
 /// The look of a result: only Genuine or Invalid (the user's decision of
-/// 2026-11-29, final.md §13.1; [ResultLook]). Invalid is the Figma
-/// "Invalid product": red, a cross, "Verification failed".
+/// 2026-11-29, final.md §13.1; [ResultLook]): the colour, the icon, the
+/// title and the badge. No sentence under them (the user's decision of
+/// 2026-11-30).
 ({
   Color color,
   Color background,
   IconData icon,
   String title,
   String badge,
-  String body,
 })
 outcomeStyle(ResultLook look, AppLocalizations l10n) => switch (look) {
   ResultLook.genuine => (
@@ -31,7 +31,6 @@ outcomeStyle(ResultLook look, AppLocalizations l10n) => switch (look) {
     icon: LucideIcons.shieldCheck,
     title: l10n.resultValidTitle,
     badge: l10n.sessionGenuine,
-    body: l10n.resultValidBody,
   ),
   ResultLook.invalid => (
     color: AppColors.danger,
@@ -39,7 +38,6 @@ outcomeStyle(ResultLook look, AppLocalizations l10n) => switch (look) {
     icon: LucideIcons.shieldX,
     title: l10n.resultInvalidTitle,
     badge: l10n.sessionInvalid,
-    body: l10n.resultInvalidBody,
   ),
 };
 
@@ -106,12 +104,6 @@ class VerificationResultCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Center(
             child: ResultBadge(look: result.look),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            style.body,
-            style: AppTypography.body,
-            textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.sm),
           if (_hiddenCode(result) case final code?) ...[

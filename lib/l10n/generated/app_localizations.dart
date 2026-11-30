@@ -842,12 +842,6 @@ abstract class AppLocalizations {
   /// **'Genuine Product'**
   String get resultValidTitle;
 
-  /// No description provided for @resultValidBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is wrong with this item.'**
-  String get resultValidBody;
-
   /// No description provided for @referenceNumber.
   ///
   /// In en, this message translates to:
@@ -1933,12 +1927,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid Product'**
   String get resultInvalidTitle;
-
-  /// No description provided for @resultInvalidBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This product could not be confirmed as genuine. Do not sell it.'**
-  String get resultInvalidBody;
 
   /// No description provided for @sessionGenuine.
   ///

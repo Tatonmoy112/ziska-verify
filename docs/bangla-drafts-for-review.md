@@ -8,6 +8,8 @@
 
 > **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); then 5 counter and repeat texts went and 2 came (Genuine, Invalid), so 327; then History and Profile let 16 go (the four result labels, the reasons, the sentences of each result, the old counts), so 311.
 
+> **Update 2026-11-30 (no result sentence):** the result card has no sentence under its badge, so `resultValidBody` and `resultInvalidBody` are **Removed**; the app has 311 texts.
+
 > **Update 2026-11-30 (one card design):** the result's badge says "Genuine" or "Invalid" like every list, so `badgeGenuine` and `badgeInvalid` are **Removed**; "More", "Account" and "What You Can Do" are written in Title Case (the label makes them upper case; Bangla unchanged); the app has 313 texts.
 
 > **Update 2026-11-30 (one button design):** every Try Again counts a 429 wait down in its label (#243 added), so the app has 315 texts.
@@ -146,7 +148,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 107 | `torch` | Torch | টর্চ | |
 | 108 | `resultTitle` | Check Result | যাচাইয়ের ফল | |
 | 109 | `resultValidTitle` | Genuine Product | আসল পণ্য | |
-| 110 | `resultValidBody` | Nothing is wrong with this item. | এই পণ্যে কোনো সমস্যা নেই। | **Changed 2026-11-29**: "First check by any official." removed (backend DEC-431) |
+| 110 | `resultValidBody` | Nothing is wrong with this item. | এই পণ্যে কোনো সমস্যা নেই। | **Removed 2026-11-30** (no sentence under the result's badge: the user's decision): no review needed |
 | 111 | `resultWarningTitle` | Genuine, needs attention | আসল, তবে মনোযোগ দরকার | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
 | 112 | `resultWarningBody` | Read every reason below. | নিচের প্রতিটি কারণ পড়ুন। | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
 | 113 | `resultNotFoundTitle` | Not found | পাওয়া যায়নি | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
@@ -272,7 +274,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 233 | `consumerLastLabel` | Last | শেষ | **Removed 2026-11-29** (no consumer checks shown: the user's decision): no review needed |
 | 234 | `resultInvalidTitle` | Invalid Product | অবৈধ পণ্য | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
 | 235 | `badgeInvalid` | Check Failed | যাচাই ব্যর্থ | **Removed 2026-11-30** (one tinted badge, "Genuine" / "Invalid", the same words as every list: one design): no review needed |
-| 236 | `resultInvalidBody` | This product could not be confirmed as genuine. Do not sell it. | এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না। | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
+| 236 | `resultInvalidBody` | This product could not be confirmed as genuine. Do not sell it. | এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না। | **Removed 2026-11-30** (no sentence under the result's badge: the user's decision): no review needed |
 | 237 | `sessionGenuine` | Genuine | আসল | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
 | 238 | `sessionInvalid` | Invalid | অবৈধ | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
 | 239 | `resultHiddenCodeEnding` | {label} ending {last} | {label}, শেষে {last} | **Added 2026-11-29** (what a screen reader says for the masked hidden code on a Genuine result, for example "Hidden Code ending 7K2") |

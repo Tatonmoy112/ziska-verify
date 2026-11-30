@@ -415,9 +415,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get resultValidTitle => 'আসল পণ্য';
 
   @override
-  String get resultValidBody => 'এই পণ্যে কোনো সমস্যা নেই।';
-
-  @override
   String get referenceNumber => 'রেফারেন্স নম্বর';
 
   @override
@@ -1049,10 +1046,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get resultInvalidTitle => 'অবৈধ পণ্য';
-
-  @override
-  String get resultInvalidBody =>
-      'এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না।';
 
   @override
   String get sessionGenuine => 'আসল';

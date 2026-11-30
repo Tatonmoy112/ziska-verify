@@ -120,7 +120,8 @@ void main() {
         title: l10n.resultValidTitle,
         badge: l10n.sessionGenuine,
       );
-      expect(find.text(l10n.resultValidBody), findsOneWidget);
+      // No sentence under the badge (the user's decision of 2026-11-30).
+      expect(find.text('Nothing is wrong with this item.'), findsNothing);
       await shot('result_valid');
     });
 
@@ -135,7 +136,7 @@ void main() {
         title: l10n.resultInvalidTitle,
         badge: l10n.sessionInvalid,
       );
-      expect(find.text(l10n.resultInvalidBody), findsOneWidget);
+      expect(find.textContaining('Do not sell it'), findsNothing);
       expect(find.text(l10n.resultValidTitle), findsNothing);
       expect(find.byIcon(LucideIcons.shieldCheck), findsNothing);
     }

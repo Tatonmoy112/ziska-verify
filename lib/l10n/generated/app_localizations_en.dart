@@ -417,9 +417,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultValidTitle => 'Genuine Product';
 
   @override
-  String get resultValidBody => 'Nothing is wrong with this item.';
-
-  @override
   String get referenceNumber => 'Reference Number';
 
   @override
@@ -1051,10 +1048,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultInvalidTitle => 'Invalid Product';
-
-  @override
-  String get resultInvalidBody =>
-      'This product could not be confirmed as genuine. Do not sell it.';
 
   @override
   String get sessionGenuine => 'Genuine';

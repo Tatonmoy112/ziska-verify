@@ -338,12 +338,8 @@ void main() {
         await lookUp(tester, always(lookup(result: result)));
         // Invalid: the title, and the result row of WHAT YOU ENTERED.
         expect(find.text('Invalid Product'), findsNWidgets(2));
-        expect(
-          find.text(
-            'This product could not be confirmed as genuine. Do not sell it.',
-          ),
-          findsOneWidget,
-        );
+        // No sentence under the badge (the user's decision of 2026-11-30).
+        expect(find.textContaining('Do not sell it'), findsNothing);
         expect(find.textContaining('MA-2026-000777'), findsNWidgets(2));
         expect(find.text('Batch'), findsNothing);
         expect(find.text('Product'), findsNothing);
