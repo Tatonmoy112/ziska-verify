@@ -2033,7 +2033,7 @@
           },
           "response": [
             {
-              "name": "200 valid: genuine, first check",
+              "name": "200 valid: genuine",
               "originalRequest": {
                 "method": "POST",
                 "header": [
@@ -3363,7 +3363,7 @@
                   "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Checks fetched successfully.\",\n  \"data\": {\n    \"checks\": [\n      {\n        \"ref\": \"MA-2026-000124\",\n        \"at\": \"2026-10-28T10:02:11Z\",\n        \"way\": \"qr\",\n        \"result\": \"valid\",\n        \"reasons\": [],\n        \"serial\": \"1000001\",\n        \"product\": \"Paracetamol 500\",\n        \"batch\": \"B-1042\",\n        \"city\": \"Dhaka\",\n        \"official\": \"Asha Rao\",\n        \"session_id\": null\n      }\n    ],\n    \"totals\": {\n      \"total\": 120,\n      \"valid\": 80,\n      \"warning\": 30,\n      \"not_found\": 9,\n      \"unassigned\": 1\n    },\n    \"next_cursor\": \"3255\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Checks fetched successfully.\",\n  \"data\": {\n    \"checks\": [\n      {\n        \"ref\": \"MA-2026-000123\",\n        \"at\": \"2026-10-28T10:02:11Z\",\n        \"way\": \"qr\",\n        \"result\": \"valid\",\n        \"reasons\": [],\n        \"serial\": \"1000001\",\n        \"product\": \"Paracetamol 500\",\n        \"batch\": \"B-1042\",\n        \"city\": \"Dhaka\",\n        \"official\": \"Asha Rao\",\n        \"session_id\": null\n      }\n    ],\n    \"totals\": {\n      \"total\": 120,\n      \"valid\": 104,\n      \"warning\": 6,\n      \"not_found\": 9,\n      \"unassigned\": 1\n    },\n    \"next_cursor\": \"3255\"\n  }\n}"
             },
             {
               "name": "200 A later page",

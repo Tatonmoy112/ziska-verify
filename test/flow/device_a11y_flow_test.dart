@@ -205,7 +205,7 @@ void main() {
             FakeBackend.example(
               200,
               'Look up one item',
-              '200 valid: genuine, first check',
+              '200 valid: genuine',
             ).withResult(result),
           ),
         },

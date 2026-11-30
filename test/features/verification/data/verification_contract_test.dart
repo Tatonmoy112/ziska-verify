@@ -42,7 +42,7 @@ void main() {
   });
 
   test('POST lookups sends way and value', () async {
-    await lookup('200 valid: genuine, first check');
+    await lookup('200 valid: genuine');
     expect(adapter.requests.single.path, 'lookups');
     expect(adapter.requests.single.data, {
       'way': 'qr',
@@ -51,7 +51,7 @@ void main() {
   });
 
   test('valid: item details, no reasons', () async {
-    final r = await lookup('200 valid: genuine, first check');
+    final r = await lookup('200 valid: genuine');
     expect(r.outcome, LookupOutcome.valid);
     expect(r.ref, 'MA-2026-000123');
     expect(r.reasons, isEmpty);

@@ -15,7 +15,7 @@ void main() {
   ScriptedAnswer validAnswer() => FakeBackend.example(
     200,
     'Look up one item',
-    '200 valid: genuine, first check',
+    '200 valid: genuine',
   );
 
   /// Types a serial and presses Verify, without waiting for the answer.

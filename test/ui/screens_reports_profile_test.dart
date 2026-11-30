@@ -252,16 +252,16 @@ void main() {
       expect(pill.color, AppColors.successBackground);
       // The check counts of the official, asked for once, one check long.
       expect(statCount(tester, l10n.statChecks), '120');
-      expect(statCount(tester, l10n.sessionGenuine), '80');
-      // Invalid: 30 warnings + 9 not found + 1 not in a batch: 120 = 80 + 40.
-      expect(statCount(tester, l10n.sessionInvalid), '40');
+      expect(statCount(tester, l10n.sessionGenuine), '104');
+      // Invalid: 6 warnings + 9 not found + 1 not in a batch: 120 = 104 + 16.
+      expect(statCount(tester, l10n.sessionInvalid), '16');
       expect(countRequests(app), hasLength(1));
       expect(
         countRequests(app).single.queryParameters.keys.toSet(),
         {'limit'},
       );
-      expect(drawnStyle(tester, find.text('80')).color, AppColors.success);
-      expect(drawnStyle(tester, find.text('40')).color, AppColors.danger);
+      expect(drawnStyle(tester, find.text('104')).color, AppColors.success);
+      expect(drawnStyle(tester, find.text('16')).color, AppColors.danger);
       expect(find.text(l10n.organisationLabel), findsOneWidget);
       expect(find.text(l10n.changePasswordRow), findsOneWidget);
       // The email fits: the label takes only its own width.

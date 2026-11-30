@@ -53,7 +53,7 @@ void main() {
 
   group('TC-LOOK-136 normal: the answer of every check', () {
     test('valid: its time and its city; no count', () async {
-      final r = await lookup('200 valid: genuine, first check');
+      final r = await lookup('200 valid: genuine');
       expect(r.outcome, LookupOutcome.valid);
       expect(r.reasons, isEmpty);
       expect(r.at, at);

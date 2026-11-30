@@ -53,8 +53,8 @@ void main() {
     final app = await openProfile(tester);
     expect(find.byKey(stats), findsOneWidget);
     expect(statCount(tester, 'Checks'), '120');
-    expect(statCount(tester, 'Genuine'), '80');
-    expect(statCount(tester, 'Invalid'), '40');
+    expect(statCount(tester, 'Genuine'), '104');
+    expect(statCount(tester, 'Invalid'), '16');
     expect(countRequests(app), hasLength(1));
     expect(countRequests(app).single.queryParameters.keys.toSet(), {'limit'});
   });
@@ -228,8 +228,8 @@ void main() {
   testWidgets('TC-PROF-054 Checks, Genuine and Invalid', (tester) async {
     await openProfile(tester);
     expect(statCount(tester, 'Checks'), '120');
-    expect(statCount(tester, 'Genuine'), '80');
-    expect(statCount(tester, 'Invalid'), '40');
+    expect(statCount(tester, 'Genuine'), '104');
+    expect(statCount(tester, 'Invalid'), '16');
     expect(find.text('Valid'), findsNothing);
     expect(find.text('Needs attention'), findsNothing);
   });

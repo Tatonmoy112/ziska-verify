@@ -181,7 +181,7 @@ void main() {
           default:
             body = postmanExample(
               request: 'Look up one item',
-              example: '200 valid: genuine, first check',
+              example: '200 valid: genuine',
             );
         }
         final data = body['data'] as Map<String, dynamic>;

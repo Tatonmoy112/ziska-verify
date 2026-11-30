@@ -45,8 +45,8 @@ void main() {
       await openTile(app, const Key('verify.tool.report'));
       await app.tap(find.byKey(const Key('report.check')));
       expect(find.text('Choose a Check'), findsOneWidget);
-      // The history example's first page: one check, MA-2026-000124.
-      const ref = 'MA-2026-000124';
+      // The history example's first page: one check, MA-2026-000123.
+      const ref = 'MA-2026-000123';
       await app.tap(find.text(ref).first);
       expect(find.text(ref), findsOneWidget);
 

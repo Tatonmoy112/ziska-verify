@@ -100,7 +100,7 @@ class PostmanMockRouting extends Interceptor {
         '2' => '200 warning: expired',
         '3' => '200 not_found',
         '4' => '200 unassigned',
-        _ => '200 valid: genuine, first check',
+        _ => '200 valid: genuine',
       };
     } else if (options.method == 'GET' &&
         options.path == ApiRoutes.checks.path) {

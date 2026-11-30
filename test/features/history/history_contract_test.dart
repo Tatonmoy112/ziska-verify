@@ -39,7 +39,7 @@ void main() {
     )).toEntity();
 
     final check = page.page.items.single;
-    expect(check.ref, 'MA-2026-000124');
+    expect(check.ref, 'MA-2026-000123');
     expect(check.way, CheckWay.qr);
     // Backend DEC-431: a genuine repeat is kept as valid.
     expect(check.result, CheckResult.valid);

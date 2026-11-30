@@ -52,11 +52,11 @@ void main() {
 
   test('a single check picks its example by the last digit', () async {
     for (final (value, name) in [
-      ('1000001', '200 valid: genuine, first check'),
+      ('1000001', '200 valid: genuine'),
       ('1000002', '200 warning: expired'),
       ('1000003', '200 not_found'),
       ('1000004', '200 unassigned'),
-      ('Q8F2KD91XA7M', '200 valid: genuine, first check'),
+      ('Q8F2KD91XA7M', '200 valid: genuine'),
     ]) {
       await dio.post<Object?>(
         'lookups',
@@ -80,11 +80,11 @@ void main() {
   test('TC-MIG-051 a scan picks its example by the last character and gets '
       'its own session ID back', () async {
     for (final (value, name) in [
-      ('K7M2PX4Q9AB1', '200 valid: genuine, first check'),
+      ('K7M2PX4Q9AB1', '200 valid: genuine'),
       ('R3T8WZ5N2CD2', '200 first scan of an item: warning'),
       ('H6J9LV1B4EF3', '200 not_found'),
       ('P2Q7XM8S5GH4', '200 unassigned'),
-      ('Q8F2KD91XA7M', '200 valid: genuine, first check'),
+      ('Q8F2KD91XA7M', '200 valid: genuine'),
     ]) {
       final data = await scan(value);
       expect(asked(), name, reason: value);

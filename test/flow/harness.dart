@@ -157,7 +157,7 @@ class FakeBackend {
             : example(
                 200,
                 'Look up one item',
-                '200 valid: genuine, first check',
+                '200 valid: genuine',
               ),
       'GET roles/requestable' => example(
         200,
@@ -773,8 +773,8 @@ int? historyChipCount(WidgetTester tester, String look) =>
 /// (Genuine), 30 warning, 9 not found and 1 not in a batch (Invalid 40).
 void expectHistoryChipCounts(WidgetTester tester) {
   expect(historyChipCount(tester, 'all'), 120);
-  expect(historyChipCount(tester, 'genuine'), 80);
-  expect(historyChipCount(tester, 'invalid'), 40);
+  expect(historyChipCount(tester, 'genuine'), 104);
+  expect(historyChipCount(tester, 'invalid'), 16);
 }
 
 /// History shows the tracking log of [serial]: the item card with the

@@ -7,8 +7,8 @@ on it, step by step, is `app-build-guide.md`._
 
 > **What is ready (2026-11-16).** Everything in this guide is built and tested on
 > our side, the stack of serials (§4.7) included: after its load test a stack
-> holds up to 50 serials, 500 a minute per official. There is no test server yet
-> (§8); until there is, build against this guide and the Postman collection.
+> holds up to 50 serials, 500 a minute per official. Build against our test
+> server (`app-build-guide.md` §6), this guide and the Postman collection.
 >
 > **Changed 2026-11-26 (DEC-431): the lookup answer.** A genuine item is
 > `valid` on every check, the first or the tenth: `checked_before` is no longer
@@ -532,7 +532,7 @@ What a valid input looks like, so the app can check it before sending:
             "item": { "serial": "1000001", "code": "*****7K2",
                       "product": { "name": "Paracetamol 500", "generic_name": "Paracetamol",
                                    "short_name": "PCM500", "picture_url": "https://…" },
-                      "batch": { "number": "B-1042", "made": "2026-01-10", "expires": "2026-09-30" } } } }
+                      "batch": { "number": "B-1042", "made": "2026-01-10", "expires": "2027-09-30" } } } }
 ```
 
 **`result`** is one of:
@@ -568,7 +568,10 @@ and be checked again.
   repeat shows as `valid` in the history (§5), and `checked_before` is never
   sent.
 - `at` is the time of this check, in UTC. Show it with its date in the phone's
-  own time zone: `2026-11-25T03:14:09Z` is 25 Nov 2026, 09:14 in Dhaka.
+  own time zone: `2026-11-25T03:14:09Z` is 25 Nov 2026, 09:14 in Dhaka. Every
+  time we send is UTC in ISO 8601, but its form varies (`Z` or `+00:00`, with or
+  without fractions of a second): read it with a standard date parser, never by
+  its characters.
 - `city` is where this check was made, worked out from the phone's network
   address: on mobile data it can be a nearby city. `null` when it is not known:
   show "Location unknown". The app sends nothing for it and needs no location
@@ -982,12 +985,13 @@ GET retail-users?search=rahim&limit=50
 ## 8. Versions and questions
 
 - **Versions.** Every route is under `/v1/` and only grows: new routes and new
-  fields in answers can appear, so ignore a field you do not know. (The one
-  exception is 2026-11-15, before any client's app was live: see the top.) A change that
+  fields in answers can appear, so ignore a field you do not know. (The two
+  exceptions, both before any client's app was live: 2026-11-15, and 2026-11-26,
+  when the lookup answer lost `count` and the reason `checked_before`: see the top.) A change that
   would break your app comes as `/v2/`, and `/v1/` keeps working for a period we
   agree with you.
-- **Testing.** A test client with made-up items and officials comes with the test
-  server, whose address we give you when it exists. Never test on a live client:
+- **Testing.** Our test server has a made-up client, `demo-pharma`, with items
+  and officials (`app-build-guide.md` §6). Never test on a live client:
   every check is kept for good.
 - **Questions** come to us, at the address you have from us with the host and the
   client's name. Send the `request_id` of the answer you are asking about.
