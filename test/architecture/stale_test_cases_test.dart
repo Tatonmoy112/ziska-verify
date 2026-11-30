@@ -88,6 +88,7 @@ void main() {
     'TC-LOOK-147': {'a hidden code'},
     'TC-LOOK-151': {'a hidden code'}, // Shown as usual without a time.
     'TC-UI-194': {'a hidden code'}, // None on an Invalid result.
+    'TC-UI-208': {'a hidden code'}, // Shown on a Genuine card.
     'TC-ARCH-111': {'bulk'}, // A label: not bulk lookup.
     // This check's own cases, which name what it looks for.
     'TC-ARCH-114': {'a hidden code'},
