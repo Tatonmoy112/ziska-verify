@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
@@ -66,7 +67,9 @@ class CountChip extends StatelessWidget {
                     DecoratedBox(
                       decoration: BoxDecoration(
                         color: selected
-                            ? AppColors.onPrimary.withValues(alpha: 0.2)
+                            ? AppColors.onPrimary.withValues(
+                                alpha: AppOpacity.onNavyChip,
+                              )
                             : AppColors.surfaceMuted,
                         borderRadius: const BorderRadius.all(
                           Radius.circular(AppRadius.pill),

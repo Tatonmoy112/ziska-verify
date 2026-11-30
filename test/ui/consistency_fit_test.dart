@@ -6,12 +6,17 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 import '../fakes/fake_preferences_service.dart';
@@ -197,7 +202,7 @@ void main() {
       sides(
         find.descendant(
           of: find.byType(CheckTile),
-          matching: find.byType(DecoratedBox),
+          matching: find.byType(AppCard),
         ),
         'History rows',
       );
@@ -467,6 +472,8 @@ void main() {
           RegExp(r'AppColors\.dangerBackground'),
           except: {
             'lib/shared/widgets/error_banner.dart',
+            // The danger panel ErrorBanner is drawn with (final.md §19 N12).
+            'lib/shared/widgets/info_panel.dart',
             'lib/features/verification/presentation/widgets/verification_result_card.dart',
             'lib/shared/design_system/components/buttons/app_button.dart',
           },
@@ -637,6 +644,125 @@ void main() {
       );
       expect(confirm.color, AppColors.danger);
       expectLink(tester, l10n.cancel);
+    });
+
+    // TC-UI-205 … -207: one card, one badge and pill, one panel, and the
+    // tokens for sizes, opacity and shadows (final.md §19 N12, step 3).
+    uiTest('TC-UI-205 every card is one AppCard', (tester, _) async {
+      Finder cardIn(Finder of) =>
+          find.descendant(of: of, matching: find.byType(AppCard));
+
+      // History: a check's row.
+      var app = await start(tester);
+      await app.tap(tab(l10n.tabHistory));
+      expect(cardIn(find.byType(CheckTile).first), findsOneWidget);
+
+      // Sessions: one card each, sm apart.
+      await app.tap(find.text(l10n.sessionsTitle));
+      final sessions = find.byType(AppCard);
+      expect(sessions, findsAtLeastNWidgets(2));
+      expect(
+        tester.getRect(sessions.at(1)).top -
+            tester.getRect(sessions.at(0)).bottom,
+        moreOrLessEquals(AppSpacing.sm),
+      );
+
+      // A result: its details and what was entered.
+      app = await start(tester);
+      await app.enter(const Key('verify.input'), '1000001');
+      await app.tap(find.byKey(const Key('verify.submit')));
+      expect(cardIn(find.byType(ItemDetailsCard)), findsOneWidget);
+
+      // Profile: the counts and the lists.
+      app = await start(tester, profile: Roles.supervisor);
+      await app.tap(tab(l10n.tabProfile));
+      expect(find.byType(AppCard), findsAtLeastNWidgets(4));
+
+      // Every card on a screen draws the same: radius 16, the thin border.
+      for (final e in find.byType(AppCard).evaluate()) {
+        final shape =
+            tester
+                    .widget<Material>(
+                      find
+                          .descendant(
+                            of: find.byWidget(e.widget),
+                            matching: find.byType(Material),
+                          )
+                          .first,
+                    )
+                    .shape!
+                as RoundedRectangleBorder;
+        expect(shape.borderRadius, AppRadius.card);
+      }
+    });
+
+    uiTest('TC-UI-206 one badge, one pill, one chevron', (tester, _) async {
+      // The result's badge and a History row's: the same tinted pill and
+      // words (the user's decision: "Genuine" / "Invalid").
+      var app = await start(tester);
+      await app.enter(const Key('verify.input'), '1000001');
+      await app.tap(find.byKey(const Key('verify.submit')));
+      final card = find.byType(VerificationResultCard);
+      final badge = find.descendant(of: card, matching: find.byType(AppPill));
+      expect(badge, findsOneWidget);
+      expect(tester.widget<AppPill>(badge).label, l10n.sessionGenuine);
+      final onCard = drawnStyle(
+        tester,
+        find.descendant(of: badge, matching: find.text(l10n.sessionGenuine)),
+      );
+
+      app = await start(tester);
+      await app.tap(tab(l10n.tabHistory));
+      final row = find.descendant(
+        of: find.byType(CheckTile).first,
+        matching: find.byType(AppPill),
+      );
+      expect(tester.widget<AppPill>(row).label, l10n.sessionGenuine);
+      final inList = drawnStyle(
+        tester,
+        find.descendant(of: row, matching: find.text(l10n.sessionGenuine)),
+      );
+      expect(inList.fontSize, onCard.fontSize);
+      expect(inList.fontWeight, onCard.fontWeight);
+      expect(inList.color, onCard.color);
+      expect(inList.fontSize, AppTypography.pill.fontSize);
+
+      // Chevrons: one size, on Sessions' cards and Profile's rows.
+      await app.tap(find.text(l10n.sessionsTitle));
+      final profile = await start(tester, profile: Roles.supervisor);
+      await profile.tap(tab(l10n.tabProfile));
+      for (final e in find.byIcon(LucideIcons.chevronRight).evaluate()) {
+        expect((e.widget as Icon).size, AppIconSize.chevron);
+      }
+    });
+
+    test('TC-UI-207 no hand-made card, pill, size, opacity or shadow', () {
+      const tokens = 'shared/design_system/tokens/';
+      final left = [
+        for (final MapEntry(key: path, value: text) in sources().entries)
+          if (!path.contains(tokens))
+            for (final (name, pattern) in [
+              ('an icon size', RegExp(r'\bsize: [0-9]')),
+              ('an opacity', RegExp(r'withValues\(alpha: [0-9]')),
+              ('a shadow', RegExp(r'BoxShadow\(')),
+              (
+                'a private pill or panel',
+                RegExp(
+                  'class _(Badge|StatusPill|RolePill|Info|FiledBanner|Checking)'
+                  r'\b',
+                ),
+              ),
+            ])
+              if (pattern.hasMatch(text)) '$path: $name',
+        // A card's or a pill's shape, outside the shared widgets.
+        for (final MapEntry(key: path, value: text) in sources().entries)
+          if (!path.startsWith('lib/shared/') &&
+              RegExp(
+                r'borderRadius: AppRadius\.card|Radius\.circular\(AppRadius\.pill\)',
+              ).hasMatch(text))
+            '$path: a card or pill shape',
+      ];
+      expect(left, isEmpty);
     });
   });
 

@@ -4,10 +4,10 @@ import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/info_panel.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
 
 /// The name of a lookup way ("Serial", "QR code").
@@ -34,34 +34,27 @@ class EnteredCard extends StatelessWidget {
       (l10n.resultRowLabel, style.title, style.color),
       (l10n.referenceNumber, view.result.ref, null),
     ];
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        borderRadius: AppRadius.card,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.enteredTitle.toUpperCase(),
-              style: AppTypography.sectionTitle,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            for (final (i, (label, value, color)) in rows.indexed) ...[
-              if (i > 0) const Divider(height: AppSpacing.md),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: LabelValueRow(
-                  label: label,
-                  value: value,
-                  valueColor: color,
-                ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.enteredTitle.toUpperCase(),
+            style: AppTypography.sectionTitle,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          for (final (i, (label, value, color)) in rows.indexed) ...[
+            if (i > 0) const Divider(height: AppSpacing.md),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: LabelValueRow(
+                label: label,
+                value: value,
+                valueColor: color,
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -106,50 +99,25 @@ class HintsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.infoBackground,
-        borderRadius: AppRadius.card,
-        border: Border.all(color: AppColors.infoBorder),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  LucideIcons.lightbulb,
-                  size: 20,
-                  color: AppColors.infoAccent,
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(
-                    l10n.hintsTitle.toUpperCase(),
-                    style: AppTypography.sectionTitle.copyWith(
-                      color: AppColors.infoAccent,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            for (final hint in hints(l10n, way, formats, canType: canType))
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('•', style: AppTypography.body),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(child: Text(hint, style: AppTypography.body)),
-                  ],
-                ),
+    return InfoPanel(
+      title: l10n.hintsTitle,
+      icon: LucideIcons.lightbulb,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final hint in hints(l10n, way, formats, canType: canType))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('•', style: AppTypography.body),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(child: Text(hint, style: AppTypography.body)),
+                ],
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

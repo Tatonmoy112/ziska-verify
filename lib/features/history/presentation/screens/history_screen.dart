@@ -13,12 +13,15 @@ import 'package:ziska_verify/shared/design_system/components/chips/count_chip.da
 import 'package:ziska_verify/shared/design_system/components/inputs/app_date_range_field.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_search_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
+import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
+import 'package:ziska_verify/shared/widgets/section_label.dart';
 import 'package:ziska_verify/shared/widgets/tab_visibility.dart';
 
 /// The History tab (final.md §13.4). A serial search shows the
@@ -374,7 +377,7 @@ class _Header extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
                       onPressed: onClearFilters,
-                      icon: const Icon(LucideIcons.x, size: 16),
+                      icon: const Icon(LucideIcons.x, size: AppIconSize.sm),
                       label: Text(l10n.historyReset),
                     ),
                   )
@@ -434,59 +437,34 @@ class _ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final count = this.count;
-    return DecoratedBox(
+    return AppCard(
       key: const Key('history.itemCard'),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: AppRadius.card,
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.historyItemTitle.toUpperCase(),
-                    style: AppTypography.sectionTitle,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.historyItemTitle.toUpperCase(),
+                  style: AppTypography.sectionTitle,
                 ),
-                if (count != null)
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      color: AppColors.surfaceMuted,
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(AppRadius.pill),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: AppSpacing.xxs,
-                      ),
-                      child: Text(
-                        l10n.historyCheckCount(count),
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            if (check.product case final product?)
-              LabelValueRow(label: l10n.productLabel, value: product),
-            if (check.batch case final batch?)
-              LabelValueRow(label: l10n.batchLabel, value: batch),
-            if (check.serial case final serial?)
-              LabelValueRow(label: l10n.waySerial, value: serial),
-          ],
-        ),
+              ),
+              if (count != null)
+                AppPill(
+                  label: l10n.historyCheckCount(count),
+                  tone: PillTone.primary,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          if (check.product case final product?)
+            LabelValueRow(label: l10n.productLabel, value: product),
+          if (check.batch case final batch?)
+            LabelValueRow(label: l10n.batchLabel, value: batch),
+          if (check.serial case final serial?)
+            LabelValueRow(label: l10n.waySerial, value: serial),
+        ],
       ),
     );
   }
@@ -528,10 +506,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             Text(l10n.historyFilters, style: AppTypography.headline),
             // The result is picked with the chips on the screen.
             const SizedBox(height: AppSpacing.md),
-            Text(
-              l10n.historyWay.toUpperCase(),
-              style: AppTypography.fieldLabel,
-            ),
+            SectionLabel(l10n.historyWay),
             const SizedBox(height: AppSpacing.xs),
             // The same chip as the result chips on the screen (one style).
             Wrap(

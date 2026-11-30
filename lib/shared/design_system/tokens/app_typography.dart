@@ -68,6 +68,13 @@ abstract final class AppTypography {
     color: AppColors.textBody,
   );
 
+  /// A pill's text: a badge, a status, a role, a count (final.md §19 N12).
+  static const pill = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    height: 1.4,
+  );
+
   /// A card's upper-case title ("PRODUCT DETAILS", "PRODUCT IMAGE").
   static const sectionTitle = TextStyle(
     fontSize: 14,

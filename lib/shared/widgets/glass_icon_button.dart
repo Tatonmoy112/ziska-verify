@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 
 /// An icon button on the navy header or the dark camera: white icon on a
@@ -22,13 +24,13 @@ class GlassIconButton extends StatelessWidget {
   final double? size;
 
   /// The white over navy or the camera.
-  static const fill = 0.15;
+  static const double fill = AppOpacity.glass;
 
   @override
   Widget build(BuildContext context) {
     final button = IconButton(
       tooltip: tooltip,
-      icon: Icon(icon, size: 20),
+      icon: Icon(icon, size: AppIconSize.lg),
       color: AppColors.onPrimary,
       onPressed: onPressed,
     );

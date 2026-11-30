@@ -5,9 +5,11 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:ziska_verify/core/services/picture/picture_image_service.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 /// The product picture on a genuine result (final.md §13.1,
@@ -55,77 +57,70 @@ class _ProductPictureCardState extends State<ProductPictureCard> {
     final l10n = AppLocalizations.of(context);
     final address = pictureAddress(widget.pictureUrl);
     final label = l10n.pictureOf(widget.productName);
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        borderRadius: AppRadius.card,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.pictureTitle.toUpperCase(),
-                    style: AppTypography.sectionTitle,
-                  ),
-                ),
-                const Icon(
-                  LucideIcons.camera,
-                  size: 20,
-                  color: AppColors.textMuted,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AspectRatio(
-              aspectRatio: 4 / 3,
-              child: ClipRRect(
-                borderRadius: AppRadius.card,
-                child: ColoredBox(
-                  color: AppColors.surfaceMuted,
-                  child: address == null
-                      ? _Placeholder(text: l10n.pictureNone)
-                      : LayoutBuilder(
-                          builder: (context, constraints) {
-                            // Decoded at the size shown, not at its full
-                            // size (up to 1600 px, 5 MB).
-                            final width =
-                                (constraints.maxWidth *
-                                        MediaQuery.devicePixelRatioOf(context))
-                                    .round();
-                            final image = _imageFor(address, width);
-                            return Semantics(
-                              button: true,
-                              onTapHint: l10n.pictureOpenHint,
-                              child: InkWell(
-                                // Full size, so zooming stays sharp.
-                                onTap: () => _open(context, _source!, label),
-                                child: Image(
-                                  image: image,
-                                  fit: BoxFit.contain,
-                                  semanticLabel: label,
-                                  frameBuilder: (context, child, frame, sync) =>
-                                      frame == null && !sync
-                                      ? const _Loading()
-                                      : child,
-                                  errorBuilder: (context, _, _) => _Placeholder(
-                                    text: l10n.pictureFailed,
-                                    onRetry: _retry,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.pictureTitle.toUpperCase(),
+                  style: AppTypography.sectionTitle,
                 ),
               ),
+              const Icon(
+                LucideIcons.camera,
+                size: AppIconSize.lg,
+                color: AppColors.textMuted,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AspectRatio(
+            aspectRatio: 4 / 3,
+            child: ClipRRect(
+              borderRadius: AppRadius.input,
+              child: ColoredBox(
+                color: AppColors.surfaceMuted,
+                child: address == null
+                    ? _Placeholder(text: l10n.pictureNone)
+                    : LayoutBuilder(
+                        builder: (context, constraints) {
+                          // Decoded at the size shown, not at its full
+                          // size (up to 1600 px, 5 MB).
+                          final width =
+                              (constraints.maxWidth *
+                                      MediaQuery.devicePixelRatioOf(context))
+                                  .round();
+                          final image = _imageFor(address, width);
+                          return Semantics(
+                            button: true,
+                            onTapHint: l10n.pictureOpenHint,
+                            child: InkWell(
+                              // Full size, so zooming stays sharp.
+                              onTap: () => _open(context, _source!, label),
+                              child: Image(
+                                image: image,
+                                fit: BoxFit.contain,
+                                semanticLabel: label,
+                                frameBuilder: (context, child, frame, sync) =>
+                                    frame == null && !sync
+                                    ? const _Loading()
+                                    : child,
+                                errorBuilder: (context, _, _) => _Placeholder(
+                                  text: l10n.pictureFailed,
+                                  onRetry: _retry,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -215,7 +210,7 @@ class _Placeholder extends StatelessWidget {
             children: [
               const Icon(
                 LucideIcons.image,
-                size: 32,
+                size: AppIconSize.xxl,
                 color: AppColors.textMuted,
               ),
               const SizedBox(height: AppSpacing.xs),

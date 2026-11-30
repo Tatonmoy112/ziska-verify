@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/glass_icon_button.dart';
@@ -55,7 +56,9 @@ class GradientHeader extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: AppTypography.subtitle.copyWith(
-                    color: AppColors.onPrimary.withValues(alpha: 0.85),
+                    color: AppColors.onPrimary.withValues(
+                      alpha: AppOpacity.onNavyText,
+                    ),
                   ),
                 ),
               ],

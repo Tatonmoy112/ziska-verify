@@ -8,6 +8,8 @@
 
 > **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); then 5 counter and repeat texts went and 2 came (Genuine, Invalid), so 327; then History and Profile let 16 go (the four result labels, the reasons, the sentences of each result, the old counts), so 311.
 
+> **Update 2026-11-30 (one card design):** the result's badge says "Genuine" or "Invalid" like every list, so `badgeGenuine` and `badgeInvalid` are **Removed**; "More", "Account" and "What You Can Do" are written in Title Case (the label makes them upper case; Bangla unchanged); the app has 313 texts.
+
 > **Update 2026-11-30 (one button design):** every Try Again counts a 429 wait down in its label (#243 added), so the app has 315 texts.
 
 > **Update 2026-11-30 (one input design):** two hints added (#241, #242) so every field has one; History's search hint became "Serial or reference number" (#144, English only), so the app has 314 texts.
@@ -106,7 +108,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 69 | `profileTitle` | Profile | প্রোফাইল | |
 | 70 | `organisationLabel` | Organization | প্রতিষ্ঠান | |
 | 71 | `roleLabel` | Role | ভূমিকা | |
-| 72 | `accountSection` | ACCOUNT | অ্যাকাউন্ট | |
+| 72 | `accountSection` | Account | অ্যাকাউন্ট | |
 | 73 | `statChecks` | Checks | যাচাই | |
 | 74 | `statValid` | Valid | আসল | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
 | 75 | `statsFailed` | Your counts couldn't load. | আপনার হিসাব লোড করা যায়নি। | |
@@ -134,7 +136,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 97 | `formatsFailed` | Could not load the code formats. | কোডের ফরম্যাট লোড করা যায়নি। | |
 | 98 | `lookupNetworkError` | Unable to check. Check the connection and try again. | যাচাই করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন। | |
 | 99 | `verifying` | Checking… | যাচাই হচ্ছে… | |
-| 100 | `toolsTitle` | MORE | আরও | |
+| 100 | `toolsTitle` | More | আরও | |
 | 101 | `toolReport` | Report Incident | ঘটনা রিপোর্ট করুন | |
 | 102 | `toolMyReports` | My Reports | আমার রিপোর্ট | |
 | 103 | `scannerPermissionDenied` | Camera access is off. Allow it in Settings to scan QR codes. | ক্যামেরার অনুমতি বন্ধ। QR কোড স্ক্যান করতে সেটিংসে অনুমতি দিন। | |
@@ -231,7 +233,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 194 | `pictureOf` | Picture of {name} | {name}-এর ছবি | |
 | 195 | `pictureOpenHint` | Opens the picture full screen | ছবিটি পূর্ণ পর্দায় খোলে | |
 | 196 | `close` | Close | বন্ধ করুন | |
-| 197 | `badgeGenuine` | Genuine | আসল | |
+| 197 | `badgeGenuine` | Genuine | আসল | **Removed 2026-11-30** (one tinted badge, "Genuine" / "Invalid", the same words as every list: one design): no review needed |
 | 198 | `detailsProductTitle` | Product Details | পণ্যের বিবরণ | |
 | 199 | `checkNumber` | Check {count} | যাচাই {count} | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
 | 200 | `previousCheckLabel` | Previous check | আগের যাচাই | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
@@ -269,7 +271,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 232 | `consumerFirstLabel` | First | প্রথম | **Removed 2026-11-29** (no consumer checks shown: the user's decision): no review needed |
 | 233 | `consumerLastLabel` | Last | শেষ | **Removed 2026-11-29** (no consumer checks shown: the user's decision): no review needed |
 | 234 | `resultInvalidTitle` | Invalid Product | অবৈধ পণ্য | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
-| 235 | `badgeInvalid` | Check Failed | যাচাই ব্যর্থ | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
+| 235 | `badgeInvalid` | Check Failed | যাচাই ব্যর্থ | **Removed 2026-11-30** (one tinted badge, "Genuine" / "Invalid", the same words as every list: one design): no review needed |
 | 236 | `resultInvalidBody` | This product could not be confirmed as genuine. Do not sell it. | এই পণ্যটি আসল হিসেবে যাচাই করা যায়নি। এটি বিক্রি করবেন না। | **Added 2026-11-29** (only Genuine or Invalid: the user's decision) |
 | 237 | `sessionGenuine` | Genuine | আসল | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
 | 238 | `sessionInvalid` | Invalid | অবৈধ | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
@@ -293,7 +295,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 8 | `resetNewCode` | Send a New Code | নতুন কোড পাঠান | 2026-11-17 | |
 | 9 | `requestAccessTitle` | Request Access | অ্যাকাউন্টের আবেদন | 2026-11-23 (guide §3.9: a request, not "Sign up") | |
 | 10 | `requestAccessSubtitle` | Ask for an account. Your office checks the request and emails you its answer. | একটি অ্যাকাউন্ট চান। অফিস আবেদনটি যাচাই করে ইমেইলে উত্তর জানাবে। | 2026-11-23 (guide §3.9: a request, not "Sign up") | |
-| 11 | `permissionsSection` | WHAT YOU CAN DO | আপনি যা করতে পারেন | 2026-11-17 | |
+| 11 | `permissionsSection` | What You Can Do | আপনি যা করতে পারেন | 2026-11-17 | |
 | 12 | `permissionLookup` | Check One Item | একটি পণ্য যাচাই | 2026-11-17 | |
 | 13 | `permissionBulkLookup` | Check Many Items | একাধিক পণ্য যাচাই | 2026-11-17 | |
 | 14 | `permissionHistory` | Own History | নিজের ইতিহাস | 2026-11-17 | |

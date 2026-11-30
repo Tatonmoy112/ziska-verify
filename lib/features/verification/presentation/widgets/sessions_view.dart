@@ -11,10 +11,12 @@ import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/chips/count_chip.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_date_range_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
+import 'package:ziska_verify/shared/widgets/app_pill.dart';
 
 /// The official's own sessions, scanner sessions and serial stacks alike,
 /// newest first (app API guide §4.5, SRS FR-SCN-16). Shown in the History
@@ -166,79 +168,43 @@ class _SessionCard extends StatelessWidget {
       ScanStatus.ended => l.sessionsEnded,
       ScanStatus.unknown => null,
     };
-    return Material(
-      color: AppColors.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: AppRadius.card,
-        side: BorderSide(color: AppColors.border),
-      ),
-      child: InkWell(
-        key: Key('sessions.row.${session.totals.id}'),
-        borderRadius: AppRadius.card,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
+      key: Key('sessions.row.${session.totals.id}'),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Icon(icon, size: 20, color: AppColors.primary),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(child: Text(kind, style: AppTypography.bodyStrong)),
-                  if (status != null) _StatusPill(status),
-                  const SizedBox(width: AppSpacing.xs),
-                  const Icon(
-                    LucideIcons.chevronRight,
-                    size: 18,
-                    color: AppColors.textMuted,
-                  ),
-                ],
+              Icon(icon, size: AppIconSize.lg, color: AppColors.primary),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(kind, style: AppTypography.bodyStrong)),
+              if (status != null) AppPill(label: status),
+              const SizedBox(width: AppSpacing.xs),
+              const Icon(
+                LucideIcons.chevronRight,
+                size: AppIconSize.chevron,
+                color: AppColors.textMuted,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${l.sessionsStarted}: '
-                '${DisplayTime.dateTime(session.startedAt, locale)}',
-                style: AppTypography.caption,
-              ),
-              // A stack starts and ends with its one request: one time.
-              if (session.kind != SessionKind.serial)
-                Text(
-                  '${l.sessionsLastScan}: '
-                  '${DisplayTime.dateTime(session.lastScanAt, locale)}',
-                  style: AppTypography.caption,
-                ),
-              const SizedBox(height: AppSpacing.sm),
-              SessionCounters(totals: session.totals),
             ],
           ),
-        ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '${l.sessionsStarted}: '
+            '${DisplayTime.dateTime(session.startedAt, locale)}',
+            style: AppTypography.caption,
+          ),
+          // A stack starts and ends with its one request: one time.
+          if (session.kind != SessionKind.serial)
+            Text(
+              '${l.sessionsLastScan}: '
+              '${DisplayTime.dateTime(session.lastScanAt, locale)}',
+              style: AppTypography.caption,
+            ),
+          const SizedBox(height: AppSpacing.sm),
+          SessionCounters(totals: session.totals),
+        ],
       ),
     );
   }
-}
-
-/// Open or ended, as a small pill (like the History result badge).
-class _StatusPill extends StatelessWidget {
-  const _StatusPill(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: AppColors.surfaceMuted,
-      borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xxs,
-      ),
-      child: Text(
-        label,
-        style: AppTypography.caption.copyWith(fontWeight: FontWeight.w600),
-      ),
-    ),
-  );
 }

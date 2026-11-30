@@ -9,9 +9,11 @@ import 'package:ziska_verify/features/verification/presentation/widgets/scan_fra
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 import 'package:ziska_verify/shared/widgets/glass_icon_button.dart';
 import 'package:ziska_verify/shared/widgets/pattern_background.dart';
@@ -77,7 +79,7 @@ class _LiveQrCameraState extends State<LiveQrCamera> {
       color: AppColors.onPrimary,
     );
     final hintStyle = AppTypography.fieldLabel.copyWith(
-      color: AppColors.onPrimary.withValues(alpha: 0.85),
+      color: AppColors.onPrimary.withValues(alpha: AppOpacity.onNavyText),
       letterSpacing: 1,
     );
     final hint = l10n.scanFrameHint.toUpperCase();
@@ -153,7 +155,7 @@ class _LiveQrCameraState extends State<LiveQrCamera> {
                 child: CustomPaint(painter: ScanOverlayPainter(window: frame)),
               ),
               PatternBackground(
-                color: AppColors.onPrimary.withValues(alpha: 0.05),
+                color: AppColors.onPrimary.withValues(alpha: AppOpacity.faint),
                 kind: PatternKind.grid,
                 spacing: AppSpacing.xxl,
               ),
@@ -274,51 +276,25 @@ class _Status extends StatelessWidget {
     }
     return Semantics(
       liveRegion: true,
-      child: DecoratedBox(
+      child: AppPill(
         key: const Key('scanner.status'),
-        decoration: BoxDecoration(
-          color: AppColors.onPrimary.withValues(alpha: 0.12),
-          borderRadius: const BorderRadius.all(
-            Radius.circular(AppRadius.pill),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (busy)
-                const SizedBox.square(
-                  dimension: 14,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.onPrimary,
-                  ),
-                )
-              else
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.scanAccent,
-                    shape: BoxShape.circle,
-                  ),
-                  child: SizedBox.square(dimension: AppSpacing.xs),
+        tone: PillTone.onDark,
+        label: busy ? l10n.verifying : l10n.scanLooking,
+        leading: busy
+            ? const SizedBox.square(
+                dimension: AppIconSize.xs,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.onPrimary,
                 ),
-              const SizedBox(width: AppSpacing.xs),
-              Flexible(
-                child: Text(
-                  busy ? l10n.verifying : l10n.scanLooking,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.link.copyWith(
-                    color: AppColors.onPrimary,
-                  ),
+              )
+            : const DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.scanAccent,
+                  shape: BoxShape.circle,
                 ),
+                child: SizedBox.square(dimension: AppSpacing.xs),
               ),
-            ],
-          ),
-        ),
       ),
     );
   }

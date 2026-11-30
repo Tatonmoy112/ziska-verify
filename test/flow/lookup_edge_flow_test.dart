@@ -227,7 +227,7 @@ void main() {
       // Invalid, its reasons not shown (the user's decision of
       // 2026-11-29; final.md §13.1).
       expect(find.text('Invalid Product'), findsWidgets);
-      expect(find.text('CHECK FAILED'), findsOneWidget);
+      expect(find.text('Invalid'), findsOneWidget);
       expect(find.textContaining('check number'), findsNothing);
       for (final reason in [
         'Batch recalled',

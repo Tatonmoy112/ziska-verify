@@ -569,7 +569,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionsSection.
   ///
   /// In en, this message translates to:
-  /// **'WHAT YOU CAN DO'**
+  /// **'What You Can Do'**
   String get permissionsSection;
 
   /// No description provided for @permissionLookup.
@@ -605,7 +605,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountSection.
   ///
   /// In en, this message translates to:
-  /// **'ACCOUNT'**
+  /// **'Account'**
   String get accountSection;
 
   /// Profile card: every check the official made.
@@ -785,7 +785,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolsTitle.
   ///
   /// In en, this message translates to:
-  /// **'MORE'**
+  /// **'More'**
   String get toolsTitle;
 
   /// No description provided for @toolReport.
@@ -1345,12 +1345,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
-
-  /// No description provided for @badgeGenuine.
-  ///
-  /// In en, this message translates to:
-  /// **'Genuine'**
-  String get badgeGenuine;
 
   /// No description provided for @detailsProductTitle.
   ///
@@ -1939,12 +1933,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid Product'**
   String get resultInvalidTitle;
-
-  /// No description provided for @badgeInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Check Failed'**
-  String get badgeInvalid;
 
   /// No description provided for @resultInvalidBody.
   ///

@@ -13,6 +13,7 @@ import 'package:ziska_verify/shared/design_system/components/buttons/app_button.
 import 'package:ziska_verify/shared/design_system/components/inputs/app_password_field.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_text_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
@@ -261,7 +262,11 @@ class _LoginFooter extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(LucideIcons.lock, size: 14, color: AppColors.textMuted),
+            const Icon(
+              LucideIcons.lock,
+              size: AppIconSize.xs,
+              color: AppColors.textMuted,
+            ),
             const SizedBox(width: AppSpacing.xs),
             Flexible(child: Text(l10n.authorizedOnly, style: muted)),
           ],

@@ -21,8 +21,8 @@ void main() {
 
       expect(find.text('AR'), findsOneWidget);
       expect(find.text('Asha Rao'), findsOneWidget);
-      expect(find.text('FIELD INSPECTOR'), findsOneWidget);
-      expect(find.text('Field inspector'), findsOneWidget);
+      // The role's pill and its row: the same words, as sent.
+      expect(find.text('Field inspector'), findsNWidgets(2));
       expect(find.text('Ziska Pharma'), findsOneWidget);
       expect(find.text('official@example.com'), findsOneWidget);
     });

@@ -4,9 +4,10 @@ import 'package:ziska_verify/core/utils/display_time.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
 
 /// The item's details (final.md §13.1, SRS FR-LKP-06): every field
@@ -41,43 +42,36 @@ class ItemDetailsCard extends StatelessWidget {
     // A missing field stays, blank (FR-LKP-06: "missing ones are blank").
     final shown = [for (final (label, value) in rows) (label, value ?? '—')];
 
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        borderRadius: AppRadius.card,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.detailsProductTitle.toUpperCase(),
-                    style: AppTypography.sectionTitle,
-                  ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.detailsProductTitle.toUpperCase(),
+                  style: AppTypography.sectionTitle,
                 ),
-                const Icon(
-                  LucideIcons.package,
-                  size: 20,
-                  color: AppColors.textMuted,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            for (final (i, (label, value)) in shown.indexed) ...[
-              if (i > 0) const Divider(height: AppSpacing.md),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                // A long value (a generic name, say) wraps instead of
-                // running off the screen.
-                child: LabelValueRow(label: label, value: value),
+              ),
+              const Icon(
+                LucideIcons.package,
+                size: AppIconSize.lg,
+                color: AppColors.textMuted,
               ),
             ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          for (final (i, (label, value)) in shown.indexed) ...[
+            if (i > 0) const Divider(height: AppSpacing.md),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              // A long value (a generic name, say) wraps instead of
+              // running off the screen.
+              child: LabelValueRow(label: label, value: value),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

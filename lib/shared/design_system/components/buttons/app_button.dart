@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
@@ -70,7 +72,7 @@ class AppButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 20),
+                Icon(icon, size: AppIconSize.lg),
                 const SizedBox(width: AppSpacing.xs),
               ],
               Flexible(
@@ -94,10 +96,10 @@ class AppButton extends StatelessWidget {
               foregroundColor: foreground,
               disabledBackgroundColor: loading
                   ? background
-                  : background.withValues(alpha: 0.45),
+                  : background.withValues(alpha: AppOpacity.disabled),
               disabledForegroundColor: loading
                   ? foreground
-                  : foreground.withValues(alpha: 0.7),
+                  : foreground.withValues(alpha: AppOpacity.disabledText),
               shape: const RoundedRectangleBorder(
                 borderRadius: AppRadius.button,
               ),
@@ -109,7 +111,11 @@ class AppButton extends StatelessWidget {
                     states.contains(WidgetState.disabled) &&
                         !loading &&
                         side != BorderSide.none
-                    ? side.copyWith(color: side.color.withValues(alpha: 0.45))
+                    ? side.copyWith(
+                        color: side.color.withValues(
+                          alpha: AppOpacity.disabled,
+                        ),
+                      )
                     : side,
               ),
             ),

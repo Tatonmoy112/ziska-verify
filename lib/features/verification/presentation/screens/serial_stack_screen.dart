@@ -9,7 +9,7 @@ import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/presentation/bloc/serial_stack_cubit.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/session_counters.dart';
-import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/session_scan_row.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_text_field.dart';
@@ -110,32 +110,12 @@ class _SerialStackScreenState extends State<SerialStackScreen>
                     itemCount: result.items.length,
                     itemBuilder: (_, i) {
                       final row = result.items[i];
-                      final style = outcomeStyle(row.result.look, l);
-                      final product = row.result.item?.product.name;
-                      return ListTile(
+                      return ScanResultRow(
                         key: Key('serials.row.${row.serial}'),
-                        title: Text(
-                          row.serial,
-                          style: AppTypography.bodyStrong,
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              [style.title, ?product].join(' · '),
-                              style: AppTypography.caption.copyWith(
-                                color: style.color,
-                              ),
-                            ),
-                            Text(
-                              row.result.ref,
-                              style: AppTypography.caption.copyWith(
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                        leading: Icon(style.icon, color: style.color),
+                        look: row.result.look,
+                        title: row.serial,
+                        product: row.result.item?.product.name,
+                        reference: row.result.ref,
                         onTap: () async {
                           _cubit.pause();
                           await openResult(

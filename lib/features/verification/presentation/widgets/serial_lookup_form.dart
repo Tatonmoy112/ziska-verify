@@ -10,10 +10,9 @@ import 'package:ziska_verify/features/verification/presentation/widgets/tools_se
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_text_field.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/button_pair.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
@@ -84,74 +83,66 @@ class SerialLookupForm extends StatelessWidget {
                   onRetry: onRetryFormats,
                 )
               else if (showSerialForm)
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: AppRadius.card,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AppTextField(
-                          fieldKey: const Key('verify.input'),
-                          label: l10n.typeSerialLabel,
-                          hint: l10n.serialHint(formats.serialMaxDigits),
-                          controller: input,
-                          focusNode: inputFocus,
-                          prefixIcon: LucideIcons.hash,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            LengthLimitingTextInputFormatter(64),
-                            const SerialInputFormatter(),
-                          ],
-                          textInputAction: TextInputAction.search,
-                          errorText:
-                              typed && state.status == LookupStatus.refused
-                              ? refusedMessage(l10n, state.refused!, formats)
-                              : null,
-                          onChanged: (_) => onChanged(),
-                          onSubmitted: (_) => onVerify(),
-                        ),
-                        if (typed &&
-                            state.status == LookupStatus.failed &&
-                            failure != null) ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          // A `429` counts down and goes away at 0.
-                          FailureBanner(
-                            failure: failure,
-                            retryAt: state.retryAt,
-                            message: lookupFailureMessage(l10n, failure),
-                          ),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppTextField(
+                        fieldKey: const Key('verify.input'),
+                        label: l10n.typeSerialLabel,
+                        hint: l10n.serialHint(formats.serialMaxDigits),
+                        controller: input,
+                        focusNode: inputFocus,
+                        prefixIcon: LucideIcons.hash,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(64),
+                          const SerialInputFormatter(),
                         ],
-                        const SizedBox(height: AppSpacing.md),
-                        ButtonPair(
-                          firstFlex: 3,
-                          secondFlex: 2,
-                          // Held while a 429 counts down (guide section 1).
-                          first: RetryCountdown(
-                            until: state.retryAt,
-                            builder: (context, seconds) => AppButton(
-                              key: const Key('verify.submit'),
-                              label: l10n.verifyButtonLookup,
-                              loading: typed && state.isBusy,
-                              onPressed:
-                                  input.text.isEmpty ||
-                                      seconds > 0 ||
-                                      state.isBusy
-                                  ? null
-                                  : onVerify,
-                            ),
-                          ),
-                          second: AppButton(
-                            label: l10n.clear,
-                            variant: AppButtonVariant.outlined,
-                            onPressed: state.isBusy ? null : onClear,
-                          ),
+                        textInputAction: TextInputAction.search,
+                        errorText: typed && state.status == LookupStatus.refused
+                            ? refusedMessage(l10n, state.refused!, formats)
+                            : null,
+                        onChanged: (_) => onChanged(),
+                        onSubmitted: (_) => onVerify(),
+                      ),
+                      if (typed &&
+                          state.status == LookupStatus.failed &&
+                          failure != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        // A `429` counts down and goes away at 0.
+                        FailureBanner(
+                          failure: failure,
+                          retryAt: state.retryAt,
+                          message: lookupFailureMessage(l10n, failure),
                         ),
                       ],
-                    ),
+                      const SizedBox(height: AppSpacing.md),
+                      ButtonPair(
+                        firstFlex: 3,
+                        secondFlex: 2,
+                        // Held while a 429 counts down (guide section 1).
+                        first: RetryCountdown(
+                          until: state.retryAt,
+                          builder: (context, seconds) => AppButton(
+                            key: const Key('verify.submit'),
+                            label: l10n.verifyButtonLookup,
+                            loading: typed && state.isBusy,
+                            onPressed:
+                                input.text.isEmpty ||
+                                    seconds > 0 ||
+                                    state.isBusy
+                                ? null
+                                : onVerify,
+                          ),
+                        ),
+                        second: AppButton(
+                          label: l10n.clear,
+                          variant: AppButtonVariant.outlined,
+                          onPressed: state.isBusy ? null : onClear,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               if (tools.isNotEmpty) ...[

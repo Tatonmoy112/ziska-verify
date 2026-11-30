@@ -708,9 +708,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get close => 'বন্ধ করুন';
 
   @override
-  String get badgeGenuine => 'আসল';
-
-  @override
   String get detailsProductTitle => 'পণ্যের বিবরণ';
 
   @override
@@ -1052,9 +1049,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get resultInvalidTitle => 'অবৈধ পণ্য';
-
-  @override
-  String get badgeInvalid => 'যাচাই ব্যর্থ';
 
   @override
   String get resultInvalidBody =>

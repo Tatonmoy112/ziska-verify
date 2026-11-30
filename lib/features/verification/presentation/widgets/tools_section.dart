@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/icon_action_tile.dart';
+import 'package:ziska_verify/shared/widgets/section_label.dart';
 
 class ToolsSection extends StatelessWidget {
   const ToolsSection({required this.tools, super.key});
@@ -17,7 +16,7 @@ class ToolsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.toolsTitle, style: AppTypography.fieldLabel),
+        SectionLabel(l10n.toolsTitle),
         const SizedBox(height: AppSpacing.xs),
         ...tools,
       ],
@@ -40,16 +39,10 @@ class ToolTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: Material(
-        color: AppColors.background,
-        borderRadius: AppRadius.card,
-        child: IconActionTile(
-          icon: icon,
-          title: title,
-          onTap: onTap,
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.card),
-        ),
+      padding: const EdgeInsets.only(bottom: AppCard.gap),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: IconActionTile(icon: icon, title: title, onTap: onTap),
       ),
     );
   }

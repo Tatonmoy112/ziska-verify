@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/utils/display_time.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
@@ -68,12 +69,15 @@ class AppDateRangeField extends StatelessWidget {
           onTap: () => unawaited(_pick(context)),
           child: InputDecorator(
             decoration: InputDecoration(
-              prefixIcon: const Icon(LucideIcons.calendar, size: 20),
+              prefixIcon: const Icon(
+                LucideIcons.calendar,
+                size: AppIconSize.lg,
+              ),
               suffixIcon: chosen == null
                   ? null
                   : IconButton(
                       tooltip: l10n.clear,
-                      icon: const Icon(LucideIcons.x, size: 18),
+                      icon: const Icon(LucideIcons.x, size: AppIconSize.md),
                       onPressed: () => onChanged(null),
                     ),
             ),

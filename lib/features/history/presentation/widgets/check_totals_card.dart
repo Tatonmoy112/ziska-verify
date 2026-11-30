@@ -8,6 +8,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/large_text.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
@@ -142,33 +143,27 @@ class _StatCard extends StatelessWidget {
     return Semantics(
       label: count == null ? label : '$label, $count',
       excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.background,
-          borderRadius: AppRadius.card,
+      child: AppCard(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.md,
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.md,
-          ),
-          child: wide
-              ? Row(
-                  children: [
-                    Expanded(child: text),
-                    const SizedBox(width: AppSpacing.sm),
-                    number,
-                  ],
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    number,
-                    const SizedBox(height: AppSpacing.xxs),
-                    text,
-                  ],
-                ),
-        ),
+        child: wide
+            ? Row(
+                children: [
+                  Expanded(child: text),
+                  const SizedBox(width: AppSpacing.sm),
+                  number,
+                ],
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  number,
+                  const SizedBox(height: AppSpacing.xxs),
+                  text,
+                ],
+              ),
       ),
     );
   }

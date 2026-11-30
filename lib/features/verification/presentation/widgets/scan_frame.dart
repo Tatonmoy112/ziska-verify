@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 
 /// The scan window: green corner brackets and a scan line moving up and
 /// down (Figma "scan by barcode"). Decoration only, hidden from screen
@@ -112,7 +113,7 @@ class ScanFramePainter extends CustomPainter {
     // soft glow.
     final y = r.top + radius + (r.height - 2 * radius) * line;
     final lineRect = Rect.fromLTWH(r.left + 16, y - 1, r.width - 32, 2);
-    final clear = AppColors.scanAccent.withValues(alpha: 0);
+    final clear = AppColors.scanAccent.withValues(alpha: AppOpacity.none);
     final shader = LinearGradient(
       colors: [clear, AppColors.scanAccent, clear],
     ).createShader(lineRect);
@@ -121,7 +122,7 @@ class ScanFramePainter extends CustomPainter {
         lineRect.inflate(4),
         Paint()
           ..shader = shader
-          ..color = AppColors.scanAccent.withValues(alpha: 0.25)
+          ..color = AppColors.scanAccent.withValues(alpha: AppOpacity.glow)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
       )
       ..drawRect(lineRect, Paint()..shader = shader);
@@ -152,7 +153,10 @@ class ScanOverlayPainter extends CustomPainter {
       );
     canvas.drawPath(
       path,
-      Paint()..color = AppColors.scannerBackground.withValues(alpha: 0.78),
+      Paint()
+        ..color = AppColors.scannerBackground.withValues(
+          alpha: AppOpacity.veil,
+        ),
     );
   }
 

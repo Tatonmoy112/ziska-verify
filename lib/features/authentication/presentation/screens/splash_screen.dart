@@ -8,10 +8,12 @@ import 'package:ziska_verify/core/errors/result.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_shadow.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_logo.dart';
 import 'package:ziska_verify/shared/widgets/pattern_background.dart';
 import 'package:ziska_verify/shared/widgets/reference_text.dart';
@@ -62,7 +64,9 @@ class SplashScreen extends StatelessWidget {
                   height: constraints.maxHeight * 0.45,
                   child: PatternBackground(
                     key: const Key('splash.pattern'),
-                    color: AppColors.textMuted.withValues(alpha: 0.22),
+                    color: AppColors.textMuted.withValues(
+                      alpha: AppOpacity.pattern,
+                    ),
                     fade: PatternFade.down,
                   ),
                 ),
@@ -197,27 +201,15 @@ class _LogoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: AppRadius.card,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryDark.withValues(alpha: 0.10),
-            blurRadius: 32,
-            offset: const Offset(0, 12),
-          ),
-        ],
+    return AppCard(
+      shadows: AppShadow.card,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xxs,
+        AppSpacing.xxxl,
+        AppSpacing.xxs,
+        AppSpacing.xxs,
       ),
-      child: const Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.xxs,
-          AppSpacing.xxxl,
-          AppSpacing.xxs,
-          AppSpacing.xxs,
-        ),
-        child: AppLogo(key: Key('splash.logo'), width: 140),
-      ),
+      child: const AppLogo(key: Key('splash.logo'), width: 140),
     );
   }
 }
@@ -255,13 +247,7 @@ class _Glow extends StatelessWidget {
             radius: 1.2,
             colors: [AppColors.primary, AppColors.primaryDark],
           ),
-          shadows: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.30),
-              blurRadius: 56,
-              spreadRadius: 6,
-            ),
-          ],
+          shadows: AppShadow.glow,
         ),
         child: Padding(padding: padding, child: child),
       ),
@@ -314,7 +300,7 @@ class _SplashFailureState extends State<_SplashFailure> {
           ),
           ReferenceText(
             failure.requestId,
-            color: AppColors.onPrimary.withValues(alpha: 0.85),
+            color: AppColors.onPrimary.withValues(alpha: AppOpacity.onNavyText),
           ),
           const SizedBox(height: AppSpacing.md),
           // White on the navy glow: the navy primary button would

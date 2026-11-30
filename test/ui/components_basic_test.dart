@@ -22,6 +22,7 @@ import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/gradient_header.dart';
+import 'package:ziska_verify/shared/widgets/info_panel.dart';
 import 'package:ziska_verify/shared/widgets/reference_text.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 
@@ -321,7 +322,7 @@ void main() {
       );
       final box = _bannerBox(tester);
       expect(box.color, AppColors.dangerBackground);
-      expect(box.borderRadius, AppRadius.input);
+      expect(box.borderRadius, AppRadius.card);
       expect(
         tester.widget<Icon>(find.byIcon(LucideIcons.circleAlert)).color,
         AppColors.danger,
@@ -342,7 +343,7 @@ void main() {
       final icon = tester.getSize(find.byIcon(LucideIcons.circleAlert)).height;
       expect(
         tester.getSize(find.byType(ErrorBanner)).height,
-        2 * AppSpacing.sm + (text > icon ? text : icon),
+        2 * AppSpacing.md + (text > icon ? text : icon),
       );
       await shot('error_banner_no_ref');
     });
@@ -697,17 +698,18 @@ void _expectButtonSize(WidgetTester tester) => expect(
   Size(phone.width - 2 * AppSpacing.screen, 56),
 );
 
+/// The error banner's box: the danger panel (final.md §19 N12).
 BoxDecoration _bannerBox(WidgetTester tester) =>
     tester
-            .widget<Container>(
+            .widget<DecoratedBox>(
               find
                   .descendant(
-                    of: find.byType(ErrorBanner),
-                    matching: find.byType(Container),
+                    of: find.byType(InfoPanel),
+                    matching: find.byType(DecoratedBox),
                   )
                   .first,
             )
-            .decoration!
+            .decoration
         as BoxDecoration;
 
 Finder _selectable(String text) => find.byWidgetPredicate(

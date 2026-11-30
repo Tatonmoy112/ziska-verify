@@ -5,9 +5,12 @@ import 'package:ziska_verify/core/utils/display_time.dart';
 import 'package:ziska_verify/features/history/domain/entities/check.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/large_text.dart';
 
 /// The badge, its colour, and the sentence of a check in History: Genuine
@@ -74,121 +77,122 @@ class CheckTile extends StatelessWidget {
         AppSpacing.screen,
         AppSpacing.sm,
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: AppRadius.card,
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (number != null) ...[
-                    _Number(number),
-                    const SizedBox(width: AppSpacing.sm),
-                  ],
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (number != null) ...[
+                  _Number(number),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        check.serial ?? check.ref,
+                        style: AppTypography.bodyStrong,
+                      ),
+                      if (details.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xxs),
                         Text(
-                          check.serial ?? check.ref,
-                          style: AppTypography.bodyStrong,
-                        ),
-                        if (details.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.xxs),
-                          Text(
-                            details,
-                            key: const Key('checkTile.details'),
-                            style: AppTypography.caption,
-                          ),
-                        ],
-                        Text(
-                          when,
-                          key: const Key('checkTile.when'),
-                          style: AppTypography.caption,
-                        ),
-                        if (check.official.trim().isNotEmpty)
-                          Text(
-                            l10n.historyCheckedBy(check.official.trim()),
-                            key: const Key('checkTile.official'),
-                            style: AppTypography.caption,
-                          ),
-                        // Where it was made (backend DEC-431).
-                        Text(
-                          check.city ?? l10n.locationUnknown,
-                          key: const Key('checkTile.city'),
+                          details,
+                          key: const Key('checkTile.details'),
                           style: AppTypography.caption,
                         ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  _Badge(label: label, color: color),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              DecoratedBox(
-                key: const Key('checkTile.sentence'),
-                decoration: const BoxDecoration(
-                  color: AppColors.surfaceMuted,
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(AppRadius.sm),
-                  ),
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: AppSpacing.xs,
-                    ),
-                    child: Text(
-                      sentence,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.textStrong,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _Footer(
-                way: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(wayIcon, size: 14, color: AppColors.textMuted),
-                    const SizedBox(width: AppSpacing.xxs),
-                    Flexible(
-                      child: Text(
-                        switch (check.sessionId) {
-                          final id? => [
-                            wayLabel,
-                            l10n.historySession(shortSessionId(id)),
-                          ].join(' · '),
-                          null => wayLabel,
-                        },
-                        key: const Key('checkTile.way'),
+                      Text(
+                        when,
+                        key: const Key('checkTile.when'),
                         style: AppTypography.caption,
                       ),
-                    ),
-                  ],
+                      if (check.official.trim().isNotEmpty)
+                        Text(
+                          l10n.historyCheckedBy(check.official.trim()),
+                          key: const Key('checkTile.official'),
+                          style: AppTypography.caption,
+                        ),
+                      // Where it was made (backend DEC-431).
+                      Text(
+                        check.city ?? l10n.locationUnknown,
+                        key: const Key('checkTile.city'),
+                        style: AppTypography.caption,
+                      ),
+                    ],
+                  ),
                 ),
-                reference: Text(
-                  check.ref,
-                  key: const Key('checkTile.ref'),
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.textMuted,
+                const SizedBox(width: AppSpacing.xs),
+                AppPill(
+                  label: label,
+                  tone: check.look == CheckLook.genuine
+                      ? PillTone.success
+                      : PillTone.danger,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            DecoratedBox(
+              key: const Key('checkTile.sentence'),
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceMuted,
+                borderRadius: BorderRadius.all(
+                  Radius.circular(AppRadius.sm),
+                ),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: Text(
+                    sentence,
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.textStrong,
+                    ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _Footer(
+              way: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    wayIcon,
+                    size: AppIconSize.xs,
+                    color: AppColors.textMuted,
+                  ),
+                  const SizedBox(width: AppSpacing.xxs),
+                  Flexible(
+                    child: Text(
+                      switch (check.sessionId) {
+                        final id? => [
+                          wayLabel,
+                          l10n.historySession(shortSessionId(id)),
+                        ].join(' · '),
+                        null => wayLabel,
+                      },
+                      key: const Key('checkTile.way'),
+                      style: AppTypography.caption,
+                    ),
+                  ),
+                ],
+              ),
+              reference: Text(
+                check.ref,
+                key: const Key('checkTile.ref'),
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -200,37 +204,6 @@ class CheckTile extends StatelessWidget {
 String shortSessionId(String id) {
   final plain = id.replaceAll('-', '').toUpperCase();
   return plain.length <= 8 ? plain : plain.substring(0, 8);
-}
-
-/// The result as a coloured pill.
-class _Badge extends StatelessWidget {
-  const _Badge({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.pill)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xxs,
-        ),
-        child: Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            color: color,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// A check's place in a tracking log: "01" in a small grey square.

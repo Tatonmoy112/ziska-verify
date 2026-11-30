@@ -267,7 +267,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleLabel => 'Role';
 
   @override
-  String get permissionsSection => 'WHAT YOU CAN DO';
+  String get permissionsSection => 'What You Can Do';
 
   @override
   String get permissionLookup => 'Check One Item';
@@ -285,7 +285,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionsNone => 'None. Ask your office.';
 
   @override
-  String get accountSection => 'ACCOUNT';
+  String get accountSection => 'Account';
 
   @override
   String get statChecks => 'Checks';
@@ -385,7 +385,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verifying => 'Checking…';
 
   @override
-  String get toolsTitle => 'MORE';
+  String get toolsTitle => 'More';
 
   @override
   String get toolReport => 'Report Incident';
@@ -708,9 +708,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get close => 'Close';
-
-  @override
-  String get badgeGenuine => 'Genuine';
 
   @override
   String get detailsProductTitle => 'Product Details';
@@ -1054,9 +1051,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultInvalidTitle => 'Invalid Product';
-
-  @override
-  String get badgeInvalid => 'Check Failed';
 
   @override
   String get resultInvalidBody =>

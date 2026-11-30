@@ -94,7 +94,8 @@ void main() {
     final clip = tester.widget<ClipRRect>(
       find.ancestor(of: picture, matching: find.byType(ClipRRect)),
     );
-    expect(clip.borderRadius, AppRadius.card);
+    // The picture's corners sit inside the card's.
+    expect(clip.borderRadius, AppRadius.input);
     expect(skeleton, findsNothing);
     await shot('picture_loaded');
   });

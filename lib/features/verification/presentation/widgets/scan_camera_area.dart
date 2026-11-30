@@ -7,9 +7,12 @@ import 'package:ziska_verify/features/verification/presentation/widgets/scan_fra
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_pill.dart';
 
 /// The camera of scanner mode: dark, with the overlay, the frame, and its
 /// hint, as the single scanner (SRS 7.1 "Scanner mode: the camera …").
@@ -88,7 +91,9 @@ class ScanCameraArea extends StatelessWidget {
                     key: const Key('session.hint'),
                     textAlign: TextAlign.center,
                     style: AppTypography.fieldLabel.copyWith(
-                      color: AppColors.onPrimary.withValues(alpha: 0.85),
+                      color: AppColors.onPrimary.withValues(
+                        alpha: AppOpacity.onNavyText,
+                      ),
                       letterSpacing: 1,
                     ),
                   ),
@@ -115,7 +120,7 @@ class ScanCameraArea extends StatelessWidget {
                   Positioned(
                     top: AppSpacing.sm,
                     left: AppSpacing.sm,
-                    child: _Checking(text: checking!),
+                    child: _Waiting(text: checking!),
                   ),
                 Positioned(
                   left: AppSpacing.sm,
@@ -180,7 +185,7 @@ class ScanLiveResult extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(style.icon, color: style.color, size: 28),
+                Icon(style.icon, color: style.color, size: AppIconSize.xl),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(
@@ -210,7 +215,7 @@ class ScanLiveResult extends StatelessWidget {
                 const Icon(
                   LucideIcons.chevronRight,
                   color: AppColors.textMuted,
-                  size: 20,
+                  size: AppIconSize.chevron,
                 ),
               ],
             ),
@@ -222,40 +227,21 @@ class ScanLiveResult extends StatelessWidget {
 }
 
 /// A small "Checking…" over the camera while answers are on their way.
-class _Checking extends StatelessWidget {
-  const _Checking({required this.text});
+class _Waiting extends StatelessWidget {
+  const _Waiting({required this.text});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context) => AppPill(
     key: const Key('session.checking'),
-    decoration: BoxDecoration(
-      color: AppColors.textStrong.withValues(alpha: 0.75),
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xxs,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(
-            width: 12,
-            height: 12,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.onPrimary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            text,
-            style: AppTypography.caption.copyWith(color: AppColors.onPrimary),
-          ),
-        ],
+    tone: PillTone.onDark,
+    label: text,
+    leading: const SizedBox.square(
+      dimension: AppIconSize.xs,
+      child: CircularProgressIndicator(
+        strokeWidth: 2,
+        color: AppColors.onPrimary,
       ),
     ),
   );

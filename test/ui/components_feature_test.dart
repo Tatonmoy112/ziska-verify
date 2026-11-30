@@ -9,9 +9,12 @@ import 'package:ziska_verify/features/verification/presentation/widgets/item_det
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
 
 import '../fakes/roles.dart';
@@ -48,20 +51,18 @@ void main() {
       required String title,
       required String badge,
     }) {
-      final cardBox = find
-          .descendant(
-            of: find.byType(VerificationResultCard),
-            matching: find.byType(DecoratedBox),
-          )
-          .first;
-      final box =
-          tester.widget<DecoratedBox>(cardBox).decoration as BoxDecoration;
+      // The app's card in the result's own tint (final.md §19 N12).
+      final box = tester.widget<AppCard>(
+        find.descendant(
+          of: find.byType(VerificationResultCard),
+          matching: find.byType(AppCard),
+        ),
+      );
       expect(box.color, fill);
-      expect(box.borderRadius, AppRadius.card);
 
       final drawn = tester.widget<Icon>(find.byIcon(icon));
       expect(drawn.color, AppColors.onPrimary);
-      expect(drawn.size, 32);
+      expect(drawn.size, AppIconSize.xxl);
       final circle =
           tester
                   .widget<DecoratedBox>(
@@ -96,20 +97,17 @@ void main() {
                   .decoration
               as BoxDecoration;
       expect(halo.shape, BoxShape.circle);
-      expect(halo.color, color.withValues(alpha: 0.12));
+      expect(halo.color, color.withValues(alpha: AppOpacity.tint));
       expect(circle.boxShadow, isNotEmpty);
 
       final text = drawnStyle(tester, find.text(title));
       expect(text.color, AppColors.textStrong);
       expect(text.fontSize, AppTypography.headline.fontSize);
 
-      final pill = tester.widget<ResultBadge>(find.byType(ResultBadge));
-      expect(pill.color, color);
-      expect(find.text(badge.toUpperCase()), findsOneWidget);
-      expect(
-        drawnStyle(tester, find.text(badge.toUpperCase())).color,
-        AppColors.onPrimary,
-      );
+      // The tinted pill, the same as in every list: "Genuine" / "Invalid".
+      expect(find.byType(ResultBadge), findsOneWidget);
+      expect(find.text(badge), findsOneWidget);
+      expect(drawnStyle(tester, find.text(badge)).color, color);
     }
 
     uiTest('TC-UI-056 result card: valid', (tester, shot) async {
@@ -120,7 +118,7 @@ void main() {
         fill: AppColors.successBackground,
         icon: LucideIcons.shieldCheck,
         title: l10n.resultValidTitle,
-        badge: l10n.badgeGenuine,
+        badge: l10n.sessionGenuine,
       );
       expect(find.text(l10n.resultValidBody), findsOneWidget);
       await shot('result_valid');
@@ -135,7 +133,7 @@ void main() {
         fill: AppColors.dangerBackground,
         icon: LucideIcons.shieldX,
         title: l10n.resultInvalidTitle,
-        badge: l10n.badgeInvalid,
+        badge: l10n.sessionInvalid,
       );
       expect(find.text(l10n.resultInvalidBody), findsOneWidget);
       expect(find.text(l10n.resultValidTitle), findsNothing);
@@ -291,10 +289,10 @@ void main() {
       final value = find.text('B-1042');
       expect(drawnStyle(tester, rowLabel).fontSize, 13);
       expect(drawnStyle(tester, value).fontWeight, FontWeight.w600);
-      expect(tester.getRect(rowLabel).left, card.left + AppSpacing.lg);
+      expect(tester.getRect(rowLabel).left, card.left + AppSpacing.md);
       expect(
         tester.getRect(value).right,
-        moreOrLessEquals(card.right - AppSpacing.lg),
+        moreOrLessEquals(card.right - AppSpacing.md),
       );
       // At 1 × every label sits beside its value, on the same line.
       expect(

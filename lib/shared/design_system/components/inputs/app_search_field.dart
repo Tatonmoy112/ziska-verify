@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 
 /// A search field (final.md §14.1): the Login field's box, text and height
@@ -72,7 +73,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
         style: AppTypography.body,
         decoration: InputDecoration(
           hintText: widget.hint,
-          prefixIcon: const Icon(LucideIcons.search, size: 20),
+          prefixIcon: const Icon(LucideIcons.search, size: AppIconSize.lg),
           counterText: '',
           // A long hint wraps instead of ending with "…" (as every field).
           hintMaxLines: 3,
@@ -80,7 +81,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
               ? null
               : IconButton(
                   tooltip: l10n.clearSearch,
-                  icon: const Icon(LucideIcons.x, size: 18),
+                  icon: const Icon(LucideIcons.x, size: AppIconSize.md),
                   onPressed: _clear,
                 ),
         ),

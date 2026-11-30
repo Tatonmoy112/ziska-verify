@@ -497,7 +497,7 @@ void main() {
       // Invalid: what was entered, no product details, no reasons (the
       // user's decision of 2026-11-29).
       expect(find.text(l10n.resultInvalidTitle), findsWidgets);
-      expect(find.text(l10n.badgeInvalid.toUpperCase()), findsOneWidget);
+      expect(find.text(l10n.sessionInvalid), findsOneWidget);
       expect(find.byType(ItemDetailsCard), findsNothing);
       expect(find.byType(EnteredCard), findsOneWidget);
       expect(find.text('Batch recalled'), findsNothing);

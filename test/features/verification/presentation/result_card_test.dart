@@ -83,7 +83,7 @@ void main() {
       ),
     );
     expect(find.text('Invalid Product'), findsOneWidget);
-    expect(find.text('CHECK FAILED'), findsOneWidget);
+    expect(find.text('Invalid'), findsOneWidget);
     for (final label in [
       'Batch recalled',
       'Expired',

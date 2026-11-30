@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 
@@ -56,14 +57,16 @@ class AppDropdownField<T> extends StatelessWidget {
           onChanged: onChanged,
           // On the inherited style, as a TextField's text: the theme's font.
           style: DefaultTextStyle.of(context).style.merge(AppTypography.body),
-          icon: const Icon(LucideIcons.chevronDown, size: 20),
+          icon: const Icon(LucideIcons.chevronDown, size: AppIconSize.lg),
           decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: AppSpacing.md - _trim,
             ),
             hintText: hint,
-            prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 20),
+            prefixIcon: prefixIcon == null
+                ? null
+                : Icon(prefixIcon, size: AppIconSize.lg),
             errorText: errorText,
           ),
         ),

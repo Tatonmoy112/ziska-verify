@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
+import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 
 import '../fakes/roles.dart';
@@ -244,12 +245,20 @@ void main() {
       expect(avatar.bottom, greaterThan(card.top));
       expect(card.left, AppSpacing.screen);
       expect(card.right, phone.width - AppSpacing.screen);
+      // The role: the app's pill in the success tone (final.md §19 N12).
       final pill =
           tester
-                  .widget<DecoratedBox>(find.byKey(const Key('profile.role')))
+                  .widget<DecoratedBox>(
+                    find
+                        .descendant(
+                          of: find.byKey(const Key('profile.role')),
+                          matching: find.byType(DecoratedBox),
+                        )
+                        .first,
+                  )
                   .decoration
               as BoxDecoration;
-      expect(pill.color, AppColors.successBackground);
+      expect(pill.color, AppPill.colors(PillTone.success).$2);
       // The check counts of the official, asked for once, one check long.
       expect(statCount(tester, l10n.statChecks), '120');
       expect(statCount(tester, l10n.sessionGenuine), '104');

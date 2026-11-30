@@ -14,14 +14,18 @@ import 'package:ziska_verify/shared/design_system/components/buttons/app_button.
 import 'package:ziska_verify/shared/design_system/components/inputs/app_password_field.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_text_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
+import 'package:ziska_verify/shared/widgets/info_panel.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
+import 'package:ziska_verify/shared/widgets/section_label.dart';
 
 /// Report incident (final.md §13.5).
 class ReportIncidentScreen extends StatefulWidget {
@@ -235,9 +239,9 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
               padding: const EdgeInsets.all(AppSpacing.screen),
               children: [
                 if (state.isFiled)
-                  _FiledBanner(id: state.reportId!)
+                  _Filed(id: state.reportId!)
                 else
-                  _Info(text: l10n.reportWhenNotNeeded),
+                  _Note(text: l10n.reportWhenNotNeeded),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   fieldKey: const Key('report.note'),
@@ -275,7 +279,10 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                     child: TextButton.icon(
                       key: const Key('report.check'),
                       onPressed: () => unawaited(_chooseCheck()),
-                      icon: const Icon(LucideIcons.fileCheck, size: 18),
+                      icon: const Icon(
+                        LucideIcons.fileCheck,
+                        size: AppIconSize.md,
+                      ),
                       label: Text(l10n.reportChooseCheck),
                     ),
                   ),
@@ -294,15 +301,12 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                     child: TextButton.icon(
                       key: const Key('report.retailUser'),
                       onPressed: () => unawaited(_chooseRetailUser()),
-                      icon: const Icon(LucideIcons.store, size: 18),
+                      icon: const Icon(LucideIcons.store, size: AppIconSize.md),
                       label: Text(l10n.reportChooseRetailUser),
                     ),
                   ),
                 const SizedBox(height: AppSpacing.md),
-                Text(
-                  l10n.reportPhotosLabel.toUpperCase(),
-                  style: AppTypography.fieldLabel,
-                ),
+                SectionLabel(l10n.reportPhotosLabel),
                 Text(l10n.reportPhotosHint, style: AppTypography.caption),
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
@@ -387,54 +391,28 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
   }
 }
 
-class _Info extends StatelessWidget {
-  const _Info({required this.text});
+class _Note extends StatelessWidget {
+  const _Note({required this.text});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(AppSpacing.md),
-    decoration: BoxDecoration(
-      color: AppColors.infoBackground,
-      borderRadius: AppRadius.card,
-      border: Border.all(color: AppColors.infoBorder),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Icon(LucideIcons.info, color: AppColors.infoAccent, size: 20),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(child: Text(text, style: AppTypography.caption)),
-      ],
-    ),
+  Widget build(BuildContext context) => InfoPanel(
+    child: Text(text, style: AppTypography.body),
   );
 }
 
-class _FiledBanner extends StatelessWidget {
-  const _FiledBanner({required this.id});
+class _Filed extends StatelessWidget {
+  const _Filed({required this.id});
 
   final int id;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.successBackground,
-        borderRadius: AppRadius.card,
-        border: Border.all(color: AppColors.success.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        children: [
-          const Icon(LucideIcons.circleCheck, color: AppColors.success),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Text(l10n.reportFiled(id), style: AppTypography.bodyStrong),
-          ),
-        ],
-      ),
+    return InfoPanel(
+      tone: PanelTone.success,
+      child: Text(l10n.reportFiled(id), style: AppTypography.bodyStrong),
     );
   }
 }
@@ -526,7 +504,9 @@ class _PhotoTile extends StatelessWidget {
                         Image.memory(photo.bytes, fit: BoxFit.cover),
                         if (overlay != null)
                           ColoredBox(
-                            color: AppColors.scrim.withValues(alpha: 0.45),
+                            color: AppColors.scrim.withValues(
+                              alpha: AppOpacity.disabled,
+                            ),
                             child: Center(child: overlay),
                           ),
                       ],
@@ -541,7 +521,7 @@ class _PhotoTile extends StatelessWidget {
                   child: IconButton.filledTonal(
                     tooltip: AppLocalizations.of(context).removeItem,
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(LucideIcons.x, size: 16),
+                    icon: const Icon(LucideIcons.x, size: AppIconSize.sm),
                     onPressed: onRemove,
                   ),
                 ),

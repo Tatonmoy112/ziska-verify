@@ -8,13 +8,16 @@ import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.da
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_shadow.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/icon_action_tile.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
 import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
+import 'package:ziska_verify/shared/widgets/section_label.dart';
 import 'package:ziska_verify/shared/widgets/tab_visibility.dart';
 
 /// The Profile tab (Figma "Profile"; final.md §13.7). Actions and
@@ -205,10 +208,7 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
                       const SizedBox(height: AppSpacing.xl),
                     ],
                     // What the role allows, by the SRS names (FR-ACC-15).
-                    Text(
-                      l10n.permissionsSection,
-                      style: AppTypography.fieldLabel,
-                    ),
+                    SectionLabel(l10n.permissionsSection),
                     const SizedBox(height: AppSpacing.xs),
                     _Card(
                       key: const Key('profile.permissions'),
@@ -252,7 +252,7 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    Text(l10n.accountSection, style: AppTypography.fieldLabel),
+                    SectionLabel(l10n.accountSection),
                     const SizedBox(height: AppSpacing.xs),
                     _Card(
                       children: [
@@ -436,7 +436,7 @@ class _HeaderAndCard extends StatelessWidget {
                         children: [
                           Text(profile.name, style: AppTypography.heading),
                           const SizedBox(height: AppSpacing.xxs),
-                          _RolePill(role: profile.role),
+                          _Role(role: profile.role),
                         ],
                       ),
                     ),
@@ -461,13 +461,7 @@ class _HeaderAndCard extends StatelessWidget {
                 gradient: AppColors.headerGradient,
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.background, width: 4),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primaryDark.withValues(alpha: 0.18),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+                boxShadow: AppShadow.raised(AppColors.primaryDark),
               ),
               child: Text(
                 _initials,
@@ -484,49 +478,25 @@ class _HeaderAndCard extends StatelessWidget {
   }
 }
 
-/// The role as a green pill with a dot ("● FIELD INSPECTOR").
-class _RolePill extends StatelessWidget {
-  const _RolePill({required this.role});
+/// The role as a green pill with a dot ("● Field inspector").
+class _Role extends StatelessWidget {
+  const _Role({required this.role});
 
   final String role;
 
   @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      key: const Key('profile.role'),
-      decoration: const BoxDecoration(
-        color: AppColors.successBackground,
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
+  Widget build(BuildContext context) => AppPill(
+    key: const Key('profile.role'),
+    label: role,
+    tone: PillTone.success,
+    leading: const DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.success,
+        shape: BoxShape.circle,
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xxs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.success,
-                shape: BoxShape.circle,
-              ),
-              child: SizedBox.square(dimension: 6),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Flexible(
-              child: Text(
-                role.toUpperCase(),
-                style: AppTypography.fieldLabel.copyWith(
-                  color: AppColors.success,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+      child: SizedBox.square(dimension: AppSpacing.xs),
+    ),
+  );
 }
 
 class _Card extends StatelessWidget {
@@ -536,11 +506,9 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        borderRadius: AppRadius.card,
-      ),
+    // Rows of their own padding: the card adds none.
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           for (final (i, child) in children.indexed) ...[

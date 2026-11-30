@@ -11,9 +11,10 @@ import 'package:ziska_verify/features/incidents/domain/entities/report.dart';
 import 'package:ziska_verify/features/incidents/presentation/bloc/my_reports_bloc.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
 
@@ -83,69 +84,58 @@ class _ReportTile extends StatelessWidget {
         AppSpacing.screen,
         0,
         AppSpacing.screen,
-        AppSpacing.xs,
+        AppCard.gap,
       ),
       // A report opens in full: the list cuts the note at two lines.
-      child: Material(
-        color: AppColors.background,
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppRadius.card,
-          side: BorderSide(color: AppColors.border),
-        ),
-        child: InkWell(
-          // No key on the skeleton's repeated placeholder (id 0).
-          key: report.id == 0 ? null : Key('reports.row.${report.id}'),
-          borderRadius: AppRadius.card,
-          onTap: () => unawaited(_showReport(context, report)),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: AppCard(
+        // No key on the skeleton's repeated placeholder (id 0).
+        key: report.id == 0 ? null : Key('reports.row.${report.id}'),
+        onTap: () => unawaited(_showReport(context, report)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Text('#${report.id}', style: AppTypography.bodyStrong),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        DisplayTime.dateTime(report.at, locale),
-                        style: AppTypography.caption,
-                        textAlign: TextAlign.end,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Text(
-                  report.note,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.md,
-                  runSpacing: AppSpacing.xxs,
-                  children: [
-                    _Meta(
-                      icon: LucideIcons.image,
-                      text: l10n.myReportsPhotos(report.photos),
-                    ),
-                    if (report.checkRef != null)
-                      _Meta(
-                        icon: LucideIcons.fileCheck,
-                        text: report.checkRef!,
-                      ),
-                    if (report.retailUserName != null)
-                      _Meta(
-                        icon: LucideIcons.store,
-                        text: report.retailUserName!,
-                      ),
-                  ],
+                Text('#${report.id}', style: AppTypography.bodyStrong),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    DisplayTime.dateTime(report.at, locale),
+                    style: AppTypography.caption,
+                    textAlign: TextAlign.end,
+                  ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              report.note,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.body,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.xxs,
+              children: [
+                _Meta(
+                  icon: LucideIcons.image,
+                  text: l10n.myReportsPhotos(report.photos),
+                ),
+                if (report.checkRef != null)
+                  _Meta(
+                    icon: LucideIcons.fileCheck,
+                    text: report.checkRef!,
+                  ),
+                if (report.retailUserName != null)
+                  _Meta(
+                    icon: LucideIcons.store,
+                    text: report.retailUserName!,
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -216,7 +206,7 @@ class _Meta extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 14, color: AppColors.textMuted),
+      Icon(icon, size: AppIconSize.xs, color: AppColors.textMuted),
       const SizedBox(width: AppSpacing.xxs),
       Flexible(
         child: Text(

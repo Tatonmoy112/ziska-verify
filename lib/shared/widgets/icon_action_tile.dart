@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 
@@ -43,7 +44,7 @@ class IconActionTile extends StatelessWidget {
           color: AppColors.surfaceMuted,
           borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
         ),
-        child: Icon(icon, size: 20, color: AppColors.primary),
+        child: Icon(icon, size: AppIconSize.lg, color: AppColors.primary),
       ),
       title: Text(title, style: AppTypography.bodyStrong),
       subtitle: subtitle == null
@@ -51,7 +52,11 @@ class IconActionTile extends StatelessWidget {
           : Text(subtitle, style: AppTypography.caption),
       trailing: onTap == null
           ? null
-          : const Icon(LucideIcons.chevronRight, color: AppColors.textMuted),
+          : const Icon(
+              LucideIcons.chevronRight,
+              size: AppIconSize.chevron,
+              color: AppColors.textMuted,
+            ),
     );
   }
 }

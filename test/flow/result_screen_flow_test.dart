@@ -380,7 +380,7 @@ void main() {
     /// What an Invalid result never shows.
     void expectInvalid(WidgetTester tester, String why) {
       expect(find.text('Invalid Product'), findsWidgets, reason: why);
-      expect(find.text('CHECK FAILED'), findsOneWidget, reason: why);
+      expect(find.text('Invalid'), findsOneWidget, reason: why);
       expect(find.text('Genuine Product'), findsNothing, reason: why);
       expect(find.byType(ItemDetailsCard), findsNothing, reason: why);
       expect(find.byType(ProductPictureCard), findsNothing, reason: why);
@@ -443,7 +443,7 @@ void main() {
     ) async {
       await lookUp(tester, value: '1000001', answer: found());
       expect(find.text('Genuine Product'), findsOneWidget);
-      expect(find.text('GENUINE'), findsOneWidget);
+      expect(find.text('Genuine'), findsOneWidget);
       expect(find.byType(ItemDetailsCard), findsOneWidget);
 
       for (final reason in ['recalled', 'expired', 'damaged', 'switched_off']) {

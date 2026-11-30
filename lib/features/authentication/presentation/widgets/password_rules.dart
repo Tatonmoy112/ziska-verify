@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/authentication/domain/services/password_policy.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 
@@ -62,7 +63,7 @@ class _Rule extends StatelessWidget {
                   : broken
                   ? LucideIcons.circleX
                   : LucideIcons.circle,
-              size: 18,
+              size: AppIconSize.md,
               color: color,
             ),
             const SizedBox(width: AppSpacing.xs),

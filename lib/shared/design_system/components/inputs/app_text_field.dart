@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 
@@ -97,7 +98,9 @@ class AppTextField extends StatelessWidget {
                 ),
           decoration: InputDecoration(
             hintText: hint,
-            prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 20),
+            prefixIcon: prefixIcon == null
+                ? null
+                : Icon(prefixIcon, size: AppIconSize.lg),
             errorText: errorText,
             counterText: counter ?? '',
             // A long hint wraps instead of ending with "…".

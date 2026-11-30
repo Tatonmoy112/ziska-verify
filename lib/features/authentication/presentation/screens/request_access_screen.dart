@@ -18,6 +18,7 @@ import 'package:ziska_verify/shared/design_system/components/inputs/app_otp_fiel
 import 'package:ziska_verify/shared/design_system/components/inputs/app_password_field.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_text_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
@@ -114,7 +115,7 @@ class _RequestAccessScreenState extends State<RequestAccessScreen> {
                       children: [
                         const Icon(
                           LucideIcons.mailCheck,
-                          size: 48,
+                          size: AppIconSize.empty,
                           color: AppColors.success,
                         ),
                         const SizedBox(height: AppSpacing.md),

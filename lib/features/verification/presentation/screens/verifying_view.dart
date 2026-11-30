@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
@@ -82,7 +83,7 @@ class VerifyingView extends StatelessWidget {
                           // A filled shield, as in the Figma loader.
                           FilledShield(
                             key: Key('verifying.shield'),
-                            size: 44,
+                            size: AppIconSize.loader,
                           ),
                         ],
                       ),
@@ -154,7 +155,7 @@ class _Step extends StatelessWidget {
                     child: done
                         ? const Icon(
                             LucideIcons.check,
-                            size: 14,
+                            size: AppIconSize.xs,
                             color: AppColors.onPrimary,
                           )
                         : Center(
