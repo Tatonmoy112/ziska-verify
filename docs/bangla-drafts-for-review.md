@@ -8,6 +8,8 @@
 
 > **Update 2026-11-29 (later):** the app shows only Genuine or Invalid (the user's decision): 5 texts of the consumers' checks are marked **Removed**, and 3 for the Invalid result are added; 4 more went unused (the warning body, the not-found and not-in-a-batch titles, the "Checked at" row); then 5 counter and repeat texts went and 2 came (Genuine, Invalid), so 327; then History and Profile let 16 go (the four result labels, the reasons, the sentences of each result, the old counts), so 311.
 
+> **Update 2026-11-30 (distributor):** `consumerCheckLabel` is **Changed** to "Hidden Code Check" (draft "গোপন কোড যাচাই"); **New**: `distributedBy` "Distributed by" ("পরিবেশক"), `weChatLabel` "WeChat" (the brand, kept), `copyWeChat` "Copy WeChat Number" ("WeChat নম্বর কপি করুন"); the company name and the number are data, not texts; the app has 318 texts.
+
 > **Update 2026-11-30 (Consumer Check):** a Genuine result shows whether consumers checked the code on the website (N14); **New**: `consumerCheckTitle` "Consumer Check" (draft "ভোক্তা যাচাই"), `consumerCheckLabel` "Website Check" ("ওয়েবসাইটে যাচাই"), `consumerChecked` "Checked" ("যাচাই হয়েছে"), `consumerNotChecked` "Not Checked" ("যাচাই হয়নি"); the app has 315 texts.
 
 > **Update 2026-11-30 (Sign Up):** Request Access is called Sign Up again and laid out like Login (N13): `requestAccessButton`, `requestAccessTitle` and `accessSubmit` are **Changed** (drafts "সাইন আপ", "Track & Trace-এ সাইন আপ", "সাইন আপ"); the line under the title still says it is a request; the app has 311 texts.

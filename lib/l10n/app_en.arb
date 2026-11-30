@@ -604,9 +604,9 @@
   "@consumerCheckTitle": {
     "description": "The title of the result card that says whether consumers checked this code on the client's website."
   },
-  "consumerCheckLabel": "Website Check",
+  "consumerCheckLabel": "Hidden Code Check",
   "@consumerCheckLabel": {
-    "description": "The row of the consumer card: a check on the client's verification website."
+    "description": "The row of the consumer card: whether consumers checked the hidden code on the client's verification website."
   },
   "consumerChecked": "Checked",
   "@consumerChecked": {
@@ -615,6 +615,18 @@
   "consumerNotChecked": "Not Checked",
   "@consumerNotChecked": {
     "description": "The pill: no consumer has checked this code on the website yet."
+  },
+  "distributedBy": "Distributed by",
+  "@distributedBy": {
+    "description": "The line above the distributor's name on a Genuine result."
+  },
+  "weChatLabel": "WeChat",
+  "@weChatLabel": {
+    "description": "The label of the distributor's WeChat number (a brand name)."
+  },
+  "copyWeChat": "Copy WeChat Number",
+  "@copyWeChat": {
+    "description": "The distributor card's copy button, read by screen readers."
   },
   "resultInvalidTitle": "Invalid Product",
   "sessionGenuine": "Genuine",

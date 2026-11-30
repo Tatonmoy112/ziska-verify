@@ -44,7 +44,7 @@ void main() {
     'verifyItemTitle', 'wayHiddenCode', 'wayQr', 'typeSerialLabel',
     'openSettings', 'resultTitle', 'resultValidTitle', 'resultInvalidTitle',
     'consumerCheckTitle', 'consumerCheckLabel', 'consumerChecked',
-    'consumerNotChecked',
+    'consumerNotChecked', 'copyWeChat', 'weChatLabel',
     'referenceNumber', 'productLabel', 'genericLabel',
     'shortNameLabel', 'serialLabel', 'codeLabel2', 'batchLabel', 'madeLabel',
     'expiresLabel', 'copyReference', 'verifyAnother', 'pictureTitle',

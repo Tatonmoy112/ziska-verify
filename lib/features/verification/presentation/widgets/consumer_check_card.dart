@@ -10,9 +10,10 @@ import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/large_text.dart';
 
 /// Whether consumers checked this code on the client's verification
-/// website (`consumer.checked`, app API guide §4.2): status only, a navy
-/// "Checked" or a grey "Not Checked" (the user's decision of 2026-11-30,
-/// final.md §19 N14). Shown on a Genuine result, above Product Details.
+/// website (`consumer.checked`, app API guide §4.2): status only, "Hidden
+/// Code Check" with a light red "Checked" or a green "Not Checked" (the
+/// user's decisions of 2026-11-30, final.md §19 N14). Shown on a Genuine
+/// result, above Product Details.
 class ConsumerCheckCard extends StatelessWidget {
   const ConsumerCheckCard({required this.checked, super.key});
 
@@ -38,11 +39,13 @@ class ConsumerCheckCard extends StatelessWidget {
     final pill = AppPill(
       key: const Key('result.consumer'),
       label: status,
-      tone: checked ? PillTone.primary : PillTone.neutral,
+      // Checked: light red; not checked: green (the user's decision of
+      // 2026-11-30, N14).
+      tone: checked ? PillTone.danger : PillTone.success,
     );
     return AppCard(
       title: l10n.consumerCheckTitle,
-      // Read as one item: "Website Check: Checked".
+      // Read as one item: "Hidden Code Check: Checked".
       child: MergeSemantics(
         // At a large font the pill goes under the label instead of
         // pushing it off the card.

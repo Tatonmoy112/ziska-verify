@@ -1050,13 +1050,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consumerCheckTitle => 'Consumer Check';
 
   @override
-  String get consumerCheckLabel => 'Website Check';
+  String get consumerCheckLabel => 'Hidden Code Check';
 
   @override
   String get consumerChecked => 'Checked';
 
   @override
   String get consumerNotChecked => 'Not Checked';
+
+  @override
+  String get distributedBy => 'Distributed by';
+
+  @override
+  String get weChatLabel => 'WeChat';
+
+  @override
+  String get copyWeChat => 'Copy WeChat Number';
 
   @override
   String get resultInvalidTitle => 'Invalid Product';

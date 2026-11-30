@@ -43,6 +43,9 @@ abstract final class AppColors {
   static const warning = Color(0xFFB45309);
   static const warningBackground = Color(0xFFFFFBEB);
   static const danger = Color(0xFFC81E1E);
+
+  /// WeChat's own green, for its logo only (the distributor's contact).
+  static const weChat = Color(0xFF07C160);
   static const dangerBackground = Color(0xFFFEF2F2);
 
   /// Behind the camera and over a photo; see-through with an alpha.

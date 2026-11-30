@@ -1928,10 +1928,10 @@ abstract class AppLocalizations {
   /// **'Consumer Check'**
   String get consumerCheckTitle;
 
-  /// The row of the consumer card: a check on the client's verification website.
+  /// The row of the consumer card: whether consumers checked the hidden code on the client's verification website.
   ///
   /// In en, this message translates to:
-  /// **'Website Check'**
+  /// **'Hidden Code Check'**
   String get consumerCheckLabel;
 
   /// The pill: consumers checked this code on the website.
@@ -1945,6 +1945,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not Checked'**
   String get consumerNotChecked;
+
+  /// The line above the distributor's name on a Genuine result.
+  ///
+  /// In en, this message translates to:
+  /// **'Distributed by'**
+  String get distributedBy;
+
+  /// The label of the distributor's WeChat number (a brand name).
+  ///
+  /// In en, this message translates to:
+  /// **'WeChat'**
+  String get weChatLabel;
+
+  /// The distributor card's copy button, read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy WeChat Number'**
+  String get copyWeChat;
 
   /// No description provided for @resultInvalidTitle.
   ///

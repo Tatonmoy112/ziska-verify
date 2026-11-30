@@ -4,11 +4,14 @@ import 'dart:io';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/consumer_check_card.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/distributor_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -1429,8 +1432,10 @@ void main() {
       expect(find.text(l10n.consumerCheckTitle.toUpperCase()), findsOneWidget);
       expect(find.text(l10n.consumerCheckLabel), findsOneWidget);
       final pill = tester.widget<AppPill>(consumerPill);
+      expect(l10n.consumerCheckLabel, 'Hidden Code Check');
       expect(pill.label, l10n.consumerChecked);
-      expect(pill.tone, PillTone.primary);
+      // Checked: light red (the user's decision of 2026-11-30).
+      expect(pill.tone, PillTone.danger);
       // Between the result card and Product Details.
       final rect = tester.getRect(card);
       expect(
@@ -1455,7 +1460,8 @@ void main() {
       await resultWith(tester);
       final pill = tester.widget<AppPill>(consumerPill);
       expect(pill.label, l10n.consumerNotChecked);
-      expect(pill.tone, PillTone.neutral);
+      // Not checked: green.
+      expect(pill.tone, PillTone.success);
       await shot('screen_result_consumer_not_checked');
 
       for (final (result, reasons) in [
@@ -1499,6 +1505,121 @@ void main() {
         );
         expect(tester.takeException(), isNull);
       }
+    });
+
+    // TC-UI-224 … -226: a Genuine result names its distributor, with a
+    // WeChat contact, under Product Details (the user's decision of
+    // 2026-11-30, final.md §19 N15).
+    final distributor = find.byType(DistributorCard);
+
+    /// Scrolls the result page until the distributor card is built.
+    Future<void> toDistributor(WidgetTester tester) =>
+        tester.scrollUntilVisible(
+          distributor,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byKey(const Key('result.list')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+
+    uiTest('TC-UI-224 the distributor card under Product Details', (
+      tester,
+      shot,
+    ) async {
+      await resultWith(tester);
+      await toDistributor(tester);
+      expect(distributor, findsOneWidget);
+      expect(
+        tester.getRect(distributor).top,
+        greaterThan(tester.getRect(find.byType(ItemDetailsCard)).bottom),
+      );
+      Finder inCard(String text) =>
+          find.descendant(of: distributor, matching: find.text(text));
+      expect(inCard(l10n.distributedBy), findsOneWidget);
+      expect(inCard(Distributor.name), findsOneWidget);
+      expect(inCard(l10n.weChatLabel), findsOneWidget);
+      expect(inCard(Distributor.weChat), findsOneWidget);
+      expect(
+        find.descendant(
+          of: distributor,
+          matching: find.byWidgetPredicate(
+            (w) => w is FaIcon && w.icon == FontAwesomeIcons.weixin,
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(distributor);
+      await tester.pumpAndSettle();
+      await shot('screen_result_distributor');
+    });
+
+    uiTest('TC-UI-225 copy the number; large font; Invalid has none', (
+      tester,
+      _,
+    ) async {
+      final copied = <Object?>[];
+      var app = await resultWith(tester);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') copied.add(call.arguments);
+          return null;
+        },
+      );
+      await toDistributor(tester);
+      await app.tap(find.byKey(const Key('distributor.copy')));
+      expect(copied, [
+        {'text': Distributor.weChat},
+      ]);
+      expect(find.text(l10n.copied), findsOneWidget);
+
+      // At font 2x and on the smallest phone: nothing over an edge or cut.
+      // The result open, then the phone's font and size changed.
+      app = await resultWith(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpAndSettle();
+      await toDistributor(tester);
+      expectFits(tester);
+      expectNothingCut(tester, 'distributor');
+
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      tester.view.reset();
+      for (final (result, reasons) in [
+        ('warning', ['expired']),
+        ('not_found', <String>[]),
+        ('unassigned', <String>[]),
+      ]) {
+        await resultWith(tester, result: result, reasons: reasons);
+        expect(find.text(l10n.resultInvalidTitle), findsWidgets);
+        expect(distributor, findsNothing, reason: result);
+      }
+    });
+
+    test('TC-UI-226 the distributor and the brand icon, in one place', () {
+      const card =
+          'lib/features/verification/presentation/widgets/distributor_card.dart';
+      final elsewhere = [
+        for (final MapEntry(key: path, value: text) in sources().entries)
+          if (path != card)
+            for (final p in [
+              'China Pharmaceutical',
+              '+86 138',
+              'FontAwesomeIcons',
+              'font_awesome_flutter',
+            ])
+              if (text.contains(p)) '$path: $p',
+      ];
+      expect(elsewhere, isEmpty);
+      final text = sources()[card]!;
+      expect(text, contains('AppColors.weChat'));
+      expect(text, isNot(contains('Color(0x')));
     });
   });
 

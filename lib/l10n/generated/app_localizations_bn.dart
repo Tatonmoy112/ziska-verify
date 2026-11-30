@@ -1048,13 +1048,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get consumerCheckTitle => 'ভোক্তা যাচাই';
 
   @override
-  String get consumerCheckLabel => 'ওয়েবসাইটে যাচাই';
+  String get consumerCheckLabel => 'গোপন কোড যাচাই';
 
   @override
   String get consumerChecked => 'যাচাই হয়েছে';
 
   @override
   String get consumerNotChecked => 'যাচাই হয়নি';
+
+  @override
+  String get distributedBy => 'পরিবেশক';
+
+  @override
+  String get weChatLabel => 'WeChat';
+
+  @override
+  String get copyWeChat => 'WeChat নম্বর কপি করুন';
 
   @override
   String get resultInvalidTitle => 'অবৈধ পণ্য';

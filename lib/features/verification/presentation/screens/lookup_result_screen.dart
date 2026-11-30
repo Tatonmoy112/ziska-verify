@@ -13,6 +13,7 @@ import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.da
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/consumer_check_card.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/distributor_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/product_picture_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/result_entry_cards.dart';
@@ -74,6 +75,7 @@ class LookupResultScreen extends StatelessWidget {
       appBar: NavyAppBar(title: l10n.resultTitle),
       body: SafeArea(
         child: ListView(
+          key: const Key('result.list'),
           padding: const EdgeInsets.all(AppSpacing.screen),
           children: [
             VerificationResultCard(result: result),
@@ -87,6 +89,9 @@ class LookupResultScreen extends StatelessWidget {
               ],
               // Every field of every found item.
               ItemDetailsCard(item: item),
+              const SizedBox(height: AppSpacing.lg),
+              // Who distributes it, and their WeChat (N15).
+              const DistributorCard(),
               const SizedBox(height: AppSpacing.lg),
               ProductPictureCard(
                 pictureUrl: item.product.pictureUrl,
