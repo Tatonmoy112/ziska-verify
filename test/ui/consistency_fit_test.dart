@@ -10,9 +10,11 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
+import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/consumer_check_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/distributor_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/product_picture_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
@@ -1525,7 +1527,7 @@ void main() {
               .first,
         );
 
-    uiTest('TC-UI-224 the distributor card under Product Details', (
+    uiTest('TC-UI-224 the distributor card under Product Image', (
       tester,
       shot,
     ) async {
@@ -1534,7 +1536,8 @@ void main() {
       expect(distributor, findsOneWidget);
       expect(
         tester.getRect(distributor).top,
-        greaterThan(tester.getRect(find.byType(ItemDetailsCard)).bottom),
+        // Under Product Image (the user's decision of 2026-11-30).
+        greaterThan(tester.getRect(find.byType(ProductPictureCard)).bottom),
       );
       Finder inCard(String text) =>
           find.descendant(of: distributor, matching: find.text(text));
@@ -1620,6 +1623,69 @@ void main() {
       final text = sources()[card]!;
       expect(text, contains('AppColors.weChat'));
       expect(text, isNot(contains('Color(0x')));
+    });
+
+    // TC-UI-227 … -228: the result page's Genuine card is pale yellow when
+    // consumers checked the hidden code (the user's decision of 2026-11-30,
+    // final.md §19 N16).
+    Color topCardColor(WidgetTester tester) => tester
+        .widget<AppCard>(
+          find
+              .descendant(
+                of: find.byType(VerificationResultCard),
+                matching: find.byType(AppCard),
+              )
+              .first,
+        )
+        .color;
+
+    uiTest('TC-UI-227 checked: the Genuine card is pale yellow', (
+      tester,
+      _,
+    ) async {
+      expect(AppColors.checkedBackground, const Color(0xFFFFFDE0));
+      await resultWith(tester, consumerTimes: 3);
+      expect(topCardColor(tester), AppColors.checkedBackground);
+      expect(tester.widget<AppPill>(consumerPill).tone, PillTone.danger);
+    });
+
+    uiTest('TC-UI-228 otherwise as before; Scanner Mode stays green', (
+      tester,
+      _,
+    ) async {
+      for (final consumer in <Object?>[
+        #keep, // checked: false
+        #missing,
+        const {'checked': 'yes'},
+      ]) {
+        await resultWith(tester, consumer: consumer);
+        expect(
+          topCardColor(tester),
+          AppColors.successBackground,
+          reason: '$consumer',
+        );
+      }
+      await resultWith(
+        tester,
+        result: 'warning',
+        reasons: ['recalled'],
+        consumerTimes: 2,
+      );
+      expect(topCardColor(tester), AppColors.dangerBackground);
+
+      // The card on its own (Scanner Mode's live card): its outcome's tint.
+      await pumpUi(
+        tester,
+        const VerificationResultCard(
+          result: LookupResult(
+            ref: 'MA-2026-000777',
+            outcome: LookupOutcome.valid,
+            reasons: [],
+            consumerChecked: true,
+          ),
+        ),
+      );
+      expect(topCardColor(tester), AppColors.successBackground);
     });
   });
 

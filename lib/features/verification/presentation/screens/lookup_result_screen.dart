@@ -78,7 +78,15 @@ class LookupResultScreen extends StatelessWidget {
           key: const Key('result.list'),
           padding: const EdgeInsets.all(AppSpacing.screen),
           children: [
-            VerificationResultCard(result: result),
+            VerificationResultCard(
+              result: result,
+              // Pale yellow when consumers checked the hidden code (N16).
+              background:
+                  result.look == ResultLook.genuine &&
+                      result.consumerChecked == true
+                  ? AppColors.checkedBackground
+                  : null,
+            ),
             const SizedBox(height: AppSpacing.lg),
             if (item != null) ...[
               // Whether consumers checked it on the website (N14), above
@@ -90,14 +98,15 @@ class LookupResultScreen extends StatelessWidget {
               // Every field of every found item.
               ItemDetailsCard(item: item),
               const SizedBox(height: AppSpacing.lg),
-              // Who distributes it, and their WeChat (N15).
-              const DistributorCard(),
-              const SizedBox(height: AppSpacing.lg),
               ProductPictureCard(
                 pictureUrl: item.product.pictureUrl,
                 productName: item.product.name,
                 pictures: pictures,
               ),
+              // Who distributes it, and their WeChat, under Product Image
+              // (N15).
+              const SizedBox(height: AppSpacing.lg),
+              const DistributorCard(),
             ] else ...[
               EnteredCard(view: view),
               // Typing hints only when nothing matched; an item not in a

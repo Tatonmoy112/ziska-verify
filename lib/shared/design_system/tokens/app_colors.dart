@@ -40,6 +40,10 @@ abstract final class AppColors {
   // Figma's #16A34A, #D97706, and #DC2626 (3.30, 3.19, and 4.41:1).
   static const success = Color(0xFF15803D);
   static const successBackground = Color(0xFFF0FDF4);
+
+  /// A Genuine result whose hidden code consumers checked on the website:
+  /// the result page's top card (final.md §19 N16).
+  static const checkedBackground = Color(0xFFFFFDE0);
   static const warning = Color(0xFFB45309);
   static const warningBackground = Color(0xFFFFFBEB);
   static const danger = Color(0xFFC81E1E);

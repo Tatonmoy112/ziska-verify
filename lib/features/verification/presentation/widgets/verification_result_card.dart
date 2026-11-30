@@ -48,9 +48,17 @@ outcomeStyle(ResultLook look, AppLocalizations l10n) => switch (look) {
 /// "Location unknown" without a city), and the reference number. No
 /// reasons: a result is Genuine or Invalid only.
 class VerificationResultCard extends StatelessWidget {
-  const VerificationResultCard({required this.result, super.key});
+  const VerificationResultCard({
+    required this.result,
+    this.background,
+    super.key,
+  });
 
   final LookupResult result;
+
+  /// A fill other than the outcome's: the result page's pale yellow when
+  /// consumers checked the hidden code (N16). Scanner Mode passes none.
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +68,7 @@ class VerificationResultCard extends StatelessWidget {
 
     return AppCard(
       // The result's own tint, in the shape of every card.
-      color: style.background,
+      color: background ?? style.background,
       borderColor: style.color.withValues(alpha: AppOpacity.line),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
