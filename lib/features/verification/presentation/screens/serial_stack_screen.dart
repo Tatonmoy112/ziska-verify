@@ -17,6 +17,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
+import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
@@ -69,25 +70,15 @@ class _SerialStackScreenState extends State<SerialStackScreen>
   /// again. Sent only once the official says so (UI audit 2026-11-22, 6.2).
   Future<void> _resend() async {
     final l = AppLocalizations.of(context);
-    final send = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l.serialStackResendTitle),
-        content: Text(l.serialStackResendBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l.cancel),
-          ),
-          TextButton(
-            key: const Key('serials.resend'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l.serialStackResendConfirm),
-          ),
-        ],
-      ),
+    final send = await showConfirmDialog(
+      context,
+      title: l.serialStackResendTitle,
+      body: l.serialStackResendBody,
+      cancel: l.cancel,
+      confirm: l.serialStackResendConfirm,
+      confirmKey: const Key('serials.resend'),
     );
-    if (send == true && mounted) unawaited(_cubit.submit());
+    if (send && mounted) unawaited(_cubit.submit());
   }
 
   @override
@@ -288,14 +279,18 @@ class _SerialStackScreenState extends State<SerialStackScreen>
                               unawaited(_cubit.submitText(_input.text));
                             },
                     ),
-                  TextButton(
+                  // A second action: the outlined button, as Clear on the
+                  // Check tab (final.md §19 N12).
+                  const SizedBox(height: AppSpacing.sm),
+                  AppButton(
+                    variant: AppButtonVariant.outlined,
+                    label: l.clear,
                     onPressed: state.busy
                         ? null
                         : () {
                             _input.clear();
                             _cubit.reset();
                           },
-                    child: Text(l.clear),
                   ),
                 ],
               ),

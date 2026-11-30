@@ -282,11 +282,14 @@ Use existing design tokens and shared controls; no new design system or Figma AP
 
 | Component | Purpose |
 |---|---|
-| `AppButton` | Main actions and loading/disabled states |
+| `AppButton` | Main actions (primary), second actions (outlined) and Log Out (danger), with loading/disabled states; text buttons take the theme's one link style |
 | `AppTextField` | Labels and serial/name/email/note input: the Login field look every input shares (N12) |
 | `AppDropdownField<T>` | A choice among a few values (the Request Access role), in the same box |
 | `AppSearchField` | Search boxes (History, the pickers): the same box, a hint and no label, a clear button |
 | `AppDateRangeField` | Days to filter by (History filters, Sessions): the same box, the date-range picker |
+| `RetryButton` | Every Try Again: the outlined button, counting a 429 wait down in its label |
+| `GlassIconButton` | The white-on-navy icon button: a header's back, the Check header's profile, the camera torch |
+| `showConfirmDialog` | Every confirm dialog: Cancel and the action as links, a destructive action in red |
 | `AppPasswordField` | Secret input and visibility |
 | `AppOtpField` | Normalized six-digit code input |
 | `PasswordRules` | Live Unicode-aware password requirements |

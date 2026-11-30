@@ -379,13 +379,14 @@ void main() {
       expect(dialog, findsOneWidget);
       expect(find.text(l10n.logoutConfirmTitle), findsOneWidget);
       expect(find.text(l10n.logoutConfirmBody), findsOneWidget);
-      final logOut = tester.widget<TextButton>(
-        find.ancestor(
-          of: find.descendant(of: dialog, matching: find.text(l10n.logout)),
-          matching: find.byType(TextButton),
-        ),
+      // The destructive confirm is red (showConfirmDialog).
+      expect(
+        drawnStyle(
+          tester,
+          find.descendant(of: dialog, matching: find.text(l10n.logout)),
+        ).color,
+        AppColors.danger,
       );
-      expect(logOut.style!.foregroundColor!.resolve({}), AppColors.danger);
       await shot('screen_profile_logout');
     });
   });

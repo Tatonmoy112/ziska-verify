@@ -589,7 +589,7 @@ void main() {
     expect(
       find.descendant(
         of: retry,
-        matching: find.text('Too many attempts. Try again in 20 s.'),
+        matching: find.text('Try Again in 20 s'),
       ),
       findsOneWidget,
     );

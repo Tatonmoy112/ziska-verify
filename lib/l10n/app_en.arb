@@ -620,5 +620,14 @@
     }
   },
   "accessNameHint": "Your full name",
-  "serialStackFieldHint": "1000001, 1000002, 1000003"
+  "serialStackFieldHint": "1000001, 1000002, 1000003",
+  "retryIn": "Try Again in {seconds} s",
+  "@retryIn": {
+    "description": "Try Again while a 429 wait counts down.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

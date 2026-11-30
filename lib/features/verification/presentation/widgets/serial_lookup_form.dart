@@ -17,6 +17,7 @@ import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/button_pair.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 
 class SerialLookupForm extends StatelessWidget {
@@ -203,13 +204,10 @@ class _FormsUnavailable extends StatelessWidget {
           requestId: formatsFailure.requestId,
         ),
         const SizedBox(height: AppSpacing.md),
-        RetryCountdown(
-          until: retryAt,
-          builder: (context, wait) => AppButton(
-            key: const Key('verify.formatsRetry'),
-            label: wait > 0 ? l10n.errorRateLimited(wait) : l10n.retry,
-            onPressed: wait > 0 ? null : onRetry,
-          ),
+        RetryButton(
+          key: const Key('verify.formatsRetry'),
+          retryAt: retryAt,
+          onPressed: onRetry,
         ),
       ],
     );

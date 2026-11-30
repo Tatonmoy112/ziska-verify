@@ -159,7 +159,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     AppButton(
                       key: const Key('change.logout'),
                       label: l10n.logout,
-                      variant: AppButtonVariant.tonal,
+                      // Log Out looks the same wherever it is (Profile).
+                      variant: AppButtonVariant.danger,
                       onPressed: busy
                           ? null
                           : () => context.read<ChangePasswordCubit>().logout(),

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/glass_icon_button.dart';
 import 'package:ziska_verify/shared/widgets/pattern_background.dart';
 
 class CheckHeader extends StatelessWidget {
@@ -89,15 +89,10 @@ class _HeaderContent extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Material(
-                  color: AppColors.onPrimary.withValues(alpha: 0.15),
-                  borderRadius: AppRadius.button,
-                  child: IconButton(
-                    onPressed: onOpenProfile,
-                    icon: const Icon(LucideIcons.user),
-                    color: AppColors.onPrimary,
-                    tooltip: l10n.tabProfile,
-                  ),
+                GlassIconButton(
+                  onPressed: onOpenProfile,
+                  icon: LucideIcons.user,
+                  tooltip: l10n.tabProfile,
                 ),
               ],
             ),

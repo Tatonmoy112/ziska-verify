@@ -13,6 +13,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
+import 'package:ziska_verify/shared/widgets/glass_icon_button.dart';
 import 'package:ziska_verify/shared/widgets/pattern_background.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 
@@ -188,10 +189,11 @@ class _LiveQrCameraState extends State<LiveQrCamera> {
               Positioned(
                 top: AppSpacing.xs,
                 right: AppSpacing.xs,
-                child: _GlassIconButton(
+                child: GlassIconButton(
                   key: const Key('scanner.torch'),
                   icon: LucideIcons.zap,
                   tooltip: l10n.torch,
+                  size: _torchSize,
                   onPressed: () => unawaited(widget.session.toggleTorch()),
                 ),
               ),
@@ -316,37 +318,6 @@ class _Status extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A square see-through button on the camera's navy (the torch).
-class _GlassIconButton extends StatelessWidget {
-  const _GlassIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    super.key,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.onPrimary.withValues(alpha: 0.12),
-      borderRadius: AppRadius.button,
-      child: SizedBox.square(
-        dimension: _LiveQrCameraState._torchSize,
-        child: IconButton(
-          tooltip: tooltip,
-          icon: Icon(icon, size: 20),
-          color: AppColors.onPrimary,
-          onPressed: onPressed,
         ),
       ),
     );

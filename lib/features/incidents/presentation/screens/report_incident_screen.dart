@@ -18,6 +18,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
+import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
@@ -107,25 +108,16 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
   /// Asks whether to leave; `true` to leave.
   Future<bool> _askLeave(String title, String body) async {
     final l10n = AppLocalizations.of(context);
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.reportStay),
-          ),
-          TextButton(
-            key: const Key('report.leave'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.reportLeave),
-          ),
-        ],
-      ),
+    // Leaving drops what was written: a destructive action, in red.
+    return showConfirmDialog(
+      context,
+      title: title,
+      body: body,
+      cancel: l10n.reportStay,
+      confirm: l10n.reportLeave,
+      destructive: true,
+      confirmKey: const Key('report.leave'),
     );
-    return leave ?? false;
   }
 
   /// Done, and Back: a report not filed yet with something entered, or a

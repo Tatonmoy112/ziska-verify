@@ -1981,6 +1981,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1000001, 1000002, 1000003'**
   String get serialStackFieldHint;
+
+  /// Try Again while a 429 wait counts down.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again in {seconds} s'**
+  String retryIn(int seconds);
 }
 
 class _AppLocalizationsDelegate

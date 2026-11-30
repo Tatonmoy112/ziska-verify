@@ -62,7 +62,7 @@ class CameraProblemView extends StatelessWidget {
                   label: l.openSettings,
                   variant: full
                       ? AppButtonVariant.primary
-                      : AppButtonVariant.tonal,
+                      : AppButtonVariant.outlined,
                   onPressed: onOpenSettings,
                 ),
               ],

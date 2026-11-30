@@ -140,10 +140,18 @@ void main() {
         drawnStyle(tester, find.byKey(const Key('splash.error'))).color,
         AppColors.onPrimary,
       );
-      // The navy button would vanish into the glow: Retry is the white one.
+      // The navy button would vanish into the glow: Retry is the white,
+      // outlined one, as every Retry (final.md §19 N12).
       expect(
-        button(tester, const Key('splash.retry')).variant,
-        AppButtonVariant.tonal,
+        tester
+            .widget<AppButton>(
+              find.descendant(
+                of: find.byKey(const Key('splash.retry')),
+                matching: find.byType(AppButton),
+              ),
+            )
+            .variant,
+        AppButtonVariant.outlined,
       );
       expect(find.text('Reference: req-42'), findsOneWidget);
       await tester.tap(find.byKey(const Key('splash.retry')));

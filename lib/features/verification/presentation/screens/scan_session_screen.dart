@@ -15,13 +15,12 @@ import 'package:ziska_verify/features/verification/presentation/widgets/session_
 import 'package:ziska_verify/features/verification/presentation/widgets/session_summary_view.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
-import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
-import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 class ScanSessionScreen extends StatefulWidget {
   const ScanSessionScreen({
@@ -231,15 +230,11 @@ class _ScanSessionScreenState extends State<ScanSessionScreen>
                         message: state.failure!.message(l),
                         retryAt: state.retryAt,
                       ),
-                    RetryCountdown(
-                      until: state.retryAt,
-                      builder: (_, wait) => AppButton(
-                        key: const Key('session.startRetry'),
-                        label: l.retry,
-                        onPressed: wait > 0
-                            ? null
-                            : () => unawaited(_cubit.start()),
-                      ),
+                    const SizedBox(height: AppSpacing.md),
+                    RetryButton(
+                      key: const Key('session.startRetry'),
+                      retryAt: state.retryAt,
+                      onPressed: () => unawaited(_cubit.start()),
                     ),
                   ],
                 );

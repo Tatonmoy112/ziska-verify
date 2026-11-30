@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/glass_icon_button.dart';
 
 /// The navy header of the Sign up design: a title, and a subtitle and
 /// a back button when given.
@@ -37,17 +37,10 @@ class GradientHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (onBack != null) ...[
-                Material(
-                  color: AppColors.onPrimary.withValues(alpha: 0.15),
-                  borderRadius: AppRadius.button,
-                  child: IconButton(
-                    onPressed: onBack,
-                    icon: const Icon(LucideIcons.arrowLeft),
-                    color: AppColors.onPrimary,
-                    tooltip: MaterialLocalizations.of(
-                      context,
-                    ).backButtonTooltip,
-                  ),
+                GlassIconButton(
+                  onPressed: onBack,
+                  icon: LucideIcons.arrowLeft,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],

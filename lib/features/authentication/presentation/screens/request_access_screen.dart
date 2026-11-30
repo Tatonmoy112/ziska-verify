@@ -24,6 +24,7 @@ import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/gradient_header.dart';
 import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 
 /// Sign up: the access request of the app API guide §3.9 under the name
@@ -169,13 +170,10 @@ class _RequestAccessScreenState extends State<RequestAccessScreen> {
                         if (!state.rolesLoaded) ...[
                           // The load failed (the banner above says why): only
                           // Try again, never "Ask the office" (audit H4).
-                          AppButton(
+                          RetryButton(
                             key: const Key('access.retryRoles'),
-                            variant: AppButtonVariant.tonal,
-                            label: l.retry,
-                            onPressed: seconds > 0
-                                ? null
-                                : () => unawaited(cubit.load()),
+                            retryAt: state.retryAt,
+                            onPressed: () => unawaited(cubit.load()),
                           ),
                         ] else if (state.roles.isEmpty) ...[
                           Text(l.accessNoRoles, style: AppTypography.body),
@@ -187,12 +185,9 @@ class _RequestAccessScreenState extends State<RequestAccessScreen> {
                             ),
                             const SizedBox(height: AppSpacing.sm),
                           ],
-                          AppButton(
-                            variant: AppButtonVariant.tonal,
-                            label: l.retry,
-                            onPressed: seconds > 0
-                                ? null
-                                : () => unawaited(cubit.load()),
+                          RetryButton(
+                            retryAt: state.retryAt,
+                            onPressed: () => unawaited(cubit.load()),
                           ),
                         ] else ...[
                           AppTextField(

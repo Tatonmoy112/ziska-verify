@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,8 +8,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
+import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 import '../fakes/fake_preferences_service.dart';
 import '../fakes/roles.dart';
@@ -532,6 +536,107 @@ void main() {
           if (!args.contains('tooltip:')) at,
       ];
       expect(missing, isEmpty);
+    });
+
+    // TC-UI-202 … -204: three kinds of button (the user's decision of
+    // 2026-11-30, final.md §19 N12): a screen's main action filled navy,
+    // every second action outlined, a small in-line action one link style.
+    void expectLink(WidgetTester tester, String text, {bool enabled = true}) {
+      final style = drawnStyle(tester, find.text(text).first);
+      expect(style.fontSize, AppTypography.link.fontSize, reason: text);
+      expect(style.fontWeight, AppTypography.link.fontWeight, reason: text);
+      // A disabled one is muted by the button, in the same size.
+      if (enabled) expect(style.color, AppColors.primary, reason: text);
+    }
+
+    uiTest('TC-UI-202 every text button is the link style', (tester, _) async {
+      final app = await start(tester, loggedIn: false);
+      expectLink(tester, l10n.showPassword);
+      expectLink(tester, l10n.forgotPassword);
+      await logInToCode(app);
+      // "Send Again in 60 s" (waiting), then the History screen's Reset.
+      expectLink(tester, l10n.resendIn(60), enabled: false);
+      final history = await start(tester);
+      await history.tap(tab(l10n.tabHistory));
+      await history.tap(find.byKey(const Key('history.chip.invalid')));
+      await history.tap(find.byKey(const Key('history.filters')));
+      await history.tap(find.byKey(const Key('history.way.qr')));
+      await history.tapText(l10n.historyApply);
+      expectLink(tester, l10n.historyReset);
+    });
+
+    uiTest('TC-UI-203 Retry: outlined, counting down a wait', (
+      tester,
+      _,
+    ) async {
+      var tapped = 0;
+      await pumpUi(
+        tester,
+        RetryButton(
+          retryAt: clock.now().add(const Duration(seconds: 3)),
+          onPressed: () => tapped++,
+        ),
+        settle: false,
+      );
+      expect(find.text(l10n.retryIn(3)), findsOneWidget);
+      final waiting = tester.widget<AppButton>(find.byType(AppButton));
+      expect(waiting.variant, AppButtonVariant.outlined);
+      expect(waiting.onPressed, isNull);
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text(l10n.retry), findsOneWidget);
+      await tester.tap(find.byType(AppButton));
+      expect(tapped, 1);
+
+      // On a screen: a list that failed offers the same button.
+      final app = await start(
+        tester,
+        overrides: {'GET checks': offline()},
+      );
+      await app.tap(tab(l10n.tabHistory));
+      expect(find.byType(RetryButton), findsOneWidget);
+    });
+
+    uiTest('TC-UI-204 one look per kind; a destructive confirm in red', (
+      tester,
+      _,
+    ) async {
+      // Retry, the dialogs, the glass button: each written once.
+      final left = [
+        for (final MapEntry(key: path, value: text) in sources().entries)
+          for (final (pattern, home) in [
+            ('TextButton.styleFrom', 'design_system/theme/app_theme.dart'),
+            ('AlertDialog(', 'shared/widgets/confirm_dialog.dart'),
+            ('AppButtonVariant.tonal', '-'),
+            ('l10n.retry,', 'shared/widgets/retry_button.dart'),
+            ('l.retry,', 'shared/widgets/retry_button.dart'),
+            ('Text(l10n.retry)', 'shared/widgets/retry_button.dart'),
+            ('class _GlassIconButton', '-'),
+          ])
+            if (text.contains(pattern) && !path.endsWith(home))
+              '$path: $pattern',
+      ];
+      expect(left, isEmpty);
+      for (final shared in [
+        'lib/shared/widgets/gradient_header.dart',
+        'lib/features/verification/presentation/widgets/check_header.dart',
+        'lib/features/verification/presentation/widgets/live_qr_camera.dart',
+      ]) {
+        expect(sources()[shared], contains('GlassIconButton('), reason: shared);
+      }
+
+      // Log Out asks first; its confirm is red, Cancel the link style.
+      final app = await start(tester, profile: Roles.supervisor);
+      await app.tap(tab(l10n.tabProfile));
+      await app.tap(find.byKey(const Key('profile.logout')));
+      final confirm = drawnStyle(
+        tester,
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(l10n.logout),
+        ),
+      );
+      expect(confirm.color, AppColors.danger);
+      expectLink(tester, l10n.cancel);
     });
   });
 

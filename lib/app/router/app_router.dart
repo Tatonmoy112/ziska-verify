@@ -22,8 +22,8 @@ import 'package:ziska_verify/core/services/session/session_service.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
-import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 /// Builds the app's single `GoRouter` (final.md §9): the guard, the
 /// check of pushed pages, and the route groups. Each area's routes, the
@@ -154,8 +154,7 @@ class _NotAvailableScreen extends StatelessWidget {
             children: [
               Text(l10n.errorNotAvailable),
               const SizedBox(height: AppSpacing.md),
-              AppButton(
-                label: l10n.retry,
+              RetryButton(
                 // The guard sends the official where the session allows.
                 onPressed: () => context.goNamed(RouteNames.splash),
               ),

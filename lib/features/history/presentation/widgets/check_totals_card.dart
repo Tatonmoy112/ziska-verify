@@ -9,7 +9,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/large_text.dart';
-import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 /// The official's own check counts, shown on Profile (final.md §13.7):
 /// Checks, Genuine (green) and Invalid (red: warnings, not found and not
@@ -41,20 +41,14 @@ class _Stats extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final totals = state.totals;
     if (totals == null && state.status == CheckTotalsStatus.failed) {
-      return Row(
+      return Column(
         key: const Key('profile.stats.failed'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Text(l10n.statsFailed, style: AppTypography.caption),
-          ),
+          Text(l10n.statsFailed, style: AppTypography.caption),
+          const SizedBox(height: AppSpacing.xs),
           // After a 429, Try again waits out `Retry-After` (§13.10).
-          RetryCountdown(
-            until: state.retryAt,
-            builder: (_, wait) => TextButton(
-              onPressed: wait > 0 ? null : onRetry,
-              child: Text(l10n.retry),
-            ),
-          ),
+          RetryButton(retryAt: state.retryAt, onPressed: onRetry),
         ],
       );
     }

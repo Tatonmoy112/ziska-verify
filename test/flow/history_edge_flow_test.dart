@@ -294,7 +294,7 @@ void main() {
     expect(find.text('Too many attempts. Try again in 10 s.'), findsOneWidget);
 
     // Retry during the countdown sends nothing; nothing is retried by itself.
-    await app.tapText('Try Again');
+    await app.tap(find.textContaining('Try Again in'));
     await tester.pump(const Duration(seconds: 5));
     expect(checksSent(app).where((q) => q['cursor'] != null), hasLength(1));
 

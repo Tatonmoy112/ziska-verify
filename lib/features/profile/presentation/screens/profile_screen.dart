@@ -11,6 +11,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/icon_action_tile.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
 import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
@@ -64,27 +65,17 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
 
   Future<void> _confirmLogout(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.logoutConfirmTitle),
-        content: Text(l10n.logoutConfirmBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            child: Text(l10n.logout),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.logoutConfirmTitle,
+      body: l10n.logoutConfirmBody,
+      cancel: l10n.cancel,
+      confirm: l10n.logout,
+      destructive: true,
     );
     // Profile may be gone by the answer (the login ended and the router
     // moved on): there is nothing left to log out of (P-20).
-    if (!mounted || !(confirmed ?? false) || _loggingOut) return;
+    if (!mounted || !confirmed || _loggingOut) return;
     setState(() => _loggingOut = true);
     try {
       await widget.onLogout();

@@ -14,7 +14,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
-import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 /// One session at the top of its checks (`GET lookups/sessions/{id}`, app
 /// API guide §4.5, SRS FR-SCN-16): the kind, the status, the first and last
@@ -57,16 +57,12 @@ class SessionSummaryCard extends StatelessWidget {
                   message: failure.message(l),
                   requestId: failure.requestId,
                 ),
-                RetryCountdown(
-                  until: state.retryAt,
-                  builder: (_, wait) => TextButton(
-                    key: const Key('session.summary.retry'),
-                    onPressed: wait > 0
-                        ? null
-                        : () => unawaited(
-                            context.read<SessionSummaryCubit>().load(),
-                          ),
-                    child: Text(wait > 0 ? l.errorRateLimited(wait) : l.retry),
+                const SizedBox(height: AppSpacing.sm),
+                RetryButton(
+                  key: const Key('session.summary.retry'),
+                  retryAt: state.retryAt,
+                  onPressed: () => unawaited(
+                    context.read<SessionSummaryCubit>().load(),
                   ),
                 ),
               ],

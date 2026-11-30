@@ -8,13 +8,9 @@ enum AppButtonVariant {
   /// Filled navy ("Login securely").
   primary,
 
-  /// Navy outline ("Sign up" on Login).
+  /// Navy outline: every second action (Retry, Clear, Back to Login,
+  /// Request Access on Login; final.md §19 N12).
   outlined,
-
-  /// White with a light border and navy text: a low-emphasis action
-  /// ("Back to login", "Back to Check"). Visible on white and on grey
-  /// (`surfaceMuted`) screens alike.
-  tonal,
 
   /// White, red text, a light red border ("Log out").
   danger,
@@ -51,11 +47,6 @@ class AppButton extends StatelessWidget {
         AppColors.background,
         AppColors.primary,
         const BorderSide(color: AppColors.primary, width: 1.5),
-      ),
-      AppButtonVariant.tonal => (
-        AppColors.background,
-        AppColors.primary,
-        const BorderSide(color: AppColors.border, width: 1.5),
       ),
       AppButtonVariant.danger => (
         AppColors.background,

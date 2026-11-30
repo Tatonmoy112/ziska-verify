@@ -4,6 +4,7 @@ import 'package:ziska_verify/features/verification/presentation/widgets/session_
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 
 /// A scanner session's rows (production audit P-37): what could not be
@@ -36,25 +37,16 @@ class SessionRowsSliver extends StatelessWidget {
                 horizontal: AppSpacing.screen,
                 vertical: AppSpacing.sm,
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Text(
-                      l.sessionRowsFailed,
-                      style: AppTypography.caption,
-                    ),
-                  ),
-                  RetryCountdown(
-                    until: state.rowsRetryAt,
-                    builder: (_, wait) => TextButton(
-                      key: const Key('session.rowsRetry'),
-                      onPressed: state.loadingMore || wait > 0
-                          ? null
-                          : onRetryRows,
-                      child: Text(
-                        wait > 0 ? l.errorRateLimited(wait) : l.retry,
-                      ),
-                    ),
+                  Text(l.sessionRowsFailed, style: AppTypography.caption),
+                  const SizedBox(height: AppSpacing.xs),
+                  RetryButton(
+                    key: const Key('session.rowsRetry'),
+                    retryAt: state.rowsRetryAt,
+                    loading: state.loadingMore,
+                    onPressed: onRetryRows,
                   ),
                 ],
               ),

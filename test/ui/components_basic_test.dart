@@ -28,7 +28,8 @@ import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 import 'ui_helpers.dart';
 
 /// Section B, part 1 of docs/test-cases/15-ui.md: buttons, fields, banners,
-/// and the small shared widgets (TC-UI-026 … -055).
+/// and the small shared widgets (TC-UI-026, -027, -029 … -055; the tonal
+/// button was retired on 2026-11-30, final.md §19 N12).
 void main() {
   setUpAll(loadUiFonts);
   final l10n = lookupAppLocalizations(const Locale('en'));
@@ -72,32 +73,6 @@ void main() {
       await shot('button_outlined');
     });
 
-    uiTest('TC-UI-028 tonal button', (tester, shot) async {
-      await _show(
-        tester,
-        const AppButton(
-          label: label,
-          variant: AppButtonVariant.tonal,
-          onPressed: _noop,
-        ),
-      );
-      _expectButtonSize(tester);
-      final style = _style(tester);
-      // White with a light border: visible on white and grey screens.
-      expect(style.backgroundColor!.resolve({}), AppColors.background);
-      expect(
-        style.side!.resolve({}),
-        const BorderSide(color: AppColors.border, width: 1.5),
-      );
-      expect(drawnStyle(tester, find.text(label)).color, AppColors.primary);
-      // Never the grey screen colour, where it would vanish (TC-UI-168).
-      expect(
-        style.backgroundColor!.resolve({}),
-        isNot(AppColors.surfaceMuted),
-      );
-      await shot('button_tonal');
-    });
-
     uiTest('TC-UI-029 disabled button of each variant', (tester, shot) async {
       await _show(
         tester,
@@ -125,7 +100,10 @@ void main() {
         expect(tester.getSize(find.byWidget(button)).height, 56);
       }
       // The outlined and danger borders fade too.
-      for (final i in [1, 3]) {
+      for (final i in [
+        AppButtonVariant.outlined.index,
+        AppButtonVariant.danger.index,
+      ]) {
         final b = buttons.evaluate().elementAt(i).widget as FilledButton;
         expect(
           b.style!.side!.resolve({WidgetState.disabled})!.color.a,
@@ -590,7 +568,8 @@ void main() {
       expect(_selectable('Reference: req-3'), findsOneWidget);
       final button = tester.widget<AppButton>(find.byType(AppButton));
       expect(button.label, l10n.retry);
-      expect(button.variant, AppButtonVariant.primary);
+      // Retry is a second action: outlined (final.md §19 N12).
+      expect(button.variant, AppButtonVariant.outlined);
       expect(
         tester.getSize(find.byType(AppButton)).width,
         390 - 2 * AppSpacing.screen,

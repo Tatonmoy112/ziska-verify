@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ziska_verify/core/errors/result.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
-import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
@@ -16,6 +15,7 @@ import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/app_logo.dart';
 import 'package:ziska_verify/shared/widgets/pattern_background.dart';
 import 'package:ziska_verify/shared/widgets/reference_text.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 
 /// Shown while the session is restored and the profile loads
@@ -319,13 +319,10 @@ class _SplashFailureState extends State<_SplashFailure> {
           const SizedBox(height: AppSpacing.md),
           // White on the navy glow: the navy primary button would
           // disappear into it.
-          AppButton(
+          RetryButton(
             key: const Key('splash.retry'),
-            label: l10n.retry,
-            variant: AppButtonVariant.tonal,
-            onPressed: seconds > 0
-                ? null
-                : () => context.read<ProfileCubit>().load(),
+            retryAt: _until,
+            onPressed: () => context.read<ProfileCubit>().load(),
           ),
         ],
       ),

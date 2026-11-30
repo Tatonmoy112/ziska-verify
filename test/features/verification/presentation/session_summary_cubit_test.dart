@@ -10,6 +10,7 @@ import 'package:ziska_verify/features/verification/domain/entities/scan_session.
 import 'package:ziska_verify/features/verification/presentation/bloc/session_summary_cubit.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/session_summary_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
+import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 
 final _session = ScanSessionSummary(
   totals: const SessionTotals(
@@ -126,7 +127,14 @@ void main() {
       );
       final retry = find.byKey(const Key('session.summary.retry'));
       expect(retry, findsOneWidget);
-      expect(tester.widget<TextButton>(retry).onPressed, isNull);
+      expect(
+        tester
+            .widget<AppButton>(
+              find.descendant(of: retry, matching: find.byType(AppButton)),
+            )
+            .onPressed,
+        isNull,
+      );
       // The button counts the wait, as the banner says it.
       expect(
         find.descendant(of: retry, matching: find.textContaining('30')),

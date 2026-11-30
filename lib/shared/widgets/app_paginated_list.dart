@@ -3,12 +3,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:ziska_verify/core/pagination/paginated_state.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
-import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/app_empty_state.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
-import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 /// A cursor-paged list (final.md §10, §14.1). Builds every status
 /// and asks for the next page when the list is scrolled to within 5 items
@@ -82,13 +81,7 @@ class AppPaginatedList<T> extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               // After a 429 the banner counts down; Retry waits for it.
-              RetryCountdown(
-                until: state.retryAt,
-                builder: (_, wait) => AppButton(
-                  label: l10n.retry,
-                  onPressed: wait > 0 ? null : onRetry,
-                ),
-              ),
+              RetryButton(retryAt: state.retryAt, onPressed: onRetry),
             ],
           ),
         );
@@ -169,14 +162,7 @@ class _Footer<T> extends StatelessWidget {
               message: state.failure!.message(l10n),
             ),
             const SizedBox(height: AppSpacing.sm),
-            RetryCountdown(
-              until: state.retryAt,
-              builder: (_, wait) => AppButton(
-                label: l10n.retry,
-                variant: AppButtonVariant.outlined,
-                onPressed: wait > 0 ? null : onRetry,
-              ),
-            ),
+            RetryButton(retryAt: state.retryAt, onPressed: onRetry),
           ],
         ),
       ),

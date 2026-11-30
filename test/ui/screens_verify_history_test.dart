@@ -665,8 +665,9 @@ void main() {
       tester,
       shot,
     ) async {
-      /// The tonal button's box differs from the screen behind it: its fill
-      /// on a grey screen, its border on a white one.
+      /// A second action's box (the outlined button since the tonal one
+      /// was retired, final.md §19 N12) differs from the screen behind it:
+      /// its fill on a grey screen, its border on a white one.
       void expectVisible(Finder button, String screen) {
         final style = tester
             .widget<FilledButton>(
@@ -690,8 +691,8 @@ void main() {
         expect(side.width, greaterThan(0), reason: screen);
       }
 
-      final tonal = find.byWidgetPredicate(
-        (w) => w is AppButton && w.variant == AppButtonVariant.tonal,
+      final backToLogin = find.byWidgetPredicate(
+        (w) => w is AppButton && w.label == l10n.backToLogin,
       );
 
       // The not-found result: a grey screen.
@@ -708,7 +709,7 @@ void main() {
       final app = await startApp(tester, loggedIn: false);
       await atOneX(tester);
       await logInToCode(app);
-      expectVisible(tonal, 'check your email');
+      expectVisible(backToLogin, 'check your email');
     });
 
     uiTest('TC-UI-100 result without the Report button', (tester, shot) async {

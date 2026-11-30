@@ -7,7 +7,6 @@ import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_otp_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
@@ -135,19 +134,18 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                                 : () => context.read<VerifyCodeBloc>().add(
                                     const ResendRequested(),
                                   ),
+                            // The link style (the theme's), muted by the
+                            // button while it waits.
                             child: Text(
                               seconds > 0
                                   ? l10n.resendIn(seconds)
                                   : l10n.resendCode,
-                              style: seconds > 0
-                                  ? AppTypography.caption
-                                  : AppTypography.link,
                             ),
                           ),
                         ),
                         AppButton(
                           label: l10n.backToLogin,
-                          variant: AppButtonVariant.tonal,
+                          variant: AppButtonVariant.outlined,
                           onPressed: _backToLogin,
                         ),
                       ],

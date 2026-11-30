@@ -313,5 +313,6 @@
   "sessionInvalid": "অবৈধ",
   "resultHiddenCodeEnding": "{label}, শেষে {last}",
   "accessNameHint": "আপনার পুরো নাম",
-  "serialStackFieldHint": "1000001, 1000002, 1000003"
+  "serialStackFieldHint": "1000001, 1000002, 1000003",
+  "retryIn": "{seconds} সেকেন্ড পরে আবার চেষ্টা করুন"
 }

@@ -4,11 +4,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:ziska_verify/core/services/picture/picture_image_service.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
-import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 /// The product picture on a genuine result (final.md §13.1,
 /// decision 47): loading, the picture whole, a failure with Try again, or a
@@ -205,7 +205,6 @@ class _Placeholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return CustomPaint(
       painter: const _Stripes(),
       child: Center(
@@ -227,12 +226,7 @@ class _Placeholder extends StatelessWidget {
               ),
               if (onRetry != null) ...[
                 const SizedBox(height: AppSpacing.sm),
-                AppButton(
-                  label: l10n.retry,
-                  icon: LucideIcons.refreshCw,
-                  variant: AppButtonVariant.outlined,
-                  onPressed: onRetry,
-                ),
+                RetryButton(onPressed: onRetry),
               ],
             ],
           ),

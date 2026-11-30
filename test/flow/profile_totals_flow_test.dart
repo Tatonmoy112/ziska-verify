@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 
 import '../fakes/roles.dart';
 import 'harness.dart';
@@ -120,8 +121,12 @@ void main() {
     expect(find.byKey(failed), findsOneWidget);
     expect(find.byKey(stats), findsNothing);
     expect(find.text("Your counts couldn't load."), findsOneWidget);
+    // Waiting out the 429: "Try Again in 30 s".
     expect(
-      find.descendant(of: find.byKey(failed), matching: find.text('Try Again')),
+      find.descendant(
+        of: find.byKey(failed),
+        matching: find.text('Try Again in 30 s'),
+      ),
       findsOneWidget,
     );
     expect(find.byKey(const Key('profile.permissions')), findsOneWidget);
@@ -191,9 +196,9 @@ void main() {
     );
     final retry = find.descendant(
       of: find.byKey(failed),
-      matching: find.byType(TextButton),
+      matching: find.byType(AppButton),
     );
-    expect(tester.widget<TextButton>(retry).onPressed, isNull);
+    expect(tester.widget<AppButton>(retry).onPressed, isNull);
 
     await pull(tester);
     await tester.pump(const Duration(seconds: 5));

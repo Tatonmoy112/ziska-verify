@@ -50,6 +50,15 @@ abstract final class AppTheme {
       fontFamilyFallback: AppTypography.fontFallback,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
+      // One link style for every text button (final.md §19 N12): Show
+      // Password, Send Again, Reset, More, a dialog's actions. Merged over
+      // the theme's own, so it keeps the font family and its fallback.
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          textStyle: text.labelLarge!.merge(AppTypography.link),
+        ),
+      ),
       // One title style per level: app bars and dialogs use `headline`.
       appBarTheme: AppBarTheme(
         // Dark status bar icons over a light app bar (the date pickers'

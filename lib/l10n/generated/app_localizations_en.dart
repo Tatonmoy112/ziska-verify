@@ -1078,4 +1078,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serialStackFieldHint => '1000001, 1000002, 1000003';
+
+  @override
+  String retryIn(int seconds) {
+    return 'Try Again in $seconds s';
+  }
 }

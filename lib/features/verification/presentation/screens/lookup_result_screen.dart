@@ -148,7 +148,7 @@ class LookupResultScreen extends StatelessWidget {
                 AppButton(
                   key: const Key('result.backToVerify'),
                   label: l10n.backToVerify,
-                  variant: AppButtonVariant.tonal,
+                  variant: AppButtonVariant.outlined,
                   onPressed: () => context.goNamed(RouteNames.home),
                 ),
               ],

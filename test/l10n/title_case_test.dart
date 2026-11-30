@@ -30,7 +30,7 @@ void main() {
     'accessShowPassword', 'accessHidePassword', 'accessCode', 'accessResend',
     'accessSendCode', 'accessSubmit', 'logout', 'logoutConfirmTitle',
     // Home and Profile.
-    'retry', 'noFeaturesTitle', 'profileTitle', 'organisationLabel',
+    'retry', 'retryIn', 'noFeaturesTitle', 'profileTitle', 'organisationLabel',
     'roleLabel', 'permissionLookup', 'permissionBulkLookup',
     'permissionHistory', 'permissionReport', 'changePasswordRow',
     'languageRow', 'languageTitle', 'supportContactRow', 'appVersionRow',
