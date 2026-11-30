@@ -19,9 +19,9 @@ import '../../../fakes/scripted_adapter.dart';
 /// TC-LOOK-136 … -138, -151 … -153 (docs/test-cases/04-lookup.md): the
 /// lookup answer of backend DEC-431 (D66): a genuine item is valid on every
 /// check; an answer has the check's time and city; `count` is gone (app API
-/// guide §4.2, §4.3, §4.7). What consumers did (`consumer`) is not read: the
-/// app does not show it (the user's decision of 2026-11-29). Until the
-/// change reaches the test server, its answers come without `at` and
+/// guide §4.2, §4.3, §4.7). Of what consumers did (`consumer`) only
+/// `checked` is read, leniently (the user's decision of 2026-11-30, N14).
+/// Until the change reaches the test server, its answers come without `at` and
 /// `city` (the notice of 2026-11-25): accepted, with no time (the user's
 /// decision of 2026-11-30).
 void main() {
@@ -150,27 +150,38 @@ void main() {
       await refused({'ref': 'R', 'result': 'valid', 'at': 20261125});
     });
 
-    test('consumers of any shape are not read, never a refusal', () async {
-      for (final consumer in [
-        {'checked': true},
-        {'checked': 'yes', 'times': 3},
-        {'checked': true, 'times': 3, 'first_at': 'yesterday'},
-        'not an object',
-      ]) {
-        next = ScriptedAnswer(200, {
-          'success': true,
-          'message': 'Lookup done.',
-          'data': {
-            'ref': 'R',
-            'result': 'valid',
-            'at': '2026-11-25T03:14:09Z',
-            'consumer': consumer,
-          },
-        });
-        final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
-        expect(result, isA<Success<LookupResult>>(), reason: '$consumer');
-      }
-    });
+    test(
+      'consumers: only `checked`, read leniently, never a refusal',
+      () async {
+        for (final (consumer, checked) in <(Object?, bool?)>[
+          ({'checked': true, 'times': 3, 'first_at': 'yesterday'}, true),
+          ({'checked': false, 'times': 0}, false),
+          ({'checked': 'yes', 'times': 3}, null),
+          ({'times': 2}, null),
+          ('not an object', null),
+          (<Object?>[], null),
+          (null, null),
+        ]) {
+          next = ScriptedAnswer(200, {
+            'success': true,
+            'message': 'Lookup done.',
+            'data': {
+              'ref': 'R',
+              'result': 'valid',
+              'at': '2026-11-25T03:14:09Z',
+              'consumer': consumer,
+            },
+          });
+          final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
+          expect(result, isA<Success<LookupResult>>(), reason: '$consumer');
+          expect(
+            (result as Success<LookupResult>).value.consumerChecked,
+            checked,
+            reason: '$consumer',
+          );
+        }
+      },
+    );
   });
 
   // The test server's answer until the change reaches it (the notice of

@@ -34,6 +34,7 @@ LookupResultDto _$LookupResultDtoFromJson(Map<String, dynamic> json) =>
       item: json['item'] == null
           ? null
           : ItemDto.fromJson(json['item'] as Map<String, dynamic>),
+      consumerChecked: _consumerChecked(json, 'consumer_checked') as bool?,
     );
 
 ItemDto _$ItemDtoFromJson(Map<String, dynamic> json) => ItemDto(

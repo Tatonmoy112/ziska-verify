@@ -408,14 +408,15 @@ void main() {
       expect(lineOf(tester), 'Checked Oct 13, 2026 2:30 AM · Dhaka');
     });
 
-    testWidgets('TC-LOOK-139 the time and the place; nothing of consumers', (
+    testWidgets('TC-LOOK-139 the time and the place; consumers: status only', (
       tester,
     ) async {
       await lookUp(tester, value: '1000001', answer: found());
       expect(lineOf(tester), 'Checked Nov 25, 2026 9:14 AM · Dhaka');
-      // No count, no first or last time (the user's decision).
+      // Whether consumers checked it, and nothing more: no count, no first
+      // or last time (the user's decisions of 2026-11-29 and -30, N14).
+      expect(find.text('CONSUMER CHECK'), findsOneWidget);
       expect(find.textContaining('times on the website'), findsNothing);
-      expect(find.textContaining('CONSUMER'), findsNothing);
       expect(find.textContaining('Nov 2, 2026'), findsNothing);
     });
 

@@ -600,6 +600,22 @@
     }
   },
   "locationUnknown": "Location unknown",
+  "consumerCheckTitle": "Consumer Check",
+  "@consumerCheckTitle": {
+    "description": "The title of the result card that says whether consumers checked this code on the client's website."
+  },
+  "consumerCheckLabel": "Website Check",
+  "@consumerCheckLabel": {
+    "description": "The row of the consumer card: a check on the client's verification website."
+  },
+  "consumerChecked": "Checked",
+  "@consumerChecked": {
+    "description": "The pill: consumers checked this code on the website."
+  },
+  "consumerNotChecked": "Not Checked",
+  "@consumerNotChecked": {
+    "description": "The pill: no consumer has checked this code on the website yet."
+  },
   "resultInvalidTitle": "Invalid Product",
   "sessionGenuine": "Genuine",
   "sessionInvalid": "Invalid",

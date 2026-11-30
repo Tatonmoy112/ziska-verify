@@ -12,6 +12,7 @@ import 'package:ziska_verify/features/profile/domain/entities/profile.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/consumer_check_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/product_picture_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/result_entry_cards.dart';
@@ -78,6 +79,12 @@ class LookupResultScreen extends StatelessWidget {
             VerificationResultCard(result: result),
             const SizedBox(height: AppSpacing.lg),
             if (item != null) ...[
+              // Whether consumers checked it on the website (N14), above
+              // Product Details; only when the answer says.
+              if (result.consumerChecked case final checked?) ...[
+                ConsumerCheckCard(checked: checked),
+                const SizedBox(height: AppSpacing.lg),
+              ],
               // Every field of every found item.
               ItemDetailsCard(item: item),
               const SizedBox(height: AppSpacing.lg),

@@ -97,7 +97,8 @@ void main() {
 
   /// The looks a result no longer has (the user's decision of 2026-11-29):
   /// a needs-attention screen, "Already scanned", the check number or the
-  /// checked-before badge, the consumers' card.
+  /// checked-before badge. (The consumers' check is back, status only:
+  /// 2026-11-30, N14.)
   final oldLooks = {
     'needs attention': RegExp(
       'needs attention|needing attention',
@@ -111,7 +112,6 @@ void main() {
       'checked before(?! sending)',
       caseSensitive: false,
     ),
-    "the consumers' card": RegExp('consumer checks', caseSensitive: false),
   };
 
   /// Rows that name an old look to say it is gone.
@@ -122,19 +122,10 @@ void main() {
     'TC-PROF-054': {'needs attention'}, // No "Needs attention" count.
     'TC-UI-064': {'the check count'}, // No "Checked before by".
     // The comments check, which names what it looks for in `lib/`.
-    'TC-ARCH-109': {
-      'needs attention',
-      'already scanned',
-      "the consumers' card",
-    },
+    'TC-ARCH-109': {'needs attention', 'already scanned'},
     // This check's own cases, which name what they look for.
     'TC-ARCH-126': {'needs attention', 'already scanned', 'the check count'},
-    'TC-ARCH-127': {
-      'needs attention',
-      'already scanned',
-      'the check count',
-      "the consumers' card",
-    },
+    'TC-ARCH-127': {'needs attention', 'already scanned', 'the check count'},
   };
 
   /// The rows the old looks are looked for in: a checklist line that is a

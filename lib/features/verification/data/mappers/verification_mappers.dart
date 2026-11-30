@@ -19,6 +19,7 @@ extension LookupResultMapper on LookupResultDto {
     reasons: List.unmodifiable(reasons.map(LookupReason.fromWire)),
     at: at == null ? null : ApiDates.instant(at!),
     city: city,
+    consumerChecked: consumerChecked,
     item: item == null
         ? null
         : ItemDetails(

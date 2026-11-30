@@ -1922,6 +1922,30 @@ abstract class AppLocalizations {
   /// **'Location unknown'**
   String get locationUnknown;
 
+  /// The title of the result card that says whether consumers checked this code on the client's website.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumer Check'**
+  String get consumerCheckTitle;
+
+  /// The row of the consumer card: a check on the client's verification website.
+  ///
+  /// In en, this message translates to:
+  /// **'Website Check'**
+  String get consumerCheckLabel;
+
+  /// The pill: consumers checked this code on the website.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked'**
+  String get consumerChecked;
+
+  /// The pill: no consumer has checked this code on the website yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Checked'**
+  String get consumerNotChecked;
+
   /// No description provided for @resultInvalidTitle.
   ///
   /// In en, this message translates to:

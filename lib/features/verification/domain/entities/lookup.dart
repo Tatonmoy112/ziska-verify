@@ -142,6 +142,10 @@ abstract class LookupResult with _$LookupResult {
     /// not known.
     String? city,
     ItemDetails? item,
+
+    /// Whether consumers checked this code on the client's website; `null`
+    /// when the answer does not say (final.md §19 N14).
+    bool? consumerChecked,
   }) = _LookupResult;
 
   const LookupResult._();

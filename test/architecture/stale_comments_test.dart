@@ -89,7 +89,7 @@ void main() {
     // 2026-11-29, final.md §19, N7): no comment describes an old look.
     test('no comment describes a needs-attention or repeat look', () {
       final oldLook = RegExp(
-        'needs attention|already scanned|consumer checks',
+        'needs attention|already scanned',
         caseSensitive: false,
       );
       final left = [

@@ -1393,7 +1393,9 @@ mixin _$LookupResult {
 /// time (the user's decision of 2026-11-30).
  DateTime? get at;/// Where it was made, from the phone's network address; `null` when
 /// not known.
- String? get city; ItemDetails? get item;
+ String? get city; ItemDetails? get item;/// Whether consumers checked this code on the client's website; `null`
+/// when the answer does not say (final.md §19 N14).
+ bool? get consumerChecked;
 /// Create a copy of LookupResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1404,16 +1406,16 @@ $LookupResultCopyWith<LookupResult> get copyWith => _$LookupResultCopyWithImpl<L
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LookupResult&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&const DeepCollectionEquality().equals(other.reasons, reasons)&&(identical(other.at, at) || other.at == at)&&(identical(other.city, city) || other.city == city)&&(identical(other.item, item) || other.item == item));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LookupResult&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&const DeepCollectionEquality().equals(other.reasons, reasons)&&(identical(other.at, at) || other.at == at)&&(identical(other.city, city) || other.city == city)&&(identical(other.item, item) || other.item == item)&&(identical(other.consumerChecked, consumerChecked) || other.consumerChecked == consumerChecked));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ref,outcome,const DeepCollectionEquality().hash(reasons),at,city,item);
+int get hashCode => Object.hash(runtimeType,ref,outcome,const DeepCollectionEquality().hash(reasons),at,city,item,consumerChecked);
 
 @override
 String toString() {
-  return 'LookupResult(ref: $ref, outcome: $outcome, reasons: $reasons, at: $at, city: $city, item: $item)';
+  return 'LookupResult(ref: $ref, outcome: $outcome, reasons: $reasons, at: $at, city: $city, item: $item, consumerChecked: $consumerChecked)';
 }
 
 
@@ -1424,7 +1426,7 @@ abstract mixin class $LookupResultCopyWith<$Res>  {
   factory $LookupResultCopyWith(LookupResult value, $Res Function(LookupResult) _then) = _$LookupResultCopyWithImpl;
 @useResult
 $Res call({
- String ref, LookupOutcome outcome, List<LookupReason> reasons, DateTime? at, String? city, ItemDetails? item
+ String ref, LookupOutcome outcome, List<LookupReason> reasons, DateTime? at, String? city, ItemDetails? item, bool? consumerChecked
 });
 
 
@@ -1441,7 +1443,7 @@ class _$LookupResultCopyWithImpl<$Res>
 
 /// Create a copy of LookupResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ref = null,Object? outcome = null,Object? reasons = null,Object? at = freezed,Object? city = freezed,Object? item = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ref = null,Object? outcome = null,Object? reasons = null,Object? at = freezed,Object? city = freezed,Object? item = freezed,Object? consumerChecked = freezed,}) {
   return _then(_self.copyWith(
 ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as String,outcome: null == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
@@ -1449,7 +1451,8 @@ as LookupOutcome,reasons: null == reasons ? _self.reasons : reasons // ignore: c
 as List<LookupReason>,at: freezed == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
 as DateTime?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,item: freezed == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
-as ItemDetails?,
+as ItemDetails?,consumerChecked: freezed == consumerChecked ? _self.consumerChecked : consumerChecked // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 /// Create a copy of LookupResult
@@ -1546,10 +1549,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime? at,  String? city,  ItemDetails? item)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime? at,  String? city,  ItemDetails? item,  bool? consumerChecked)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LookupResult() when $default != null:
-return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.item);case _:
+return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.item,_that.consumerChecked);case _:
   return orElse();
 
 }
@@ -1567,10 +1570,10 @@ return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime? at,  String? city,  ItemDetails? item)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime? at,  String? city,  ItemDetails? item,  bool? consumerChecked)  $default,) {final _that = this;
 switch (_that) {
 case _LookupResult():
-return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.item);case _:
+return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.item,_that.consumerChecked);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1587,10 +1590,10 @@ return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime? at,  String? city,  ItemDetails? item)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ref,  LookupOutcome outcome,  List<LookupReason> reasons,  DateTime? at,  String? city,  ItemDetails? item,  bool? consumerChecked)?  $default,) {final _that = this;
 switch (_that) {
 case _LookupResult() when $default != null:
-return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.item);case _:
+return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.item,_that.consumerChecked);case _:
   return null;
 
 }
@@ -1602,7 +1605,7 @@ return $default(_that.ref,_that.outcome,_that.reasons,_that.at,_that.city,_that.
 
 
 class _LookupResult extends LookupResult {
-  const _LookupResult({required this.ref, required this.outcome, required final  List<LookupReason> reasons, this.at, this.city, this.item}): _reasons = reasons,super._();
+  const _LookupResult({required this.ref, required this.outcome, required final  List<LookupReason> reasons, this.at, this.city, this.item, this.consumerChecked}): _reasons = reasons,super._();
   
 
 /// The check's reference number, on every result.
@@ -1623,6 +1626,9 @@ class _LookupResult extends LookupResult {
 /// not known.
 @override final  String? city;
 @override final  ItemDetails? item;
+/// Whether consumers checked this code on the client's website; `null`
+/// when the answer does not say (final.md §19 N14).
+@override final  bool? consumerChecked;
 
 /// Create a copy of LookupResult
 /// with the given fields replaced by the non-null parameter values.
@@ -1634,16 +1640,16 @@ _$LookupResultCopyWith<_LookupResult> get copyWith => __$LookupResultCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LookupResult&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&const DeepCollectionEquality().equals(other._reasons, _reasons)&&(identical(other.at, at) || other.at == at)&&(identical(other.city, city) || other.city == city)&&(identical(other.item, item) || other.item == item));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LookupResult&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.outcome, outcome) || other.outcome == outcome)&&const DeepCollectionEquality().equals(other._reasons, _reasons)&&(identical(other.at, at) || other.at == at)&&(identical(other.city, city) || other.city == city)&&(identical(other.item, item) || other.item == item)&&(identical(other.consumerChecked, consumerChecked) || other.consumerChecked == consumerChecked));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ref,outcome,const DeepCollectionEquality().hash(_reasons),at,city,item);
+int get hashCode => Object.hash(runtimeType,ref,outcome,const DeepCollectionEquality().hash(_reasons),at,city,item,consumerChecked);
 
 @override
 String toString() {
-  return 'LookupResult(ref: $ref, outcome: $outcome, reasons: $reasons, at: $at, city: $city, item: $item)';
+  return 'LookupResult(ref: $ref, outcome: $outcome, reasons: $reasons, at: $at, city: $city, item: $item, consumerChecked: $consumerChecked)';
 }
 
 
@@ -1654,7 +1660,7 @@ abstract mixin class _$LookupResultCopyWith<$Res> implements $LookupResultCopyWi
   factory _$LookupResultCopyWith(_LookupResult value, $Res Function(_LookupResult) _then) = __$LookupResultCopyWithImpl;
 @override @useResult
 $Res call({
- String ref, LookupOutcome outcome, List<LookupReason> reasons, DateTime? at, String? city, ItemDetails? item
+ String ref, LookupOutcome outcome, List<LookupReason> reasons, DateTime? at, String? city, ItemDetails? item, bool? consumerChecked
 });
 
 
@@ -1671,7 +1677,7 @@ class __$LookupResultCopyWithImpl<$Res>
 
 /// Create a copy of LookupResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ref = null,Object? outcome = null,Object? reasons = null,Object? at = freezed,Object? city = freezed,Object? item = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ref = null,Object? outcome = null,Object? reasons = null,Object? at = freezed,Object? city = freezed,Object? item = freezed,Object? consumerChecked = freezed,}) {
   return _then(_LookupResult(
 ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as String,outcome: null == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
@@ -1679,7 +1685,8 @@ as LookupOutcome,reasons: null == reasons ? _self._reasons : reasons // ignore: 
 as List<LookupReason>,at: freezed == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
 as DateTime?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,item: freezed == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
-as ItemDetails?,
+as ItemDetails?,consumerChecked: freezed == consumerChecked ? _self.consumerChecked : consumerChecked // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

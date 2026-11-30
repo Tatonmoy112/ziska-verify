@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/consumer_check_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -84,18 +85,24 @@ void main() {
     Map<String, Object?> batch = const {},
     String? city = 'Dhaka',
     int consumerTimes = 0,
+    // `#keep`: the block from [consumerTimes]; `#missing`: none at all;
+    // anything else is sent as it is.
+    Object? consumer = #keep,
   }) => ok({
     'ref': 'MA-2026-000777',
     'result': result,
     'reasons': reasons,
     'at': '2026-11-25T03:14:09Z',
     'city': city,
-    'consumer': {
-      'checked': consumerTimes > 0,
-      'times': consumerTimes,
-      'first_at': consumerTimes > 0 ? '2026-11-02T08:40:00Z' : null,
-      'last_at': consumerTimes > 0 ? '2026-11-20T14:05:12Z' : null,
-    },
+    if (consumer != #missing)
+      'consumer': consumer == #keep
+          ? {
+              'checked': consumerTimes > 0,
+              'times': consumerTimes,
+              'first_at': consumerTimes > 0 ? '2026-11-02T08:40:00Z' : null,
+              'last_at': consumerTimes > 0 ? '2026-11-20T14:05:12Z' : null,
+            }
+          : consumer,
     'item': {
       'serial': '1000001',
       'code': '*****7K2',
@@ -1379,6 +1386,119 @@ void main() {
       await tester.tap(find.byKey(const Key('held')), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(find.text('One'), findsNothing);
+    });
+
+    // TC-UI-221 … -223: a Genuine result says whether consumers checked
+    // the code on the website, status only (the user's decision of
+    // 2026-11-30, final.md §19 N14).
+    final consumerPill = find.byKey(const Key('result.consumer'));
+
+    /// The result of a lookup answered with [consumer] (`#keep`: the
+    /// helper's own block; `#missing`: no `consumer` at all).
+    Future<FlowApp> resultWith(
+      WidgetTester tester, {
+      String result = 'valid',
+      List<String> reasons = const [],
+      int consumerTimes = 0,
+      Object? consumer = #keep,
+    }) async {
+      final app = await start(
+        tester,
+        overrides: {
+          'POST lookups': always(
+            lookup(
+              result: result,
+              reasons: reasons,
+              consumerTimes: consumerTimes,
+              consumer: consumer,
+            ),
+          ),
+        },
+      );
+      await lookUp(app);
+      return app;
+    }
+
+    uiTest('TC-UI-221 a Genuine result: consumers checked it', (
+      tester,
+      shot,
+    ) async {
+      await resultWith(tester, consumerTimes: 3);
+      final card = find.byType(ConsumerCheckCard);
+      expect(card, findsOneWidget);
+      expect(find.text(l10n.consumerCheckTitle.toUpperCase()), findsOneWidget);
+      expect(find.text(l10n.consumerCheckLabel), findsOneWidget);
+      final pill = tester.widget<AppPill>(consumerPill);
+      expect(pill.label, l10n.consumerChecked);
+      expect(pill.tone, PillTone.primary);
+      // Between the result card and Product Details.
+      final rect = tester.getRect(card);
+      expect(
+        rect.top,
+        greaterThan(tester.getRect(find.byType(VerificationResultCard)).bottom),
+      );
+      expect(
+        rect.bottom,
+        lessThan(tester.getRect(find.byType(ItemDetailsCard)).top),
+      );
+      // Status only: no count, no dates.
+      expect(find.textContaining('3 times'), findsNothing);
+      expect(find.textContaining('2 Nov'), findsNothing);
+      expect(find.textContaining('20 Nov'), findsNothing);
+      await shot('screen_result_consumer_checked');
+    });
+
+    uiTest('TC-UI-222 not checked; an Invalid result has no card', (
+      tester,
+      shot,
+    ) async {
+      await resultWith(tester);
+      final pill = tester.widget<AppPill>(consumerPill);
+      expect(pill.label, l10n.consumerNotChecked);
+      expect(pill.tone, PillTone.neutral);
+      await shot('screen_result_consumer_not_checked');
+
+      for (final (result, reasons) in [
+        ('warning', ['recalled']),
+        ('not_found', <String>[]),
+        ('unassigned', <String>[]),
+      ]) {
+        await resultWith(
+          tester,
+          result: result,
+          reasons: reasons,
+          consumerTimes: 2,
+        );
+        expect(find.text(l10n.resultInvalidTitle), findsWidgets);
+        expect(find.byType(ConsumerCheckCard), findsNothing, reason: result);
+      }
+    });
+
+    uiTest('TC-UI-223 a missing or odd consumer: no card, no error', (
+      tester,
+      _,
+    ) async {
+      for (final consumer in <Object?>[
+        #missing,
+        null,
+        const <Object?>[],
+        'yes',
+        const {'checked': 'yes', 'times': 1},
+        const {'times': 2},
+      ]) {
+        await resultWith(tester, consumer: consumer);
+        expect(
+          find.text(l10n.resultValidTitle),
+          findsWidgets,
+          reason: '$consumer',
+        );
+        expect(
+          find.byType(ConsumerCheckCard),
+          findsNothing,
+          reason: '$consumer',
+        );
+        expect(tester.takeException(), isNull);
+      }
     });
   });
 

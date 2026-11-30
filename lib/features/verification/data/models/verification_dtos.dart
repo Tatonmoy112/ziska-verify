@@ -42,9 +42,8 @@ class SerialFormatDto {
 /// answer has `ref`, `result`, `at` and `city` (`at` and `city` missing
 /// until the change reaches the test server: notice of 2026-11-25);
 /// `item` is missing for `not_found` and `unassigned`; `reasons` only with
-/// `warning`. The
-/// consumers' checks (`consumer`) are not read: the app does not show them
-/// (the user's decision of 2026-11-29).
+/// `warning`. Of the consumers' checks (`consumer`) only `checked` is read
+/// (the user's decision of 2026-11-30, final.md §19 N14).
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
 class LookupResultDto {
   const LookupResultDto({
@@ -54,6 +53,7 @@ class LookupResultDto {
     this.reasons = const [],
     this.city,
     this.item,
+    this.consumerChecked,
   });
 
   factory LookupResultDto.fromJson(Map<String, dynamic> json) =>
@@ -71,6 +71,12 @@ class LookupResultDto {
   /// `null` when not known.
   final String? city;
   final ItemDto? item;
+
+  /// `consumer.checked`: whether consumers checked this code on the
+  /// website. `null` when `consumer` is missing or not of the documented
+  /// shape: no card, never a refusal.
+  @JsonKey(readValue: _consumerChecked)
+  final bool? consumerChecked;
 }
 
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
@@ -224,3 +230,10 @@ class SerialStackItemDto {
 
 /// A field read from the whole object it sits in, not from one key.
 Object? _whole(Map<dynamic, dynamic> json, String _) => json;
+
+/// `consumer.checked` when it is a true/false, otherwise `null`.
+Object? _consumerChecked(Map<dynamic, dynamic> json, String _) =>
+    switch (json['consumer']) {
+      {'checked': final bool checked} => checked,
+      _ => null,
+    };

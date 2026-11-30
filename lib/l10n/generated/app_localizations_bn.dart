@@ -1045,6 +1045,18 @@ class AppLocalizationsBn extends AppLocalizations {
   String get locationUnknown => 'অবস্থান অজানা';
 
   @override
+  String get consumerCheckTitle => 'ভোক্তা যাচাই';
+
+  @override
+  String get consumerCheckLabel => 'ওয়েবসাইটে যাচাই';
+
+  @override
+  String get consumerChecked => 'যাচাই হয়েছে';
+
+  @override
+  String get consumerNotChecked => 'যাচাই হয়নি';
+
+  @override
   String get resultInvalidTitle => 'অবৈধ পণ্য';
 
   @override

@@ -43,6 +43,8 @@ void main() {
     // Check and its result.
     'verifyItemTitle', 'wayHiddenCode', 'wayQr', 'typeSerialLabel',
     'openSettings', 'resultTitle', 'resultValidTitle', 'resultInvalidTitle',
+    'consumerCheckTitle', 'consumerCheckLabel', 'consumerChecked',
+    'consumerNotChecked',
     'referenceNumber', 'productLabel', 'genericLabel',
     'shortNameLabel', 'serialLabel', 'codeLabel2', 'batchLabel', 'madeLabel',
     'expiresLabel', 'copyReference', 'verifyAnother', 'pictureTitle',
