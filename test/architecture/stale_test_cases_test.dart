@@ -83,6 +83,7 @@ void main() {
     'TC-MIG-002': {'bulk', 'a hidden code'}, // No old request appears.
     'TC-STG-024': {'a hidden code'}, // The server refuses that way.
     'TC-ARCH-108': {'a hidden code'}, // The masked code of an item.
+    'TC-SEC-047': {'a hidden code'}, // The app masks it again (P-75).
     // A Genuine result shows the masked code it was sent.
     'TC-LOOK-145': {'a hidden code'},
     'TC-LOOK-147': {'a hidden code'},

@@ -1083,7 +1083,9 @@ as DateTime?,
 /// @nodoc
 mixin _$ItemDetails {
 
- String get serial;/// The hidden code as the API sends it (`*****7K2`), shown as received.
+ String get serial;/// The hidden code as the API sends it (`*****7K2`), never more than its
+/// last 3 characters: a longer value is cut by the app (production audit
+/// P-75).
  String get maskedCode; Product get product; Batch get batch;
 /// Create a copy of ItemDetails
 /// with the given fields replaced by the non-null parameter values.
@@ -1301,7 +1303,9 @@ class _ItemDetails implements ItemDetails {
   
 
 @override final  String serial;
-/// The hidden code as the API sends it (`*****7K2`), shown as received.
+/// The hidden code as the API sends it (`*****7K2`), never more than its
+/// last 3 characters: a longer value is cut by the app (production audit
+/// P-75).
 @override final  String maskedCode;
 @override final  Product product;
 @override final  Batch batch;

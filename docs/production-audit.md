@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-72 |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-72, P-75 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1967,7 +1967,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 | P-72 | should | A shown password can be learned by the keyboard | ✅ Fixed 2026-12-01 |
 | P-73 | nice | Logout deletes the passes only after an `AppException` | To fix |
 | P-74 | nice | No app lock | Decided: no change |
-| P-75 | nice | A hidden code is shown exactly as the API sends it | To fix |
+| P-75 | nice | A hidden code is shown exactly as the API sends it | ✅ Fixed 2026-12-01 |
 | P-76 | nice | No device-integrity check | Decided: no change |
 | P-77 | nice | Overlay taps not filtered on Android 7 … 11 | Decided: no change |
 
@@ -2115,12 +2115,16 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 #### P-75 (nice): a hidden code is shown exactly as the API sends it
 **Evidence:** `_hiddenCode` in `verification_result_card.dart` shows `ItemDetails.maskedCode` as received. The contract (app API guide §4: "`*****` and its last 3 characters … The full hidden code is never sent") is the only guard. If the backend ever sent it whole, the anti-counterfeit secret would be on screen, in screenshots and in the app switcher's picture.
 
-**Proposal:** mask it in the app as well, in `verification_mappers.dart`, so every screen gets the masked value: keep the last 3 characters after any leading stars and show `*****` and those 3. A value already masked is unchanged.
+**Proposal:** mask it in the app as well, in `verification_mappers.dart`, so every screen gets the masked value: keep the last 3 characters after any leading stars and show `*****` and those 3. A value already masked is unchanged. *Decided while fixing (2026-12-01):* never more than 3 characters; a value of 3 or fewer after its stars is shown as sent, never completed, as the user asked on 2026-11-29 (TC-LOOK-146, -147).
 
 **Tests:**
 - **normal:** `*****7K2` stays `*****7K2`;
-- **edge:** `7K2` becomes `*****7K2`; a blank code stays blank (no code row);
-- **worst:** a whole code `ABCDEFG7K2` becomes `*****7K2`.
+- **edge:** `7K2` stays `7K2` (never completed); a blank code stays blank (no code row);
+- **worst:** a whole code `ABCDEFG7K2` becomes `*****7K2`; `*****ABCD` becomes `*****BCD`.
+
+**✅ Fixed 2026-12-01:**
+- **Tests first:** TC-SEC-047 (`features/verification/domain/hidden_code_mask_test`), red before the change: the cases above, plus a lookup answer carrying a whole code mapped to its entity, which holds only `*****7K2`.
+- **The change:** `maskHiddenCode` (`verification/domain/services/hidden_code_mask.dart`, pure Dart) cuts a value with more than 3 characters after its stars to `*****` and the last 3, counted by runes; a shorter one is shown as sent, and blank stays blank. TC-LOOK-146's longer code (`*****ABCD`) now shows `*****BCD`; TC-SEC-047 joins the rows that may name the hidden code (TC-ARCH-115). The lookup mapper, the only place a hidden code enters the app, calls it, so the result card, the details card and the spoken "ending 7K2" all get the masked code. `ItemDetails.maskedCode`'s doc says so (Freezed regenerated).
 
 #### P-76 (nice, your decision): no device-integrity check
 **Evidence:** no root, jailbreak, emulator, debugger or hooking check anywhere. A rooted phone or a hooking tool (Frida) could read the official's own passes from memory and call the API outside the app, but only with that official's rights.

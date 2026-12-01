@@ -3,6 +3,7 @@ import 'package:ziska_verify/features/verification/data/models/verification_dtos
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
 import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
+import 'package:ziska_verify/features/verification/domain/services/hidden_code_mask.dart';
 
 extension FormatsMapper on FormatsDto {
   InputFormats toEntity() => InputFormats(
@@ -24,7 +25,7 @@ extension LookupResultMapper on LookupResultDto {
         ? null
         : ItemDetails(
             serial: item!.serial,
-            maskedCode: item!.code,
+            maskedCode: maskHiddenCode(item!.code),
             product: Product(
               name: item!.product.name,
               genericName: item!.product.genericName,

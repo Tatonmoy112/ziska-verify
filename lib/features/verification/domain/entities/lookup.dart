@@ -95,7 +95,9 @@ abstract class ItemDetails with _$ItemDetails {
   const factory ItemDetails({
     required String serial,
 
-    /// The hidden code as the API sends it (`*****7K2`), shown as received.
+    /// The hidden code as the API sends it (`*****7K2`), never more than its
+    /// last 3 characters: a longer value is cut by the app (production audit
+    /// P-75).
     required String maskedCode,
     required Product product,
     required Batch batch,

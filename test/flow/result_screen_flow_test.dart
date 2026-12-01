@@ -605,7 +605,8 @@ void main() {
         value: '1000001',
         answer: found(code: '*****ABCD'),
       );
-      expect(lineOf(tester), 'Hidden Code: *****ABCD');
+      // Never more than the last 3 characters (production audit P-75).
+      expect(lineOf(tester), 'Hidden Code: *****BCD');
 
       await lookUp(
         tester,
@@ -631,7 +632,8 @@ void main() {
       await lookUp(tester);
       expect(hiddenCode, findsNothing);
 
-      // Shown exactly as sent: an odd value is not completed or unmasked.
+      // Shown exactly as sent: a short odd value is not completed or
+      // unmasked (only a longer one is cut, P-75).
       await lookUp(
         tester,
         value: '1000001',
