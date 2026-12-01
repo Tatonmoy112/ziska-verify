@@ -9,7 +9,8 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7+ | Data layer, UI components, state and lifecycle, security, build and release, monitoring, tests, localisation, performance, docs | To do |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. To fix |
+| 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
 - **must:** a production risk;
@@ -1911,3 +1912,208 @@ The other way round:
 1. **P-54 and P-55** first: they add the checks that keep the rest honest.
 2. **P-56 … P-58**, and **P-60** (a large docs change, best on its own).
 3. **P-59** at any time; **P-61** after P-58.
+
+---
+
+## Step 7: security (2026-12-01)
+
+### How it was checked
+Read only, in eight passes, one area at a time:
+1. secrets, configuration and CI (`config/`, `.gitignore`, `ci.yml`, a search of the whole git history for passwords, keys and passes);
+2. the network layer (`core/network/`, `app/di/network_module.dart`, `AppConfig`);
+3. storage on the phone (secure storage, preferences, the phone ID);
+4. the Android and iOS projects (manifest, network security, backup rules, Gradle signing, `Info.plist`);
+5. logging and crash reports (`core/services/logging/`, `monitoring/`, `error_handlers.dart`);
+6. input from outside (QR values, launched links, picked photos, product pictures);
+7. dependencies (`pubspec.yaml`, `pubspec.lock`, the OSV scan);
+8. tools, fixtures and docs (`tool/`, `test/staging/`, the Postman files).
+
+Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only, secrets never logged, passes only where they belong, no cookies, only `mailto:` and `tel:` opened, QR safety, picture isolation, crash report content.
+
+**Second round (2026-12-01), one pass at a time:** A0 re-checks P-62 … P-71 against the code; A1 the login and session logic; A2 the network behaviour; A3 where hidden codes and personal data go; A4 the platform as built (merged manifest, release settings); A5 device integrity. New findings are P-72 onwards.
+- **A0 (done):** all ten still hold, with the same evidence and severity. Also confirmed, so no finding: `POSTMAN_MOCK_ROUTING` is refused outside the mock build (`AppConfig`); bug reports, `/firebase/`, `/build/`, the keystore and `key.properties` are ignored and untracked; the Postman environments in `docs/protectb-api/` hold no password or code; the copy buttons copy only a request reference and the WeChat ID.
+- **A1 (done): login and session.** Already right: one renewal at a time; a generation counter, so a late renewal or code answer never revives a login that ended; a spent refresh pass is never sent again, and goes only to `auth/refresh` on the renewal client (no auth interceptor); a 401 to an older login's pass never ends the login of now, and `keepSessionOn401` is set on `me/password` only; logout deletes the passes whatever the answer and keeps the phone ID; codes and passwords are checked in the use cases before anything is sent, and 429 waits are shown; the logging interceptor writes the method, path, status and `request_id` only; `flutter_secure_storage` 11.2.0 with `first_unlock_this_device` on iOS. Findings: P-72 … P-74.
+- **A2 (done): network behaviour.** No new finding. Already right: `API_BASE_URL` must be `https://` and the host alone, with no path, query, user or placeholder, and the slug is checked too (`AppConfig`); every request has timeouts (connect 15 s, send 60 s, receive 30 s, `DioFactory`); Dart's `HttpClient` ignores the phone's proxy setting and nothing bypasses a certificate check, so a refused certificate or handshake is the generic "not sent" error; no retry loops: one retry after a renewal only, and a 429 is a countdown, never a repeat; a body that is not the envelope (a proxy's page) becomes a typed error by its status, and its text is never shown; the only headers are `Authorization` (main client only) and the content type or length, with no device details; product pictures load over `https://` only (`pictureAddress`), never through the API client (so never with the pass), resized before decoding and kept in memory only; the Postman mock routing exists in the mock build only. Still open from the first round: redirects (P-69) and pinning (P-70).
+- **A3 (done): hidden codes and personal data.** Already right: API paths hold only session and report IDs, values go in POST bodies, and the log line has the path without the query; app route paths hold no values, the email passes between the password screens as an in-memory `extra`, and there is no state restoration; the phone keeps only the phone ID, the two passes and the active scan session's ID (`ActiveScanStores`, per official, cleared at logout) in secure storage, and the language in preferences, with no files, database or cache; every log line holds error types, request IDs and statuses, and `AppException.toString` leaves the server's message out; crash reports get `ReportedError` (type, code, status, reference) and the stack, and the global handlers pass the error object, never its text; the app never asks for the hidden code, the API sends it masked, and retail users' emails arrive masked too; screenshots and goldens use the fake backend, full-length shots are not kept in the repo, and `staging_check` reads its login from the environment and prints no pass. Finding: P-75.
+- **A4 (done): the platform as built.** Read from the merged `stagingRelease` manifest of today's build, which is newer than the last change to `android/` or `pubspec.lock`. No new finding. Already right: the only permissions are `INTERNET`, `CAMERA` (camera not required) and `ACCESS_NETWORK_STATE`, and no plugin adds storage, location or others; the only exported components are `MainActivity` (MAIN/LAUNCHER, no deep links, `taskAffinity=""`, `singleTop`) and AndroidX's `ProfileInstallReceiver`, guarded by the `DUMP` permission; every provider and service is not exported, and the image picker's `FileProvider` grants per URI; `<queries>` lists only `PROCESS_TEXT`, `mailto:` and `tel:`; `allowBackup="false"`; `usesCleartextTraffic="false"` with system CAs only; Firebase's `SessionLifecycleService` is disabled; a release build is not debuggable and R8 shrinks it (Flutter's release defaults); `MainActivity` is a plain `FlutterActivity`; no analytics package, so crash reports are the only data sent off the phone. On iOS: no ATS exception, no URL types, no entitlements (the default Keychain group), `LSApplicationQueriesSchemes` is `mailto` and `tel` only, the camera and photo-library texts match their use, and the deployment target is 13.0.
+- **A5 (done): device integrity.** No root, jailbreak, emulator, debugger or overlay check anywhere. What a rooted phone could reach is small: the passes are in the Keystore or Keychain and act only as that official, the API enforces every right, the hidden code is never sent, and nothing else is stored. A release build is AOT-compiled and not debuggable, and the screen reader says only "Hidden Code ending 7K2". Findings: P-76, P-77; also, P-66's question to the client is out of date.
+
+### What is already right (keep)
+
+| Area | Result |
+|---|---|
+| Transport | HTTPS enforced at start (`AppConfig.validateBaseUrl`); Android refuses cleartext and trusts the system CAs only; iOS has no ATS exception; no certificate check is bypassed anywhere. |
+| Passes | Keystore/Keychain (`first_unlock_this_device`); plain preferences hold the language only; the refresh pass goes only to `auth/refresh`, on a client without the auth interceptor; a spent refresh pass is never sent again; a late answer never ends a newer login. |
+| Logs | A release build prints nothing (P-12); crash reports get the error's type only (P-10); `AppException.toString` leaves the server's message out; no `print` or `debugPrint`. |
+| Android | `allowBackup="false"` with rules excluding everything; `taskAffinity=""`; no deep links; only the launcher activity exported. |
+| Input | Only `mailto:` and `tel:` launched; a QR link is never opened; pictures over HTTPS, without the access pass, in memory only; photos re-encoded to JPEG without EXIF, at most 1 MB. |
+| Repository | No secret in the git history; the staging login comes from the environment; the keystore and `key.properties` are git-ignored; the Firebase key is restricted (P-10). |
+| Dependencies | Current versions; OSV-Scanner on every pull request and push to `main`. |
+
+### Findings
+
+| # | Severity | Issue | Status |
+|---|---|---|---|
+| P-62 | should | A live release is signed with the debug key when the upload key is missing | To fix |
+| P-63 | should | Release builds are not obfuscated | To fix |
+| P-64 | should | A picked photo stays in the cache, with its location | To fix |
+| P-65 | should | On iOS a reinstall logs straight back in | To fix |
+| P-66 | should | Nothing hides the password and code screens from screenshots and recent apps | Decided: those screens; to fix |
+| P-67 | should | A QR link of any host is accepted | Backend note |
+| P-68 | nice | The log redactor has gaps | To fix |
+| P-69 | nice | The API client follows redirects | To fix |
+| P-70 | nice | No certificate pinning | Decided: no change |
+| P-71 | nice | CI hardening | To fix |
+| P-72 | should | A shown password can be learned by the keyboard | To fix |
+| P-73 | nice | Logout deletes the passes only after an `AppException` | To fix |
+| P-74 | nice | No app lock | Decided: no change |
+| P-75 | nice | A hidden code is shown exactly as the API sends it | To fix |
+| P-76 | nice | No device-integrity check | Decided: no change |
+| P-77 | nice | Overlay taps not filtered on Android 7 … 11 | Decided: no change |
+
+#### P-62 (should): a release build is signed with the debug key without a word
+**Evidence:** `android/app/build.gradle.kts` falls back to `signingConfigs.debug` for `release` when `android/key.properties` names no `storeFile`, for every flavor, live included. A live APK made on a PC without the key is debug-signed, and nothing stops it.
+
+**Proposal:** refuse `liveRelease` without the upload key, with a message naming `key.properties` (docs/run.md, "Release signing"); mock and staging keep the fallback for testing.
+
+**Tests:**
+- **normal:** a test reading the Gradle file finds the refusal for live;
+- **edge:** mock and staging still fall back;
+- **worst:** on the PC, `assembleLiveRelease` without the key fails with the message.
+
+#### P-63 (should): release builds are not obfuscated
+**Evidence:** the release commands in `docs/run.md` (lines 37, 46, 56) have no `--obfuscate --split-debug-info`; TC-SEC-006 expects obfuscated class names.
+
+**Proposal:** add both flags, the symbols written to a git-ignored folder; add the Crashlytics symbol upload to `docs/release-backlog.md`.
+
+**Tests:** a test reading `docs/run.md` finds every release command obfuscated; TC-SEC-006 on a phone.
+
+#### P-64 (should): a picked photo stays in the app's cache with its location
+**Evidence:** `ImagePickerPhotoService.pick` reads the `XFile` that `image_picker` wrote (the camera's file, a copy of the gallery's on Android, `tmp` on iOS) and never deletes it. That copy is the original, with its EXIF (location, time, phone model), against final.md §12 and TC-SEC-010.
+
+**Proposal:** delete the file once read, through an injected deleter so tests need no plugin; a failed delete is logged by its type only and never stops the photo.
+
+**Tests:**
+- **normal:** after a pick the file is gone;
+- **edge:** a cancelled pick deletes nothing;
+- **worst:** the delete throws; the photo is still returned and the failure logged.
+
+#### P-65 (should): on iOS a reinstall logs straight back in
+**Evidence:** the Keychain keeps its items when the app is deleted, so `DioSessionService.restore()` finds the old passes after a reinstall and opens the app logged in. On Android the Keystore's data goes with the app.
+
+**Proposal:** an "installed" flag in `PreferencesService` (preferences are deleted with the app); a start without it deletes the passes before `restore()`, then sets it. The phone ID is kept, so the phone stays trusted (final.md §6).
+
+**Tests:**
+- **normal:** a first start clears the passes and opens Login;
+- **edge:** a later start keeps them;
+- **worst:** unreadable preferences wipe nothing and do not crash; a delete that fails still opens Login.
+
+#### P-66 (should, your decision): nothing hides the screen from the app switcher and screenshots
+**Evidence:** spec gap 14 (TC-SEC-012) is still open: a shown password, an emailed code and a result appear in the recent apps' picture and in screenshots. The client's question for it, `docs/decision-sheet.md` Q14, is out of date: its option A names the "… was added" first-password screen, which went with retail-user adding. Fixing P-66 updates Q14 to the options below.
+
+**Options:** `FLAG_SECURE` on Android and a cover on iOS for the password and code screens only (recommended), or the whole app, or leave it.
+
+**Decided (2026-12-01):** the password and code screens only (Login, Verify code, Change password, Forgot and Reset password, Request access); a result can still be screenshotted to share it. Q14 is updated with the fix.
+
+#### P-67 (should, backend and Ziska's decision): a QR link of any host is accepted
+**Evidence:** `QrLinkParser` takes the value after the last `/q/` whatever the host (backend DEC-430). A counterfeit can carry a copied genuine value behind a lookalike site: the official's app says Genuine, while consumers scanning it reach the fake site.
+
+**Proposal:** ask the backend for the client's verification hosts (in `formats` or the config); the app would still check the value but warn about a host not on the list. For now a note in `docs/backend-requests/`; no app change before their answer.
+
+#### P-68 (nice): the log redactor has gaps
+**Evidence:** `LogRedactor` misses a pass without "Bearer" (`eyJ…`), digit runs other than six (serials go up to 40 digits), and the keys `serial`, `serials`, `email`, `challenge_id`, `token`, `reset_token`. No log line leaks today; this is a second line of defence.
+
+**Proposal:** add those patterns, leaving `request_id`, statuses and paths readable.
+
+**Tests:** in `log_redactor_test`: each new pattern; a request ID with digits left whole; a line of several secrets at once.
+
+#### P-69 (nice): the API client follows redirects
+**Evidence:** `DioFactory.options` (`core/network/api_client.dart`) keeps Dio's default of up to five redirects on GET. The API never redirects; `dart:io` carries `Authorization` to the same host and its subdomains.
+
+**Proposal:** `followRedirects: false`; a 3xx becomes the generic error with its reference.
+
+**Tests:** a 302 on `GET me` is not followed, no second request is sent, and the error keeps its reference.
+
+#### P-70 (nice, your decision): no certificate pinning
+**Evidence:** the system CAs alone decide. Android's `<pin-set>` would not apply: Dart's `HttpClient` does its own TLS.
+
+**Proposal:** pin only if the backend commits to its key changes: Dio's `validateCertificate` with the SPKI hashes of the staging and live keys and a backup key. A change of key without notice would stop every installed app. Otherwise, record the decision not to pin.
+
+**Decided (2026-12-01):** no pinning. The app keeps trusting the system CAs: HTTPS only, no proxy, no bypassed check. No change; closed.
+
+#### P-71 (nice): CI hardening
+**Evidence:** `.github/workflows/ci.yml` has no `permissions:`, so the job gets the repository's default token rights; the dependency scan runs only on a push to `main` or a pull request, so a flaw published later is not seen until the next push, and pushes to `production` are not scanned; third-party actions are pinned by tag, not commit.
+
+**Proposal:** `permissions: contents: read`; a weekly scheduled scan; `production` among the pushed branches; `subosito/flutter-action` and `osv-scanner-action` pinned to commit SHAs; optionally a secret-scan job.
+
+**Tests:** the workflow passes on a branch.
+
+#### P-72 (should): a shown password can be learned by the keyboard
+**Evidence:** `AppTextField` sets `enableSuggestions: !obscureText`, and nothing sets `enableIMEPersonalizedLearning` (true by default). Once "Show" is pressed in `AppPasswordField`, suggestions come back on and the keyboard (Gboard, SwiftKey) may learn the password. The 6-digit code field (`AppOtpField`) never turns learning off either.
+
+**Proposal:** a `secret` flag on `AppTextField`, set by `AppPasswordField` and `AppOtpField`, which forces `enableSuggestions: false` and `enableIMEPersonalizedLearning: false` whether the text is shown or hidden.
+
+**Tests:**
+- **normal:** a hidden password's `TextField` has both off;
+- **edge:** after "Show", both are still off;
+- **worst:** the code field has both off; an ordinary field (email) keeps its suggestions off and learning unchanged.
+
+#### P-73 (nice): logout deletes the passes only after catching `AppException`
+**Evidence:** `AuthRepositoryImpl._logout` calls `_session.end()` after `on AppException`. Any other error (a bug in an interceptor, an `ArgumentError`) skips the delete and leaves the official logged in. `ApiClient` maps every Dio error today, so this is a second line of defence.
+
+**Proposal:** `_session.end()` in a `finally`, the `AppException` still logged by its text.
+
+**Tests:**
+- **normal:** a 200 logout ends the session;
+- **edge:** a 500 still ends it;
+- **worst:** the API throws a `StateError`: the passes are still deleted and the state is Unauthenticated.
+
+#### P-74 (nice, your decision): no app lock
+**Evidence:** a login lasts 30 days after its last use (a year at most, app API guide §3.3). A lost, unlocked phone opens straight into checks and reports until the client's admin logs out all of the official's phones.
+
+**Options:** leave it, relying on the phone's own lock and the admin's logout (recommended for a work tool), or a biometric or PIN lock after some minutes in the background (`local_auth`). Asked together with P-66.
+
+**Decided (2026-12-01):** no app lock: the phone's own lock and the admin's "log out all phones" are enough. No change; closed.
+
+#### P-75 (nice): a hidden code is shown exactly as the API sends it
+**Evidence:** `_hiddenCode` in `verification_result_card.dart` shows `ItemDetails.maskedCode` as received. The contract (app API guide §4: "`*****` and its last 3 characters … The full hidden code is never sent") is the only guard. If the backend ever sent it whole, the anti-counterfeit secret would be on screen, in screenshots and in the app switcher's picture.
+
+**Proposal:** mask it in the app as well, in `verification_mappers.dart`, so every screen gets the masked value: keep the last 3 characters after any leading stars and show `*****` and those 3. A value already masked is unchanged.
+
+**Tests:**
+- **normal:** `*****7K2` stays `*****7K2`;
+- **edge:** `7K2` becomes `*****7K2`; a blank code stays blank (no code row);
+- **worst:** a whole code `ABCDEFG7K2` becomes `*****7K2`.
+
+#### P-76 (nice, your decision): no device-integrity check
+**Evidence:** no root, jailbreak, emulator, debugger or hooking check anywhere. A rooted phone or a hooking tool (Frida) could read the official's own passes from memory and call the API outside the app, but only with that official's rights.
+
+**Options:**
+- **a.** No check in the app (recommended). It is easily bypassed, it flags legitimate phones that are common in the market, and it protects nothing the API does not already enforce.
+- **b.** Play Integrity on Android and App Attest on iOS, verified by the backend, so only the genuine app can call the API. This is a backend and Ziska decision; it would become a note in `docs/backend-requests/`.
+
+**Decided (2026-12-01):** a: no check in the app, and no Play Integrity request for now. No change; closed.
+
+#### P-77 (nice, your decision): taps under another app's overlay are not filtered on Android 7 … 11
+**Evidence:** no `filterTouchesWhenObscured` on the Flutter view. Android 12 and later already block touches through untrusted overlays; minSdk is 24. The actions that could be tricked (log out, send a report, change the password) are low-impact and visible.
+
+**Options:** leave it (recommended: filtering also blocks blue-light filters and chat bubbles, which officials may use), or set it on the Flutter view in `MainActivity`.
+
+**Decided (2026-12-01):** leave it. No change; closed.
+
+### Noticed for later steps (not security)
+- No iOS privacy manifest (`PrivacyInfo.xcprivacy`): the build and release step.
+- The release key's SHA-1 must join the Firebase key's restriction (P-10, already in `docs/release-backlog.md`).
+- `config/mock.json`'s Postman mock is public; it holds examples only.
+- `ITSAppUsesNonExemptEncryption` is missing from `Info.plist`, so App Store Connect asks the encryption question on every upload. The app uses HTTPS only, so the value is `false`. Part of the build and release step.
+- minSdk 24 (Android 7) is Flutter's default; the Keystore and TLS work there.
+
+### Suggested order
+One finding at a time, each with its tests first:
+1. **P-62, P-63:** what a release build ships.
+2. **P-64, P-65, P-72:** data left on the phone or in the keyboard.
+3. **P-66** (decided): the password and code screens hidden.
+4. **P-75, P-69, P-68, P-73, P-71:** hardening.
+5. **P-67:** a note to the backend.
+
+P-70, P-74, P-76 and P-77 are decided as no change and closed.
