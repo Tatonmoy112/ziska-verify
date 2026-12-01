@@ -24,6 +24,7 @@ import 'package:ziska_verify/shared/design_system/components/chips/count_chip.da
 import '../fakes/fake_logger_service.dart';
 import '../fakes/fake_picture_image_service.dart';
 import '../fakes/fake_preferences_service.dart';
+import '../fakes/fake_screen_privacy_service.dart';
 import '../fakes/fake_secure_storage_service.dart';
 import '../fakes/postman_examples.dart';
 import '../fakes/roles.dart';
@@ -468,6 +469,7 @@ class FlowApp {
     required this.logger,
     required this.connectivity,
     required this.preferences,
+    required this.privacy,
   });
 
   final WidgetTester tester;
@@ -480,6 +482,9 @@ class FlowApp {
   final FakeLoggerService logger;
   final FakeConnectivityService connectivity;
   final FakePreferencesService preferences;
+
+  /// Whether the screen is hidden from screenshots and the recent apps.
+  final FakeScreenPrivacyService privacy;
 
   /// Whether the [FilledButton] inside [key] can be pressed.
   bool enabled(Key key) =>
@@ -636,6 +641,7 @@ Future<FlowApp> startApp(
   final pictures = FakePictureImageService();
   final logger = FakeLoggerService();
   final prefs = preferences ?? FakePreferencesService();
+  final privacy = FakeScreenPrivacyService();
 
   registerCore(
     config: showSerialForm ? testConfig : testConfigNoSerialForm,
@@ -650,6 +656,7 @@ Future<FlowApp> startApp(
       appInfo: _FakeAppInfo(),
       connectivity: connectivity,
       preferences: prefs,
+      privacy: privacy,
       permission: _FakePermission(),
     ),
     httpAdapter: ScriptedAdapter(backend.answer),
@@ -687,6 +694,7 @@ Future<FlowApp> startApp(
     logger: logger,
     connectivity: connectivity,
     preferences: prefs,
+    privacy: privacy,
   );
 }
 

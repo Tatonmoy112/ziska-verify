@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-65, P-72 |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-72 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1958,7 +1958,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 | P-63 | should | Release builds are not obfuscated | ✅ Fixed 2026-12-01 |
 | P-64 | should | A picked photo stays in the cache, with its location | ✅ Fixed 2026-12-01 |
 | P-65 | should | On iOS a reinstall logs straight back in | ✅ Fixed 2026-12-01 |
-| P-66 | should | Nothing hides the password and code screens from screenshots and recent apps | Decided: those screens; to fix |
+| P-66 | should | Nothing hides the password and code screens from screenshots and recent apps | ✅ Fixed 2026-12-01 (iOS not yet compiled) |
 | P-67 | should | A QR link of any host is accepted | Backend note |
 | P-68 | nice | The log redactor has gaps | To fix |
 | P-69 | nice | The API client follows redirects | To fix |
@@ -2039,6 +2039,13 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 **Options:** `FLAG_SECURE` on Android and a cover on iOS for the password and code screens only (recommended), or the whole app, or leave it.
 
 **Decided (2026-12-01):** the password and code screens only (Login, Verify code, Change password, Forgot and Reset password, Request access); a result can still be screenshotted to share it. Q14 is updated with the fix.
+
+**✅ Fixed 2026-12-01:**
+- **Tests first:** TC-SEC-045 (`flow/screen_privacy_flow_test`, the real app with a fake switch) and TC-SEC-046 (`core/services/privacy/channel_screen_privacy_service_test`, a mocked channel). The four flows were red before the router's listener; the channel's three cases pass on its own code.
+- **The change:** `ScreenPrivacyService` (`core/services/privacy/`, the interface apart from the channel implementation, P-7) on the app's own channel `ziska/screen_privacy`, no package. `buildRouter` listens to the router and switches it when the top page enters or leaves `privateLocations`, only on a change. A failure is logged by type and never stops a screen. `PlatformServices.privacy` lets tests hand in the fake.
+- **Android:** `MainActivity.kt` sets and clears `FLAG_SECURE`. **On the emulator (mock release, Pixel 7):** a screenshot of Login, Verify code and Change password is all black, and the window's flags show `SECURE`; the Check tab and Profile capture normally, without the flag.
+- **iOS:** `AppDelegate.swift` holds `ScreenPrivacy`: while protected, a plain view covers the window when the scene leaves the foreground. iOS cannot block a screenshot. **Never compiled** (no Mac): the release backlog's iOS row says to check it on the first Mac build.
+- **Docs:** decision-sheet Q14 decided, with its out-of-date option replaced; spec gap 14 closed in the cases README; TC-SEC-012's expected result; final.md §12.
 
 #### P-67 (should, backend and Ziska's decision): a QR link of any host is accepted
 **Evidence:** `QrLinkParser` takes the value after the last `/q/` whatever the host (backend DEC-430). A counterfeit can carry a copied genuine value behind a lookalike site: the official's app says Genuine, while consumers scanning it reach the fake site.

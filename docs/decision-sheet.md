@@ -25,7 +25,7 @@
 | 19B | Does the server accept only Latin digits | Backend | Open |
 | 1 | Certificate: when | Client | **Withdrawn** (removed by the backend, SRS v1.2) |
 | 2 | Language switch: when, and the Bangla texts | Client | **Built 2026-11-19;** every text drafted in Bangla, waiting for the client's Bangla reader ([bangla-drafts-for-review.md](bangla-drafts-for-review.md)) |
-| 14 | Hide sensitive screens from screenshots | Client | Open |
+| 14 | Hide sensitive screens from screenshots | Client | **Decided 2026-12-01:** the password and code screens only (production audit P-66) |
 | 15 | Dark mode | Client | Open |
 | 17 | Certificate language | Client | **Withdrawn** (no certificate) |
 | 4A | Which email addresses the app refuses | App owner | **Decided 2026-11-16** (decision 56) |
@@ -123,16 +123,16 @@ Other: ______________________ Decided by: __________ Date: ________
 
 Other: ______________________ Decided by: __________ Date: ________
 
-### Q14. Should screens with a first password or a result be hidden from screenshots and the app-switcher preview?
-Today they are visible like any app. **Cases:** SEC-012.
+### Q14. Should screens with a password, a code or a result be hidden from screenshots and the app-switcher preview?
+Before 2026-12-01 they were visible like any app. The "… was added" screen of the first version went with retail-user adding. **Cases:** SEC-012, SEC-045, SEC-046.
 
 | | Option | Effect |
 |---|---|---|
-| [ ] | A. Only "… was added" (the first password shown) | That screen blocks screenshots and shows a blank preview in recent apps |
+| [x] | A. The password and code screens (Login, Verify code, Forgot and Reset password, Request access, Change password) | Android: no screenshot and a black preview in recent apps; iOS: the preview covered (iOS cannot block a screenshot). A result can still be screenshotted to share it |
 | [ ] | B. The whole app | Every screen; officials cannot screenshot a result to share it |
-| [ ] | C. No change | §12 stays as it is |
+| [ ] | C. No change | Visible like any app |
 
-Other: ______________________ Decided by: __________ Date: ________
+Other: ______________________ Decided by: the project owner Date: 2026-12-01 (built: production audit P-66)
 
 ### Q15. Dark mode
 §12.1 stores a "theme" preference, but no dark theme is designed and the app has none. **Cases:** NFR-020.

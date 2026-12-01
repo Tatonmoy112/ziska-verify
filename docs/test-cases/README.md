@@ -29,7 +29,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | RTL | [08-retail-users.md](08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | PROF | [09-profile.md](09-profile.md) | 54 | 3 | 32 | 19 | 49 | 0 | 5 | 0 |
 | ERR | [10-errors-network.md](10-errors-network.md) | 57 | 11 | 32 | 14 | 52 | 0 | 5 | 0 |
-| SEC | [11-security.md](11-security.md) | 44 | 25 | 17 | 2 | 35 | 1 | 8 | 0 |
+| SEC | [11-security.md](11-security.md) | 46 | 25 | 19 | 2 | 37 | 1 | 8 | 0 |
 | NFR | [12-device-a11y-perf.md](12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
@@ -37,7 +37,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 97 | 53 | 39 | 5 | 96 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1166** | 361 | 556 | 249 | 1037 | 4 | 125 | 0 |
+| **Total** | | **1168** | 361 | 558 | 249 | 1039 | 4 | 125 | 0 |
 
 ## 3. Case Format
 
@@ -153,7 +153,7 @@ To settle them, fill in the [decision sheet](../decision-sheet.md): each questio
 | 11 | Camera or gallery access denied while adding a report photo has no defined message (the scanner has "Camera access is off…"). | REP-040 | App |
 | 12 | `429` without `Retry-After`, or with a date. **Decided 2026-11-17/18:** a `Retry-After` in seconds, or an HTTP date still to come, counts down; otherwise "Try again later." and a manual retry at once; no wait is made up (guide §1: "never by a number written into the app"). | ERR-025, -027, -048 | — |
 | 13 | The offline banner (`NetworkStatusBanner`, `ConnectivityService`, §14.2). **Built 2026-11-19** (`NetworkStatusShell`). | ERR-036 … -046 | — |
-| 14 | Screens showing a first password or a result are not hidden from the app switcher or screenshots; §12 does not ask for it. | SEC-012 | App, client |
+| 14 | Screens showing a first password or a result are not hidden from the app switcher or screenshots; §12 does not ask for it. **Decided 2026-12-01 and built (production audit P-66): the password and code screens only; a result stays shareable (SEC-045, -046).** | SEC-012, -045, -046 | — |
 | 15 | Dark mode: §12 stores a theme preference, but no dark theme is defined, and the app has none. | NFR-020 | App, client |
 | 16 | A certificate that cannot be made. **Withdrawn** (no certificate). | — | — |
 | 17 | The certificate's language. **Withdrawn** (no certificate). | — | — |

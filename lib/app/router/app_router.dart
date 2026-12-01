@@ -19,6 +19,7 @@ import 'package:ziska_verify/app/shell/main_shell.dart';
 import 'package:ziska_verify/core/locale/locale_cubit.dart';
 import 'package:ziska_verify/core/navigation/route_names.dart';
 import 'package:ziska_verify/core/services/logging/logger_service.dart';
+import 'package:ziska_verify/core/services/privacy/screen_privacy_service.dart';
 import 'package:ziska_verify/core/services/session/session_service.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
@@ -110,8 +111,42 @@ AppRouter buildRouter({
     }
   }
 
-  return AppRouter._(router, refresh, profileCubit.stream, checkPushed);
+  // The password and code screens are hidden from screenshots and the
+  // recent apps while they are on top (production audit P-66).
+  final privacy = locator<ScreenPrivacyService>();
+  bool? hidden;
+  void hideSecrets() {
+    final top = _matchedLocations(
+      router.routerDelegate.currentConfiguration.matches,
+    ).lastOrNull;
+    final hide = privateLocations.contains(top);
+    if (hide == hidden) return;
+    hidden = hide;
+    unawaited(hide ? privacy.protect() : privacy.release());
+  }
+
+  router.routerDelegate.addListener(hideSecrets);
+
+  return AppRouter._(
+    router,
+    refresh,
+    profileCubit.stream,
+    checkPushed,
+    () => router.routerDelegate.removeListener(hideSecrets),
+  );
 }
+
+/// The screens a password or a code is typed on: hidden from screenshots
+/// and the recent apps while on top (production audit P-66, the user's
+/// decision of 2026-12-01). A result is not: it may be shared.
+const Set<String> privateLocations = {
+  RoutePaths.login,
+  RoutePaths.verifyCode,
+  RoutePaths.forgotPassword,
+  RoutePaths.resetPassword,
+  RoutePaths.requestAccess,
+  RoutePaths.changePassword,
+};
 
 /// The app's router, and what it holds open while the app runs: the
 /// guard's refresh on the session and the profile, and the check of pushed
@@ -122,12 +157,14 @@ class AppRouter {
     this._refresh,
     Stream<ProfileState> profile,
     void Function(ProfileState) checkPushed,
+    this._stopHidingSecrets,
   ) : _permissions = profile.listen(checkPushed);
 
   /// For `MaterialApp.router`.
   final GoRouter config;
   final RouterRefresh _refresh;
   final StreamSubscription<ProfileState> _permissions;
+  final void Function() _stopHidingSecrets;
   bool _disposed = false;
 
   /// Safe to call more than once.
@@ -135,6 +172,7 @@ class AppRouter {
     if (_disposed) return;
     _disposed = true;
     unawaited(_permissions.cancel());
+    _stopHidingSecrets();
     config.dispose();
     _refresh.dispose();
   }

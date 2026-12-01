@@ -558,7 +558,7 @@ Expected: No item or check data, no queued scans, no cached answers, no picked p
 
 Open the recent apps on a result and on Change password with a password shown; take a screenshot.
 
-Expected: Spec gap 14.
+Expected: Android: Login, Verify code, Forgot and Reset password, Request access and Change password, a password shown or not, take no screenshot (black) and show black in recent apps; a result and Profile can be screenshotted. iOS: those screens' recent-apps picture is covered; iOS cannot block a screenshot (P-66).
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 

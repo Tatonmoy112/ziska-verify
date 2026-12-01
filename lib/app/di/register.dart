@@ -23,6 +23,8 @@ import 'package:ziska_verify/core/services/permission/permission_handler_service
 import 'package:ziska_verify/core/services/permission/permission_service.dart';
 import 'package:ziska_verify/core/services/picture/network_picture_image_service.dart';
 import 'package:ziska_verify/core/services/picture/picture_image_service.dart';
+import 'package:ziska_verify/core/services/privacy/channel_screen_privacy_service.dart';
+import 'package:ziska_verify/core/services/privacy/screen_privacy_service.dart';
 import 'package:ziska_verify/core/services/scanner/active_scan_store.dart';
 import 'package:ziska_verify/core/services/scanner/mobile_scanner_service.dart';
 import 'package:ziska_verify/core/services/scanner/scanner_service.dart';
@@ -120,6 +122,9 @@ void registerCore({
     )
     ..registerLazySingleton<PictureImageService>(
       () => platform.pictures ?? const NetworkPictureImageService(),
+    )
+    ..registerLazySingleton<ScreenPrivacyService>(
+      () => platform.privacy ?? ChannelScreenPrivacyService(locator()),
     );
 }
 
