@@ -1,0 +1,9 @@
+# Keeps the CI actions' pinned commits current (production audit P-71):
+# a pull request each week when an action has a new release. The app's
+# own packages are watched by the OSV scan in .github/workflows/ci.yml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

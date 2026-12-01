@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-72, P-73, P-75 |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1963,7 +1963,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 | P-68 | nice | The log redactor has gaps | ✅ Fixed 2026-12-01 |
 | P-69 | nice | The API client follows redirects | ✅ Fixed 2026-12-01 |
 | P-70 | nice | No certificate pinning | Decided: no change |
-| P-71 | nice | CI hardening | To fix |
+| P-71 | nice | CI hardening | ✅ Fixed 2026-12-01 (runs at the next push) |
 | P-72 | should | A shown password can be learned by the keyboard | ✅ Fixed 2026-12-01 |
 | P-73 | nice | Logout deletes the passes only after an `AppException` | ✅ Fixed 2026-12-01 |
 | P-74 | nice | No app lock | Decided: no change |
@@ -2088,6 +2088,21 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 **Proposal:** `permissions: contents: read`; a weekly scheduled scan; `production` among the pushed branches; `subosito/flutter-action` and `osv-scanner-action` pinned to commit SHAs; optionally a secret-scan job.
 
 **Tests:** the workflow passes on a branch.
+
+**✅ Fixed 2026-12-01:**
+- **Tests first:** TC-SEC-051 (`app/config/flavor_configs_test`, reading the files), all three red before the change.
+- **The change:** `permissions: contents: read`; pushes to `main` and `production`, a weekly run (Monday 03:00 UTC) and a run by hand; the weekly run scans the dependencies only (`check` skips `schedule`); every action pinned to the commit its tag pointed to that day, so nothing else changes:
+
+  | Action | Commit | Release |
+  |---|---|---|
+  | `actions/checkout` | `11d5960a326750d5838078e36cf38b85af677262` | v4.4.0 (= v4) |
+  | `actions/setup-java` | `cf277c60eb25467037889841efdb72551f06f6c3` | v4.9.1 (= v4) |
+  | `subosito/flutter-action` | `1a449444c387b1966244ae4d4f8c696479add0b2` | v2.23.0 (= v2) |
+  | `google/osv-scanner-action` | `b1d267aea5211fa648d9d442fa64b90dbdcbdd36` | v2.7.0 |
+
+- **New `.github/dependabot.yml`:** weekly pull requests for the actions, so the pins do not go stale.
+- **Checked here:** both files parsed with the project's `yaml` package as intended. **Not yet run on GitHub:** it runs at the next push.
+- **Not done:** the optional secret-scan job: the whole git history was searched for secrets in Step 7 and holds none.
 
 #### P-72 (should): a shown password can be learned by the keyboard
 **Evidence:** `AppTextField` sets `enableSuggestions: !obscureText`, and nothing sets `enableIMEPersonalizedLearning` (true by default). Once "Show" is pressed in `AppPasswordField`, suggestions come back on and the keyboard (Gboard, SwiftKey) may learn the password. The 6-digit code field (`AppOtpField`) never turns learning off either.

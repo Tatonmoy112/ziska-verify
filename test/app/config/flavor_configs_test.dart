@@ -206,4 +206,58 @@ void main() {
       expect(ignore, contains('/symbols/'));
     });
   });
+
+  // TC-SEC-051 (production audit P-71): CI runs with read rights only, on
+  // `production` too and every week, with actions pinned to commits.
+  group('TC-SEC-051: CI is hardened', () {
+    final ci = File('.github/workflows/ci.yml').readAsStringSync();
+    final uses = RegExp(
+      r'^\s*-?\s*uses:\s*(\S+)(.*)$',
+      multiLine: true,
+    ).allMatches(ci).toList();
+
+    test('normal: every action is pinned to a commit, its release named', () {
+      expect(uses, isNotEmpty);
+      for (final m in uses) {
+        expect(
+          m.group(1),
+          matches(RegExp(r'^[\w./-]+@[0-9a-f]{40}$')),
+          reason: m.group(0),
+        );
+        expect(
+          m.group(2),
+          matches(RegExp(r'^\s*#\s*v\d')),
+          reason: m.group(0),
+        );
+      }
+    });
+
+    test('edge: read rights only; production, weekly and by hand', () {
+      expect(
+        ci,
+        matches(
+          RegExp(r'^permissions:\s*\n\s+contents: read$', multiLine: true),
+        ),
+      );
+      expect(ci, isNot(contains('write')));
+      expect(ci, matches(RegExp(r'branches: \[main, production\]')));
+      expect(ci, matches(RegExp(r'schedule:\s*\n\s+- cron: "[^"]+"')));
+      expect(ci, contains('workflow_dispatch:'));
+      // The weekly run scans the dependencies only.
+      expect(ci, contains("if: github.event_name != 'schedule'"));
+    });
+
+    test('worst: no moving tag or branch; Dependabot keeps the pins '
+        'fresh', () {
+      for (final m in uses) {
+        expect(
+          m.group(1),
+          isNot(matches(RegExp(r'@(v\d[\w.]*|main|master)$'))),
+          reason: m.group(0),
+        );
+      }
+      final dependabot = File('.github/dependabot.yml').readAsStringSync();
+      expect(dependabot, contains('package-ecosystem: github-actions'));
+    });
+  });
 }
