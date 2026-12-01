@@ -112,5 +112,9 @@ abstract final class DioFactory {
     connectTimeout: const Duration(seconds: 15),
     sendTimeout: const Duration(seconds: 60),
     receiveTimeout: const Duration(seconds: 30),
+    // The API never redirects: a 3xx is the generic error with its
+    // reference, and the access pass is never carried to another address
+    // (production audit P-69).
+    followRedirects: false,
   );
 }
