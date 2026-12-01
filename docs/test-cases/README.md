@@ -29,7 +29,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | RTL | [08-retail-users.md](08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | PROF | [09-profile.md](09-profile.md) | 54 | 3 | 32 | 19 | 49 | 0 | 5 | 0 |
 | ERR | [10-errors-network.md](10-errors-network.md) | 57 | 11 | 32 | 14 | 52 | 0 | 5 | 0 |
-| SEC | [11-security.md](11-security.md) | 43 | 24 | 17 | 2 | 34 | 1 | 8 | 0 |
+| SEC | [11-security.md](11-security.md) | 44 | 25 | 17 | 2 | 35 | 1 | 8 | 0 |
 | NFR | [12-device-a11y-perf.md](12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
@@ -37,7 +37,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 97 | 53 | 39 | 5 | 96 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1165** | 360 | 556 | 249 | 1036 | 4 | 125 | 0 |
+| **Total** | | **1166** | 361 | 556 | 249 | 1037 | 4 | 125 | 0 |
 
 ## 3. Case Format
 

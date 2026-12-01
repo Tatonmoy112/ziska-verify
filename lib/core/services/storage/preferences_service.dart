@@ -5,4 +5,12 @@ abstract interface class PreferencesService {
   Future<String?> languageCode();
 
   Future<void> setLanguageCode(String code);
+
+  /// Whether this install has started before. Preferences go with the
+  /// app; the iOS Keychain does not, so a start without this is a new
+  /// install whose stored passes belong to a removed one (production
+  /// audit P-65).
+  Future<bool> installRecorded();
+
+  Future<void> recordInstall();
 }

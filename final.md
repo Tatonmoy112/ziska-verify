@@ -63,7 +63,7 @@ Presentation calls domain use cases only, never a repository interface (2026-11-
 |---|---|
 | ApiClient / DioFactory | HTTPS requests, documented parameters, public-request auth bypass, success envelopes, typed errors, raw image bodies |
 | AuthInterceptor | Bearer authorization, coordinated renewal, bounded expired-token retry, forced-change signal, forbidden-profile refresh |
-| SessionService | Login state, secure token pair, renewal, logout and stale-response protection |
+| SessionService | Login state, secure token pair, renewal, logout and stale-response protection; on iOS the first start of a new install ends the login the Keychain kept from a removed app, keeping the phone ID |
 | PhoneIdService | One cryptographically random installation ID, retained on logout |
 | SecureStorageService | Keychain/Keystore for phone ID, passes, and scoped active scan UUIDs |
 | ActiveScanStore / ActiveScanStores | UUID v4 creation and recovery-ID storage under a client/official-specific key, made by one recipe; a failure to clear one is logged |

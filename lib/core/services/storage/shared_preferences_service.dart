@@ -9,6 +9,7 @@ class SharedPreferencesService implements PreferencesService {
   final SharedPreferencesAsync _preferences;
 
   static const _language = 'language';
+  static const _installed = 'installed';
 
   @override
   Future<String?> languageCode() => _preferences.getString(_language);
@@ -16,4 +17,11 @@ class SharedPreferencesService implements PreferencesService {
   @override
   Future<void> setLanguageCode(String code) =>
       _preferences.setString(_language, code);
+
+  @override
+  Future<bool> installRecorded() async =>
+      await _preferences.getBool(_installed) ?? false;
+
+  @override
+  Future<void> recordInstall() => _preferences.setBool(_installed, true);
 }

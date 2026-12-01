@@ -90,7 +90,8 @@ void main() {
       {SecureKeys.phoneId, SecureKeys.accessToken, SecureKeys.refreshToken},
     );
     // Plain storage holds preferences only: one file uses
-    // shared_preferences, and it writes the language and nothing else.
+    // shared_preferences, and it writes the language and whether this
+    // install has started (production audit P-65), nothing else.
     final users = [
       for (final file in Directory('lib').listSync(recursive: true))
         if (file is File &&
@@ -99,12 +100,15 @@ void main() {
           file.uri.pathSegments.last,
     ];
     expect(users, ['shared_preferences_service.dart']);
-    final writes = RegExp(r'\.set\w*\(').allMatches(
-      File(
-        'lib/core/services/storage/shared_preferences_service.dart',
-      ).readAsStringSync(),
-    );
-    expect(writes.map((m) => m.group(0)), ['.setString(']);
+    final source = File(
+      'lib/core/services/storage/shared_preferences_service.dart',
+    ).readAsStringSync();
+    final writes = RegExp(r'\.set\w*\(\w+').allMatches(source);
+    expect(writes.map((m) => m.group(0)), [
+      '.setString(_language',
+      '.setBool(_installed',
+    ]);
+    expect(source, contains("_installed = 'installed'"));
     expect(app.preferences.language, isNull);
   });
 

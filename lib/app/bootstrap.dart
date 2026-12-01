@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:ziska_verify/app/app.dart';
@@ -8,6 +9,7 @@ import 'package:ziska_verify/app/error_handlers.dart';
 import 'package:ziska_verify/core/services/device/phone_id_service.dart';
 import 'package:ziska_verify/core/services/logging/logger_service.dart';
 import 'package:ziska_verify/core/services/session/session_service.dart';
+import 'package:ziska_verify/core/services/storage/preferences_service.dart';
 
 /// Starts the app, step by step (production audit P-35): monitoring and
 /// the error handlers, the registrations, the session and the language,
@@ -33,11 +35,42 @@ Future<void> bootstrap() async {
 /// Makes the phone ID and restores the login before the first screen. The
 /// app always starts: a phone ID that cannot be made now is made at the
 /// login, and unreadable passes start at Login (final.md §6).
+///
+/// On iOS the Keychain keeps the passes after the app is deleted: the first
+/// start of a new install ends that login instead of restoring it, keeping
+/// the phone ID, so the phone stays trusted (production audit P-65).
 Future<void> prepareSession() async {
+  final logger = locator<LoggerService>();
   try {
     await locator<PhoneIdService>().getOrCreate();
   } on Object catch (e) {
-    locator<LoggerService>().warning('phone ID not ready: ${e.runtimeType}');
+    logger.warning('phone ID not ready: ${e.runtimeType}');
   }
-  await locator<SessionService>().restore();
+  final session = locator<SessionService>();
+  if (defaultTargetPlatform == TargetPlatform.iOS &&
+      await _newInstall(locator<PreferencesService>(), logger)) {
+    // Deletes both passes as far as the phone allows; never read back.
+    return session.end();
+  }
+  await session.restore();
+}
+
+/// Whether this is the first start of an install, recording it. Unreadable
+/// preferences say no: nothing is wiped, and the start goes on as before.
+Future<bool> _newInstall(
+  PreferencesService preferences,
+  LoggerService logger,
+) async {
+  try {
+    if (await preferences.installRecorded()) return false;
+  } on Object catch (e) {
+    logger.warning('install not readable: ${e.runtimeType}');
+    return false;
+  }
+  try {
+    await preferences.recordInstall();
+  } on Object catch (e) {
+    logger.warning('install not recorded: ${e.runtimeType}');
+  }
+  return true;
 }

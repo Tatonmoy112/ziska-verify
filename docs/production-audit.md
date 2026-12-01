@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62, P-63, P-64 |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-65 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1957,7 +1957,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 | P-62 | should | A live release is signed with the debug key when the upload key is missing | ✅ Fixed 2026-12-01 |
 | P-63 | should | Release builds are not obfuscated | ✅ Fixed 2026-12-01 |
 | P-64 | should | A picked photo stays in the cache, with its location | ✅ Fixed 2026-12-01 |
-| P-65 | should | On iOS a reinstall logs straight back in | To fix |
+| P-65 | should | On iOS a reinstall logs straight back in | ✅ Fixed 2026-12-01 |
 | P-66 | should | Nothing hides the password and code screens from screenshots and recent apps | Decided: those screens; to fix |
 | P-67 | should | A QR link of any host is accepted | Backend note |
 | P-68 | nice | The log redactor has gaps | To fix |
@@ -2020,12 +2020,18 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 #### P-65 (should): on iOS a reinstall logs straight back in
 **Evidence:** the Keychain keeps its items when the app is deleted, so `DioSessionService.restore()` finds the old passes after a reinstall and opens the app logged in. On Android the Keystore's data goes with the app.
 
-**Proposal:** an "installed" flag in `PreferencesService` (preferences are deleted with the app); a start without it deletes the passes before `restore()`, then sets it. The phone ID is kept, so the phone stays trusted (final.md §6).
+**Proposal:** an "installed" flag in `PreferencesService` (preferences are deleted with the app); a start without it deletes the passes before `restore()`, then sets it. The phone ID is kept, so the phone stays trusted (final.md §6). *Corrected while fixing:* on iOS only, and the passes only. Android loses its Keystore data with the app, and a flag there would log every staging tester out once after the update. A stored scan session's key holds the official (`scan_session:<client>:<official>`): it is read only after that official logs in again, and the server checks it.
 
 **Tests:**
 - **normal:** a first start clears the passes and opens Login;
 - **edge:** a later start keeps them;
 - **worst:** unreadable preferences wipe nothing and do not crash; a delete that fails still opens Login.
+
+**✅ Fixed 2026-12-01:**
+- **Tests first:** TC-SEC-044 (`flow/reinstall_flow_test`, the real app through `startApp`, iOS by `TargetPlatformVariant`). The normal case and the undeletable Keychain were red before the change (the app opened logged in); the later start, Android and unreadable preferences already passed and still do.
+- **The change:** `PreferencesService` gains `installRecorded` and `recordInstall` (`installed`, a bool). On iOS, `prepareSession` (`bootstrap.dart`) calls `SessionService.end()` instead of `restore()` on a start with no record: both passes deleted as far as the phone allows, the phone ID kept, and a pass that could not be deleted never read back. Unreadable preferences say "not new"; a record that cannot be written is logged by type.
+- **Not yet on an iPhone:** iOS builds need a Mac (`docs/release-backlog.md`).
+- final.md §5's SessionService row says so; its PhotoService row now names the deleted file (P-64).
 
 #### P-66 (should, your decision): nothing hides the screen from the app switcher and screenshots
 **Evidence:** spec gap 14 (TC-SEC-012) is still open: a shown password, an emailed code and a result appear in the recent apps' picture and in screenshots. The client's question for it, `docs/decision-sheet.md` Q14, is out of date: its option A names the "… was added" first-password screen, which went with retail-user adding. Fixing P-66 updates Q14 to the options below.
