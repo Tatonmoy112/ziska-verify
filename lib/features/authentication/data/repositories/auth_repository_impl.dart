@@ -108,12 +108,17 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout() =>
       _loggingOut ??= _logout().whenComplete(() => _loggingOut = null);
 
+  /// The passes are deleted on the phone whatever happens on the way, and
+  /// nothing is thrown to the screen that asked: the official asked to
+  /// leave, and does (production audit P-73).
   Future<void> _logout() async {
     try {
       await _api.logout();
     } on AppException catch (e) {
-      // The passes are deleted on the phone whatever the answer.
       _logger.info('logout answered $e');
+    } on Object catch (e, stack) {
+      // A bug, not an answer: reported, by its type only (P-10).
+      _logger.error('logout failed', error: e, stackTrace: stack);
     }
     await _session.end();
   }

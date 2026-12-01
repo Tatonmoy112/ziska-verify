@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-72, P-75 |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-72, P-73, P-75 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1965,7 +1965,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 | P-70 | nice | No certificate pinning | Decided: no change |
 | P-71 | nice | CI hardening | To fix |
 | P-72 | should | A shown password can be learned by the keyboard | ✅ Fixed 2026-12-01 |
-| P-73 | nice | Logout deletes the passes only after an `AppException` | To fix |
+| P-73 | nice | Logout deletes the passes only after an `AppException` | ✅ Fixed 2026-12-01 |
 | P-74 | nice | No app lock | Decided: no change |
 | P-75 | nice | A hidden code is shown exactly as the API sends it | ✅ Fixed 2026-12-01 |
 | P-76 | nice | No device-integrity check | Decided: no change |
@@ -2113,6 +2113,10 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 - **normal:** a 200 logout ends the session;
 - **edge:** a 500 still ends it;
 - **worst:** the API throws a `StateError`: the passes are still deleted and the state is Unauthenticated.
+
+**✅ Fixed 2026-12-01:**
+- **Tests first:** TC-SEC-050 (`features/authentication/data/auth_repository_test`); the unexpected error was red before the change (it escaped, and the session never ended).
+- **The change:** `_logout` also catches any other error, logs it as an error (crash reports get its type only, P-10) and still ends the session. Not a `finally`, as proposed: Profile calls logout unawaited, so an error let through would have become an uncaught one; the official asked to leave, and does.
 
 #### P-74 (nice, your decision): no app lock
 **Evidence:** a login lasts 30 days after its last use (a year at most, app API guide §3.3). A lost, unlocked phone opens straight into checks and reports until the client's admin logs out all of the official's phones.

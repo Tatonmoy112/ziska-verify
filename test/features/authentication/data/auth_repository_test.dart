@@ -157,6 +157,60 @@ void main() {
     expect(session.current, isA<SessionUnauthenticated>());
   });
 
+  // TC-SEC-050 (docs/test-cases/11-security.md): a logout always ends the
+  // login on the phone, whatever goes wrong on the way; it never throws
+  // to the screen that asked (production audit P-73).
+  group('TC-SEC-050 logout always deletes the passes', () {
+    late FakeLoggerService logger;
+
+    setUp(() async {
+      logger = FakeLoggerService();
+      repository = AuthRepositoryImpl(
+        api: api,
+        session: session,
+        phoneId: _FixedPhoneId(),
+        logger: logger,
+      );
+      await session.saveLogin(
+        accessToken: 'a',
+        refreshToken: 'r',
+        mustChangePassword: false,
+      );
+    });
+
+    test('normal: a logout the server takes ends the session', () async {
+      when(() => api.logout()).thenAnswer((_) async {});
+
+      await repository.logout();
+
+      expect(session.endCalls, 1);
+      expect(session.current, isA<SessionUnauthenticated>());
+    });
+
+    test('edge: a 500 still ends it', () async {
+      when(
+        () => api.logout(),
+      ).thenThrow(const InternalErrorException(statusCode: 500));
+
+      await repository.logout();
+
+      expect(session.endCalls, 1);
+      expect(session.current, isA<SessionUnauthenticated>());
+    });
+
+    test('worst: an unexpected error still ends it, logged by its type, '
+        'never thrown', () async {
+      when(() => api.logout()).thenThrow(StateError('interceptor bug x7'));
+
+      await expectLater(repository.logout(), completes);
+
+      expect(session.endCalls, 1);
+      expect(session.current, isA<SessionUnauthenticated>());
+      expect(logger.lines, hasLength(1));
+      expect(logger.lines.single, isNot(contains('interceptor bug x7')));
+    });
+  });
+
   // Data-flow audit A1 (guide §2): an unreadable phone ID is an app error,
   // so Login says "Something went wrong" instead of spinning.
   test('TC-SESS-042 an unreadable phone ID is an error, not a hang', () async {
