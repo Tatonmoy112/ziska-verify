@@ -4,7 +4,8 @@
 /// the value, for example `https://www.ziskaverify.com/q/Q8F2KD91XA7M`. The
 /// address may end in the path of the client's verification page
 /// (`https://www.ziska.com/verify/q/…`, backend DEC-430). Any host and path
-/// are accepted; the link is never opened (§12).
+/// are accepted: the backend guarantees every QR's link (production audit
+/// P-67). The link is never opened (§12).
 class QrLinkParser {
   const QrLinkParser();
 

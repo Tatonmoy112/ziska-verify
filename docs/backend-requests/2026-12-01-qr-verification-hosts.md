@@ -9,8 +9,8 @@ One question and one small addition to `GET formats`, found in the app's securit
 
 | # | Ask | Kind | Priority | Status |
 |---|---|---|---|---|
-| 1 | Send the client's verification hosts in `GET formats` | Code, small | Medium | Open |
-| 2 | Four questions on how hosts work | Answer | Medium | Open |
+| 1 | Send the client's verification hosts in `GET formats` | Code, small | Medium | Answered 2026-12-01: not needed |
+| 2 | Four questions on how hosts work | Answer | Medium | Answered 2026-12-01 |
 
 **Replying:** please reply by item number.
 
@@ -76,3 +76,14 @@ Once the field is on the test server (`ziska-test`), we would test:
 ## Status
 
 - **2026-12-01:** asked. No app change until you answer and Ziska decides.
+- **2026-12-01: answered** by the backend team:
+  1. A client has one host, not several.
+  2. It will not change.
+  3. A QR code always carries a valid host link; the backend makes sure of it.
+  4. The app does not need to check the host (or `http://`): the backend guarantees a valid link to the
+     verification site.
+
+  They added that the QR codes and values the app is tested with are AI-generated on purpose: nothing is to be
+  assumed from them, and the backend provides valid, proper QR codes for genuine products.
+
+  **Closed:** no `qr.hosts`, no app change. The app keeps taking the value after the last `/q/` (guide §4).
