@@ -76,6 +76,7 @@ class SessionSummaryView extends StatelessWidget {
               final answer? => () => onOpen(answer),
               null => null,
             },
+            checked: state.answers[row.ref]?.result.checkedByConsumers ?? false,
           ),
         // A resumed session's scans come a page at a time: say how many
         // show, and load the rest (final.md §13.2: every product).

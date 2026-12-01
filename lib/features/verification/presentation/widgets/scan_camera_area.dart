@@ -182,7 +182,14 @@ class ScanLiveResult extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: style.color, width: 1.5),
+              // Gold when consumers checked the hidden code (N16); the
+              // banner's colours stay as they are.
+              border: Border.all(
+                color: result.checkedByConsumers
+                    ? AppColors.checkedBorder
+                    : style.color,
+                width: 1.5,
+              ),
             ),
             child: Row(
               children: [

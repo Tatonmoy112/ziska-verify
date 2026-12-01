@@ -6,15 +6,26 @@ import 'package:ziska_verify/features/verification/presentation/widgets/verifica
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 
 /// One scan in the list: its result's icon and colour, serial and product.
 /// Opens the full result when this run answered it.
 class SessionScanRow extends StatelessWidget {
-  const SessionScanRow({required this.row, this.onTap, super.key});
+  const SessionScanRow({
+    required this.row,
+    this.onTap,
+    this.checked = false,
+    super.key,
+  });
 
   final RecoveredScan row;
   final VoidCallback? onTap;
+
+  /// This run's answer says consumers checked it (N16); a row resumed from
+  /// the server cannot say, and stays plain.
+  final bool checked;
 
   // A recovered row has no reasons: only `valid` is Genuine.
   @override
@@ -23,6 +34,7 @@ class SessionScanRow extends StatelessWidget {
     title: row.serial ?? row.ref,
     product: row.product,
     onTap: onTap,
+    checked: checked,
   );
 }
 
@@ -37,6 +49,7 @@ class ScanResultRow extends StatelessWidget {
     this.product,
     this.reference,
     this.onTap,
+    this.checked = false,
     super.key,
   });
 
@@ -46,11 +59,16 @@ class ScanResultRow extends StatelessWidget {
   final String? reference;
   final VoidCallback? onTap;
 
+  /// A gold border round the row, its colours unchanged: a Genuine result
+  /// whose hidden code consumers checked (`LookupResult.checkedByConsumers`,
+  /// N16).
+  final bool checked;
+
   @override
   Widget build(BuildContext context) {
     final style = outcomeStyle(look, AppLocalizations.of(context));
     final reference = this.reference;
-    return ListTile(
+    final tile = ListTile(
       onTap: onTap,
       leading: Icon(style.icon, color: style.color),
       title: Text(title, style: AppTypography.bodyStrong),
@@ -77,6 +95,19 @@ class ScanResultRow extends StatelessWidget {
               size: AppIconSize.chevron,
               color: AppColors.textMuted,
             ),
+    );
+    if (!checked) return tile;
+    // The row framed in gold, clear of the screen's edge (N16).
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      child: DecoratedBox(
+        key: const Key('row.checked'),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.checkedBorder, width: 1.5),
+          borderRadius: AppRadius.input,
+        ),
+        child: tile,
+      ),
     );
   }
 }

@@ -64,7 +64,7 @@ class VerificationResultCard extends StatelessWidget {
       // item, wherever the card is shown: the result page and Scanner
       // Mode's live card (the user's decisions of 2026-11-30 and
       // 2026-12-01, final.md §19 N16).
-      color: result.look == ResultLook.genuine && result.consumerChecked == true
+      color: result.checkedByConsumers
           ? AppColors.checkedBackground
           : style.background,
       borderColor: style.color.withValues(alpha: AppOpacity.line),

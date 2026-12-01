@@ -44,7 +44,13 @@ abstract final class AppColors {
   /// A Genuine result whose hidden code consumers checked on the website:
   /// the result page's top card (final.md §19 N16).
   static const checkedBackground = Color(0xFFFFFDE0);
+
+  /// The border of a list row or the camera banner whose Genuine result's
+  /// hidden code consumers checked; their colours stay as they are (the
+  /// user's decision of 2026-12-01, final.md §19 N16).
+  static const checkedBorder = Color(0xFFEAB308);
   static const warning = Color(0xFFB45309);
+
   static const warningBackground = Color(0xFFFFFBEB);
   static const danger = Color(0xFFC81E1E);
 

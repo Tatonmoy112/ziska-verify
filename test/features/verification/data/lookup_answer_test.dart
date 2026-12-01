@@ -174,14 +174,46 @@ void main() {
           });
           final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
           expect(result, isA<Success<LookupResult>>(), reason: '$consumer');
+          final value = (result as Success<LookupResult>).value;
+          expect(value.consumerChecked, checked, reason: '$consumer');
+          // The one rule every display asks (N16): Genuine and checked.
           expect(
-            (result as Success<LookupResult>).value.consumerChecked,
-            checked,
+            value.checkedByConsumers,
+            checked ?? false,
             reason: '$consumer',
           );
         }
       },
     );
+
+    test('the pale yellow rule: Genuine and checked only', () {
+      LookupResult of(LookupOutcome outcome, {bool? checked}) => LookupResult(
+        ref: 'R',
+        outcome: outcome,
+        reasons: outcome == LookupOutcome.warning
+            ? const [LookupReason.recalled]
+            : const [],
+        consumerChecked: checked,
+      );
+      expect(of(LookupOutcome.valid, checked: true).checkedByConsumers, isTrue);
+      expect(
+        of(LookupOutcome.valid, checked: false).checkedByConsumers,
+        isFalse,
+      );
+      expect(
+        of(LookupOutcome.valid).checkedByConsumers,
+        isFalse,
+      );
+      // Invalid is never yellow.
+      expect(
+        of(LookupOutcome.warning, checked: true).checkedByConsumers,
+        isFalse,
+      );
+      expect(
+        of(LookupOutcome.notFound, checked: true).checkedByConsumers,
+        isFalse,
+      );
+    });
   });
 
   // The test server's answer until the change reaches it (the notice of

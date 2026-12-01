@@ -152,4 +152,9 @@ abstract class LookupResult with _$LookupResult {
 
   /// How it is shown: Genuine or Invalid.
   ResultLook get look => ResultLook.of(outcome, reasons);
+
+  /// Genuine, and consumers checked its hidden code on the website: shown
+  /// pale yellow wherever the result appears (final.md §19 N16).
+  bool get checkedByConsumers =>
+      look == ResultLook.genuine && consumerChecked == true;
 }

@@ -72,6 +72,7 @@ class SessionRowsSliver extends StatelessWidget {
               key: ValueKey(row.ref),
               row: row,
               onTap: answer == null ? null : () => onOpen(answer),
+              checked: answer?.result.checkedByConsumers ?? false,
             );
           },
         ),

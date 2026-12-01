@@ -119,6 +119,7 @@ class _SerialStackScreenState extends State<SerialStackScreen>
                         title: row.serial,
                         product: row.result.item?.product.name,
                         reference: row.result.ref,
+                        checked: row.result.checkedByConsumers,
                         onTap: () async {
                           _cubit.pause();
                           await openResult(

@@ -10,11 +10,14 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
+import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
+import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
 import 'package:ziska_verify/features/verification/presentation/screens/lookup_result_screen.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/consumer_check_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/distributor_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/product_picture_card.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/session_scan_row.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
@@ -1680,21 +1683,29 @@ void main() {
 
     /// A scan in Scanner Mode answered [result] with `consumer.checked`
     /// [checked] (app API guide §4.3: the lookup, `repeat` and `session`).
-    Answer scanned({String result = 'valid', bool checked = true}) =>
+    Answer scanned({
+      String result = 'valid',
+      bool checked = true,
+      String ref = 'MA-2026-004103',
+      String serial = '1000311',
+      Object? consumer,
+    }) =>
         (request) => ok({
-          'ref': 'MA-2026-004103',
+          'ref': ref,
           'result': result,
           'reasons': result == 'warning' ? ['recalled'] : <String>[],
           'at': '2026-11-25T03:20:41Z',
           'city': 'Dhaka',
-          'consumer': {
-            'checked': checked,
-            'times': checked ? 2 : 0,
-            'first_at': checked ? '2026-11-02T08:40:00Z' : null,
-            'last_at': checked ? '2026-11-20T14:05:12Z' : null,
-          },
+          'consumer':
+              consumer ??
+              {
+                'checked': checked,
+                'times': checked ? 2 : 0,
+                'first_at': checked ? '2026-11-02T08:40:00Z' : null,
+                'last_at': checked ? '2026-11-20T14:05:12Z' : null,
+              },
           'item': {
-            'serial': '1000311',
+            'serial': serial,
             'code': '*****7K2',
             'product': {
               'name': 'Paracetamol 500',
@@ -1791,19 +1802,256 @@ void main() {
       }
     });
 
-    test('TC-UI-231 the yellow rule in one place', () {
-      final users = [
-        for (final MapEntry(key: path, value: text) in sources().entries)
-          if (text.contains('checkedBackground')) path,
+    test('TC-UI-231 the checked rule in one place', () {
+      const widgets = 'lib/features/verification/presentation/widgets/';
+      const screens = 'lib/features/verification/presentation/screens/';
+      const tokens = 'lib/shared/design_system/tokens/app_colors.dart';
+      final code = sources();
+      List<String> using(String text) => [
+        for (final MapEntry(key: path, value: source) in code.entries)
+          if (source.contains(text)) path,
       ]..sort();
-      expect(users, [
-        'lib/features/verification/presentation/widgets/verification_result_card.dart',
-        'lib/shared/design_system/tokens/app_colors.dart',
+      // The rule is written once: the result's getter.
+      expect(using('consumerChecked == true'), [
+        'lib/features/verification/domain/entities/lookup.dart',
       ]);
+      // The big cards fill pale yellow; the rows and the banner keep their
+      // colours and take a gold border (the user's decisions of
+      // 2026-12-01).
+      expect(using('checkedBackground'), [
+        '${widgets}verification_result_card.dart',
+        tokens,
+      ]);
+      expect(using('checkedBorder'), [
+        '${widgets}scan_camera_area.dart',
+        '${widgets}session_scan_row.dart',
+        tokens,
+      ]);
+      expect(using('checkedText'), isEmpty);
       expect(
-        sources()['lib/features/verification/presentation/widgets/verification_result_card.dart'],
+        code['${widgets}session_scan_row.dart'],
+        isNot(contains('tileColor')),
+      );
+      // Every display asks the rule.
+      for (final path in [
+        '${screens}serial_stack_screen.dart',
+        '${widgets}session_rows_sliver.dart',
+        '${widgets}session_summary_view.dart',
+        '${widgets}verification_result_card.dart',
+        '${widgets}scan_camera_area.dart',
+      ]) {
+        expect(code[path], contains('checkedByConsumers'), reason: path);
+      }
+      expect(
+        code['${widgets}verification_result_card.dart'],
         isNot(contains('this.background')),
       );
+    });
+
+    // TC-UI-232 … -234: the rows and the camera banner keep their colours
+    // and show a checked hidden code by a gold border (the user's
+    // decisions of 2026-12-01, final.md §19 N16).
+    ListTile row(WidgetTester tester, Key key) => tester.widget<ListTile>(
+      find.descendant(of: find.byKey(key), matching: find.byType(ListTile)),
+    );
+
+    /// The colour the row's status line ("Genuine Product · …") is drawn in.
+    Color? statusColor(WidgetTester tester, Key key) => drawnStyle(
+      tester,
+      find
+          .descendant(
+            of: find.byKey(key),
+            matching: find.textContaining(' Product'),
+          )
+          .first,
+    ).color;
+
+    /// The gold border round a checked row, when there is one.
+    Color? rowBorder(WidgetTester tester, Key key) {
+      final box = find.descendant(
+        of: find.byKey(key),
+        matching: find.byKey(const Key('row.checked')),
+      );
+      if (box.evaluate().isEmpty) return null;
+      final decoration =
+          tester.widget<DecoratedBox>(box).decoration as BoxDecoration;
+      return (decoration.border! as Border).top.color;
+    }
+
+    final banner = find.byKey(const Key('session.live'));
+    Color bannerFill(WidgetTester tester) =>
+        tester.widget<Material>(banner).color!;
+    Color? bannerTitle(WidgetTester tester, String title) => drawnStyle(
+      tester,
+      find.descendant(of: banner, matching: find.text(title)),
+    ).color;
+    Color bannerBorder(WidgetTester tester) {
+      final box =
+          tester
+                  .widget<Container>(
+                    find
+                        .descendant(
+                          of: banner,
+                          matching: find.byType(Container),
+                        )
+                        .first,
+                  )
+                  .decoration!
+              as BoxDecoration;
+      return (box.border! as Border).top.color;
+    }
+
+    uiTest('TC-UI-232 Scanner Mode: the banner and the rows', (
+      tester,
+      shot,
+    ) async {
+      expect(AppColors.checkedBorder, const Color(0xFFEAB308));
+      var scans = 0;
+      final app = await scannerScan(tester, (request) async {
+        scans++;
+        return scans == 1
+            ? scanned(ref: 'MA-CHECKED')(request)
+            : scanned(
+                ref: 'MA-PLAIN',
+                serial: '1000312',
+                checked: false,
+              )(request);
+      });
+      final genuine = l10n.resultValidTitle;
+      // The banner keeps its colours; its border turns gold.
+      expect(bannerFill(tester), AppColors.successBackground);
+      expect(bannerTitle(tester, genuine), AppColors.success);
+      expect(bannerBorder(tester), AppColors.checkedBorder);
+      app.scanner.scan('https://example.test/q/A1B2C3D4E5F6');
+      await tester.pumpAndSettle();
+      expect(bannerFill(tester), AppColors.successBackground);
+      expect(bannerTitle(tester, genuine), AppColors.success);
+      expect(bannerBorder(tester), AppColors.success);
+
+      await app.tap(find.byKey(const Key('session.finish')));
+      expect(find.byKey(const Key('session.summary')), findsOneWidget);
+      const checked = ValueKey('summary.MA-CHECKED');
+      const plain = ValueKey('summary.MA-PLAIN');
+      for (final key in [checked, plain]) {
+        expect(row(tester, key).tileColor, isNull);
+        expect(statusColor(tester, key), AppColors.success);
+      }
+      expect(rowBorder(tester, checked), AppColors.checkedBorder);
+      expect(rowBorder(tester, plain), isNull);
+      await shot('scanner_summary_checked');
+      await app.tap(find.byKey(const Key('session.done')));
+    });
+
+    uiTest('TC-UI-233 Serial Stack: only a checked Genuine row is bordered', (
+      tester,
+      shot,
+    ) async {
+      Map<String, Object?> item(
+        String serial,
+        String result, {
+        required bool checked,
+      }) => {
+        'serial': serial,
+        'ref': 'MA-$serial',
+        'result': result,
+        'reasons': result == 'warning' ? ['recalled'] : <String>[],
+        'at': '2026-11-25T03:14:09Z',
+        'city': 'Dhaka',
+        'consumer': {
+          'checked': checked,
+          'times': checked ? 1 : 0,
+          'first_at': null,
+          'last_at': null,
+        },
+        'item': {
+          'serial': serial,
+          'code': '*****7K2',
+          'product': {
+            'name': 'Paracetamol 500',
+            'generic_name': null,
+            'short_name': null,
+            'picture_url': null,
+          },
+          'batch': {'number': 'B-1042', 'made': null, 'expires': null},
+        },
+      };
+      final app = await start(
+        tester,
+        profile: Roles.supervisor,
+        overrides: {
+          'POST lookups/serials': always(
+            ok({
+              'session': {
+                'id': '7f3c2a10-5b1e-4c8e-9d4a-2e6f0b9c1d33',
+                'scanned': 3,
+                'valid': 2,
+                'warning': 1,
+                'not_found': 0,
+                'unassigned': 0,
+                'left': 4997,
+              },
+              'items': [
+                item('1', 'valid', checked: true),
+                item('2', 'valid', checked: false),
+                item('3', 'warning', checked: true),
+              ],
+            }),
+          ),
+        },
+      );
+      await openTile(app, const Key('verify.tool.serials'));
+      await app.enter(const Key('serials.input'), '1, 2, 3');
+      await app.tap(find.byKey(const Key('serials.submit')));
+      for (final (n, colour, border) in [
+        ('1', AppColors.success, AppColors.checkedBorder),
+        ('2', AppColors.success, null),
+        // Invalid: red, never bordered, checked or not.
+        ('3', AppColors.danger, null),
+      ]) {
+        final key = Key('serials.row.$n');
+        expect(row(tester, key).tileColor, isNull, reason: n);
+        expect(statusColor(tester, key), colour, reason: n);
+        expect(rowBorder(tester, key), border, reason: n);
+      }
+      await shot('serial_stack_checked');
+    });
+
+    uiTest('TC-UI-234 Invalid, odd or unknown: never gold', (tester, _) async {
+      var app = await scannerScan(tester, scanned(result: 'warning'));
+      expect(bannerFill(tester), AppColors.dangerBackground);
+      expect(bannerTitle(tester, l10n.resultInvalidTitle), AppColors.danger);
+      expect(bannerBorder(tester), AppColors.danger);
+      await app.tap(find.byKey(const Key('session.finish')));
+      const invalid = ValueKey('summary.MA-2026-004103');
+      expect(statusColor(tester, invalid), AppColors.danger);
+      expect(rowBorder(tester, invalid), isNull);
+      await app.tap(find.byKey(const Key('session.done')));
+
+      app = await scannerScan(
+        tester,
+        scanned(consumer: const {'checked': 'yes'}),
+      );
+      expect(bannerTitle(tester, l10n.resultValidTitle), AppColors.success);
+      expect(bannerBorder(tester), AppColors.success);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      // A row with no answer from this run (a session resumed from the
+      // server): the app cannot know, so it has no border.
+      await pumpUi(
+        tester,
+        const SessionScanRow(
+          key: Key('resumed'),
+          row: RecoveredScan(
+            ref: 'MA-R1',
+            outcome: LookupOutcome.valid,
+            serial: '1000001',
+            product: 'Paracetamol 500',
+          ),
+        ),
+      );
+      expect(statusColor(tester, const Key('resumed')), AppColors.success);
+      expect(rowBorder(tester, const Key('resumed')), isNull);
     });
   });
 
