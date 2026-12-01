@@ -2053,6 +2053,184 @@ void main() {
       expect(statusColor(tester, const Key('resumed')), AppColors.success);
       expect(rowBorder(tester, const Key('resumed')), isNull);
     });
+
+    // TC-UI-235 … -237: Chinese (Simplified) as a third language, chosen
+    // on Profile or with the button on every logged-out screen (the user's
+    // decision of 2026-12-01, final.md §19 N17).
+    final zh = lookupAppLocalizations(const Locale('zh'));
+    final languageButton = find.byKey(const Key('auth.language'));
+
+    Future<void> pickLanguage(FlowApp app, String code) async {
+      await app.tap(languageButton);
+      await app.tap(find.byKey(Key('language.$code')));
+    }
+
+    uiTest('TC-UI-235 Chinese from Login and from Profile', (
+      tester,
+      shot,
+    ) async {
+      final preferences = FakePreferencesService();
+      var app = await startApp(
+        tester,
+        loggedIn: false,
+        preferences: preferences,
+      );
+      await atOneX(tester);
+      // At the top right, on the logo's row, not over the logo.
+      final button = tester.getRect(languageButton);
+      final logo = tester.getRect(find.byType(AppLogo));
+      expect(button.right, phone.width - AppSpacing.screen);
+      expect(button.left, greaterThan(logo.right));
+      expect(button.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+      expect(
+        tester.getSemantics(languageButton).getSemanticsData().label,
+        contains('English'),
+      );
+
+      // The sheet lists the three languages, each in its own language.
+      await app.tap(languageButton);
+      for (final (code, name) in [
+        ('en', 'English'),
+        ('bn', 'বাংলা'),
+        ('zh', '中文'),
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byKey(Key('language.$code')),
+            matching: find.text(name),
+          ),
+          findsOneWidget,
+        );
+      }
+      await app.tap(find.byKey(const Key('language.zh')));
+      // Login switches at once, and the choice is kept.
+      expect(find.text(zh.loginTitle), findsOneWidget);
+      expect(find.text(zh.loginButton), findsOneWidget);
+      expect(preferences.language, 'zh');
+      await shot('zh_login');
+
+      // A restart opens in Chinese.
+      app = await startApp(tester, loggedIn: false, preferences: preferences);
+      await atOneX(tester);
+      expect(find.text(zh.loginTitle), findsOneWidget);
+
+      // Profile's sheet, logged in: back to English, then Chinese again.
+      app = await startApp(tester, preferences: preferences);
+      await atOneX(tester);
+      await app.tap(tab(zh.tabProfile));
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('profile.language')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await app.tap(find.byKey(const Key('profile.language')));
+      await app.tap(find.byKey(const Key('language.en')));
+      // Profile's language row names the language in its own language.
+      expect(find.text(l10n.languageRow), findsOneWidget);
+      expect(find.text('English'), findsOneWidget);
+      expect(preferences.language, 'en');
+      await app.tap(find.byKey(const Key('profile.language')));
+      await app.tap(find.byKey(const Key('language.zh')));
+      expect(find.text(zh.languageRow), findsOneWidget);
+      expect(find.text('中文'), findsOneWidget);
+      expect(find.text(zh.tabProfile), findsWidgets);
+      await tester.scrollUntilVisible(
+        find.text(zh.tabProfile),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await shot('zh_profile');
+    });
+
+    uiTest('TC-UI-236 every logged-out screen; Chinese fits; Chinese dates', (
+      tester,
+      shot,
+    ) async {
+      // The button on every logged-out screen, the back arrow at the left.
+      var app = await start(tester, loggedIn: false);
+      Future<void> hasButton(String screen) async {
+        expect(languageButton, findsOneWidget, reason: screen);
+        final button = tester.getRect(languageButton);
+        expect(button.right, phone.width - AppSpacing.screen, reason: screen);
+      }
+
+      await hasButton('Login');
+      await app.tapText('Sign Up');
+      await hasButton('Sign Up');
+      expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await app.tapText(l10n.forgotPassword);
+      await hasButton('Forgot Password');
+      await app.enter(const Key('forgot.email'), 'official@example.com');
+      await app.tap(find.byKey(const Key('forgot.submit')));
+      await hasButton('Reset Password');
+      app = await start(tester, loggedIn: false);
+      await logInToCode(app);
+      await hasButton('Check Your Email');
+
+      // Chinese chosen on a later screen switches that screen at once.
+      await pickLanguage(app, 'zh');
+      expect(find.text(zh.verifyCodeTitle), findsOneWidget);
+
+      // Chinese at font 2x on the smallest phone: nothing over an edge.
+      Future<void> small() async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1;
+        await tester.pumpAndSettle();
+      }
+
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      addTearDown(tester.view.reset);
+      app = await start(tester, loggedIn: false, language: 'zh');
+      await small();
+      expectFits(tester);
+      expectNothingCut(tester, 'zh login');
+      app = await start(tester, language: 'zh');
+      await small();
+      expectFits(tester);
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      tester.view.reset();
+
+      // A Chinese Genuine result: its texts and its date in Chinese.
+      app = await start(
+        tester,
+        language: 'zh',
+        overrides: {'POST lookups': always(lookup(consumerTimes: 1))},
+      );
+      await lookUp(app);
+      expect(find.text(zh.resultValidTitle), findsWidgets);
+      final checkedAt = tester.widget<Text>(
+        find.byKey(const Key('result.checkedAt')),
+      );
+      expect(checkedAt.data, contains('2026年'));
+      expectFits(tester);
+      await shot('zh_result');
+    });
+
+    test('TC-UI-237 the languages written once; Profile has no list', () {
+      final code = sources();
+      const languages = 'lib/core/locale/app_languages.dart';
+      for (final name in ["'বাংলা'", "'中文'"]) {
+        expect(
+          [
+            for (final MapEntry(key: path, value: text) in code.entries)
+              if (text.contains(name)) path,
+          ],
+          [languages],
+          reason: name,
+        );
+      }
+      expect(
+        code['lib/features/profile/presentation/screens/profile_screen.dart'],
+        isNot(contains('static const _languages')),
+      );
+      expect(
+        code['lib/features/authentication/presentation/widgets/auth_page.dart'],
+        contains('LanguageButton('),
+      );
+    });
   });
 
   group('E. Text and fit', () {

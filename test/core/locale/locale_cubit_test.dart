@@ -32,6 +32,23 @@ void main() {
       );
     });
 
+    test('Chinese, stored (final.md §19 N17)', () async {
+      preferences.language = 'zh';
+      expect(
+        await LocaleCubit.stored(preferences, logger),
+        LocaleCubit.chinese,
+      );
+    });
+
+    test('three languages, written once', () {
+      expect(LocaleCubit.supported, [
+        LocaleCubit.english,
+        LocaleCubit.bangla,
+        LocaleCubit.chinese,
+      ]);
+      expect(LocaleCubit.chinese, const Locale('zh'));
+    });
+
     test('English for a language the app does not have', () async {
       preferences.language = 'fr';
       expect(
@@ -56,6 +73,14 @@ void main() {
       act: (c) => c.choose(LocaleCubit.bangla),
       expect: () => [LocaleCubit.bangla],
       verify: (_) => expect(preferences.language, 'bn'),
+    );
+
+    blocTest<LocaleCubit, Locale>(
+      'applies and keeps Chinese',
+      build: () => LocaleCubit(preferences, logger),
+      act: (c) => c.choose(LocaleCubit.chinese),
+      expect: () => [LocaleCubit.chinese],
+      verify: (_) => expect(preferences.language, 'zh'),
     );
 
     blocTest<LocaleCubit, Locale>(

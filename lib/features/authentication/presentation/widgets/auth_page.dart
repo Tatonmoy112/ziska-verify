@@ -7,6 +7,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_logo.dart';
+import 'package:ziska_verify/shared/widgets/language_button.dart';
 
 /// One spacing round the error banner on every sign-in form (final.md
 /// §19 N12): a small gap above it, and the same gap before the form's
@@ -74,6 +75,13 @@ class AuthPage extends StatelessWidget {
                             ).backButtonTooltip,
                           ),
                         ),
+                      // The language, on every logged-out screen (N17): at
+                      // the right of the logo's row, at the fields' edge.
+                      const Positioned(
+                        right: 0,
+                        top: -AppSpacing.xs,
+                        child: LanguageButton(),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xs),

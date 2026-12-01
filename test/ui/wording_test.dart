@@ -7,9 +7,17 @@ import 'package:flutter_test/flutter_test.dart';
 /// look-up is a "check"; "verification" is the consumer's public website,
 /// which the app never touches).
 void main() {
-  final forbidden = RegExp('verif|যাচাইকরণ|ভেরিফাই', caseSensitive: false);
+  // English, Bangla, and Chinese 验证 ("verify"): a check is 查验.
+  final forbidden = RegExp(
+    'verif|যাচাইকরণ|ভেরিফাই|验证',
+    caseSensitive: false,
+  );
 
-  for (final file in ['lib/l10n/app_en.arb', 'lib/l10n/app_bn.arb']) {
+  for (final file in [
+    'lib/l10n/app_en.arb',
+    'lib/l10n/app_bn.arb',
+    'lib/l10n/app_zh.arb',
+  ]) {
     test('TC-UI-183 no "verify" in any text of $file', () {
       final texts = jsonDecode(File(file).readAsStringSync()) as Map;
       final found = [

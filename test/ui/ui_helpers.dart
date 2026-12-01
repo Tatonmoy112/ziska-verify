@@ -40,6 +40,17 @@ Future<void> loadUiFonts() async {
   }
   await bangla.load();
 
+  // Chinese letters (the theme's second fallback; Noto Sans SC, OFL 1.1),
+  // cut to the characters of app_zh.arb and of Chinese dates. A new
+  // Chinese text with a new character needs the files cut again (see
+  // test/fonts/LICENSE-NotoSansSC.txt for the source).
+  final chinese = FontLoader('Noto Sans SC');
+  for (final weight in ['Regular', 'Bold']) {
+    final bytes = File('test/fonts/NotoSansSC-$weight.otf').readAsBytesSync();
+    chinese.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await chinese.load();
+
   final manifest =
       jsonDecode(await rootBundle.loadString('FontManifest.json'))
           as List<dynamic>;

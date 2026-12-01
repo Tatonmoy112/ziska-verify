@@ -5,10 +5,11 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 /// when the client supplies it (final.md §2); until then the
 /// platform font is used.
 abstract final class AppTypography {
-  /// Where Bangla letters come from when the main font has none. A phone
-  /// that has no font by this name uses its own Bangla font, as before; the
-  /// tests, which have no system fonts, load it from `test/fonts/`.
-  static const fontFallback = ['Noto Sans Bengali'];
+  /// Where Bangla and Chinese letters come from when the main font has
+  /// none (final.md §19 N17). Neither font is bundled: a phone uses its own
+  /// Bangla and CJK fonts; the tests, which have no system fonts, load both
+  /// from `test/fonts/`.
+  static const fontFallback = ['Noto Sans Bengali', 'Noto Sans SC'];
 
   /// The app's name on the Splash (Figma Landing Page).
   static const display = TextStyle(

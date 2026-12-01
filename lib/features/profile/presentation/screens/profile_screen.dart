@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/core/locale/app_languages.dart';
 import 'package:ziska_verify/features/profile/domain/entities/profile.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -11,13 +12,13 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_shadow.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
-import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_message.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/icon_action_tile.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
+import 'package:ziska_verify/shared/widgets/language_sheet.dart';
 import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
 import 'package:ziska_verify/shared/widgets/section_label.dart';
 import 'package:ziska_verify/shared/widgets/tab_visibility.dart';
@@ -89,43 +90,11 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
     }
   }
 
-  /// The languages offered, each named in its own language.
-  static const _languages = [('en', 'English'), ('bn', 'বাংলা')];
-
-  static String _languageName(String code) => _languages
-      .firstWhere((l) => l.$1 == code, orElse: () => _languages.first)
-      .$2;
-
-  /// English or Bangla, the current one marked (final.md §13.7).
+  /// English, Bangla or Chinese, the current one marked (final.md §13.7,
+  /// §19 N17): the shared language sheet.
   Future<void> _chooseLanguage(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
     final current = Localizations.localeOf(context).languageCode;
-    final picked = await AppBottomSheet.show<String>(
-      context,
-      builder: (context) => AppBottomSheet(
-        title: l10n.languageTitle,
-        padded: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (code, name) in _languages)
-              ListTile(
-                key: Key('language.$code'),
-                selected: code == current,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screen,
-                ),
-                title: Text(name, style: AppTypography.bodyStrong),
-                trailing: code == current
-                    ? const Icon(LucideIcons.check, color: AppColors.primary)
-                    : null,
-                onTap: () => Navigator.of(context).pop(code),
-              ),
-          ],
-        ),
-      ),
-    );
+    final picked = await showLanguageSheet(context);
     if (picked != null && picked != current) {
       await widget.onChooseLanguage(picked);
     }
@@ -254,9 +223,9 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
                           key: const Key('profile.language'),
                           icon: LucideIcons.languages,
                           title: l10n.languageRow,
-                          subtitle: _languageName(
+                          subtitle: AppLanguages.of(
                             Localizations.localeOf(context).languageCode,
-                          ),
+                          ).name,
                           onTap: () => unawaited(_chooseLanguage(context)),
                         ),
                         // Each channel the office set (guide section 3.8):

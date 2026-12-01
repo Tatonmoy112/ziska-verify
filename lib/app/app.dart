@@ -89,8 +89,12 @@ class _AppState extends State<App> {
   @override
   Widget build(BuildContext context) {
     final flavor = widget.locator<AppConfig>().flavor;
-    return BlocProvider.value(
-      value: _profile,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _profile),
+        // The language button on the logged-out screens switches it (N17).
+        BlocProvider.value(value: _locale),
+      ],
       child: BlocBuilder<LocaleCubit, Locale>(
         bloc: _locale,
         builder: (context, locale) => MaterialApp.router(

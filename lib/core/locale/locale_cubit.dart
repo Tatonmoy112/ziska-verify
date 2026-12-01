@@ -1,18 +1,25 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ziska_verify/core/locale/app_languages.dart';
 import 'package:ziska_verify/core/services/logging/logger_service.dart';
 import 'package:ziska_verify/core/services/storage/preferences_service.dart';
 
-/// The app language (final.md §16): English or Bangla, chosen on
-/// Profile, applied at once, and kept on the phone across restarts and
-/// logouts. English until a choice is made.
+/// The app language (final.md §16, §19 N17): English, Bangla or Chinese
+/// (Simplified), chosen on Profile or with the language button on every
+/// logged-out screen, applied at once, and kept on the phone across
+/// restarts and logouts. English until a choice is made.
 class LocaleCubit extends Cubit<Locale> {
   LocaleCubit(this._preferences, this._logger, {Locale initial = english})
     : super(initial);
 
   static const english = Locale('en');
   static const bangla = Locale('bn');
-  static const List<Locale> supported = [english, bangla];
+  static const chinese = Locale('zh');
+
+  /// Every language of `AppLanguages`, in its order.
+  static final List<Locale> supported = [
+    for (final language in AppLanguages.all) Locale(language.code),
+  ];
 
   final PreferencesService _preferences;
   final LoggerService _logger;
