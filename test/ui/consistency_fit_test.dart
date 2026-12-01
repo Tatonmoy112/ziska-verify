@@ -10,7 +10,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
-import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
+import 'package:ziska_verify/features/verification/presentation/screens/lookup_result_screen.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/consumer_check_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/distributor_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
@@ -1649,7 +1649,7 @@ void main() {
       expect(tester.widget<AppPill>(consumerPill).tone, PillTone.danger);
     });
 
-    uiTest('TC-UI-228 otherwise as before; Scanner Mode stays green', (
+    uiTest('TC-UI-228 not checked, not said, or Invalid: as before', (
       tester,
       _,
     ) async {
@@ -1672,20 +1672,138 @@ void main() {
         consumerTimes: 2,
       );
       expect(topCardColor(tester), AppColors.dangerBackground);
+    });
 
-      // The card on its own (Scanner Mode's live card): its outcome's tint.
-      await pumpUi(
+    // TC-UI-229 … -231: Scanner Mode's live card follows the same rule, from
+    // the same card (the user's decision of 2026-12-01, final.md §19 N16).
+    final live = find.byKey(const Key('session.latest'));
+
+    /// A scan in Scanner Mode answered [result] with `consumer.checked`
+    /// [checked] (app API guide §4.3: the lookup, `repeat` and `session`).
+    Answer scanned({String result = 'valid', bool checked = true}) =>
+        (request) => ok({
+          'ref': 'MA-2026-004103',
+          'result': result,
+          'reasons': result == 'warning' ? ['recalled'] : <String>[],
+          'at': '2026-11-25T03:20:41Z',
+          'city': 'Dhaka',
+          'consumer': {
+            'checked': checked,
+            'times': checked ? 2 : 0,
+            'first_at': checked ? '2026-11-02T08:40:00Z' : null,
+            'last_at': checked ? '2026-11-20T14:05:12Z' : null,
+          },
+          'item': {
+            'serial': '1000311',
+            'code': '*****7K2',
+            'product': {
+              'name': 'Paracetamol 500',
+              'generic_name': 'Paracetamol',
+              'short_name': 'PCM500',
+              'picture_url': null,
+            },
+            'batch': {
+              'number': 'B-2291',
+              'made': '2026-01-10',
+              'expires': '2027-09-30',
+            },
+          },
+          'repeat': false,
+          'session': {
+            'id': (request.data as Map)['session_id'],
+            'scanned': 1,
+            'valid': result == 'valid' ? 1 : 0,
+            'warning': result == 'warning' ? 1 : 0,
+            'not_found': 0,
+            'unassigned': 0,
+            'left': 4999,
+          },
+        });
+
+    /// Scanner Mode, one QR scanned and answered [answer].
+    Future<FlowApp> scannerScan(WidgetTester tester, Answer answer) async {
+      final app = await start(
         tester,
-        const VerificationResultCard(
-          result: LookupResult(
-            ref: 'MA-2026-000777',
-            outcome: LookupOutcome.valid,
-            reasons: [],
-            consumerChecked: true,
-          ),
-        ),
+        profile: Roles.only(['item:lookup', 'item:bulk_lookup']),
+        overrides: {'POST lookups': answer},
       );
-      expect(topCardColor(tester), AppColors.successBackground);
+      await app.tap(find.byKey(const Key('verify.tool.bulk')));
+      app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    Color liveCardColor(WidgetTester tester) => tester
+        .widget<AppCard>(
+          find.descendant(of: live, matching: find.byType(AppCard)).first,
+        )
+        .color;
+
+    uiTest('TC-UI-229 Scanner Mode: a checked scan is pale yellow', (
+      tester,
+      shot,
+    ) async {
+      await scannerScan(tester, scanned());
+      expect(live, findsOneWidget);
+      expect(liveCardColor(tester), AppColors.checkedBackground);
+      await shot('scanner_live_checked');
+      // Out of Scanner Mode: the session ends (and its idle timer).
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    });
+
+    uiTest('TC-UI-230 Scanner Mode: green, red, and the same result page', (
+      tester,
+      _,
+    ) async {
+      await scannerScan(tester, scanned(checked: false));
+      expect(liveCardColor(tester), AppColors.successBackground);
+
+      await scannerScan(tester, scanned(result: 'warning'));
+      expect(liveCardColor(tester), AppColors.dangerBackground);
+
+      // The yellow live card opens a result page that is yellow too.
+      final app = await scannerScan(tester, scanned());
+      await app.tap(live);
+      final page = find.byType(LookupResultScreen);
+      expect(page, findsOneWidget);
+      expect(
+        tester
+            .widget<AppCard>(
+              find
+                  .descendant(
+                    of: find.descendant(
+                      of: page,
+                      matching: find.byType(VerificationResultCard),
+                    ),
+                    matching: find.byType(AppCard),
+                  )
+                  .first,
+            )
+            .color,
+        AppColors.checkedBackground,
+      );
+      // Back to Scanner Mode, then out of it: the session ends (and its
+      // idle timer with it).
+      for (var i = 0; i < 2; i++) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+    });
+
+    test('TC-UI-231 the yellow rule in one place', () {
+      final users = [
+        for (final MapEntry(key: path, value: text) in sources().entries)
+          if (text.contains('checkedBackground')) path,
+      ]..sort();
+      expect(users, [
+        'lib/features/verification/presentation/widgets/verification_result_card.dart',
+        'lib/shared/design_system/tokens/app_colors.dart',
+      ]);
+      expect(
+        sources()['lib/features/verification/presentation/widgets/verification_result_card.dart'],
+        isNot(contains('this.background')),
+      );
     });
   });
 

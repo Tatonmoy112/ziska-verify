@@ -78,15 +78,7 @@ class LookupResultScreen extends StatelessWidget {
           key: const Key('result.list'),
           padding: const EdgeInsets.all(AppSpacing.screen),
           children: [
-            VerificationResultCard(
-              result: result,
-              // Pale yellow when consumers checked the hidden code (N16).
-              background:
-                  result.look == ResultLook.genuine &&
-                      result.consumerChecked == true
-                  ? AppColors.checkedBackground
-                  : null,
-            ),
+            VerificationResultCard(result: result),
             const SizedBox(height: AppSpacing.lg),
             if (item != null) ...[
               // Whether consumers checked it on the website (N14), above
