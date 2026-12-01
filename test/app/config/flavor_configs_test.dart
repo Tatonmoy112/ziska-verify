@@ -129,4 +129,36 @@ void main() {
       expect(ignore, contains('/firebase/'));
     });
   });
+
+  // TC-SEC-040 (production audit P-62): a live release is signed with the
+  // upload key or not built; the refusal itself is run on the build PC by
+  // hand (docs/manual-test-checklist.md).
+  group('TC-SEC-040: a live release is never debug-signed', () {
+    final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+
+    test('normal: asking for a live release without the key stops it', () {
+      // By the tasks asked for, never the task graph: a staging release's
+      // graph also holds `compileFlutterBuildLiveRelease`.
+      expect(
+        gradle,
+        contains(
+          'val asksForLiveRelease = gradle.startParameter.taskNames.any '
+          '{ it.contains("LiveRelease") }',
+        ),
+      );
+      expect(gradle, isNot(contains('taskGraph')));
+      final check = RegExp(
+        r'if \(asksForLiveRelease && !hasReleaseKey\) \{(.*?)\n\}',
+        dotAll: true,
+      ).firstMatch(gradle)?.group(1);
+      expect(check, isNotNull, reason: 'no refusal for a live release');
+      expect(check, contains('throw GradleException('));
+      expect(check, contains('android/key.properties'));
+      expect(check, contains('docs/run.md'));
+    });
+
+    test('edge: mock and staging still fall back to the debug key', () {
+      expect(gradle, contains('if (hasReleaseKey) "release" else "debug"'));
+    });
+  });
 }

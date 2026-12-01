@@ -94,7 +94,7 @@ Step-by-step results: `docs\staging-integration-2026-11-22.md`.
 
 ## Release signing
 
-Without a key the release build is signed with the debug key: it installs on any phone for testing, but a store refuses it. The upload key is made once the client has decided who owns it (`docs/release-backlog.md`):
+Without a key a mock or staging release build is signed with the debug key: it installs on any phone for testing, but a store refuses it. A **live** release is never debug-signed: without the key, `flutter build apk|appbundle --flavor live` stops with "A live release needs the upload key" (production audit P-62). The upload key is made once the client has decided who owns it (`docs/release-backlog.md`):
 
 1. Make the keystore, outside the project, and keep it and its passwords in the owner's password manager:
    ```powershell
@@ -107,6 +107,6 @@ Without a key the release build is signed with the debug key: it installs on any
    keyAlias=upload
    keyPassword=<the key password>
    ```
-3. Build as above. `android\app\build.gradle.kts` uses the key whenever `key.properties` names a `storeFile`, and the debug key otherwise. Check the signer with `apksigner verify --print-certs <apk>`: the debug key shows `CN=Android Debug`.
+3. Build as above. `android\app\build.gradle.kts` uses the key whenever `key.properties` names a `storeFile`; otherwise mock and staging use the debug key, and live refuses to build. Check the signer with `apksigner verify --print-certs <apk>`: the debug key shows `CN=Android Debug`.
 
 CI builds only the debug mock APK, so it needs no key.

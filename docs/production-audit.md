@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. To fix |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1954,7 +1954,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 
 | # | Severity | Issue | Status |
 |---|---|---|---|
-| P-62 | should | A live release is signed with the debug key when the upload key is missing | To fix |
+| P-62 | should | A live release is signed with the debug key when the upload key is missing | ✅ Fixed 2026-12-01 |
 | P-63 | should | Release builds are not obfuscated | To fix |
 | P-64 | should | A picked photo stays in the cache, with its location | To fix |
 | P-65 | should | On iOS a reinstall logs straight back in | To fix |
@@ -1980,6 +1980,13 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 - **normal:** a test reading the Gradle file finds the refusal for live;
 - **edge:** mock and staging still fall back;
 - **worst:** on the PC, `assembleLiveRelease` without the key fails with the message.
+
+**✅ Fixed 2026-12-01:**
+- **Tests first:** TC-SEC-040 (`app/config/flavor_configs_test`), red before the change: the refusal is read from the Gradle file, and the debug-key fallback is still there for mock and staging. TC-SEC-041, run by hand on the build PC, is in the checklist's Session B.
+- **The change:** `android/app/build.gradle.kts` stops the build with "A live release needs the upload key: android/key.properties names no storeFile. See docs/run.md, "Release signing"." whenever a live release task is asked for without the key.
+- **Decided by the tasks asked for, not the task graph.** A first version matched task names in the graph, and it also refused a staging release: that graph holds Flutter's `compileFlutterBuildLiveRelease` and `preLiveReleaseBuild`. The check now reads `gradle.startParameter.taskNames`, which hold `assembleLiveRelease` or `bundleLiveRelease` for `flutter build apk|appbundle --flavor live`.
+- **On the PC (TC-SEC-041), with no `key.properties`:** `assembleLiveRelease` and `bundleLiveRelease` fail with the message; `assembleStagingRelease`, `assembleMockRelease` and `assembleLiveDebug` succeed (all `--dry-run`).
+- **Docs:** `docs/run.md` "Release signing" and `docs/release-backlog.md` say a live release refuses without the key.
 
 #### P-63 (should): release builds are not obfuscated
 **Evidence:** the release commands in `docs/run.md` (lines 37, 46, 56) have no `--obfuscate --split-debug-info`; TC-SEC-006 expects obfuscated class names.

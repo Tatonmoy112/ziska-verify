@@ -75,11 +75,26 @@ android {
         release {
             // With `android/key.properties` the upload key; without it the
             // debug key, which installs for testing but cannot go to a store.
+            // A live release never falls back: see the check below.
             signingConfig = signingConfigs.getByName(
                 if (hasReleaseKey) "release" else "debug",
             )
         }
     }
+}
+
+// A live release is signed with the upload key or not built at all
+// (production audit P-62); mock and staging keep the debug-key fallback for
+// testing. Decided by the tasks asked for (`flutter build apk|appbundle
+// --flavor live` asks for `assembleLiveRelease` or `bundleLiveRelease`), not
+// by the task graph: a staging release's graph also holds Flutter's
+// `compileFlutterBuildLiveRelease`.
+val asksForLiveRelease = gradle.startParameter.taskNames.any { it.contains("LiveRelease") }
+if (asksForLiveRelease && !hasReleaseKey) {
+    throw GradleException(
+        "A live release needs the upload key: android/key.properties names no storeFile. " +
+            "See docs/run.md, \"Release signing\".",
+    )
 }
 
 flutter {

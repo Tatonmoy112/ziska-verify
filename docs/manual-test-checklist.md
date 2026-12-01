@@ -10,7 +10,7 @@ Since 2026-11-29 the Check tab's serial card is off in every build (final.md §1
 | Session | When | Cases |
 |---|---|---|
 | A. Phone + mock build | Now | 68 |
-| B. Release build | Before a release | 4 |
+| B. Release build | Before a release | 5 |
 | C. Test server | Now: the test server (`ziska-test`) is up since 2026-11-22 | 45 |
 | D. Exploratory charters | After A, and again after C | 9 |
 
@@ -819,6 +819,15 @@ Expected: no pass, password, emailed code, looked-up serial, or phone ID in logc
 Search the APK's strings and decompiled code.
 
 Expected: No pass, password, or key; only the base URL and the client slug.
+
+- [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
+
+#### TC-SEC-041 · The build PC refuses a live release without the key · P1
+*Needs:* The build PC, without `android/key.properties`.
+
+In `android`, run `gradlew :app:assembleLiveRelease --dry-run`, then `:app:bundleLiveRelease`, `:app:assembleStagingRelease`, `:app:assembleMockRelease` and `:app:assembleLiveDebug`, each with `--dry-run`.
+
+Expected: Both live releases fail with "A live release needs the upload key …"; the other three succeed.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
