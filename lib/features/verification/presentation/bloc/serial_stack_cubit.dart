@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:ziska_verify/core/errors/app_exception.dart';
 import 'package:ziska_verify/core/errors/result.dart';
+import 'package:ziska_verify/core/pagination/wait_timer.dart';
 import 'package:ziska_verify/core/utils/waits_until.dart';
 import 'package:ziska_verify/features/verification/domain/entities/failure_reasons.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
@@ -49,7 +50,12 @@ class SerialStackCubit extends Cubit<SerialStackState> {
        super(const SerialStackState());
   final GetFormats _getFormats;
   final CheckSerials _checkSerials;
-  Timer? _retry;
+
+  /// The one automatic retry after a 503 or a 429. A timer can fire a
+  /// little before the wall clock reaches the wait's end, and `submit`
+  /// would then refuse it as still waiting: [WaitTimer] checks the time
+  /// again (TC-MIG-023, found by the first CI run on Linux).
+  final _retry = WaitTimer();
   bool _loading = false;
 
   /// The text in the box, counted again once the formats arrive.
@@ -153,7 +159,7 @@ class SerialStackCubit extends Cubit<SerialStackState> {
         waitsUntil(state.retryAt)) {
       return;
     }
-    _retry?.cancel();
+    _retry.cancel();
     final values = state.serials;
     emit(
       state.copyWith(
@@ -198,15 +204,8 @@ class SerialStackCubit extends Cubit<SerialStackState> {
                 !(failure.exception as NetworkException).wasNotSent,
           ),
         );
-        Duration? delay;
-        if (!automatic && failure.exception is ServiceUnavailableException) {
-          delay = const Duration(seconds: 1);
-        }
-        if (retryAt != null && !automatic) {
-          delay = retryAt.difference(clock.now());
-        }
-        if (delay != null && !state.paused) {
-          _retry = Timer(delay, () {
+        if (retryAt != null && !automatic && !state.paused) {
+          _retry.schedule(retryAt, () {
             if (!isClosed && !state.paused) unawaited(submit(automatic: true));
           });
         }
@@ -214,19 +213,19 @@ class SerialStackCubit extends Cubit<SerialStackState> {
   }
 
   void pause() {
-    _retry?.cancel();
+    _retry.cancel();
     emit(state.copyWith(paused: true));
   }
 
   void resume() => emit(state.copyWith(paused: false));
   void reset() {
-    _retry?.cancel();
+    _retry.cancel();
     emit(SerialStackState(formats: state.formats));
   }
 
   @override
   Future<void> close() {
-    _retry?.cancel();
+    _retry.cancel();
     return super.close();
   }
 }

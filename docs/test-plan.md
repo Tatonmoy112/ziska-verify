@@ -321,6 +321,7 @@ Remaining work (the dependency scan, the blocked features, the open questions, t
 | TC-UI-141 | The History clear-search button, the report link remove buttons, and the photo remove button had no label for a screen reader | "Clear the search" and "Remove" |
 | TC-UI-142 | At font size 2×: "Verify pr…" (the old label), Profile values cut ("Ziska Pha…", "official@exam…"), labels and the product name broken mid-word, the History search hint cut | Check's buttons stack; `LabelValueRow` puts the label above a value that does not fit; the product name goes under the picture; hints wrap (up to 3 lines) |
 | TC-UI-143 | Long hints ended with "…" (Bulk lookup's hidden code, Add retail user's email and first password) | Hints wrap |
+| TC-MIG-023 | On Linux (the first CI run, 2026-12-01) the serial stack's automatic retry after a 503 was lost: its timer fired a fraction of a millisecond before the wait ended, on the wall clock, and the wait refused it | The retry goes through `WaitTimer`, which checks the time again; a test with a slow clock shows it on any machine |
 | Step 6 note | Login's Email field had a person icon; Forgot password and Add retail user an envelope | The envelope on Login too |
 
 ### 12.2 How to Run

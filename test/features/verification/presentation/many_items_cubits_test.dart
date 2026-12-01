@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ziska_verify/core/errors/app_exception.dart';
@@ -678,7 +679,9 @@ void main() {
     await cubit.load();
     cubit.compose('001,2');
     await cubit.submit();
-    await Future<void>.delayed(const Duration(milliseconds: 1300));
+    // Up to 5 s for the retry due after 1 s: a busy machine is never a
+    // failure, a retry that never comes still is.
+    await _until(() => sent.length >= 2);
     expect(sent, [
       ['001', '2'],
       ['001', '2'],
@@ -686,6 +689,34 @@ void main() {
     expect(() => sent.first.add('3'), throwsUnsupportedError);
     expect(cubit.compose('3'), isFalse);
     await cubit.close();
+  });
+  // TC-MIG-023 (the first CI run on Linux, 2026-12-01): the retry timer
+  // runs on the monotonic clock, the wait on the wall clock. A timer that
+  // fired just before `retryAt` was refused by the wait and the retry was
+  // lost. A clock running a little slow makes that happen on any machine.
+  test('503: a retry timer that fires before the wait ends still '
+      'retries', () async {
+    final sent = <List<String>>[];
+    when(() => repo.serials(any())).thenAnswer((i) async {
+      sent.add(i.positionalArguments[0] as List<String>);
+      return const Err(Failure(ServiceUnavailableException()));
+    });
+    final start = DateTime.now();
+    final slow = Clock(
+      () => start.add(DateTime.now().difference(start) * 0.98),
+    );
+    await withClock(slow, () async {
+      final cubit = stack();
+      await cubit.load();
+      cubit.compose('001,2');
+      await cubit.submit();
+      await _until(() => sent.length >= 2);
+      expect(sent, [
+        ['001', '2'],
+        ['001', '2'],
+      ]);
+      await cubit.close();
+    });
   });
   // TC-MIG-024: Lost stack response stays uncertain and is never replayed
   // automaticall.
@@ -1066,4 +1097,15 @@ void main() {
       expect(cubit.state.renewed, isFalse);
     });
   });
+}
+
+/// Waits in real time until [done], at most [limit]; checked every 50 ms.
+Future<void> _until(
+  bool Function() done, {
+  Duration limit = const Duration(seconds: 5),
+}) async {
+  final end = DateTime.now().add(limit);
+  while (!done() && DateTime.now().isBefore(end)) {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
 }
