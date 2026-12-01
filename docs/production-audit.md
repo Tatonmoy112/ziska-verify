@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75 |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Asked the backend: P-67 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1959,7 +1959,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 | P-64 | should | A picked photo stays in the cache, with its location | ✅ Fixed 2026-12-01 |
 | P-65 | should | On iOS a reinstall logs straight back in | ✅ Fixed 2026-12-01 |
 | P-66 | should | Nothing hides the password and code screens from screenshots and recent apps | ✅ Fixed 2026-12-01 (iOS not yet compiled) |
-| P-67 | should | A QR link of any host is accepted | Backend note |
+| P-67 | should | A QR link of any host is accepted | 📨 Asked the backend 2026-12-01; no app change |
 | P-68 | nice | The log redactor has gaps | ✅ Fixed 2026-12-01 |
 | P-69 | nice | The API client follows redirects | ✅ Fixed 2026-12-01 |
 | P-70 | nice | No certificate pinning | Decided: no change |
@@ -2051,6 +2051,8 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 **Evidence:** `QrLinkParser` takes the value after the last `/q/` whatever the host (backend DEC-430). A counterfeit can carry a copied genuine value behind a lookalike site: the official's app says Genuine, while consumers scanning it reach the fake site.
 
 **Proposal:** ask the backend for the client's verification hosts (in `formats` or the config); the app would still check the value but warn about a host not on the list. For now a note in `docs/backend-requests/`; no app change before their answer.
+
+**📨 Asked 2026-12-01:** `docs/backend-requests/2026-12-01-qr-verification-hosts.md` asks for a `qr.hosts` list in `GET formats` (§4.1), with four questions (several hosts, changes, an empty list, `http://`), and says what the app would do once Ziska decides: a warning line on the result for a host not on the list, the check itself unchanged, the link never opened. No app change until both answer.
 
 #### P-68 (nice): the log redactor has gaps
 **Evidence:** `LogRedactor` misses a pass without "Bearer" (`eyJ…`), digit runs other than six (serials go up to 40 digits), and the keys `serial`, `serials`, `email`, `challenge_id`, `token`, `reset_token`. No log line leaks today; this is a second line of defence.

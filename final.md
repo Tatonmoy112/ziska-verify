@@ -358,7 +358,7 @@ English, Bangla and Chinese (Simplified, `zh`; N17) ARBs with generated accessor
 
 The backend's test server (2026-11-22) is the staging environment: `https://testapp.protecb.com`, client `ziska-test`. The app was checked against it in 11 steps (`docs/staging-integration-2026-11-22.md`); the server's answers are fixtures replayed in `test/staging/`. Do not test recorded checks against a live client.
 
-What is still open on the backend's side is in `docs/backend-requests/2026-11-22-backend-fix-list.md`.
+What is still open on the backend's side is in `docs/backend-requests/2026-11-22-backend-fix-list.md`, and the client's QR verification hosts (production audit P-67) in `docs/backend-requests/2026-12-01-qr-verification-hosts.md`.
 
 The backend's documented rules (`ProtectB-DOCS` e163a52, DEC-429 and D65, and its reply to our fix list; the contract copy in `docs/protectb-api/` is byte-identical):
 - **Serials** (guide §4.1): digits 0–9 only, leading zeros dropped (`001` and `1` are one item), up to 40 characters, `serial.max_digits` counting the serial's own digits; `0` is `not_found`. The app sends the first typed of such serials once; Bangla digits are read as 0–9 on the phone first (Section 16).
