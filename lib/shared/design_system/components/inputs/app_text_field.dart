@@ -17,6 +17,7 @@ class AppTextField extends StatelessWidget {
     this.autofillHints,
     this.inputFormatters,
     this.obscureText = false,
+    this.secret = false,
     this.enabled = true,
     this.errorText,
     this.maxLength,
@@ -41,6 +42,10 @@ class AppTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final List<TextInputFormatter>? inputFormatters;
   final bool obscureText;
+
+  /// A password or a code: the keyboard never suggests or learns it,
+  /// shown or hidden (production audit P-72).
+  final bool secret;
   final bool enabled;
   final String? errorText;
   final int? maxLength;
@@ -85,8 +90,12 @@ class AppTextField extends StatelessWidget {
           onChanged: onChanged,
           onSubmitted: onSubmitted,
           autocorrect: false,
-          // A hidden value (a password) is never learned or suggested.
-          enableSuggestions: !obscureText,
+          // A hidden value or a secret is never suggested, and never
+          // learned by the keyboard (Android's no-personalized-learning
+          // flag; iOS has none, and relies on secure entry and autocorrect
+          // off).
+          enableSuggestions: !(obscureText || secret),
+          enableIMEPersonalizedLearning: !(obscureText || secret),
           minLines: minLines,
           maxLines: obscureText ? 1 : maxLines,
           textCapitalization: textCapitalization,

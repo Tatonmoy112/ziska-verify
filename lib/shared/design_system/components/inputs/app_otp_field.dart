@@ -40,6 +40,7 @@ class AppOtpField extends StatelessWidget {
       keyboardType: TextInputType.number,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.oneTimeCode],
+      secret: true,
       inputFormatters: const [CodeInputFormatter()],
       maxLength: length,
       onChanged: onChanged,

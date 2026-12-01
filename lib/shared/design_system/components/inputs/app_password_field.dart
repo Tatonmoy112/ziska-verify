@@ -60,6 +60,8 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
           controller: widget.controller,
           prefixIcon: LucideIcons.lock,
           obscureText: !_visible,
+          // Never learned, even shown (P-72).
+          secret: true,
           keyboardType: TextInputType.visiblePassword,
           textInputAction: widget.textInputAction,
           autofillHints: widget.autofillHints,

@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-65 |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-65, P-72 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1964,7 +1964,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 | P-69 | nice | The API client follows redirects | To fix |
 | P-70 | nice | No certificate pinning | Decided: no change |
 | P-71 | nice | CI hardening | To fix |
-| P-72 | should | A shown password can be learned by the keyboard | To fix |
+| P-72 | should | A shown password can be learned by the keyboard | ✅ Fixed 2026-12-01 |
 | P-73 | nice | Logout deletes the passes only after an `AppException` | To fix |
 | P-74 | nice | No app lock | Decided: no change |
 | P-75 | nice | A hidden code is shown exactly as the API sends it | To fix |
@@ -2081,7 +2081,12 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 **Tests:**
 - **normal:** a hidden password's `TextField` has both off;
 - **edge:** after "Show", both are still off;
-- **worst:** the code field has both off; an ordinary field (email) keeps its suggestions off and learning unchanged.
+- **worst:** the code field has both off; an ordinary field (email) keeps its suggestions and learning as before.
+
+**✅ Fixed 2026-12-01:**
+- **Tests first:** TC-SEC-014's checks (`architecture/unpassed_parameters_test`, group TC-ARCH-087) now read `enableIMEPersonalizedLearning` too, and a password after "Show". The hidden password, the shown password and the code field were red before the change; TC-ARCH-086 checks an ordinary field keeps suggestions and learning on.
+- **The change:** `AppTextField.secret` is back (P-49 removed it when no caller passed it; commit 3f3f248). A hidden or secret field sets `enableSuggestions` and `enableIMEPersonalizedLearning` to false; `AppPasswordField` and `AppOtpField` pass `secret: true`. TC-ARCH-088 no longer lists `this.secret` as gone.
+- **iOS:** Flutter's learning flag is Android's `IME_FLAG_NO_PERSONALIZED_LEARNING`; iOS has no such flag and relies on secure entry and autocorrect off.
 
 #### P-73 (nice): logout deletes the passes only after catching `AppException`
 **Evidence:** `AuthRepositoryImpl._logout` calls `_session.end()` after `on AppException`. Any other error (a bug in an interceptor, an `ArgumentError`) skips the delete and leaves the official logged in. `ApiClient` maps every Dio error today, so this is a second line of defence.

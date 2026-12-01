@@ -32,6 +32,8 @@ void main() {
       );
       expect(field.decoration!.counterText, '');
       expect(field.enableSuggestions, isTrue);
+      // An ordinary field keeps the keyboard's learning (P-72).
+      expect(field.enableIMEPersonalizedLearning, isTrue);
 
       field = await pump(
         tester,
@@ -57,22 +59,45 @@ void main() {
       expect(field.obscureText, isTrue);
       expect(field.enableSuggestions, isFalse);
       expect(field.autocorrect, isFalse);
+      expect(field.enableIMEPersonalizedLearning, isFalse);
+    });
+
+    testWidgets('a password shown: still no suggestions and no learning '
+        '(P-72)', (tester) async {
+      await pump(
+        tester,
+        const AppPasswordField(
+          label: 'Password',
+          showLabel: 'Show',
+          hideLabel: 'Hide',
+        ),
+      );
+      await tester.tap(find.text('Show'));
+      await tester.pump();
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.obscureText, isFalse);
+      expect(field.enableSuggestions, isFalse);
+      expect(field.autocorrect, isFalse);
+      expect(field.enableIMEPersonalizedLearning, isFalse);
     });
 
     testWidgets('the emailed code: digits, no autocorrect, filled from the '
-        'message', (tester) async {
+        'message; never suggested or learned (P-72)', (tester) async {
       final field = await pump(tester, const AppOtpField(label: 'Code'));
       expect(field.autocorrect, isFalse);
       expect(field.keyboardType, TextInputType.number);
       expect(field.autofillHints, [AutofillHints.oneTimeCode]);
+      expect(field.enableSuggestions, isFalse);
+      expect(field.enableIMEPersonalizedLearning, isFalse);
     });
   });
 
   group('TC-ARCH-088 worst: the options are gone', () {
     test('none of them is declared', () {
       const gone = <String, List<String>>{
+        // `this.secret` is back, passed by the password and code fields
+        // (production audit P-72).
         'lib/shared/design_system/components/inputs/app_text_field.dart': [
-          'this.secret',
           'this.showCounter',
           'this.suffix',
         ],
