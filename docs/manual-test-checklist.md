@@ -66,7 +66,7 @@ How a session is prepared, run, recorded, and retested. The plan behind it: [rem
 - [ ] The QR sheet open on the computer screen
 
 **Session B (release)**
-- [ ] `flutter build apk --release --flavor mock --dart-define-from-file=config/mock.json --obfuscate --split-debug-info=build/symbols` built and installed
+- [ ] `flutter build apk --release --flavor mock --dart-define-from-file=config/mock.json --obfuscate --split-debug-info=symbols/mock` built and installed
 - [ ] `adb logcat` running into a file for SEC-008
 
 **Session C (test server)**
@@ -784,7 +784,7 @@ Expected: Colours, type sizes, spacing, and icons look like the design; every di
 ## Session B — Release Build
 
 ```
-flutter build apk --release --flavor live --dart-define-from-file=config/live.json --obfuscate --split-debug-info=build/symbols
+flutter build apk --release --flavor live --dart-define-from-file=config/live.json --obfuscate --split-debug-info=symbols/live
 ```
 (`config/live.json` needs real values first; a mock release build can be made the same way with `--flavor mock` and `config/mock.json`.)
 
@@ -837,7 +837,7 @@ Expected: Both live releases fail with "A live release needs the upload key …"
 
 The backend's test server is ready (2026-11-22): `https://testapp.protecb.com`, client `ziska-test` (already in `config/staging.json`). The test login is given by the project owner, never written down in the repo. The emailed codes reach that login's inbox.
 ```
-flutter build apk --release --flavor staging --dart-define-from-file=config/staging.json --split-per-abi
+flutter build apk --release --flavor staging --dart-define-from-file=config/staging.json --split-per-abi --obfuscate --split-debug-info=symbols/staging
 ```
 The staging app installs next to the mock app (its own name, "Track & Trace Staging"). Progress, step by step: [staging-integration-2026-11-22.md](staging-integration-2026-11-22.md).
 

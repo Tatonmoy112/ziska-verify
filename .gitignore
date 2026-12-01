@@ -35,6 +35,8 @@ migrate_working_dir/
 
 # Symbolication related
 app.*.symbols
+# Dart symbols of obfuscated release builds (docs/run.md, P-63).
+/symbols/
 
 # Obfuscation related
 app.*.map.json

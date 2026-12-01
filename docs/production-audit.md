@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62, P-63 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1955,7 +1955,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 | # | Severity | Issue | Status |
 |---|---|---|---|
 | P-62 | should | A live release is signed with the debug key when the upload key is missing | ✅ Fixed 2026-12-01 |
-| P-63 | should | Release builds are not obfuscated | To fix |
+| P-63 | should | Release builds are not obfuscated | ✅ Fixed 2026-12-01 |
 | P-64 | should | A picked photo stays in the cache, with its location | To fix |
 | P-65 | should | On iOS a reinstall logs straight back in | To fix |
 | P-66 | should | Nothing hides the password and code screens from screenshots and recent apps | Decided: those screens; to fix |
@@ -1994,6 +1994,12 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 **Proposal:** add both flags, the symbols written to a git-ignored folder; add the Crashlytics symbol upload to `docs/release-backlog.md`.
 
 **Tests:** a test reading `docs/run.md` finds every release command obfuscated; TC-SEC-006 on a phone.
+
+**✅ Fixed 2026-12-01:**
+- **Tests first:** TC-SEC-042 (`app/config/flavor_configs_test`), all three red before the change. Every `flutter build apk|appbundle … --release` line in `docs/run.md` and the manual checklist has `--obfuscate` and `--split-debug-info=symbols/<its flavor>`; mock, staging and live each have one, none writes under `build/`; `.gitignore` has `/symbols/`.
+- **Found on the way:** the checklist's two obfuscated builds wrote their symbols to `build/symbols`, which `flutter clean` (run.md step 4) deletes, and its staging build was not obfuscated. `run.md` had no live command.
+- **The change:** run.md's three release builds and the checklist's three obfuscate into `symbols/<flavor>`; run.md says why that folder and to keep each shipped build's symbols; "Release signing" gains the live bundle and APK commands; `.gitignore` ignores `/symbols/`; the release backlog's Crashlytics step 3 names the folder and the upload command.
+- **Safe to obfuscate:** no app logic reads a type's name. `ReportedError.of` and a few log lines print `runtimeType` as text, so in a release crash report that type name is obfuscated; the stack becomes readable once the symbols are uploaded.
 
 #### P-64 (should): a picked photo stays in the app's cache with its location
 **Evidence:** `ImagePickerPhotoService.pick` reads the `XFile` that `image_picker` wrote (the camera's file, a copy of the gallery's on Android, `tmp` on iOS) and never deletes it. That copy is the original, with its EXIF (location, time, phone model), against final.md §12 and TC-SEC-010.

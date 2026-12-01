@@ -161,4 +161,49 @@ void main() {
       expect(gradle, contains('if (hasReleaseKey) "release" else "debug"'));
     });
   });
+
+  // TC-SEC-042 (production audit P-63): every release build the docs give
+  // is obfuscated, its symbols kept outside `build/` (which `flutter clean`
+  // deletes) and out of git.
+  group('TC-SEC-042: every documented release build is obfuscated', () {
+    final commands = [
+      for (final doc in ['docs/run.md', 'docs/manual-test-checklist.md'])
+        for (final line in File(doc).readAsLinesSync())
+          if (RegExp(
+            r'flutter build (apk|appbundle)\b.*--release',
+          ).hasMatch(line))
+            (doc: doc, line: line.trim()),
+    ];
+
+    String? flavorOf(String line) =>
+        RegExp(r'--flavor (\w+)').firstMatch(line)?.group(1);
+
+    test('normal: each obfuscates into symbols/<its flavor>', () {
+      for (final c in commands) {
+        final flavor = flavorOf(c.line);
+        expect(flavor, isNotNull, reason: '${c.doc}: ${c.line}');
+        expect(c.line, contains('--obfuscate'), reason: '${c.doc}: ${c.line}');
+        expect(
+          c.line,
+          contains('--split-debug-info=symbols/$flavor'),
+          reason: '${c.doc}: ${c.line}',
+        );
+      }
+    });
+
+    test('edge: mock, staging and live each have one; none uses build/', () {
+      expect(
+        commands.map((c) => flavorOf(c.line)).toSet(),
+        containsAll(<String>['mock', 'staging', 'live']),
+      );
+      for (final c in commands) {
+        expect(c.line, isNot(contains('build/symbols')), reason: c.line);
+      }
+    });
+
+    test('worst: the symbols folder is never committed', () {
+      final ignore = File('.gitignore').readAsLinesSync();
+      expect(ignore, contains('/symbols/'));
+    });
+  });
 }

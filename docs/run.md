@@ -34,16 +34,18 @@ Use `--release`: the debug build crashed the emulator twice on this PC. The firs
 
 If you'd rather build and install without `flutter run`:
 ```powershell
-D:\flutter\bin\flutter build apk --release --flavor mock --dart-define-from-file=config/mock.json
+D:\flutter\bin\flutter build apk --release --flavor mock --dart-define-from-file=config/mock.json --obfuscate --split-debug-info=symbols/mock
 & $adb install -r build\app\outputs\flutter-apk\app-mock-release.apk
 & $adb shell monkey -p com.ziskapharma.trackandtrace.mock -c android.intent.category.LAUNCHER 1
 ```
+
+**Every release build is obfuscated** (`--obfuscate`, production audit P-63): class and function names are scrambled inside the app. The `--split-debug-info` folder holds the symbols that turn an obfuscated crash back into readable code. It is `symbols\<flavor>`, outside `build\` because `flutter clean` deletes `build\`, and git-ignored. Keep each shipped build's symbols with it, to read its crashes (the upload to Crashlytics: `docs\release-backlog.md`).
 
 The mock server named in `config\mock.json` serves the current collection; how it was set up, and the test logins: `docs\postman-mock-setup.md`.
 
 **Release APKs for real phones** (one per phone type; most phones take `arm64-v8a`):
 ```powershell
-D:\flutter\bin\flutter build apk --release --flavor mock --dart-define-from-file=config/mock.json --split-per-abi
+D:\flutter\bin\flutter build apk --release --flavor mock --dart-define-from-file=config/mock.json --split-per-abi --obfuscate --split-debug-info=symbols/mock
 ```
 The APKs are in `build\app\outputs\flutter-apk\` (`app-arm64-v8a-mock-release.apk`, `app-armeabi-v7a-mock-release.apk`, `app-x86_64-mock-release.apk`).
 
@@ -53,7 +55,7 @@ The staging build talks to the backend's test server (`https://testapp.protecb.c
 
 **Build and install:**
 ```powershell
-D:\flutter\bin\flutter build apk --release --flavor staging --dart-define-from-file=config/staging.json --split-per-abi
+D:\flutter\bin\flutter build apk --release --flavor staging --dart-define-from-file=config/staging.json --split-per-abi --obfuscate --split-debug-info=symbols/staging
 & $adb install -r build\app\outputs\flutter-apk\app-x86_64-staging-release.apk
 & $adb shell monkey -p com.ziskapharma.trackandtrace.staging -c android.intent.category.LAUNCHER 1
 ```
@@ -108,5 +110,12 @@ Without a key a mock or staging release build is signed with the debug key: it i
    keyPassword=<the key password>
    ```
 3. Build as above. `android\app\build.gradle.kts` uses the key whenever `key.properties` names a `storeFile`; otherwise mock and staging use the debug key, and live refuses to build. Check the signer with `apksigner verify --print-certs <apk>`: the debug key shows `CN=Android Debug`.
+
+**The live build**, once the key is there (the store bundle, then an APK to try on a phone):
+```powershell
+D:\flutter\bin\flutter build appbundle --release --flavor live --dart-define-from-file=config/live.json --obfuscate --split-debug-info=symbols/live
+D:\flutter\bin\flutter build apk --release --flavor live --dart-define-from-file=config/live.json --obfuscate --split-debug-info=symbols/live
+```
+`config\live.json` must hold the live server, client slug and office contacts first: the app refuses to start on its placeholders.
 
 CI builds only the debug mock APK, so it needs no key.
