@@ -144,7 +144,7 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | RTL | [08-retail-users.md](test-cases/08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | PROF | [09-profile.md](test-cases/09-profile.md) | 54 | 3 | 32 | 19 | 49 | 0 | 5 | 0 |
 | ERR | [10-errors-network.md](test-cases/10-errors-network.md) | 57 | 11 | 32 | 14 | 52 | 0 | 5 | 0 |
-| SEC | [11-security.md](test-cases/11-security.md) | 48 | 25 | 21 | 2 | 39 | 1 | 8 | 0 |
+| SEC | [11-security.md](test-cases/11-security.md) | 49 | 25 | 22 | 2 | 40 | 1 | 8 | 0 |
 | NFR | [12-device-a11y-perf.md](test-cases/12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](test-cases/13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](test-cases/14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
@@ -152,7 +152,7 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 97 | 53 | 39 | 5 | 96 | 0 | 1 | 0 |
 | STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1170** | 361 | 560 | 249 | 1041 | 4 | 125 | 0 |
+| **Total** | | **1171** | 361 | 561 | 249 | 1042 | 4 | 125 | 0 |
 
 ---
 

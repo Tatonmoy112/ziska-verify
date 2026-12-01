@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-69, P-72, P-75 |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-72, P-75 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1960,7 +1960,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 | P-65 | should | On iOS a reinstall logs straight back in | ✅ Fixed 2026-12-01 |
 | P-66 | should | Nothing hides the password and code screens from screenshots and recent apps | ✅ Fixed 2026-12-01 (iOS not yet compiled) |
 | P-67 | should | A QR link of any host is accepted | Backend note |
-| P-68 | nice | The log redactor has gaps | To fix |
+| P-68 | nice | The log redactor has gaps | ✅ Fixed 2026-12-01 |
 | P-69 | nice | The API client follows redirects | ✅ Fixed 2026-12-01 |
 | P-70 | nice | No certificate pinning | Decided: no change |
 | P-71 | nice | CI hardening | To fix |
@@ -2058,6 +2058,11 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 **Proposal:** add those patterns, leaving `request_id`, statuses and paths readable.
 
 **Tests:** in `log_redactor_test`: each new pattern; a request ID with digits left whole; a line of several secrets at once.
+
+**✅ Fixed 2026-12-01:**
+- **Tests first:** TC-SEC-049 (`core/services/logging/log_redactor_test`), red before the change, including one more gap found while writing it: the old `\b\d{6}\b` also cut a check's reference (`MA-2026-000123` became `MA-2026-***`), because `-` is a word boundary.
+- **The change:** the JSON keys `serial`, `email`, `challenge_id`, `token` and `reset_token`; a pass without "Bearer" (`eyJ…`); an email anywhere; a run of 6 or more digits standing alone (`(?<![\w-])\d{6,}(?![\w-])`), so digits inside a request ID, a UUID or a reference stay.
+- **Changed on purpose:** an email in a JSON field was kept before (the old test said so); it is now removed, as personal data that reaches the crash log through warning lines.
 
 #### P-69 (nice): the API client follows redirects
 **Evidence:** `DioFactory.options` (`core/network/api_client.dart`) keeps Dio's default of up to five redirects on GET. The API never redirects; `dart:io` carries `Authorization` to the same host and its subdomains.
