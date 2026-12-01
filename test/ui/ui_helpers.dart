@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -126,7 +129,11 @@ void uiTest(
 ) {
   testWidgets(
     description,
-    (tester) => atFixedTime(() => body(tester, (_) async {})),
+    // With FULL_SHOTS_DIR set, a page's shot is also saved full length
+    // (tool/screenshots/README.md); otherwise this run takes none.
+    (tester) => atFixedTime(
+      () => body(tester, (name) => fullShot(tester, name)),
+    ),
   );
   testWidgets(
     '$description (golden)',
@@ -176,4 +183,162 @@ TextStyle drawnStyle(WidgetTester tester, Finder text) {
   );
   final span = tester.widget<RichText>(paragraph.first).text as TextSpan;
   return span.style!;
+}
+
+/// Where full-length page shots go: the `FULL_SHOTS_DIR` environment
+/// variable, or none (the normal runs).
+final String? fullShotsDir = Platform.environment['FULL_SHOTS_DIR'];
+
+/// The folder of a page shot by its name; `null` for a shot that is not a
+/// whole page in English at the normal size (a component, a translation,
+/// a large font, a small phone).
+String? fullShotFolder(String name) {
+  const variants = [
+    'bn_',
+    'zh_',
+    'font2x_',
+    'narrow_',
+    'big_',
+    'long_',
+    'missing_',
+  ];
+  if (variants.any(name.startsWith) || name.endsWith('_2x')) return null;
+  final page =
+      name.startsWith('screen_') ||
+      name.startsWith('scanner_') ||
+      name.startsWith('serial_stack_') ||
+      name.startsWith('page_');
+  if (!page) return null;
+  final n = name.replaceFirst(RegExp('^(screen|page)_'), '');
+  bool any(List<String> starts) => starts.any(n.startsWith);
+  if (any(['not_available', 'offline', 'change_forced', 'change_refused'])) {
+    return '07-system';
+  }
+  if (any([
+    'login',
+    'request_access',
+    'access',
+    'forgot',
+    'reset',
+    'code',
+    'splash',
+    'auth_',
+  ])) {
+    return '01-login-and-sign-up';
+  }
+  if (any(['check', 'verify', 'verifying', 'result'])) {
+    return '02-check-and-results';
+  }
+  if (any(['scanner', 'serial_stack', 'stack'])) {
+    return '03-scanner-and-serial-stack';
+  }
+  if (any(['history', 'sessions', 'session'])) {
+    return '04-history-and-sessions';
+  }
+  if (any(['report', 'my_reports', 'picker'])) return '05-reports';
+  if (any(['profile', 'change', 'language'])) return '06-profile';
+  return '08-other';
+}
+
+/// Saves the page on screen, full length, to [fullShotsDir]: the view grows
+/// until no vertical list has anything left to scroll, and the picture is
+/// drawn from the app's layer at 3 x (1170 px wide) without changing the
+/// view's pixel ratio. An open sheet, dialog or menu is taken as it is, the
+/// view untouched (resizing would close a menu). The view is put back
+/// afterwards, so the test goes on unchanged.
+Future<void> fullShot(WidgetTester tester, String name) async {
+  final dir = fullShotsDir;
+  final folder = fullShotFolder(name);
+  if (dir == null || folder == null) return;
+  final view = tester.view;
+  final physical = view.physicalSize;
+  final ratio = view.devicePixelRatio;
+  final width = physical.width / ratio;
+  var height = physical.height / ratio;
+  final overlay = [
+    BottomSheet,
+    Dialog,
+    AlertDialog,
+    MenuItemButton,
+  ].any((type) => find.byType(type).evaluate().isNotEmpty);
+
+  /// What is left to scroll on the page, at the current view size.
+  double leftToScroll() {
+    var extra = 0.0;
+    // Only lists that can be touched: one hidden under a loader that
+    // covers the page does not set the picture's length either.
+    for (final element in find.byType(Scrollable).hitTestable().evaluate()) {
+      final state = (element as StatefulElement).state;
+      if (state is! ScrollableState) continue;
+      // Only the screen on top: a page under a loader or a pushed route
+      // does not set the picture's length.
+      if (ModalRoute.of(element)?.isCurrent == false) continue;
+      final position = state.position;
+      if (position.axis != Axis.vertical || !position.hasContentDimensions) {
+        continue;
+      }
+      extra = math.max(extra, position.maxScrollExtent);
+    }
+    return extra;
+  }
+
+  Future<void> resize(double logical) async {
+    view.physicalSize = Size(width * ratio, logical * ratio);
+    await _frames(tester);
+  }
+
+  if (!overlay) {
+    // Grow until nothing scrolls (a lazy list's length is an estimate
+    // that settles as it grows)...
+    final base = height;
+    for (var round = 0; round < 8; round++) {
+      final extra = leftToScroll();
+      if (extra < 1 || height >= 12000) break;
+      height = math.min(height + extra, 12000);
+      await resize(height);
+    }
+    // ...then cut back to the shortest height at which nothing scrolls,
+    // so the picture ends where the page does.
+    if (height > base) {
+      var low = base;
+      var high = height;
+      while (high - low > 4) {
+        final middle = (low + high) / 2;
+        await resize(middle);
+        if (leftToScroll() < 1) {
+          high = middle;
+        } else {
+          low = middle;
+        }
+      }
+      height = high.ceilToDouble();
+      await resize(height);
+    }
+  }
+  var boundary = find.byType(MaterialApp).evaluate().first.renderObject!;
+  while (!boundary.isRepaintBoundary) {
+    boundary = boundary.parent!;
+  }
+  final layer = boundary.debugLayer! as OffsetLayer;
+  final bounds = boundary.paintBounds;
+  await tester.runAsync(() async {
+    final image = await layer.toImage(bounds, pixelRatio: 3);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    File('$dir/$folder/$name.png')
+      ..parent.createSync(recursive: true)
+      ..writeAsBytesSync(bytes!.buffer.asUint8List());
+  });
+  if (view.physicalSize != physical) {
+    view.physicalSize = physical;
+    await _frames(tester);
+  }
+}
+
+/// Frames for a new view size to take effect, with no time passing: the
+/// page stays in the very state the test left it in (a loader stays a
+/// loader). Not `pumpAndSettle`: a page with a spinner never settles.
+Future<void> _frames(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump();
 }
