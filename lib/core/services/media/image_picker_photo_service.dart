@@ -1,16 +1,30 @@
+import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:ziska_verify/core/services/logging/logger_service.dart';
 import 'package:ziska_verify/core/services/media/photo_service.dart';
 
 class ImagePickerPhotoService implements PhotoService {
-  ImagePickerPhotoService({ImagePicker? picker})
-    : _picker = picker ?? ImagePicker();
+  /// [preparer] and [delete] replace [prepare] and the file deletion, for
+  /// tests that run without the plugins.
+  ImagePickerPhotoService({
+    required LoggerService logger,
+    ImagePicker? picker,
+    Future<Uint8List> Function(Uint8List original)? preparer,
+    Future<void> Function(String path)? delete,
+  }) : _logger = logger,
+       _picker = picker ?? ImagePicker(),
+       _preparer = preparer ?? prepare,
+       _delete = delete ?? _deleteFile;
 
+  final LoggerService _logger;
   final ImagePicker _picker;
+  final Future<Uint8List> Function(Uint8List original) _preparer;
+  final Future<void> Function(String path) _delete;
 
   static const maxSide = 2048;
   static const int maxBytes = PreparedPhoto.maxBytes;
@@ -27,8 +41,30 @@ class ImagePickerPhotoService implements PhotoService {
       requestFullMetadata: false,
     );
     if (file == null) return null;
-    final original = await file.readAsBytes();
-    return PreparedPhoto(await prepare(original));
+    // The file is the plugin's copy in the app's cache (`cacheDir` on
+    // Android, `tmp` on iOS), never the gallery's own photo, and it keeps
+    // the original's location: deleted once read, whatever happens next
+    // (final.md §12; production audit P-64).
+    try {
+      return PreparedPhoto(await _preparer(await file.readAsBytes()));
+    } finally {
+      await _discard(file.path);
+    }
+  }
+
+  /// Never stops the photo: a failure is logged by its type only, never
+  /// the path.
+  Future<void> _discard(String path) async {
+    try {
+      await _delete(path);
+    } on Object catch (e) {
+      _logger.warning('picked photo not deleted: ${e.runtimeType}');
+    }
+  }
+
+  static Future<void> _deleteFile(String path) async {
+    final file = File(path);
+    if (file.existsSync()) await file.delete();
   }
 
   /// Shrinks and re-encodes [original]; the output keeps no EXIF.

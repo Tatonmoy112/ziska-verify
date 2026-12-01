@@ -549,7 +549,7 @@ Expected: The offline banner shows, then goes.
 
 After lookups, a serial stack, and History, list the app's files and caches.
 
-Expected: No item or check data, no queued scans, no cached answers.
+Expected: No item or check data, no queued scans, no cached answers, no picked photo.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 

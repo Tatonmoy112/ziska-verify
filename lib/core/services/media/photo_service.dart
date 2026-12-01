@@ -36,7 +36,8 @@ class PreparedPhoto {
 /// Picks and prepares a report photo (final.md §5, §13.5):
 /// 2048 px on the longer side, JPEG quality 85, HEIC converted, orientation
 /// applied, all metadata (location, time, phone model) removed, at most
-/// 1 MB.
+/// 1 MB. The picked file does not stay on the phone (production audit
+/// P-64).
 abstract interface class PhotoService {
   /// `null` when the official cancels. Throws [PhotoException].
   Future<PreparedPhoto?> pick(PhotoSource source);

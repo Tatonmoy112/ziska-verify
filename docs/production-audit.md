@@ -9,7 +9,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 4 | Low-level architecture | Checked 2026-11-25: P-20 … P-45. Fixed: P-20 … P-45 |
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
-| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62, P-63 |
+| 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62, P-63, P-64 |
 | 8+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -1956,7 +1956,7 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 |---|---|---|---|
 | P-62 | should | A live release is signed with the debug key when the upload key is missing | ✅ Fixed 2026-12-01 |
 | P-63 | should | Release builds are not obfuscated | ✅ Fixed 2026-12-01 |
-| P-64 | should | A picked photo stays in the cache, with its location | To fix |
+| P-64 | should | A picked photo stays in the cache, with its location | ✅ Fixed 2026-12-01 |
 | P-65 | should | On iOS a reinstall logs straight back in | To fix |
 | P-66 | should | Nothing hides the password and code screens from screenshots and recent apps | Decided: those screens; to fix |
 | P-67 | should | A QR link of any host is accepted | Backend note |
@@ -2010,6 +2010,12 @@ Already covered by TC-SEC-001 … -039, so read but not tested again: HTTPS only
 - **normal:** after a pick the file is gone;
 - **edge:** a cancelled pick deletes nothing;
 - **worst:** the delete throws; the photo is still returned and the failure logged.
+
+**✅ Fixed 2026-12-01:**
+- **Checked first:** the file is always the plugin's own copy, so deleting it never touches the gallery: `image_picker_android` 0.8.13+17 copies a gallery pick to `cacheDir/<uuid>/` and writes a camera photo to `cacheDir`; `image_picker_ios` 0.8.13+3 writes to `NSTemporaryDirectory()`.
+- **Tests first:** TC-SEC-043 (`core/services/media/photo_pick_cleanup_test`), red before the change: a fake picker hands out a real file, with a stub preparer, so no plugin runs. A pick returns the photo and the file is gone; a cancel deletes nothing; a photo too large is still deleted and its error passes on; a failed delete still returns the photo and logs the error's type, never the path.
+- **The change:** `ImagePickerPhotoService.pick` deletes the file in a `finally`, through an injected deleter (by default `dart:io`, if the file is there); a failure is a warning by its type. The service takes the `LoggerService` (`register.dart`). Android's empty `cache/<uuid>/` folder stays; it holds nothing.
+- TC-SEC-010's expected result now names the picked photo; it stays a manual check on a phone.
 
 #### P-65 (should): on iOS a reinstall logs straight back in
 **Evidence:** the Keychain keeps its items when the app is deleted, so `DioSessionService.restore()` finds the old passes after a reinstall and opens the app logged in. On Android the Keystore's data goes with the app.

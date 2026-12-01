@@ -116,7 +116,7 @@ void registerCore({
       () => platform.permission ?? const PermissionHandlerService(),
     )
     ..registerLazySingleton<PhotoService>(
-      () => platform.photos ?? ImagePickerPhotoService(),
+      () => platform.photos ?? ImagePickerPhotoService(logger: locator()),
     )
     ..registerLazySingleton<PictureImageService>(
       () => platform.pictures ?? const NetworkPictureImageService(),

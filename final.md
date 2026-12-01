@@ -68,7 +68,7 @@ Presentation calls domain use cases only, never a repository interface (2026-11-
 | SecureStorageService | Keychain/Keystore for phone ID, passes, and scoped active scan UUIDs |
 | ActiveScanStore / ActiveScanStores | UUID v4 creation and recovery-ID storage under a client/official-specific key, made by one recipe; a failure to clear one is logged |
 | ScannerService | QR-only preview, lifecycle, torch, permission/plugin errors |
-| PhotoService | Pick, normalize orientation, remove metadata, resize/compress, enforce upload size |
+| PhotoService | Pick, normalize orientation, remove metadata, resize/compress, enforce upload size; delete the picked file |
 | PictureImageService | Product pictures over HTTPS without API authorization; memory only |
 | LauncherService / AppInfoService | Mail/dialler and app version |
 | LoggerService | Method/path/status/request reference only; secret redaction |
