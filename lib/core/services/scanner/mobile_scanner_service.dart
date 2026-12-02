@@ -48,8 +48,16 @@ class _MobileScannerSession implements ScannerSession {
   @override
   Future<void> stop() => _controller.stop();
 
+  /// Before the camera has started the plugin throws: there is no camera,
+  /// so nothing to light, and the tap does nothing (production audit P-83).
   @override
-  Future<void> toggleTorch() => _controller.toggleTorch();
+  Future<void> toggleTorch() async {
+    try {
+      await _controller.toggleTorch();
+    } on MobileScannerException {
+      // No camera running: nothing to light.
+    }
+  }
 
   @override
   Future<void> dispose() => _controller.dispose();

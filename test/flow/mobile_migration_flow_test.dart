@@ -485,6 +485,22 @@ void main() {
     });
   });
 
+  // TC-MIG-098 (production audit P-83): Scanner Mode's torch is there while
+  // the camera scans, and gone on the summary, where there is no camera.
+  testWidgets('TC-MIG-098 the torch only while scanning', (tester) async {
+    final app = await startApp(tester, profile: Roles.supervisor);
+    await app.tap(find.byKey(const Key('verify.tool.bulk')));
+    expect(find.byTooltip('Torch'), findsOneWidget);
+    await app.tap(find.byTooltip('Torch'));
+    expect(app.scanner.sessions.last.torchToggles, 1);
+
+    app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
+    await tester.pumpAndSettle();
+    await app.tap(find.byKey(const Key('session.finish')));
+    expect(find.byKey(const Key('session.summary')), findsOneWidget);
+    expect(find.byTooltip('Torch'), findsNothing);
+  });
+
   // TC-MIG-040 (SRS 7.1): scanner mode has the scanner's camera layout,
   // zero counters before the first scan, and Scan again only after a
   // failure.

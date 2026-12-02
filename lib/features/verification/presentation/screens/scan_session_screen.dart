@@ -186,10 +186,17 @@ class _ScanSessionScreenState extends State<ScanSessionScreen>
         appBar: NavyAppBar(
           title: l.scannerModeTitle,
           actions: [
-            IconButton(
-              tooltip: l.torch,
-              icon: const Icon(LucideIcons.zap),
-              onPressed: () => unawaited(_camera.toggleTorch()),
+            // Only while the camera scans: there is nothing to light before
+            // it starts, on the summary, or when it was refused (P-83).
+            BlocSelector<ScanSessionCubit, ScanSessionState, bool>(
+              selector: (state) => state.phase == SessionPhase.scanning,
+              builder: (_, scanning) => scanning
+                  ? IconButton(
+                      tooltip: l.torch,
+                      icon: const Icon(LucideIcons.zap),
+                      onPressed: () => unawaited(_camera.toggleTorch()),
+                    )
+                  : const SizedBox.shrink(),
             ),
           ],
         ),

@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 5 of 12 checked; P-78 … P-82 fixed |
+| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 6 of 12 checked; P-78 … P-83 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2215,7 +2215,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 | 3 | Sign Up (Request access) | ✅ Checked 2026-12-02: P-79, P-80 (fixed) |
 | 4 | The Check tab (Verify screen, verifying view) | ✅ Checked 2026-12-02: P-81 (fixed) |
 | 5 | The result (Lookup result) | ✅ Checked 2026-12-02: P-82 (fixed) |
-| 6 | Scanner Mode | To check |
+| 6 | Scanner Mode | ✅ Checked 2026-12-02: P-83 (fixed) |
 | 7 | Serial Stack | To check |
 | 8 | Report incident | To check |
 | 9 | My reports | To check |
@@ -2337,3 +2337,22 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 **✅ Fixed 2026-12-02:**
 - **Tests first:** TC-LOOK-154 (`flow/result_screen_flow_test`), red before: the call was tried and nothing said.
 - **The change:** `_contactSupport` takes the messenger before any wait and says `noPhoneApp` when the call fails; one `select` for the profile, `canReport` read from it. TC-LOOK-099 and the other result flows pass as they were.
+
+### Group 6: Scanner Mode (2026-12-02): P-83
+**Already right:**
+- **The screen:** the camera is let go on every way out before leaving, so the Check tab can take it (F-2); pausing and resuming the app stops and restarts both the line and the camera; opening one result pauses scanning and starts it again on return; dispose finishes the session.
+- **The cubit:** each read is checked against `GET formats` before sending, and a QR that is not a product sends nothing; a read repeated within its window, or already in line, is never sent twice; reads go out one at a time, 500 ms apart, behind any 429 wait, and the pacing timer checks the time again when it fires; a late answer from an older session is dropped by its generation; `session_full` and `session_ended` roll over to a new session, `session_not_yours` starts again; the session ID is stored per official (P-65).
+
+#### P-83 (should, a bug): the torch throws when the camera has not started
+**Evidence:** mobile_scanner 7.5.0's `MobileScannerController.toggleTorch()` throws `MobileScannerException(controllerUninitialized)` before the camera starts, and `_MobileScannerSession.toggleTorch` passed it on. Both torch buttons call it `unawaited`: Scanner Mode's was shown in every phase (starting, a failed start, the summary, a refused camera), and the Check tab's can be tapped while the camera is still starting. The tap did nothing visible, and the error went to the global handler and on to crash reporting.
+
+**Proposal:** the session's `toggleTorch` catches `MobileScannerException` and does nothing; Scanner Mode shows its torch only while scanning, as the Check tab shows its own only on the running camera.
+
+**Tests:**
+- **normal:** while scanning, the torch is there and one tap toggles it once;
+- **edge:** on the summary it is gone;
+- **worst:** the torch of a camera never started, tapped twice, throws nothing.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-SEC-052 (`core/services/scanner/mobile_scanner_service_test`), red before: `MobileScannerException`; TC-MIG-098 (`flow/mobile_migration_flow_test`), red before: the torch on the summary.
+- **The change:** `_MobileScannerSession.toggleTorch` catches `MobileScannerException`; Scanner Mode's app bar selects the phase and shows the torch only in `SessionPhase.scanning`. The other Scanner Mode flows pass as they were; the four summary goldens (`screen_`, `font2x_`, `bn_scanner_summary`, `scanner_summary_checked`) were redrawn, and differ only by the torch now gone.
