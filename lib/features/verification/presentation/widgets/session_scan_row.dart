@@ -64,12 +64,33 @@ class ScanResultRow extends StatelessWidget {
   /// N16).
   final bool checked;
 
+  /// A row's own padding: Material 3's default for a list tile, written out
+  /// so a checked row can line up with it.
+  static const _start = 16.0;
+  static const _end = 24.0;
+
+  /// How far a checked row's gold frame sits in from the screen's edge.
+  static const double _inset = AppSpacing.xs;
+
   @override
   Widget build(BuildContext context) {
     final style = outcomeStyle(look, AppLocalizations.of(context));
     final reference = this.reference;
     final tile = ListTile(
       onTap: onTap,
+      // Inside a frame, the inset is taken back, so the icon, the text and
+      // the chevron stand where a plain row's do (the user's screenshot of
+      // 2026-12-02).
+      contentPadding: checked
+          ? const EdgeInsetsDirectional.only(
+              start: _start - _inset,
+              end: _end - _inset,
+            )
+          : const EdgeInsetsDirectional.only(start: _start, end: _end),
+      // A tap's ripple keeps to the frame's round corners.
+      shape: checked
+          ? const RoundedRectangleBorder(borderRadius: AppRadius.input)
+          : null,
       leading: Icon(style.icon, color: style.color),
       title: Text(title, style: AppTypography.bodyStrong),
       subtitle: Column(
@@ -97,9 +118,14 @@ class ScanResultRow extends StatelessWidget {
             ),
     );
     if (!checked) return tile;
-    // The row framed in gold, clear of the screen's edge (N16).
+    // The row framed in gold, clear of the screen's edge (N16), and clear of
+    // the next frame: 4 px above and below, so two checked rows stand 8 px
+    // apart and never share a border.
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(
+        horizontal: _inset,
+        vertical: AppSpacing.xxs,
+      ),
       child: DecoratedBox(
         key: const Key('row.checked'),
         decoration: BoxDecoration(
