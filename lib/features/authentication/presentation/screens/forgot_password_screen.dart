@@ -51,6 +51,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   bool get _valid => looksLikeEmail(_email.text);
 
+  /// The keyboard's Send and the button: the cubit holds back a second send
+  /// and anything during a 429 wait.
+  void _submit() {
+    if (!_valid) return;
+    unawaited(context.read<ForgotPasswordCubit>().submit(_email.text));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -79,15 +86,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             autofillHints: const [AutofillHints.email],
             textInputAction: TextInputAction.send,
             onChanged: (_) => setState(() {}),
-            onSubmitted: (_) {
-              if (_valid) {
-                unawaited(
-                  context.read<ForgotPasswordCubit>().submit(
-                    _email.text,
-                  ),
-                );
-              }
-            },
+            onSubmitted: (_) => _submit(),
           ),
           if (state.status == SubmitStatus.failure) ...[
             const SizedBox(height: AuthSpacing.bannerAbove),
@@ -104,11 +103,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               key: const Key('forgot.submit'),
               label: l10n.sendCodeButton,
               loading: state.isSubmitting,
-              onPressed: _valid && seconds == 0
-                  ? () => context.read<ForgotPasswordCubit>().submit(
-                      _email.text,
-                    )
-                  : null,
+              onPressed: _valid && seconds == 0 ? _submit : null,
             ),
           ),
         ],

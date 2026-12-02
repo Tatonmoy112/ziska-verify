@@ -3,15 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ziska_verify/core/errors/app_exception.dart';
 import 'package:ziska_verify/core/navigation/route_names.dart';
-import 'package:ziska_verify/features/authentication/domain/services/password_policy.dart';
 import 'package:ziska_verify/features/authentication/presentation/bloc/password_cubits.dart';
 import 'package:ziska_verify/features/authentication/presentation/bloc/submit_state.dart';
 import 'package:ziska_verify/features/authentication/presentation/widgets/auth_page.dart';
-import 'package:ziska_verify/features/authentication/presentation/widgets/password_rules.dart';
+import 'package:ziska_verify/features/authentication/presentation/widgets/new_password_fields.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_otp_field.dart';
-import 'package:ziska_verify/shared/design_system/components/inputs/app_password_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/app_message.dart';
@@ -37,8 +35,6 @@ class ResetPasswordScreen extends StatefulWidget {
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
-  static const _policy = PasswordPolicy();
-
   /// Asked once: a rebuild never starts the footer's version again.
   late final Future<({String version, String build})>? _versionInfo =
       widget.versionInfo;
@@ -55,10 +51,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     super.dispose();
   }
 
-  PasswordCheck get _check => _policy.check(_new.text);
-  bool get _matches => _new.text == _repeat.text;
   bool get _ready =>
-      _code.text.length == AppOtpField.length && _check.isValid && _matches;
+      _code.text.length == AppOtpField.length &&
+      NewPasswordFields.ready(_new.text, _repeat.text);
 
   @override
   Widget build(BuildContext context) {
@@ -82,28 +77,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: AppSpacing.md),
-          AppPasswordField(
-            fieldKey: const Key('reset.new'),
-            label: l10n.newPasswordLabel,
-            showLabel: l10n.showPassword,
-            hideLabel: l10n.hidePassword,
-            controller: _new,
-            autofillHints: const [AutofillHints.newPassword],
-            onChanged: (_) => setState(() {}),
-          ),
-          PasswordRules(check: _check),
-          const SizedBox(height: AppSpacing.md),
-          AppPasswordField(
-            fieldKey: const Key('reset.repeat'),
-            label: l10n.confirmPasswordLabel,
-            showLabel: l10n.showPassword,
-            hideLabel: l10n.hidePassword,
-            controller: _repeat,
-            autofillHints: const [AutofillHints.newPassword],
-            errorText: _repeat.text.isNotEmpty && !_matches
-                ? l10n.passwordsDoNotMatch
-                : null,
-            onChanged: (_) => setState(() {}),
+          NewPasswordFields(
+            password: _new,
+            repeat: _repeat,
+            passwordKey: const Key('reset.new'),
+            repeatKey: const Key('reset.repeat'),
+            onChanged: () => setState(() {}),
           ),
           if (state.status == SubmitStatus.failure) ...[
             const SizedBox(height: AuthSpacing.bannerAbove),

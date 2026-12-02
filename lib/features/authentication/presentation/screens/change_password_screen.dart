@@ -5,11 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ziska_verify/core/errors/app_exception.dart';
 import 'package:ziska_verify/core/navigation/route_names.dart';
-import 'package:ziska_verify/features/authentication/domain/services/password_policy.dart';
 import 'package:ziska_verify/features/authentication/presentation/bloc/password_cubits.dart';
 import 'package:ziska_verify/features/authentication/presentation/bloc/submit_state.dart';
 import 'package:ziska_verify/features/authentication/presentation/widgets/auth_page.dart';
-import 'package:ziska_verify/features/authentication/presentation/widgets/password_rules.dart';
+import 'package:ziska_verify/features/authentication/presentation/widgets/new_password_fields.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_password_field.dart';
@@ -34,7 +33,6 @@ class ChangePasswordScreen extends StatefulWidget {
 }
 
 class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
-  static const _policy = PasswordPolicy();
   final _old = TextEditingController();
   final _new = TextEditingController();
   final _repeat = TextEditingController();
@@ -47,9 +45,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     super.dispose();
   }
 
-  PasswordCheck get _check => _policy.check(_new.text);
-  bool get _matches => _new.text == _repeat.text;
-  bool get _ready => _old.text.isNotEmpty && _check.isValid && _matches;
+  bool get _ready =>
+      _old.text.isNotEmpty && NewPasswordFields.ready(_new.text, _repeat.text);
 
   String _errorText(AppLocalizations l10n, SubmitState state) =>
       switch (state.failure!.exception) {
@@ -107,29 +104,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  AppPasswordField(
-                    fieldKey: const Key('change.new'),
-                    label: l10n.newPasswordLabel,
-                    showLabel: l10n.showPassword,
-                    hideLabel: l10n.hidePassword,
-                    controller: _new,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.newPassword],
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  PasswordRules(check: _check),
-                  const SizedBox(height: AppSpacing.md),
-                  AppPasswordField(
-                    fieldKey: const Key('change.repeat'),
-                    label: l10n.confirmPasswordLabel,
-                    showLabel: l10n.showPassword,
-                    hideLabel: l10n.hidePassword,
-                    controller: _repeat,
-                    autofillHints: const [AutofillHints.newPassword],
-                    errorText: _repeat.text.isNotEmpty && !_matches
-                        ? l10n.passwordsDoNotMatch
-                        : null,
-                    onChanged: (_) => setState(() {}),
+                  NewPasswordFields(
+                    password: _new,
+                    repeat: _repeat,
+                    passwordKey: const Key('change.new'),
+                    repeatKey: const Key('change.repeat'),
+                    onChanged: () => setState(() {}),
                   ),
                   if (failed != null) ...[
                     const SizedBox(height: AuthSpacing.bannerAbove),

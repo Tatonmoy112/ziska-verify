@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: group 1 of 12 checked, no findings |
+| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 2 of 12 checked; P-78 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2211,7 +2211,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 | Group | Pages | Status |
 |---|---|---|
 | 1 | Entry: Splash, Login, Verify code | ✅ Checked 2026-12-02: no findings |
-| 2 | Passwords: Forgot password, Reset password, Change password | To check |
+| 2 | Passwords: Forgot password, Reset password, Change password | ✅ Checked 2026-12-02: P-78 (fixed) |
 | 3 | Sign Up (Request access) | To check |
 | 4 | The Check tab (Verify screen, verifying view) | To check |
 | 5 | The result (Lookup result) | To check |
@@ -2241,3 +2241,25 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
   - a new code once a minute and 3 in all, following `Retry-After`, then back to Login;
   - the system back and "Back to Login" both give the challenge up, and a late answer never logs in (TC-AUTH-098);
   - the clock is injected, so the waits are tested without real time.
+
+### Group 2: Forgot, Reset and Change password (2026-12-02): P-78
+**Already right:**
+- **Forgot:** the same answer whether or not the email has an account; every send goes through `_SubmitCubit.run`, so never twice and never during a 429 wait.
+- **Reset:** a wrong code (also after the 10-try lockout, D64) and a broken rule each have their own message; Login on success; "new code" keeps the email.
+- **Change:** a wrong current password (`keepSessionOn401`) and a broken rule each have their own message; a forced change blocks back and offers only Log out (which never fails, P-73); a voluntary change pops `true`, so Profile reloads.
+- **All three:** secret fields (P-72), hidden from screenshots (P-66), controllers released, one shared `_SubmitCubit`.
+
+#### P-78 (nice): the new-password form is written twice, and Forgot builds its send twice
+**Evidence:** `reset_password_screen.dart` and `change_password_screen.dart` each held the same block (a new-password field, `PasswordRules`, a repeat field with "The passwords do not match", and their own `_policy`, `_check`, `_matches`), so a change to the rule or its wording had to be made twice, and the two had drifted (only Change moved on to the repeat with the keyboard). `forgot_password_screen.dart` wrote the cubit call twice, for the keyboard and for the button.
+
+**Proposal:** one `NewPasswordFields` with a static `ready` that alone decides when the form may be sent; Forgot gets one `_submit()`.
+
+**Tests:**
+- **normal:** a strong password typed twice is ready, with no error;
+- **edge:** no mismatch error before the repeat is typed; the rules follow the new password;
+- **worst:** a mismatch says so and is not ready; a weak password typed twice is not ready.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-AUTH-124 (`features/authentication/presentation/new_password_fields_test`), not compiling before the widget existed.
+- **The change:** `presentation/widgets/new_password_fields.dart`: the two fields, the rules and the mismatch error, with each screen's own keys (`reset.new`, `change.repeat`…, read by about 40 tests), the keyboard moving on to the repeat on both screens, and `NewPasswordFields.ready`. Reset and Change lose their copies; Forgot's keyboard and button share `_submit()`.
+- **Unchanged:** TC-AUTH-015, -018, -101 and -117, every flow and the screen goldens pass as they were.

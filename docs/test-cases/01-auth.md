@@ -125,6 +125,7 @@
 | TC-AUTH-121 | Request access: a roles reload changes the roles only | POS | P2 | AUTO | ✅ `features/authentication/access_request_test` | Fake repository | On the code step, the roles load again with one more | The new roles; the step, the address and the code stay | §13.8; production audit P-22 |
 | TC-AUTH-122 | Request access: "Role not found" keeps the code wait | EDGE | P2 | AUTO | ✅ `features/authentication/access_request_test` | Fake repository: a code 429, then the request 404 "Role not found." | Send the request; the roles reload | The code countdown still runs; **Send Code** sends nothing until it ends | guide §1, §3.9; P-22 |
 | TC-AUTH-123 | Request access: a reload never clears busy or a wait | WORST | P2 | AUTO | ✅ `features/authentication/access_request_test` | Fake repository: a code held on its way; roles held while a code 429 arrives | The roles answer while a code is sent; tap **Send Code** again. A roles reload fails after a code 429 | Still busy, one code sent; the 429 wait set meanwhile stays | P-22 |
+| TC-AUTH-124 | One new-password form for Reset and Change password | EDGE | P2 | AUTO | ✅ `features/authentication/presentation/new_password_fields_test` | Widget | Type a new password and its repeat: strong and the same; the new one only; different; weak and the same | Ready only when the rule is kept and both match; the rules follow the new password; "The passwords do not match" only once the repeat is typed and differs | §6; production audit P-78 |
 
 ## Withdrawn by the backend (2026-11-23)
 
