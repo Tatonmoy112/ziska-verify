@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 2 of 12 checked; P-78 fixed |
+| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 3 of 12 checked; P-78 … P-80 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2212,7 +2212,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 |---|---|---|
 | 1 | Entry: Splash, Login, Verify code | ✅ Checked 2026-12-02: no findings |
 | 2 | Passwords: Forgot password, Reset password, Change password | ✅ Checked 2026-12-02: P-78 (fixed) |
-| 3 | Sign Up (Request access) | To check |
+| 3 | Sign Up (Request access) | ✅ Checked 2026-12-02: P-79, P-80 (fixed) |
 | 4 | The Check tab (Verify screen, verifying view) | To check |
 | 5 | The result (Lookup result) | To check |
 | 6 | Scanner Mode | To check |
@@ -2263,3 +2263,36 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 - **Tests first:** TC-AUTH-124 (`features/authentication/presentation/new_password_fields_test`), not compiling before the widget existed.
 - **The change:** `presentation/widgets/new_password_fields.dart`: the two fields, the rules and the mismatch error, with each screen's own keys (`reset.new`, `change.repeat`…, read by about 40 tests), the keyboard moving on to the repeat on both screens, and `NewPasswordFields.ready`. Reset and Change lose their copies; Forgot's keyboard and button share `_submit()`.
 - **Unchanged:** TC-AUTH-015, -018, -101 and -117, every flow and the screen goldens pass as they were.
+
+### Group 3: Sign Up (Request access) (2026-12-02): P-79, P-80
+**Already right:**
+- **Secrets:** the password is the secret field (P-72), and the page is hidden from screenshots (P-66).
+- **Limits:** the name is cut at `nameMaxLength` in UTF-16 units, as the server counts it; the password at 128.
+- **The code:** a changed email throws away the code sent to the old address (`emailEdited`); `submit` refuses a request for any other address than the one the code went to.
+- **Waits and clean-up:** asking for a code and sending the request each wait out their own 429; the password and code are cleared once the request is sent.
+- **Roles:** a role that is gone is cleared, and the roles load again on "Role not found"; the form is ready by `SubmitAccessRequest.formReady` (pinned by `widget_decisions_test`).
+
+#### P-79 (nice, performance): the whole form rebuilds every second during any wait
+**Evidence:** `request_access_screen.dart` wrapped the whole page in a `RetryCountdown` on `retryAt` that never read its seconds. The banner, Try again and both send buttons run their own countdowns, so during a 429 the fields, the role list and the rules were rebuilt once a second for nothing.
+
+**Proposal:** build the page once per state; only what counts down ticks.
+
+**Tests:**
+- **normal:** the name, password and email fields are under no countdown;
+- **edge:** the banner and the code button still count down, and the wait ends;
+- **worst:** the send button sits under its own countdown only, not two.
+
+#### P-80 (nice, readability): one 220-line builder, a flag kept outside the state, a bare `6`
+**Evidence:** one closure held the failure wording and the loading, pending, no-roles and form views; which request ran was a widget field, `_submitting`, set outside `setState` just before the cubit call; the code length was a literal `6`.
+
+**Proposal:** the state says which request runs (`submitting`); the builder is a switch on the stage, with `_failureText`, `_form`, `_PendingView` and `_NoRolesView`; `AppOtpField.length` for the code.
+
+**Tests:**
+- **normal:** a code on its way is busy, not submitting;
+- **edge:** the request on its way is busy and submitting;
+- **worst:** after either answer, neither.
+
+**✅ Fixed 2026-12-02 (P-79, P-80):**
+- **Tests first:** TC-AUTH-125 (`features/authentication/presentation/request_access_screen_test`, a real cubit driven into a 429) was red: the form sat under one countdown, the send button under two. TC-AUTH-126 (`access_request_test`) did not compile before `submitting` existed.
+- **The change:** `RequestAccessState.submitting`, set by `sendCode` (false) and `submit` (true), cleared on every answer (Freezed regenerated); the screen's builder switches on the stage and is built once per state; the widget's own flag and the bare `6` are gone.
+- **Unchanged:** the layout (the screen goldens pass as they were), the Sign Up flows, TC-AUTH-123 and the architecture rules.

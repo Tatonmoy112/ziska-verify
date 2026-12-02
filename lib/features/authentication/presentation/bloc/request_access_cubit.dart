@@ -20,6 +20,10 @@ abstract class RequestAccessState with _$RequestAccessState {
     @Default(AccessStage.loading) AccessStage stage,
     @Default(<RequestableRole>[]) List<RequestableRole> roles,
     @Default(false) bool busy,
+
+    /// While [busy]: the request is being sent, not a code (production
+    /// audit P-80). The screen spins the button of the one that runs.
+    @Default(false) bool submitting,
     Failure? failure,
     DateTime? retryAt,
     String? email,
@@ -96,7 +100,14 @@ class RequestAccessCubit extends Cubit<RequestAccessState> {
   Future<void> sendCode(String email) async {
     if (state.busy || state.codeWaiting || state.roles.isEmpty) return;
     final previous = state;
-    emit(state.copyWith(busy: true, failure: null, retryAt: null));
+    emit(
+      state.copyWith(
+        busy: true,
+        submitting: false,
+        failure: null,
+        retryAt: null,
+      ),
+    );
     final result = await _sendCode(email);
     if (isClosed) return;
     switch (result) {
@@ -135,7 +146,14 @@ class RequestAccessCubit extends Cubit<RequestAccessState> {
       return;
     }
     final previous = state;
-    emit(state.copyWith(busy: true, failure: null, retryAt: null));
+    emit(
+      state.copyWith(
+        busy: true,
+        submitting: true,
+        failure: null,
+        retryAt: null,
+      ),
+    );
     final result = await _submit(request);
     if (isClosed) return;
     switch (result) {
@@ -150,6 +168,7 @@ class RequestAccessCubit extends Cubit<RequestAccessState> {
           state.copyWith(
             stage: consumed ? AccessStage.form : AccessStage.code,
             busy: false,
+            submitting: false,
             failure: failure,
             retryAt: wait,
             submitRetryAt: wait,

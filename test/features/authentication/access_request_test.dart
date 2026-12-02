@@ -459,4 +459,51 @@ void main() {
       );
     });
   });
+
+  // TC-AUTH-126 (production audit P-80): the state says which request runs,
+  // so the screen spins the right button without a flag of its own.
+  group('TC-AUTH-126 which request runs', () {
+    late MockRequests repo;
+    late RequestAccessCubit cubit;
+    setUp(() {
+      repo = MockRequests();
+      when(repo.roles).thenAnswer((_) async => const Success(roles));
+      cubit = RequestAccessCubit(
+        roles: GetRequestableRoles(repo),
+        sendCode: SendAccessCode(repo),
+        submit: SubmitAccessRequest(repo),
+      );
+      addTearDown(cubit.close);
+    });
+
+    test('normal: a code being sent is not the request', () async {
+      await cubit.load();
+      final held = Completer<Result<void>>();
+      when(() => repo.sendCode(any())).thenAnswer((_) => held.future);
+      final sending = cubit.sendCode(request.email);
+      expect(cubit.state.busy, isTrue);
+      expect(cubit.state.submitting, isFalse);
+      held.complete(const Success(null));
+      await sending;
+      expect(cubit.state.busy, isFalse);
+      expect(cubit.state.submitting, isFalse);
+    });
+
+    test('edge: the request being sent says so', () async {
+      await cubit.load();
+      when(
+        () => repo.sendCode(any()),
+      ).thenAnswer((_) async => const Success(null));
+      await cubit.sendCode(request.email);
+      final held = Completer<Result<void>>();
+      when(() => repo.submit(any())).thenAnswer((_) => held.future);
+      final sending = cubit.submit(request);
+      expect(cubit.state.busy, isTrue);
+      expect(cubit.state.submitting, isTrue);
+      held.complete(const Err(Failure(UnauthenticatedException())));
+      await sending;
+      expect(cubit.state.busy, isFalse);
+      expect(cubit.state.submitting, isFalse);
+    });
+  });
 }
