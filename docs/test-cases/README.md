@@ -34,10 +34,10 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
 | UI | [15-ui.md](15-ui.md) | 210 | 43 | 119 | 48 | 197 | 0 | 13 | 0 |
-| MIG | [16-mobile-migration.md](16-mobile-migration.md) | 98 | 53 | 40 | 5 | 97 | 0 | 1 | 0 |
+| MIG | [16-mobile-migration.md](16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1180** | 361 | 568 | 251 | 1051 | 4 | 125 | 0 |
+| **Total** | | **1182** | 361 | 569 | 252 | 1053 | 4 | 125 | 0 |
 
 ## 3. Case Format
 

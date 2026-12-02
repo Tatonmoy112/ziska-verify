@@ -88,7 +88,9 @@ class SerialStackCubit extends Cubit<SerialStackState> {
   }
 
   /// The box changed (typed, pasted or cleared): its stack is counted.
+  /// A cursor move changes nothing, and is not counted again (P-84).
   void edit(String text) {
+    if (text == _typed) return;
     _typed = text;
     if (isClosed) return;
     emit(state.copyWith(draft: _parse(text, state.formats)));

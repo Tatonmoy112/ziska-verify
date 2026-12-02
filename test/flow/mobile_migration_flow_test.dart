@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ziska_verify/core/services/scanner/active_scan_store.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/features/verification/presentation/screens/lookup_result_screen.dart';
+import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
+import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 
 import '../fakes/postman_examples.dart';
 import '../fakes/roles.dart';
@@ -499,6 +501,51 @@ void main() {
     await app.tap(find.byKey(const Key('session.finish')));
     expect(find.byKey(const Key('session.summary')), findsOneWidget);
     expect(find.byTooltip('Torch'), findsNothing);
+  });
+
+  // TC-MIG-100 (production audit P-85): while a stack waits out a 429, only
+  // what counts down is rebuilt each second: the Send button and the
+  // banner, never the box.
+  testWidgets('TC-MIG-100 a stack waiting out a 429 counts down on the '
+      'button only', (tester) async {
+    var calls = 0;
+    final app = await startApp(
+      tester,
+      profile: Roles.supervisor,
+      overrides: {
+        'POST lookups/serials': (r) async => calls++ == 0
+            ? apiError(429, 'rate_limited', retryAfter: 30)
+            : FakeBackend.example(
+                200,
+                'A stack of serials',
+                '200 Three serials, one sent twice',
+              ),
+      },
+    );
+    await app.tap(find.byKey(const Key('verify.tool.serials')));
+    await app.enter(const Key('serials.input'), '1000001 1000002 1000003');
+    await app.tap(find.byKey(const Key('serials.submit')));
+    expect(calls, 1);
+    final send = find.byKey(const Key('serials.submit'));
+    expect(tester.widget<AppButton>(send).onPressed, isNull);
+    expect(find.textContaining('30 s'), findsWidgets);
+    expect(
+      find.ancestor(
+        of: find.byKey(const Key('serials.input')),
+        matching: find.byType(RetryCountdown),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.ancestor(of: send, matching: find.byType(RetryCountdown)),
+      findsOneWidget,
+    );
+
+    // After the wait the stack goes once by itself, as before.
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
   });
 
   // TC-MIG-040 (SRS 7.1): scanner mode has the scanner's camera layout,

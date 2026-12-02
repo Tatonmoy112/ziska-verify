@@ -1804,7 +1804,6 @@ void main() {
 
     test('TC-UI-231 the checked rule in one place', () {
       const widgets = 'lib/features/verification/presentation/widgets/';
-      const screens = 'lib/features/verification/presentation/screens/';
       const tokens = 'lib/shared/design_system/tokens/app_colors.dart';
       final code = sources();
       List<String> using(String text) => [
@@ -1834,7 +1833,7 @@ void main() {
       );
       // Every display asks the rule.
       for (final path in [
-        '${screens}serial_stack_screen.dart',
+        '${widgets}serial_stack_results.dart',
         '${widgets}session_rows_sliver.dart',
         '${widgets}session_summary_view.dart',
         '${widgets}verification_result_card.dart',

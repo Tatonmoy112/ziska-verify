@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 6 of 12 checked; P-78 … P-83 fixed |
+| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 7 of 12 checked; P-78 … P-85 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2216,7 +2216,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 | 4 | The Check tab (Verify screen, verifying view) | ✅ Checked 2026-12-02: P-81 (fixed) |
 | 5 | The result (Lookup result) | ✅ Checked 2026-12-02: P-82 (fixed) |
 | 6 | Scanner Mode | ✅ Checked 2026-12-02: P-83 (fixed) |
-| 7 | Serial Stack | To check |
+| 7 | Serial Stack | ✅ Checked 2026-12-02: P-84, P-85 (fixed) |
 | 8 | Report incident | To check |
 | 9 | My reports | To check |
 | 10 | History, a session's checks | To check |
@@ -2356,3 +2356,37 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 **✅ Fixed 2026-12-02:**
 - **Tests first:** TC-SEC-052 (`core/services/scanner/mobile_scanner_service_test`), red before: `MobileScannerException`; TC-MIG-098 (`flow/mobile_migration_flow_test`), red before: the torch on the summary.
 - **The change:** `_MobileScannerSession.toggleTorch` catches `MobileScannerException`; Scanner Mode's app bar selects the phase and shows the torch only in `SessionPhase.scanning`. The other Scanner Mode flows pass as they were; the four summary goldens (`screen_`, `font2x_`, `bn_scanner_summary`, `scanner_summary_checked`) were redrawn, and differ only by the torch now gone.
+
+### Group 7: Serial Stack (2026-12-02): P-84, P-85
+**Already right:**
+- **Input:** every value is prepared like one serial before sending, and a bad one is named by its place and value (TC-MIG-037); the 1 to 50 rule is the use case's (`CheckSerials.refusal`, P-29), asked before anything is sent.
+- **Sending:** `busy` stops a second send; Back waits while it runs; a 429 or 503 counts down and retries once (`WaitTimer`); a lost answer is never sent again by itself, only once the official confirms (`serials.resend`); a recorded stack whose answer cannot be read is never sent again (TC-MIG-032).
+- **Pausing:** the background, or one row's result opened, cancels a planned retry. The server's text goes only through the shared `failure.message`.
+
+#### P-84 (should, a performance bug): a large paste freezes the screen
+**Evidence:** `ParseStack` dropped repeats with `serials.any((s) => sameSerial(s, …))`, every value against every one before it, two regexes each: the work grew with the square of the values. It ran on every change to the box, and the controller's listener also fires on a cursor move. The box has no limit, so a pasted column of thousands of serials stalled the screen at each touch: 10,000 took 6.9 s on a desktop. `distinctSerials` already did the same in one pass.
+
+**Proposal:** `ParseStack` keeps each prepared value and drops repeats with `distinctSerials`, the first typed kept as before; `SerialStackCubit.edit` ignores a text that has not changed. The box stays without a limit: cutting a paste could quietly change its last serial.
+
+**Tests:**
+- **normal:** 10,000 serials are counted, too many, in under 2 s;
+- **edge:** repeats with leading zeros among them are kept once, the first typed;
+- **worst:** a bad value after them is named at place 10,001.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-MIG-099 (`features/verification/domain/parse_stack_test`), red before (6.9 s).
+- **The change:** one pass with `distinctSerials`; `edit` skips an unchanged text; `sameSerial`, no longer used, removed (its note moved to `distinctSerials`). TC-MIG-061 and -068 pass as they were.
+
+#### P-85 (nice, readability and rebuilds): the screen does more than it needs
+**Evidence:** `serial_stack_screen.dart` rebuilt the whole screen on every keystroke (`onChanged: (_) => setState(() {})`, while nothing in `build` reads the text); wrapped the whole form in `RetryCountdown`, so a wait rebuilt it every second though only Send reads the seconds (as P-79); chose the banner's text with a ternary six deep; cleared the box and the stack in three places; and held the result list in a 200-line `build`.
+
+**Proposal:** no `setState`; the countdown round Send only; `_failureText` with a switch; one `_startOver`, `_openRow` and `_send`; the result list in `widgets/serial_stack_results.dart` (`SerialStackResults`).
+
+**Tests:**
+- **normal:** after the wait the stack goes once by itself and its rows show;
+- **edge:** during the wait Send is disabled and counts down;
+- **worst:** the box is never under the countdown.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-MIG-100 (`flow/mobile_migration_flow_test`), red before: the box was under the countdown.
+- **The change:** as proposed; the layout is the same, so the stack goldens pass as they were. TC-UI-231 now finds the checked rule in `serial_stack_results.dart`, where the rows moved.

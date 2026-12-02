@@ -11,8 +11,11 @@ class ParseStack {
 
   static const _prepare = PrepareInput();
 
+  /// Counted on every change to the box, so it takes one pass however
+  /// much is pasted: repeats are dropped by [distinctSerials], never by
+  /// comparing each value with every earlier one (production audit P-84).
   ParsedStack call(String text, InputFormats formats) {
-    final serials = <String>[];
+    final prepared = <String>[];
     final tokens = text
         .split(RegExp(r'[,\s]+'))
         .where((t) => t.isNotEmpty)
@@ -21,15 +24,16 @@ class ParseStack {
       final input = _prepare(LookupWay.serial, token, formats);
       if (input is! ReadyInput) {
         return ParsedStack(
-          serials: serials,
+          serials: distinctSerials(prepared),
           typed: tokens.length,
           bad: (position: index + 1, value: token),
         );
       }
-      if (!serials.any((s) => sameSerial(s, input.value))) {
-        serials.add(input.value);
-      }
+      prepared.add(input.value);
     }
-    return ParsedStack(serials: serials, typed: tokens.length);
+    return ParsedStack(
+      serials: distinctSerials(prepared),
+      typed: tokens.length,
+    );
   }
 }
