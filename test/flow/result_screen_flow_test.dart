@@ -231,6 +231,35 @@ void main() {
     expect(find.byKey(const Key('result.contactSupport')), findsNothing);
   });
 
+  // TC-LOOK-154 (production audit P-82): with no app to mail or call,
+  // Contact support says how to reach support instead of doing nothing.
+  testWidgets('TC-LOOK-154 Contact support with no app to use', (
+    tester,
+  ) async {
+    var app = await lookUp(
+      tester,
+      profile: {
+        ...Roles.fieldInspector,
+        'support': {'email': null, 'phone': '+880 2 0000 0000'},
+      },
+    );
+    app.launcher.hasDialler = false;
+    await app.tap(find.byKey(const Key('result.contactSupport')));
+    expect(app.launcher.calls, ['+880 2 0000 0000']);
+    expect(
+      find.text('No phone app found. Call +880 2 0000 0000.'),
+      findsOneWidget,
+    );
+
+    app = await lookUp(tester);
+    app.launcher.hasMailApp = false;
+    await app.tap(find.byKey(const Key('result.contactSupport')));
+    expect(
+      find.text('No email app found. Write to help@ziska.example.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('TC-LOOK-100 Back to Check', (tester) async {
     final app = await lookUp(tester);
     await app.tap(find.byKey(const Key('result.backToVerify')));

@@ -61,12 +61,10 @@ class LookupResultScreen extends StatelessWidget {
     // A Genuine item shows its details; every Invalid result what was
     // entered (the user's decision of 2026-11-29).
     final item = result.look == ResultLook.genuine ? result.item : null;
-    final canReport = context.select<ProfileCubit, bool>(
-      (c) => c.state.profile?.canReport ?? false,
-    );
     final profile = context.select<ProfileCubit, Profile?>(
       (c) => c.state.profile,
     );
+    final canReport = profile?.canReport ?? false;
     final hasSupport =
         profile?.supportEmail != null || profile?.supportPhone != null;
 
@@ -174,16 +172,20 @@ class LookupResultScreen extends StatelessWidget {
   }
 
   /// Emails the client's support with the reference and what was entered
-  /// (a serial or a QR value), or calls when only a phone is set.
+  /// (a serial or a QR value), or calls when only a phone is set. With no
+  /// app for either, it says how to reach support (production audit P-82).
   Future<void> _contactSupport(BuildContext context, Profile profile) async {
     final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final email = profile.supportEmail;
     if (email == null) {
-      await launcher.call(profile.supportPhone!);
+      final phone = profile.supportPhone!;
+      if (!await launcher.call(phone)) {
+        messenger.showAppMessage(l10n.noPhoneApp(phone));
+      }
       return;
     }
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final messenger = ScaffoldMessenger.of(context);
     final sent = await launcher.email(
       to: email,
       subject: l10n.supportEmailSubject(view.result.ref),

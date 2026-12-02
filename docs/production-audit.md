@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 4 of 12 checked; P-78 … P-81 fixed |
+| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 5 of 12 checked; P-78 … P-82 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2214,7 +2214,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 | 2 | Passwords: Forgot password, Reset password, Change password | ✅ Checked 2026-12-02: P-78 (fixed) |
 | 3 | Sign Up (Request access) | ✅ Checked 2026-12-02: P-79, P-80 (fixed) |
 | 4 | The Check tab (Verify screen, verifying view) | ✅ Checked 2026-12-02: P-81 (fixed) |
-| 5 | The result (Lookup result) | To check |
+| 5 | The result (Lookup result) | ✅ Checked 2026-12-02: P-82 (fixed) |
 | 6 | Scanner Mode | To check |
 | 7 | Serial Stack | To check |
 | 8 | Report incident | To check |
@@ -2317,3 +2317,23 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 **✅ Fixed 2026-12-02:**
 - **Tests first:** TC-ROLE-024 (`flow/role_nav_flow_test`) pins the untested case; it passed on the old code and passes on the new.
 - **The change:** the header and the no-lookup page are written once (`NoLookupPage`, a widget in `widgets/`, as TC-ARCH-070 and -053 ask), and `_way` is a constant. The layout is the same: the Check tab goldens, TC-E2E-006 and -007, the large-text and landscape flows pass as they were.
+
+### Group 5: the result page (Lookup result) (2026-12-02): P-82
+**Already right:**
+- **Sensitive data:** the hidden code arrives masked and is cut again by the app if needed (P-75); product pictures load over HTTPS only, never with the pass, in memory only; the route's permission is checked again when the profile changes (`checkPushed`).
+- **What is shown:** a Genuine item, its details, picture and distributor; every Invalid result, what was entered, with typing hints only for `not_found`; Report carries the check's reference; from Scanner Mode or a stack only Back to List, so no session or stack is dropped.
+- **Contacting support:** the email holds the reference, the way, the value and the server's time, never one the app made up (TC-LOOK-099).
+
+#### P-82 (should, a bug): Contact Support does nothing on a phone without a phone app
+**Evidence:** `lookup_result_screen.dart` (`_contactSupport`) called `launcher.call` when the client had only a support phone and ignored its `false`: on a tablet or a phone with no dialler the button did nothing, while Sign Up says "No phone app found. Call …" (TC-AUTH-084) and this screen's own mail path says "No email app found. Write to …". No test set `FakeLauncher.hasDialler` or `hasMailApp` to false. The screen also selected `ProfileCubit` twice.
+
+**Proposal:** say `noPhoneApp(phone)` when the call cannot be made, as Sign Up does; select the profile once.
+
+**Tests:**
+- **normal:** support by phone, no phone app: "No phone app found. Call +880 2 0000 0000.";
+- **edge:** support by email, no mail app: "No email app found. Write to help@ziska.example.";
+- **worst:** never nothing at all.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-LOOK-154 (`flow/result_screen_flow_test`), red before: the call was tried and nothing said.
+- **The change:** `_contactSupport` takes the messenger before any wait and says `noPhoneApp` when the call fails; one `select` for the profile, `canReport` read from it. TC-LOOK-099 and the other result flows pass as they were.
