@@ -157,6 +157,30 @@ abstract class CheckQuery with _$CheckQuery {
 
   /// The same query for every result.
   CheckQuery get anyResult => copyWith(result: null, invalid: false);
+
+  /// The result chip this query picks: Genuine (`valid`), Invalid, or
+  /// `null` for All (the user's decision of 2026-11-29). [withLook] is the
+  /// other way; both live here so the chip and the list never disagree
+  /// (production audit P-90).
+  CheckLook? get look => invalid
+      ? CheckLook.invalid
+      : result == CheckResult.valid
+      ? CheckLook.genuine
+      : null;
+
+  /// This query with the chip [look] picked; the other filters stay.
+  CheckQuery withLook(CheckLook? look) => copyWith(
+    result: look == CheckLook.genuine ? CheckResult.valid : null,
+    invalid: look == CheckLook.invalid,
+  );
+
+  /// A filter from the filter sheet is set: the way or a day.
+  bool get sheetFiltered => way != null || from != null || to != null;
+
+  /// Reset: the sheet's filters go; the search, the chip and the session
+  /// stay, and so does any field added later.
+  CheckQuery get withoutSheetFilters =>
+      copyWith(way: null, from: null, to: null);
 }
 
 /// A page of checks; [totals] only on the first page.

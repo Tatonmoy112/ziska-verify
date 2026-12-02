@@ -84,13 +84,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
       transformer: restartable(),
     );
     on<HistoryResultPicked>(
-      (e, emit) => _loadFirst(
-        state.query.copyWith(
-          result: e.look == CheckLook.genuine ? CheckResult.valid : null,
-          invalid: e.look == CheckLook.invalid,
-        ),
-        emit,
-      ),
+      (e, emit) => _loadFirst(state.query.withLook(e.look), emit),
       transformer: restartable(),
     );
     on<HistorySearchTyped>(

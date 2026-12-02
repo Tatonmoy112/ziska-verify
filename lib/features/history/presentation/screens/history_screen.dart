@@ -224,16 +224,9 @@ class _ChecksView extends StatelessWidget {
               bloc.add(const HistorySearchTyped(''));
             },
             onFilters: () => unawaited(onFilters(state.query)),
+            // The chip's result stays: only the sheet's filters go.
             onClearFilters: () => bloc.add(
-              // The chips' result stays: only the sheet's filters go.
-              HistoryQueryChanged(
-                CheckQuery(
-                  search: state.query.search,
-                  result: state.query.result,
-                  invalid: state.query.invalid,
-                  sessionId: state.query.sessionId,
-                ),
-              ),
+              HistoryQueryChanged(state.query.withoutSheetFilters),
             ),
           ),
         );
@@ -287,7 +280,7 @@ class _Header extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final query = state.query;
     final counts = state.chipTotals;
-    final filtered = query.way != null || query.from != null;
+    final filtered = query.sheetFiltered;
     // All, Genuine and Invalid (the user's decision of 2026-11-29): Invalid
     // counts warnings, not found and not in a batch together.
     final chips = [
@@ -301,11 +294,7 @@ class _Header extends StatelessWidget {
             : counts.warning + counts.notFound + counts.unassigned,
       ),
     ];
-    final picked = query.invalid
-        ? CheckLook.invalid
-        : query.result == CheckResult.valid
-        ? CheckLook.genuine
-        : null;
+    final picked = query.look;
     final first = state.list.items.firstOrNull;
     final tracking = this.tracking;
 

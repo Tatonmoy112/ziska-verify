@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 9 of 12 checked; P-78 … P-89 fixed |
+| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 10 of 12 checked; P-78 … P-90 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2219,7 +2219,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 | 7 | Serial Stack | ✅ Checked 2026-12-02: P-84, P-85 (fixed) |
 | 8 | Report incident | ✅ Checked 2026-12-02: P-86, P-87 (fixed) |
 | 9 | My reports | ✅ Checked 2026-12-02: P-88, P-89 (fixed) |
-| 10 | History, a session's checks | To check |
+| 10 | History, a session's checks | ✅ Checked 2026-12-02: P-90 (fixed) |
 | 11 | Profile | To check |
 | 12 | The shell, the "not available" page, the shared widgets (banners, buttons, countdowns) | To check |
 
@@ -2451,3 +2451,25 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 **Evidence:** the photo count, check and retail user (`_Meta` three times in a `Wrap`) were written in both the row and the sheet.
 
 **✅ Fixed 2026-12-02:** one `_ReportMeta`, used by both; the layout is the same, and the My Reports goldens pass as they were.
+
+### Group 10: History and a session's checks (2026-12-02): P-90
+**Already right:**
+- **Search:** typed with a 400 ms pause (`restartable`); only a serial or a reference number is sent, anything else never, and said so (F-4), on a refresh or a retry too (`refuses`).
+- **The list:** paged by `PagedLoader` (P-27); a cursor goes back only to the list that gave it; a 429 keeps the filters as tapped and asks once when the wait ends.
+- **The chip counts:** asked alongside the first page and dropped when the list changed meanwhile (`generation`); with the phone's days they are the kept checks' (the UTC rule).
+- **What a check shows:** its serial, reference, way, session and city, never a hidden code; a tracking log is numbered only for a serial search.
+- **A session's checks:** opened by a tap in the app only; the app declares no deep links (the manifest's one intent filter is the launcher's); the route's permission is the router's (step 7). Pull to refresh waits on its own `done` (P-26); Profile's counts wait out a 429 (`WaitTimer`).
+
+#### P-90 (nice, fixability): History's chip and filter rules split between the bloc and the screen
+**Evidence:** picking a chip turned Genuine or Invalid into the query in the bloc; which chip shows as picked turned the query back in the screen: one rule in two layers (P-38). Reset rebuilt the query field by field in the widget, so a field added to `CheckQuery` later would be dropped without a word (on a session's checks, its `sessionId`); and the filters badge looked at the way and the first day, not the last.
+
+**Proposal:** on `CheckQuery`: `look` and `withLook` (the chip, both ways), `sheetFiltered`, and `withoutSheetFilters` (a `copyWith`, so every other field stays); the bloc and the screen use them, and `widget_decisions_test` keeps the screen from building them again.
+
+**Tests:**
+- **normal:** All, Genuine and Invalid read back as picked;
+- **edge:** Reset keeps the search, the chip and the session, and drops the way and the days;
+- **worst:** an end day alone counts as filtered.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-HIST-070 (`features/history/check_query_test`), red before: the rules did not exist on the query.
+- **The change:** as proposed; the History flows, the chip tests and the goldens pass as they were.

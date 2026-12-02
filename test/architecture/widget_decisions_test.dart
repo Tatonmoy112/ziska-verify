@@ -161,10 +161,13 @@ void main() {
         read('$p/verification/presentation/bloc/scan_session_cubit.dart'),
         isNot(contains('_lastRaw')),
       );
-      expect(
-        read('$p/history/presentation/screens/history_screen.dart'),
-        isNot(contains('RegExp(')),
+      final history = read(
+        '$p/history/presentation/screens/history_screen.dart',
       );
+      expect(history, isNot(contains('RegExp(')));
+      // The chip and the filters are the query's (production audit P-90).
+      expect(history, isNot(contains('query.invalid')));
+      expect(history, isNot(contains('CheckQuery(')));
       expect(
         read('$p/verification/presentation/screens/serial_stack_screen.dart'),
         isNot(contains('ParseStack')),
