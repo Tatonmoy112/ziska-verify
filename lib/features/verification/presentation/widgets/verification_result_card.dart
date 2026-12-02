@@ -190,21 +190,33 @@ class _ReferenceRow extends StatelessWidget {
 
   final String reference;
 
+  /// The smallest a tap target may be (Material, WCAG).
+  static const double _minTarget = 48;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Row(
       children: [
+        // The label and the number are one item for a screen reader, as
+        // tall as the copy button beside it: long-pressed to select, it is
+        // a 48 px target (TC-NFR-016), and it looks the same.
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.referenceNumber.toUpperCase(),
-                style: AppTypography.fieldLabel,
+          child: MergeSemantics(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: _minTarget),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.referenceNumber.toUpperCase(),
+                    style: AppTypography.fieldLabel,
+                  ),
+                  SelectableText(reference, style: AppTypography.bodyStrong),
+                ],
               ),
-              SelectableText(reference, style: AppTypography.bodyStrong),
-            ],
+            ),
           ),
         ),
         IconButton(

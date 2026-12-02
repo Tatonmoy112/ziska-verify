@@ -412,6 +412,33 @@ class AppLocalizationsBn extends AppLocalizations {
   String get resultTitle => 'যাচাইয়ের ফল';
 
   @override
+  String get whoCheckedLabel => 'যাচাই করেছেন';
+
+  @override
+  String checkedByValue(String name, String role) {
+    return '$name · $role';
+  }
+
+  @override
+  String checkedBySemantics(String name, String role) {
+    return 'যাচাই করেছেন $name, $role';
+  }
+
+  @override
+  String get saveScreenshot => 'স্ক্রিনশট সংরক্ষণ করুন';
+
+  @override
+  String get screenshotSaved => 'গ্যালারিতে সংরক্ষিত হয়েছে।';
+
+  @override
+  String get screenshotNoAccess =>
+      'স্ক্রিনশট সংরক্ষণ করতে সেটিংসে ছবিতে অ্যাক্সেস দিন।';
+
+  @override
+  String get screenshotFailed =>
+      'স্ক্রিনশট সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
   String get resultValidTitle => 'আসল পণ্য';
 
   @override

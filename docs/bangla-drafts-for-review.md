@@ -245,7 +245,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 198 | `detailsProductTitle` | Product Details | পণ্যের বিবরণ | |
 | 199 | `checkNumber` | Check {count} | যাচাই {count} | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
 | 200 | `previousCheckLabel` | Previous check | আগের যাচাই | **Removed 2026-11-29** (no check count or "checked before", backend DEC-431): no review needed |
-| 201 | `checkedByLabel` | Checked before by | আগে যাচাই করেছেন | |
+| 201 | `whoCheckedLabel` | Checked before by | আগে যাচাই করেছেন | |
 | 202 | `enteredTitle` | What You Entered | আপনি যা দিয়েছেন | |
 | 203 | `checkedAtLabel` | Checked at | যাচাইয়ের সময় | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
 | 204 | `resultRowLabel` | Result | ফলাফল | |
@@ -412,6 +412,20 @@ Asking before a lost stack is sent again (audit 6.2), a lost check answer (audit
 | 9 | `historySearchRefusedBody` | Type a whole serial (digits only) or a whole reference number, such as MA-2026-000123. | পুরো সিরিয়াল (শুধু অঙ্ক) বা পুরো রেফারেন্স নম্বর লিখুন, যেমন MA-2026-000123। | 2026-11-23 | |
 | 10 | `reportDiscardTitle` | Leave This Report? | এই রিপোর্ট ছেড়ে যাবেন? | 2026-11-23 | |
 | 11 | `reportDiscardBody` | What you entered here is not kept: the note, photos, and choices. | এখানে যা দিয়েছেন তা রাখা হবে না: লেখা, ছবি ও বেছে নেওয়া তথ্য। | 2026-11-23 | |
+
+## Added 2026-12-02 (7)
+
+The result page's Checked By box and its Save Screenshot button (final.md §19 N18).
+
+| # | Key | English | Bangla | Drafted | Review |
+|---|---|---|---|---|---|
+| 1 | `whoCheckedLabel` | Checked By | যাচাই করেছেন | 2026-12-02 | |
+| 2 | `checkedByValue` | {name} · {role} | {name} · {role} | 2026-12-02 | |
+| 3 | `checkedBySemantics` | Checked by {name}, {role} | যাচাই করেছেন {name}, {role} | 2026-12-02 | |
+| 4 | `saveScreenshot` | Save Screenshot | স্ক্রিনশট সংরক্ষণ করুন | 2026-12-02 | |
+| 5 | `screenshotSaved` | Saved to gallery. | গ্যালারিতে সংরক্ষিত হয়েছে। | 2026-12-02 | |
+| 6 | `screenshotNoAccess` | Allow access to photos in Settings to save screenshots. | স্ক্রিনশট সংরক্ষণ করতে সেটিংসে ছবিতে অ্যাক্সেস দিন। | 2026-12-02 | |
+| 7 | `screenshotFailed` | Could not save the screenshot. Try again. | স্ক্রিনশট সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন। | 2026-12-02 | |
 
 ## After the review
 

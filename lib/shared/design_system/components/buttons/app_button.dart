@@ -33,6 +33,9 @@ class AppButton extends StatelessWidget {
 
   final String label;
   final VoidCallback? onPressed;
+
+  /// A button's height when its label fits on one line.
+  static const double _height = 56;
   final AppButtonVariant variant;
   final IconData? icon;
   final bool loading;
@@ -73,19 +76,27 @@ class AppButton extends StatelessWidget {
                 Icon(icon, size: AppIconSize.lg),
                 const SizedBox(width: AppSpacing.xs),
               ],
+              // A label too long for one line takes a second (a large
+              // font, Bangla) before it is ever cut.
               Flexible(
                 child: Text(
                   label,
                   style: AppTypography.button,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           );
 
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
+    // 56 high and the full width; taller only when the label needs two
+    // lines.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: _height,
+      ),
       child: FilledButton(
         onPressed: enabled ? onPressed : null,
         style:

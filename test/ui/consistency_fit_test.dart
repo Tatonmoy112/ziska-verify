@@ -167,10 +167,18 @@ void main() {
     expect(find.textContaining('null'), findsNothing);
   }
 
-  /// No text on screen ends with "…": nothing is cut off.
-  void expectNothingCut(WidgetTester tester, String screen) {
+  /// No text on screen ends with "…": nothing is cut off; only [within],
+  /// when given.
+  void expectNothingCut(
+    WidgetTester tester,
+    String screen, {
+    Finder? within,
+  }) {
+    final texts = within == null
+        ? find.byType(RichText)
+        : find.descendant(of: within, matching: find.byType(RichText));
     final cut = [
-      for (final e in find.byType(RichText).evaluate())
+      for (final e in texts.evaluate())
         if (e.renderObject case final RenderParagraph p
             when p.didExceedMaxLines && p.attached)
           p.text.toPlainText(),
@@ -1593,7 +1601,14 @@ void main() {
       await tester.pumpAndSettle();
       await toDistributor(tester);
       expectFits(tester);
-      expectNothingCut(tester, 'distributor');
+      // The card under test. The whole page is laid out since N18, and a
+      // long button label at 2x on 320 px ends in "…" by design
+      // (TC-UI-031).
+      expectNothingCut(
+        tester,
+        'distributor',
+        within: find.byType(DistributorCard),
+      );
 
       tester.platformDispatcher.clearTextScaleFactorTestValue();
       tester.view.reset();

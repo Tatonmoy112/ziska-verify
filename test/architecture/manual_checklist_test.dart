@@ -17,8 +17,9 @@ void main() {
   final cases = entries.where((e) => e.id.startsWith('TC-')).toList();
 
   /// Entries whose case is automated, kept for the part only a person can
-  /// run: the mail app on a phone; the test server's own logins.
-  const byHand = {'TC-PROF-002', 'TC-AUTH-095'};
+  /// run: the mail app on a phone; the test server's own logins; the
+  /// phone's own gallery (N18).
+  const byHand = {'TC-PROF-002', 'TC-AUTH-095', 'TC-LOOK-156'};
 
   /// The traceability rows of test plan §9 and §10: the IDs cell and the
   /// State cell.

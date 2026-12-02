@@ -74,7 +74,14 @@ class DistributorCard extends StatelessWidget {
                         color: AppColors.weChat,
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      Text(l10n.weChatLabel, style: AppTypography.caption),
+                      // At a large font the label may wrap too, never
+                      // push the row past the card.
+                      Flexible(
+                        child: Text(
+                          l10n.weChatLabel,
+                          style: AppTypography.caption,
+                        ),
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       // A long number at a large font wraps, never cut.
                       const Expanded(

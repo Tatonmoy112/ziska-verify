@@ -68,12 +68,17 @@ void main() {
     'sessionScanAgain', 'sessionsTitle', 'sessionsMore', 'sessionsDates',
     'sessionsLastScan', 'sessionChecksTitle', 'sessionSummaryTitle',
     'sessionScanMore',
+    // The result's Checked By box (N18).
+    'whoCheckedLabel', 'saveScreenshot',
   };
 
   /// Messages, hints, errors, the greeting, the place, a screen reader's
   /// label: sentences, each with a word Title Case would change.
   const sentences = {
     'splashTagline',
+    'screenshotSaved',
+    'screenshotNoAccess',
+    'screenshotFailed',
     'authorizedOnly',
     'emailInvalid',
     'passwordsDoNotMatch',

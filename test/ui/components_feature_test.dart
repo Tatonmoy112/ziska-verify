@@ -107,7 +107,9 @@ void main() {
       // The tinted pill, the same as in every list: "Genuine" / "Invalid".
       expect(find.byType(ResultBadge), findsOneWidget);
       expect(find.text(badge), findsOneWidget);
-      expect(drawnStyle(tester, find.text(badge)).color, color);
+      // Its text a shade deeper than its tint, for 4.5:1 on the card
+      // (N18).
+      expect(drawnStyle(tester, find.text(badge)).color, _strong(color));
     }
 
     uiTest('TC-UI-056 result card: valid', (tester, shot) async {
@@ -364,7 +366,7 @@ void main() {
         final text = find.text(label);
         expect(text, findsNWidgets(rows), reason: '$look');
         expect(find.text(sentence), findsNWidgets(rows), reason: '$look');
-        expect(drawnStyle(tester, text.first).color, color);
+        expect(drawnStyle(tester, text.first).color, _strong(color));
         final badge =
             tester
                     .widget<DecoratedBox>(
@@ -549,3 +551,10 @@ CheckRecord _check(
   batch: batch,
   sessionId: sessionId,
 );
+
+/// A badge's text on its tint: the deeper shade of [color] (N18).
+Color _strong(Color color) => switch (color) {
+  AppColors.success => AppColors.successStrong,
+  AppColors.danger => AppColors.dangerStrong,
+  _ => color,
+};

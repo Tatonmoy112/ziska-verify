@@ -223,6 +223,33 @@
   "openSettings": "Open Settings",
   "torch": "Torch",
   "resultTitle": "Check Result",
+  "whoCheckedLabel": "Checked By",
+  "checkedByValue": "{name} · {role}",
+  "@checkedByValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "checkedBySemantics": "Checked by {name}, {role}",
+  "@checkedBySemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "saveScreenshot": "Save Screenshot",
+  "screenshotSaved": "Saved to gallery.",
+  "screenshotNoAccess": "Allow access to photos in Settings to save screenshots.",
+  "screenshotFailed": "Could not save the screenshot. Try again.",
   "resultValidTitle": "Genuine Product",
   "referenceNumber": "Reference Number",
   "productLabel": "Product",

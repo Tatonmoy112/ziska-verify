@@ -838,6 +838,48 @@ abstract class AppLocalizations {
   /// **'Check Result'**
   String get resultTitle;
 
+  /// No description provided for @whoCheckedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked By'**
+  String get whoCheckedLabel;
+
+  /// No description provided for @checkedByValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {role}'**
+  String checkedByValue(String name, String role);
+
+  /// No description provided for @checkedBySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by {name}, {role}'**
+  String checkedBySemantics(String name, String role);
+
+  /// No description provided for @saveScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Screenshot'**
+  String get saveScreenshot;
+
+  /// No description provided for @screenshotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to gallery.'**
+  String get screenshotSaved;
+
+  /// No description provided for @screenshotNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access to photos in Settings to save screenshots.'**
+  String get screenshotNoAccess;
+
+  /// No description provided for @screenshotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the screenshot. Try again.'**
+  String get screenshotFailed;
+
   /// No description provided for @resultValidTitle.
   ///
   /// In en, this message translates to:

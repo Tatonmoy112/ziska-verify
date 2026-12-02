@@ -18,6 +18,7 @@ import 'package:ziska_verify/core/services/launcher/launcher_service.dart';
 import 'package:ziska_verify/core/services/media/photo_service.dart';
 import 'package:ziska_verify/core/services/permission/permission_service.dart';
 import 'package:ziska_verify/core/services/scanner/scanner_service.dart';
+import 'package:ziska_verify/core/services/screenshot/screenshot_service.dart';
 import 'package:ziska_verify/core/services/storage/secure_storage_service.dart';
 import 'package:ziska_verify/shared/design_system/components/chips/count_chip.dart';
 
@@ -252,6 +253,20 @@ Answer slow(Answer answer, [Duration delay = const Duration(seconds: 2)]) =>
 Answer always(ScriptedAnswer a) =>
     (_) => a;
 
+/// The phone's gallery: keeps each picture saved, answers as told.
+class FakeScreenshots implements ScreenshotService {
+  final saved = <({Uint8List png, String name})>[];
+
+  /// What the next saves answer; `saved` by default.
+  ScreenshotSave answer = ScreenshotSave.saved;
+
+  @override
+  Future<ScreenshotSave> save(Uint8List png, {required String name}) async {
+    if (answer == ScreenshotSave.saved) saved.add((png: png, name: name));
+    return answer;
+  }
+}
+
 class FakeLauncher implements LauncherService {
   final emails = <({String to, String subject, String body})>[];
   final calls = <String>[];
@@ -470,6 +485,7 @@ class FlowApp {
     required this.connectivity,
     required this.preferences,
     required this.privacy,
+    required this.screenshots,
   });
 
   final WidgetTester tester;
@@ -485,6 +501,9 @@ class FlowApp {
 
   /// Whether the screen is hidden from screenshots and the recent apps.
   final FakeScreenPrivacyService privacy;
+
+  /// The pictures saved to the gallery (N18).
+  final FakeScreenshots screenshots;
 
   /// Whether the [FilledButton] inside [key] can be pressed.
   bool enabled(Key key) =>
@@ -642,6 +661,7 @@ Future<FlowApp> startApp(
   final logger = FakeLoggerService();
   final prefs = preferences ?? FakePreferencesService();
   final privacy = FakeScreenPrivacyService();
+  final screenshots = FakeScreenshots();
 
   registerCore(
     config: showSerialForm ? testConfig : testConfigNoSerialForm,
@@ -658,6 +678,7 @@ Future<FlowApp> startApp(
       preferences: prefs,
       privacy: privacy,
       permission: _FakePermission(),
+      screenshots: screenshots,
     ),
     httpAdapter: ScriptedAdapter(backend.answer),
   );
@@ -695,6 +716,7 @@ Future<FlowApp> startApp(
     connectivity: connectivity,
     preferences: prefs,
     privacy: privacy,
+    screenshots: screenshots,
   );
 }
 

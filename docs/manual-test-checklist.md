@@ -9,7 +9,7 @@ Since 2026-11-29 the Check tab's serial card is off in every build (final.md §1
 
 | Session | When | Cases |
 |---|---|---|
-| A. Phone + mock build | Now | 68 |
+| A. Phone + mock build | Now | 69 |
 | B. Release build | Before a release | 5 |
 | C. Test server | Now: the test server (`ziska-test`) is up since 2026-11-22 | 45 |
 | D. Exploratory charters | After A, and again after C | 9 |
@@ -26,7 +26,7 @@ How a session is prepared, run, recorded, and retested. The plan behind it: [rem
 
 | Session | Runs | Time (about) | Who | Order |
 |---|---|---|---|---|
-| A. Phone + mock | Now | 7 h in two sittings: A1–A7 (23 cases), then A8–A19 (52, with the 12 Figma comparisons) | Tester | First |
+| A. Phone + mock | Now | 7 h in two sittings: A1–A7 (24 cases), then A8–A19 (52, with the 12 Figma comparisons) | Tester | First |
 | B. Release build | Now, and before every release | 1 h | Tester or developer (needs adb and a decompiler) | After A |
 | C. Test server | When the backend sends the test server and its test sheet | 5 h in two sittings: C1–C5 (29 cases), then C6–C10 (14) | Tester; the client's admin for the portal cases | After A |
 | D. Exploratory charters | After A on the mock; again after C on the test server | 45–60 min per charter, about 8 h | Tester; CH-06 needs someone new to the app | Last |
@@ -201,6 +201,16 @@ Expected: "Camera access is off. Allow it in Settings to scan QR codes." with **
 1. On the Check tab, tap the torch button (top right of the camera) twice.
 
 Expected: the torch turns on, then off.
+
+- [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
+
+#### TC-LOOK-156 · Save Screenshot · P2
+The automated test uses a fake gallery; this is the phone's own.
+1. Look up any item. At the top of the result: **Checked By** with your name and role.
+2. Tap the camera button beside it.
+3. Open the phone's Photos or Gallery app.
+
+Expected: "Saved to gallery." The newest picture is the whole result page, from Checked By down to the last button, with no camera button in it, named `TrackTrace-MA-…`. On Android 9 or older, or on an iPhone, the phone asks once for access to photos first; refused, the app says how to allow it in Settings.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 

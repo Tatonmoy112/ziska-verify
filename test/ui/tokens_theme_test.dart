@@ -4,6 +4,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/gradient_header.dart';
 
 import '../flow/harness.dart';
@@ -206,6 +207,43 @@ void main() {
             if (_contrast(icon, bg) < 3) '$icon on $bg',
       ];
       expect(failing, isEmpty);
+    });
+
+    // TC-UI-239 (final.md §19 N18): a Genuine or Invalid badge's text reads
+    // at 4.5:1 on its own tint, wherever the badge sits: the page, a white
+    // card, and every result card's colour.
+    test('TC-UI-239 a badge reads at 4.5:1 on every card', () {
+      const cards = [
+        AppColors.background,
+        AppColors.surfaceMuted,
+        AppColors.successBackground,
+        AppColors.dangerBackground,
+        AppColors.checkedBackground,
+      ];
+      double ratio(PillTone tone, Color card) {
+        final (text, fill) = AppPill.colors(tone);
+        return _contrast(text, Color.alphaBlend(fill, card));
+      }
+
+      final failing = [
+        for (final tone in [PillTone.success, PillTone.danger])
+          for (final card in cards)
+            if (ratio(tone, card) < 4.5)
+              '$tone on $card: ${ratio(tone, card).toStringAsFixed(2)}',
+      ];
+      expect(failing, isEmpty);
+      // Before N18 the text was the tint's own colour: 4.09:1 on a green
+      // result card.
+      expect(
+        _contrast(
+          AppColors.success,
+          Color.alphaBlend(
+            AppPill.colors(PillTone.success).$2,
+            AppColors.successBackground,
+          ),
+        ),
+        lessThan(4.5),
+      );
     });
   });
 

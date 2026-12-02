@@ -33,6 +33,8 @@
 		<string>The camera scans QR codes on products and takes photos for reports.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Photos from your library can be added to a report.</string>
+		<key>NSPhotoLibraryAddUsageDescription</key>
+		<string>Screenshots of check results are saved to your photos.</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>UIApplicationSceneManifest</key>

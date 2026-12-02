@@ -42,12 +42,15 @@ class AppPill extends StatelessWidget {
 
   /// The pill's text and fill for [tone].
   static (Color, Color) colors(PillTone tone) => switch (tone) {
+    // The text a shade deeper than the tint's colour, so it reads at
+    // 4.5:1 or more on any card (WCAG AA; the user's decision of
+    // 2026-12-02).
     PillTone.success => (
-      AppColors.success,
+      AppColors.successStrong,
       AppColors.success.withValues(alpha: AppOpacity.tint),
     ),
     PillTone.danger => (
-      AppColors.danger,
+      AppColors.dangerStrong,
       AppColors.danger.withValues(alpha: AppOpacity.tint),
     ),
     PillTone.neutral => (AppColors.textBody, AppColors.surfaceMuted),

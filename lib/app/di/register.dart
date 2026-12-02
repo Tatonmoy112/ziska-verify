@@ -28,6 +28,8 @@ import 'package:ziska_verify/core/services/privacy/screen_privacy_service.dart';
 import 'package:ziska_verify/core/services/scanner/active_scan_store.dart';
 import 'package:ziska_verify/core/services/scanner/mobile_scanner_service.dart';
 import 'package:ziska_verify/core/services/scanner/scanner_service.dart';
+import 'package:ziska_verify/core/services/screenshot/gal_screenshot_service.dart';
+import 'package:ziska_verify/core/services/screenshot/screenshot_service.dart';
 import 'package:ziska_verify/core/services/session/forbidden_signal.dart';
 import 'package:ziska_verify/core/services/session/session_service.dart';
 import 'package:ziska_verify/core/services/storage/flutter_secure_storage_service.dart';
@@ -101,6 +103,9 @@ void registerCore({
     ..registerSingleton<ApiClient>(network.api, dispose: (c) => c.close())
     ..registerLazySingleton<LauncherService>(
       () => platform.launcher ?? const UrlLauncherService(),
+    )
+    ..registerLazySingleton<ScreenshotService>(
+      () => platform.screenshots ?? const GalScreenshotService(),
     )
     ..registerLazySingleton<AppInfoService>(
       () => platform.appInfo ?? PackageInfoAppInfoService(),

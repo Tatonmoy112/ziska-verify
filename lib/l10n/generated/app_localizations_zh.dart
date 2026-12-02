@@ -398,6 +398,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resultTitle => '查验结果';
 
   @override
+  String get whoCheckedLabel => '查验人';
+
+  @override
+  String checkedByValue(String name, String role) {
+    return '$name · $role';
+  }
+
+  @override
+  String checkedBySemantics(String name, String role) {
+    return '查验人 $name，$role';
+  }
+
+  @override
+  String get saveScreenshot => '保存截图';
+
+  @override
+  String get screenshotSaved => '已保存到相册。';
+
+  @override
+  String get screenshotNoAccess => '请在设置中允许访问照片，以保存截图。';
+
+  @override
+  String get screenshotFailed => '无法保存截图。请重试。';
+
+  @override
   String get resultValidTitle => '正品';
 
   @override

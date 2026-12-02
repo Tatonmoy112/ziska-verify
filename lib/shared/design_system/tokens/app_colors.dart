@@ -41,6 +41,11 @@ abstract final class AppColors {
   static const success = Color(0xFF15803D);
   static const successBackground = Color(0xFFF0FDF4);
 
+  /// A Genuine badge's text on its own tint: 5.6:1 or more on every card
+  /// it sits on, where [success] is 4.1:1 on a green result card (WCAG AA
+  /// asks 4.5:1 for its 13 px; the user's decision of 2026-12-02, N18).
+  static const successStrong = Color(0xFF166534);
+
   /// A Genuine result whose hidden code consumers checked on the website:
   /// the result page's top card (final.md §19 N16).
   static const checkedBackground = Color(0xFFFFFDE0);
@@ -53,6 +58,10 @@ abstract final class AppColors {
 
   static const warningBackground = Color(0xFFFFFBEB);
   static const danger = Color(0xFFC81E1E);
+
+  /// An Invalid badge's text on its own tint: 6.3:1 or more, where
+  /// [danger] is 4.35:1 on a red result card (as [successStrong]).
+  static const dangerStrong = Color(0xFF991B1B);
 
   /// WeChat's own green, for its logo only (the distributor's contact).
   static const weChat = Color(0xFF07C160);

@@ -14,6 +14,7 @@ import 'package:ziska_verify/core/services/permission/permission_service.dart';
 import 'package:ziska_verify/core/services/picture/picture_image_service.dart';
 import 'package:ziska_verify/core/services/scanner/active_scan_store.dart';
 import 'package:ziska_verify/core/services/scanner/scanner_service.dart';
+import 'package:ziska_verify/core/services/screenshot/screenshot_service.dart';
 import 'package:ziska_verify/features/history/domain/usecases/check_usecases.dart';
 import 'package:ziska_verify/features/profile/domain/entities/profile.dart';
 import 'package:ziska_verify/features/verification/domain/usecases/verification_usecases.dart';
@@ -64,6 +65,7 @@ List<RouteBase> checkRoutes(RouteDeps d) {
           canTypeSerial: locator<AppConfig>().showSerialForm,
           pictures: locator<PictureImageService>(),
           launcher: locator<LauncherService>(),
+          screenshots: locator<ScreenshotService>(),
           // The report carries this check's reference (§13.5).
           onReport: (checkRef) => context.pushNamed<void>(
             RouteNames.reportIncident,

@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 318 texts.
+The app has 325 texts.
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -324,3 +324,10 @@ The app has 318 texts.
 | 316 | `accessNameHint` | Your full name | 您的全名 | |
 | 317 | `serialStackFieldHint` | 1000001, 1000002, 1000003 | 1000001, 1000002, 1000003 | |
 | 318 | `retryIn` | Try Again in {seconds} s | {seconds} 秒后重试 | |
+| 319 | `whoCheckedLabel` | Checked By | 查验人 | |
+| 320 | `checkedByValue` | {name} · {role} | {name} · {role} | |
+| 321 | `checkedBySemantics` | Checked by {name}, {role} | 查验人 {name}，{role} | |
+| 322 | `saveScreenshot` | Save Screenshot | 保存截图 | |
+| 323 | `screenshotSaved` | Saved to gallery. | 已保存到相册。 | |
+| 324 | `screenshotNoAccess` | Allow access to photos in Settings to save screenshots. | 请在设置中允许访问照片，以保存截图。 | |
+| 325 | `screenshotFailed` | Could not save the screenshot. Try again. | 无法保存截图。请重试。 | |

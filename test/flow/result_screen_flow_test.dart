@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ziska_verify/core/services/screenshot/screenshot_service.dart';
 import 'package:ziska_verify/features/verification/presentation/screens/lookup_result_screen.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/product_picture_card.dart';
@@ -258,6 +259,128 @@ void main() {
       find.text('No email app found. Write to help@ziska.example.'),
       findsOneWidget,
     );
+  });
+
+  // TC-LOOK-155 (final.md §13.1, §19 N18): every result says who checked
+  // it: the logged-in official's name and role, from GET me, on top.
+  group('TC-LOOK-155 Checked By on every result', () {
+    final box = find.byKey(const Key('result.checkedBy'));
+
+    testWidgets('normal: a typed serial, the official on top', (
+      tester,
+    ) async {
+      await lookUp(tester);
+      expect(find.text('CHECKED BY'), findsOneWidget);
+      expect(find.text('Asha Rao · Field inspector'), findsOneWidget);
+      expect(
+        tester.getRect(box).bottom,
+        lessThan(tester.getRect(find.byType(VerificationResultCard)).top),
+      );
+    });
+
+    testWidgets('edge: a scanned QR, a Genuine item, another official', (
+      tester,
+    ) async {
+      final app = await startApp(tester, profile: Roles.supervisor);
+      app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
+      await tester.pumpAndSettle();
+      expect(find.byType(LookupResultScreen), findsOneWidget);
+      expect(find.text('Karim Supervisor · Supervisor'), findsOneWidget);
+      expect(find.text('Asha Rao · Field inspector'), findsNothing);
+    });
+
+    testWidgets('worst: at 2× text on a small phone it wraps, never '
+        'overflows', (tester) async {
+      tester.view
+        ..physicalSize = const Size(640, 1136)
+        ..devicePixelRatio = 2;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await lookUp(tester);
+      expect(box, findsOneWidget);
+      expect(find.text('Asha Rao · Field inspector'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  // TC-LOOK-156 (final.md §19 N18): Save Screenshot puts one picture of
+  // the whole result in the gallery, and says how it went.
+  group('TC-LOOK-156 Save Screenshot', () {
+    final button = find.byKey(const Key('result.screenshot'));
+
+    /// Taps Save Screenshot and lets the picture be drawn, in real time.
+    Future<void> save(WidgetTester tester) async {
+      await tester.tap(button);
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    bool shown(WidgetTester tester) => tester
+        .widget<Visibility>(
+          find.ancestor(of: button, matching: find.byType(Visibility)),
+        )
+        .visible;
+
+    testWidgets('normal: one PNG of the page, named by its reference and '
+        'the time; "Saved to gallery."', (tester) async {
+      final app = await lookUp(tester);
+      await save(tester);
+      expect(app.screenshots.saved, hasLength(1));
+      final (:png, :name) = app.screenshots.saved.single;
+      expect(png.take(4), [0x89, 0x50, 0x4E, 0x47]);
+      expect(name, matches(RegExp(r'^TrackTrace-MA-[\d-]+-\d{8}-\d{6}$')));
+      expect(find.text('Saved to gallery.'), findsOneWidget);
+      expect(shown(tester), isTrue);
+    });
+
+    testWidgets('edge: no access to the photos: nothing saved, and how to '
+        'allow it', (tester) async {
+      final app = await lookUp(tester);
+      app.screenshots.answer = ScreenshotSave.noAccess;
+      await save(tester);
+      expect(app.screenshots.saved, isEmpty);
+      expect(
+        find.text('Allow access to photos in Settings to save screenshots.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('worst: a failure says so; the button is gone while the '
+        'picture is taken, so it is never in it, and one tap is one save', (
+      tester,
+    ) async {
+      final app = await lookUp(tester);
+      await tester.tap(button);
+      await tester.pump();
+      expect(shown(tester), isFalse);
+      // Hidden, it takes no tap: a second one saves nothing more.
+      await tester.tap(button, warnIfMissed: false);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await tester.pumpAndSettle();
+      expect(app.screenshots.saved, hasLength(1));
+      expect(shown(tester), isTrue);
+
+      // "Saved to gallery." goes first; messages wait their turn.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      app.screenshots.answer = ScreenshotSave.failed;
+      await save(tester);
+      expect(app.screenshots.saved, hasLength(1));
+      expect(
+        find.text('Could not save the screenshot. Try again.'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('TC-LOOK-100 Back to Check', (tester) async {

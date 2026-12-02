@@ -414,6 +414,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultTitle => 'Check Result';
 
   @override
+  String get whoCheckedLabel => 'Checked By';
+
+  @override
+  String checkedByValue(String name, String role) {
+    return '$name · $role';
+  }
+
+  @override
+  String checkedBySemantics(String name, String role) {
+    return 'Checked by $name, $role';
+  }
+
+  @override
+  String get saveScreenshot => 'Save Screenshot';
+
+  @override
+  String get screenshotSaved => 'Saved to gallery.';
+
+  @override
+  String get screenshotNoAccess =>
+      'Allow access to photos in Settings to save screenshots.';
+
+  @override
+  String get screenshotFailed => 'Could not save the screenshot. Try again.';
+
+  @override
   String get resultValidTitle => 'Genuine Product';
 
   @override

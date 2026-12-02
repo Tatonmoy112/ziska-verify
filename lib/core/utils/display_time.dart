@@ -48,6 +48,11 @@ abstract final class DisplayTime {
     return '$dayText · ${DateFormat.jm(locale).format(at)}';
   }
 
+  /// "20261202-141530": [instant] where the phone is, for a file's name (a
+  /// saved screenshot, N18); the same in every language.
+  static String fileStamp(DateTime instant) =>
+      DateFormat('yyyyMMdd-HHmmss', 'en').format(inZone(instant));
+
   /// A `YYYY-MM-DD` date from the API (no time, no zone).
   static String date(DateTime date, String locale) =>
       DateFormat.yMMMd(locale).format(date);

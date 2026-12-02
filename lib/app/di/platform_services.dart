@@ -6,6 +6,7 @@ import 'package:ziska_verify/core/services/permission/permission_service.dart';
 import 'package:ziska_verify/core/services/picture/picture_image_service.dart';
 import 'package:ziska_verify/core/services/privacy/screen_privacy_service.dart';
 import 'package:ziska_verify/core/services/scanner/scanner_service.dart';
+import 'package:ziska_verify/core/services/screenshot/screenshot_service.dart';
 import 'package:ziska_verify/core/services/storage/preferences_service.dart';
 import 'package:ziska_verify/core/services/storage/secure_storage_service.dart';
 
@@ -24,6 +25,7 @@ class PlatformServices {
     this.photos,
     this.pictures,
     this.privacy,
+    this.screenshots,
   });
 
   final SecureStorageService? storage;
@@ -36,4 +38,5 @@ class PlatformServices {
   final PhotoService? photos;
   final PictureImageService? pictures;
   final ScreenPrivacyService? privacy;
+  final ScreenshotService? screenshots;
 }
