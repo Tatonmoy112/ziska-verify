@@ -203,6 +203,13 @@ final List<Scene> scenes = [
     },
   ),
   (
+    name: 'fields-errors',
+    open: (c) async {
+      await c.start(loggedIn: false);
+      await c.app.tap(find.byKey(const Key('login.submit')));
+    },
+  ),
+  (
     name: 'language-sheet',
     open: (c) async {
       await c.start(loggedIn: false);

@@ -11,7 +11,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
 | 8 | Page-by-page review | Done 2026-12-02: all 12 groups checked; P-78 … P-93 fixed |
-| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112) |
+| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112), group 3 (P-99) |
 | 10+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2725,3 +2725,8 @@ Each group's sweep checks become a real test: one line at 320–430 dp, 1.0–1.
 - TC-UI-243, the groups gate: 9 pages × 3 languages × 5 widths × 3 sizes, red on 22 of 27 before, green now. A `RenderWrap`'s intrinsic width leaves out the gaps between its children, so the gate adds them.
 
 **Screenshots:** 19 goldens redrawn after review: History's chips in one row, the counters, My Reports, Scanner Mode.
+
+### Step 9, group 3 fixed (2026-12-02): P-99
+- **The change:** the theme gives a field's error and helper up to 10 lines (`errorMaxLines`, `helperMaxLines`; Flutter's default is one, cut with "…"). Every field takes it: `AppTextField`, `AppPasswordField`, `AppDropdownField` (from the theme), Login and the new-password fields. An error is a sentence: it wraps, never cut.
+- **Tests:** TC-UI-244: the theme, and the Check tab's refused serial, a failed login and Login sent empty, in three languages, at 430 to 320 dp and 1.0× to 3.0×. It was red before: the serial's error was cut at 320 dp, 1.0×, and Login's errors at large sizes. Green now.
+- **Screenshots:** no golden changed: the errors in them already fitted one line.

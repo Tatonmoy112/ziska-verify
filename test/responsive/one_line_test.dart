@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ziska_verify/shared/design_system/theme/app_theme.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
+
 import '../ui/ui_helpers.dart';
 import 'sweep_support.dart';
 
@@ -168,6 +171,49 @@ void main() {
     }
   }
 
+  // TC-UI-244 (P-99): a field's error is a sentence: it gets the lines it
+  // needs, at every phone width and every font size, and is never cut.
+  test("TC-UI-244 the theme gives a field's error its lines", () {
+    expect(
+      AppTheme.light().inputDecorationTheme.errorMaxLines,
+      greaterThanOrEqualTo(10),
+    );
+  });
+  const errorPages = {'check-refused', 'login-failed', 'fields-errors'};
+  for (final lang in ['en', 'bn', 'zh']) {
+    for (final scene in scenes.where((s) => errorPages.contains(s.name))) {
+      testWidgets('TC-UI-244 ${scene.name} ($lang): an error is never cut', (
+        tester,
+      ) async {
+        await scene.open(SceneCtx(tester, lang));
+        final view = tester.view;
+        final ratio = view.devicePixelRatio;
+        final cut = <String>{};
+        try {
+          for (final size in [1.0, 1.15, 1.3, 1.5, 2.0, 3.0]) {
+            for (final width in widths) {
+              view.physicalSize = Size(width, width * 2.05) * ratio;
+              tester.platformDispatcher.textScaleFactorTestValue = size;
+              await tester.pump();
+              await tester.pump();
+              for (final p in visibleParagraphs(tester)) {
+                if (!p.didExceedMaxLines || !_inFieldNotHint(p)) continue;
+                cut.add(
+                  '${p.text.toPlainText()} at $width dp, ${size}x',
+                );
+              }
+            }
+          }
+        } finally {
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+          view.reset();
+          await tester.pump();
+        }
+        expect(cut, isEmpty, reason: 'a field error cut');
+      });
+    }
+  }
+
   // P-94: History's filter button is inside its search box (the user's
   // choice of 2026-12-02), so the hint has the room for one line.
   testWidgets('TC-UI-241 the filter is inside the History search box', (
@@ -253,4 +299,20 @@ double _fit(RenderWrap r) {
     box = box.parent;
   }
   return 1;
+}
+
+/// Inside a field's decoration (its error or helper), not its hint, which
+/// is `OneLineText` and the large-font group's (P-111).
+bool _inFieldNotHint(RenderParagraph p) {
+  var field = false;
+  var hint = false;
+  _element(p).visitAncestorElements((a) {
+    if (a.widget is OneLineText) hint = true;
+    if (a.widget is InputDecorator) {
+      field = true;
+      return false;
+    }
+    return true;
+  });
+  return field && !hint;
 }

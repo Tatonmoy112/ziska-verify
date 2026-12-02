@@ -81,6 +81,11 @@ abstract final class AppTheme {
         ),
         contentPadding: const EdgeInsets.all(AppSpacing.md),
         hintStyle: AppTypography.body.copyWith(color: AppColors.textMuted),
+        // An error (or a helper) is a sentence: it gets the lines it needs,
+        // at every phone width and font size, never cut with "…" (P-99;
+        // one line is for labels, final.md §19 N19).
+        errorMaxLines: 10,
+        helperMaxLines: 10,
         border: inputBorder,
         enabledBorder: inputBorder,
         disabledBorder: inputBorder,
