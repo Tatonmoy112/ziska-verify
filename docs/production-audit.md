@@ -11,7 +11,8 @@ The production-grade review of the app, done on the `production` branch one area
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
 | 8 | Page-by-page review | Done 2026-12-02: all 12 groups checked; P-78 … P-93 fixed |
-| 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
+| 9 | Responsive review | Identified 2026-12-02: P-94 … P-111 (to fix, group by group) |
+| 10+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
 - **must:** a production risk;
@@ -2537,3 +2538,154 @@ All 12 groups checked against one list (security, correctness, readability, perf
 - **Bugs (7):** P-82 (Contact Support silent without a phone app), P-83 (the torch threw before the camera started), P-84 (a large stack froze the screen), P-86 (the photo hour ended silently after a sleep), P-88 (a second My Reports), P-92 (the offline banner on a stale answer), P-87 (photo tiles decoded in full: memory).
 - **Readability, rebuilds and fixability (9):** P-78, P-79, P-80, P-81, P-85, P-89, P-90, P-91, P-93.
 - **No security hole** was found in the pages: Step 7's rules held on every page (secrets, screenshots, the server's text, route permissions, 429 waits, double sends).
+
+## Step 9: responsive review (2026-12-02)
+The user's phone showed the History search hint "Serial or reference number" on two lines, so its box grew, where a large phone shows one line. It also showed the chips row cut at the screen's edge. The user called this a major issue found all over the app, and asked for every such bug to be found first and fixed later, group by group.
+
+**The rules (the user's decisions of 2026-12-02):**
+- **Phones from 320 to 430 dp:** a text that is **one line on a large phone (430 dp)** at a font size up to **1.3×** stays **one line on every phone** at that size. It fits by **shrinking only that text, to 80% at most**; the layout, the spacing and the 48 px touch targets stay. Where 80% is not enough, the wording is shortened (the user approves each), or the layout changes.
+- **Groups and rows:** what is all visible on a large phone (a row of chips) is all visible on a small one, and a group of chips keeps the rows it has there.
+- **1.5×, 2× and 3× (the accessibility sizes):** text may wrap, so it stays large, but nothing is cut ("…") and nothing overflows.
+- **Tablets (600–800 dp, both ways up):** nothing overflows.
+- **Languages:** English, Bangla and Chinese.
+
+**How it was found: the sweep (`test/responsive/responsive_sweep_test.dart`, run by `SWEEP=1 flutter test test/responsive`; it reports and never fails):**
+- **The scenes:** 43, reached through the app with the flow harness and the Postman examples. They cover the logged-out pages, the Check tab, every kind of result, Scanner Mode, the Serial Stack, Report and My Reports, History and Sessions, Profile, the sheets, the dialogs and the offline banner.
+- **The sizes:** each scene in each language at 5 phone widths (430, 412, 393, 360, 320 dp) × 6 font sizes (1.0 to 3.0), plus 3 tablet sizes: 4,257 configurations.
+- **What it looks for:**
+  - **overflow:** any layout error;
+  - **cut:** text past its line limit;
+  - **wraps on narrow:** a text, or a group's rows, at one line on 430 dp and more on a narrower phone, at the same font size. Each comes with its **fit**: the share of its one line that has room at 320 dp, which says whether shrinking (80% or more) is enough;
+  - **cut sideways:** a scrolling row wider than the screen.
+- **The output:** a report and screenshot pairs (430 dp and 320 dp) in `build/responsive/`.
+- **Then by eye:** the pairs were looked at, which found what the detectors cannot see (P-109).
+
+**Results:** 178 candidates, grouped by their source below into **18 findings**. The fit is given as at 1.0× / 1.3× at 320 dp.
+
+### Shared components: one fix covers many pages
+#### P-94 (must): a search hint takes two lines and the box grows
+- **Evidence:** `AppSearchField` has `hintMaxLines: 3` on purpose, so the hint wraps where it does not fit.
+  - History: "Serial or reference number" wraps from 412 dp at 1.0× (fit 53% / 59%). There is no room beside the filter button: the user's screenshot.
+  - The retail picker: "Part of a name, or a whole email" (86% / 67%).
+  - The check picker (95% / 74%).
+  - In all three languages.
+- **Also:** at 2× and 3× the hint is cut at 3 lines.
+- **Proposal:**
+  - The hint stays on one line, shrinking to fit.
+  - History's hint, at 53%, needs shorter wording ("Serial or reference") or more room: a smaller filter button, or the filter inside the field as its suffix.
+  - At 1.5× and above it may wrap, and is never cut.
+
+#### P-95 (must): the History chips are cut at the screen's edge
+- **Evidence:** the result chips (`history.chips`, a sideways-scrolling row) are wider than the screen from 393 dp, in all languages: "Invalid 16" is cut. In the filter sheet, the four way chips take two rows from 393 dp (en, zh).
+- **Proposal:** the chips share the width and shrink their text to fit, so all three show on every phone. The way chips keep one row.
+
+#### P-96 (should): the counters split onto two rows
+- **Evidence:** `SessionCounters` ("0 Scanned · 0 Genuine · 0 Invalid", and "Remaining") wraps to two rows from 360–412 dp. This happens in Scanner Mode, its summary, the Serial Stack's results and each Sessions row, in all languages. The screenshot shows "0 Invalid" alone on a second row at 320 dp, 1.3×.
+- **Proposal:** one row on every phone, with each counter shrinking to fit.
+
+#### P-97 (should): a report's details wrap to two rows
+- **Evidence:** My Reports' row and sheet put the photo count, the check reference and the retail user on two rows from 412 dp (all languages).
+- **Proposal:** one row, shrinking to fit.
+
+#### P-98 (must): an app bar title is cut
+- **Evidence:** "Scanner Mode" shows as "Scanner Mo…" at 320 dp, 1.3×, where the torch button takes room.
+- **Proposal:** `NavyAppBar`'s title shrinks to fit, and is never cut.
+
+#### P-99 (must): a field's error message is cut at normal size
+- **Evidence:** the Check tab's serial field shows "A serial has digits only, up to 19 d…" at **320 dp, 1.0×**; the same happens in Bangla and Chinese at 1.15×. The field allows its error one line.
+- **Proposal:** an error is a sentence, so it gets the lines it needs (`errorMaxLines`) and is never cut, in every field.
+
+#### P-100 (should): the role dropdown's hint is cut
+- **Evidence:** Sign Up's role field shows "একটি ভূমিকা বেছে নিন" cut at 320 dp, 1.15× (Bangla); English is cut at 2×.
+- **Proposal:** the dropdown's hint shrinks to fit, and is never cut.
+
+#### P-101 (must): History's rows wrap their lines
+- **Evidence:** `CheckTile` puts the Genuine/Invalid badge beside a column of lines, so the column is narrow.
+  - "Paracetamol 500 · Batch B-1042" wraps from 412 dp (fit 58% / 57%).
+  - The date (77% / 52%) and "Checked by Asha Rao" (86% / 55%) wrap too.
+  - This is in History and the check picker, in all languages.
+- **Proposal:** a layout change. The badge stays on the serial's line; the lines below take the card's full width and each shrinks to fit.
+
+#### P-102 (should): a row's result line wraps
+- **Evidence:** `ScanResultRow` wraps "Genuine Product · Paracetamol 500" from 360 dp (95% / 74%) in the Serial Stack, Scanner Mode and its summary, in all languages.
+- **Proposal:** it shrinks to fit.
+
+#### P-103 (should): row titles wrap
+- **Evidence:** `IconActionTile` wraps Profile's rows ("Support Contact", "Change Password", the email) and the Check tab's tools ("Report Incident", "সিরিয়ালের তালিকা") at 320 dp, 1.15–1.3× (87–99%). Profile's counts labels do the same (96% / 85%).
+- **Proposal:** they shrink to fit.
+
+### Pages
+#### P-104 (must): lines beside a button or badge on the result page and Profile wrap
+- **Evidence:**
+  - "Karim Supervisor · Supervisor" in the new Checked By box wraps from 412 dp at 1.0× (fit 66%).
+  - The consumer check's "Hidden Code Check" beside its badge (69% / 41% in Bangla).
+  - The distributor's name beside its icon (69% / 41%).
+  - Profile's name (53% at 1.15×).
+  - The result card's "Checked Nov 25, 2026 9:14 AM · Dhaka" (88% / 78%).
+- **Proposal:**
+  - The lines with fit 80% or more shrink.
+  - The others need room: the Checked By name on one line and the role in a smaller line below it (the user's choice); the badge or icon above or below its text; or a shorter text.
+  - **Asked of the user.**
+
+#### P-105 (should): Sessions' date lines wrap
+- **Evidence:** "Last Scan: Nov 10, 2026 4:32 PM", "Started …" and "Scanner Mode" wrap at 320 dp, 1.15–1.3× (83–98%), in all languages.
+- **Proposal:** they shrink to fit.
+
+#### P-106 (decision): sentences that are one line on a large phone
+- **Evidence:** 40-odd full sentences are one line at 430 dp and two on a narrower phone. Their fit is 65–83%:
+  - the not-found hints card;
+  - Login's line "Enter your email and password to check products.";
+  - the copyright and "Only authorized users…" in the footer;
+  - the offline banner;
+  - Forgot's "If the address has an account, a code was sent.";
+  - the photo note in Report;
+  - the stack's count line;
+  - empty-state bodies.
+- **Proposal:** shrinking them to 65% makes them hard to read, and shortening each costs meaning in three languages. **Asked of the user:** keep them one line (shortened and shrunk), or let full sentences wrap while every label, title, button, chip and row line stays one line.
+
+#### P-107 (should): headlines and titles wrap
+- **Evidence:** these wrap at 320 dp, 1.15–1.3× (71–91%):
+  - "Login to Track & Trace", "Sign Up to Track & Trace";
+  - Change Password's headline;
+  - the sheet title "Choose a Retail User";
+  - the Log Out dialog's title (Bangla);
+  - the empty-state titles ("Not a Serial or a Reference Number").
+- **Proposal:** they shrink to fit.
+
+#### P-108 (should): buttons and links wrap
+- **Evidence:**
+  - "Choose a Retail User (optional)" (83% / 73%) and "Link One of Your Checks (optional)" (91% / 73%) on Report;
+  - "Scan More" (95% / 88%);
+  - "সহায়তায় যোগাযোগ করুন" (99% / 90%).
+- **Proposal:**
+  - They shrink to fit.
+  - At 1.3× the two Report links need 73%, so "(optional)" moves to a smaller line, or is dropped (**asked of the user**).
+
+#### P-109 (must): the camera area at 320 dp
+- **Seen in the screenshots:** at 320 dp, 1.3×, Scanner Mode's hint "PLACE THE QR CODE INSIDE THE FRAME" is **clipped at its top** under the app bar, and the Check tab's camera hint wraps (93% / 83%).
+- **Also:** the scanning pill "Looking for a QR code · hold steady" wraps at 1.3× (89%), and the camera title "Check Authenticity" is cut at 2×.
+- **Proposal:** the camera area keeps room for its title and hint at every size; the hint and pill shrink to fit.
+
+#### P-110 (must): the live result card is cut
+- **Evidence:** Scanner Mode's live card cuts "1000311 · Paracetamol 500" at 320 dp, 1.3×, and "Invalid Product" at 2×.
+- **Proposal:** each line shrinks to fit at up to 1.3×, and wraps, never cut, above that.
+
+### Larger fonts (1.5× to 3×)
+#### P-111 (must): cut or overflowing at the accessibility sizes
+- **Evidence:**
+  - The retail and check pickers overflow at 3× (Bangla, 16 and 39 px), and the filter sheet's row at 320 dp, 3×.
+  - Cut at 2–3×: the Check tab header's "Ziska Pharma", "Choose Dates", the reference in My Reports' row and sheet, and button labels past two lines ("Check Another Item", "Start Another Stack", Bangla "ঘটনা রিপোর্ট করুন").
+- **Proposal:** at these sizes text wraps, and sheets and rows grow or scroll. Nothing is cut.
+
+**By design, not a finding:** My Reports' row cuts a report's note at two lines; the row opens the full report.
+
+**Fix order (each after the user's "go", tests first, as in Step 8):**
+1. A shared `OneLineText` (`lib/shared/widgets/`): one line, shrinking to fit down to 80%; above 1.3× it wraps instead, never cut. With it, P-94, P-98, P-100, P-102, P-103, P-105 and P-107.
+2. The groups: P-95, P-96 and P-97.
+3. Messages and errors: P-99.
+4. The layouts: P-101, P-104 and P-109, with the user's choices.
+5. P-108 and P-110.
+6. Large fonts: P-111.
+7. The sentences: P-106, as the user decides.
+
+Each group's sweep checks become a real test: one line at 320–430 dp, 1.0–1.3×, three languages.
