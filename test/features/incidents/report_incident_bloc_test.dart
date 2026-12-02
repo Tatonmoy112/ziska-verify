@@ -230,6 +230,71 @@ void main() {
     },
   );
 
+  // TC-REP-078 (production audit P-86): the page learns the hour is over
+  // at the first tap after it, even when its timer has not fired (a phone
+  // asleep: Dart's timers stop with it).
+  group('TC-REP-078 the hour over by the clock', () {
+    blocTest<ReportIncidentBloc, ReportIncidentState>(
+      'normal: within the hour a pick adds a photo',
+      build: build,
+      act: (bloc) async {
+        bloc.add(const ReportSubmitted('Note'));
+        await settle();
+        now = now.add(const Duration(minutes: 59));
+        bloc.add(const PhotoPickRequested(PhotoSource.camera));
+        await settle();
+      },
+      setUp: () => photoAnswers([const Success(1)]),
+      verify: (bloc) {
+        expect(bloc.state.photos, hasLength(1));
+        expect(bloc.state.photoHourOver, isFalse);
+      },
+    );
+
+    blocTest<ReportIncidentBloc, ReportIncidentState>(
+      'edge: a pick after it says the hour is over; nothing is picked',
+      build: build,
+      act: (bloc) async {
+        bloc.add(const ReportSubmitted('Note'));
+        await settle();
+        now = now.add(const Duration(hours: 1, minutes: 1));
+        bloc.add(const PhotoPickRequested(PhotoSource.camera));
+        await settle();
+      },
+      verify: (bloc) {
+        expect(bloc.state.photoHourOver, isTrue);
+        expect(bloc.state.canAddPhoto, isFalse);
+        expect(bloc.state.photos, isEmpty);
+      },
+    );
+
+    blocTest<ReportIncidentBloc, ReportIncidentState>(
+      'worst: a retry after it says so too; nothing is sent',
+      setUp: () => photoAnswers([const Err(Failure(NetworkException()))]),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const PhotoPickRequested(PhotoSource.camera));
+        await settle();
+        bloc.add(const ReportSubmitted('Note'));
+        await settle();
+        now = now.add(const Duration(hours: 1, minutes: 1));
+        bloc.add(PhotoRetried(bloc.state.photos.single.localId));
+        await settle();
+      },
+      verify: (bloc) {
+        expect(bloc.state.photoHourOver, isTrue);
+        expect(bloc.state.photos.single.status, PhotoStatus.failed);
+        verify(
+          () => repo.addPhoto(
+            any(),
+            any(),
+            contentType: any(named: 'contentType'),
+          ),
+        ).called(1);
+      },
+    );
+  });
+
   // TC-REP-002: Note is required.
   blocTest<ReportIncidentBloc, ReportIncidentState>(
     'an empty note is not sent',

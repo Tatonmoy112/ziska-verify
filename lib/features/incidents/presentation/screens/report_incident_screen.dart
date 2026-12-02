@@ -457,6 +457,9 @@ class _PhotoTile extends StatelessWidget {
     required this.onRemove,
   });
 
+  /// A photo tile's side, and the add-photo tile's.
+  static const double side = 104;
+
   final ReportPhoto photo;
   final VoidCallback onRetry;
   final VoidCallback onRemove;
@@ -491,7 +494,7 @@ class _PhotoTile extends StatelessWidget {
         photo.status == PhotoStatus.waiting ||
         (photo.status == PhotoStatus.failed && !photo.canRetry);
     return SizedBox(
-      width: 104,
+      width: side,
       child: Column(
         children: [
           Stack(
@@ -501,11 +504,23 @@ class _PhotoTile extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: AppRadius.input,
                   child: SizedBox.square(
-                    dimension: 104,
+                    dimension: side,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.memory(photo.bytes, fit: BoxFit.cover),
+                        Image.memory(
+                          photo.bytes,
+                          fit: BoxFit.cover,
+                          // Decoded at twice the tile's width: enough to
+                          // fill the square for a photo up to 2:1, never the
+                          // 2048 px photo in full, 12 MB a tile (production
+                          // audit P-87).
+                          cacheWidth:
+                              (2 *
+                                      side *
+                                      MediaQuery.devicePixelRatioOf(context))
+                                  .round(),
+                        ),
                         if (overlay != null)
                           ColoredBox(
                             color: AppColors.scrim.withValues(
@@ -561,8 +576,8 @@ class _AddPhotoTile extends StatelessWidget {
     onTap: onTap,
     borderRadius: AppRadius.input,
     child: Container(
-      width: 104,
-      height: 104,
+      width: _PhotoTile.side,
+      height: _PhotoTile.side,
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: AppRadius.input,

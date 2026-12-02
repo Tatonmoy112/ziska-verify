@@ -70,6 +70,26 @@ void main() {
 
   ScriptedAnswer photoN(int n) => ok({'n': n}, status: 201);
 
+  // TC-REP-079 (production audit P-87): a photo tile decodes its photo at
+  // about its own size, never the 2048 px photo in full.
+  testWidgets('TC-REP-079 a photo tile decodes its photo small', (
+    tester,
+  ) async {
+    final app = await openReport(tester);
+    await addPhoto(app);
+    final image = find.descendant(
+      of: find.byType(Wrap),
+      matching: find.byType(Image),
+    );
+    expect(image, findsOneWidget);
+    final provider = tester.widget<Image>(image).image;
+    expect(provider, isA<ResizeImage>());
+    final dpr = tester.view.devicePixelRatio;
+    expect((provider as ResizeImage).width, (2 * 104 * dpr).round());
+    expect(provider.height, isNull);
+    expect(tester.getSize(image), const Size.square(104));
+  });
+
   group('Note', () {
     for (final (id, note) in [
       ('018', 'x'),

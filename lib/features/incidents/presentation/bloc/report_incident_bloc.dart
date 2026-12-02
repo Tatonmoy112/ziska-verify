@@ -210,13 +210,24 @@ class ReportIncidentBloc
   bool get _withinWindow =>
       ReportRules.withinPhotoWindow(state.filedAt, _now());
 
-  bool get _canAddPhoto => state.canAddPhoto && _withinWindow;
+  /// [_withinWindow], and when the clock says the hour is over, the page is
+  /// told so at once: the timer stops while the phone sleeps and may come
+  /// long after it, leaving a tile that does nothing (production audit
+  /// P-86).
+  bool _hourOpen(Emitter<ReportIncidentState> emit) {
+    if (_withinWindow) return true;
+    if (!state.photoHourOver) emit(state.copyWith(photoHourOver: true));
+    return false;
+  }
+
+  bool _canAddPhoto(Emitter<ReportIncidentState> emit) =>
+      state.canAddPhoto && _hourOpen(emit);
 
   Future<void> _onPick(
     PhotoPickRequested event,
     Emitter<ReportIncidentState> emit,
   ) async {
-    if (!_canAddPhoto) return;
+    if (!_canAddPhoto(emit)) return;
     final PreparedPhoto? photo;
     try {
       photo = await _photos.pick(event.source);
@@ -229,7 +240,7 @@ class ReportIncidentBloc
       );
       return;
     }
-    if (photo == null || !_canAddPhoto) return;
+    if (photo == null || !_canAddPhoto(emit)) return;
     emit(
       state.copyWith(
         photos: [
@@ -347,7 +358,7 @@ class ReportIncidentBloc
   }
 
   void _onRetry(PhotoRetried event, Emitter<ReportIncidentState> emit) {
-    if (!state.isFiled || !_withinWindow) return;
+    if (!state.isFiled || !_hourOpen(emit)) return;
     final target = state.photos.where((p) => p.localId == event.localId);
     if (target.isEmpty || !target.single.canRetry) return;
     final wait = target.single.retryAt;
@@ -379,7 +390,7 @@ class ReportIncidentBloc
       final next = state.photos
           .where((p) => p.status == PhotoStatus.waiting)
           .firstOrNull;
-      if (next == null || !_withinWindow) return;
+      if (next == null || !_hourOpen(emit)) return;
       _replace(emit, next.copyWith(status: PhotoStatus.sending));
       final result = await _addPhoto(
         reportId,

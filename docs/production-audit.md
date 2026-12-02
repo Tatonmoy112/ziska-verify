@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 7 of 12 checked; P-78 … P-85 fixed |
+| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 8 of 12 checked; P-78 … P-87 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2217,7 +2217,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 | 5 | The result (Lookup result) | ✅ Checked 2026-12-02: P-82 (fixed) |
 | 6 | Scanner Mode | ✅ Checked 2026-12-02: P-83 (fixed) |
 | 7 | Serial Stack | ✅ Checked 2026-12-02: P-84, P-85 (fixed) |
-| 8 | Report incident | To check |
+| 8 | Report incident | ✅ Checked 2026-12-02: P-86, P-87 (fixed) |
 | 9 | My reports | To check |
 | 10 | History, a session's checks | To check |
 | 11 | Profile | To check |
@@ -2390,3 +2390,39 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 **✅ Fixed 2026-12-02:**
 - **Tests first:** TC-MIG-100 (`flow/mobile_migration_flow_test`), red before: the box was under the countdown.
 - **The change:** as proposed; the layout is the same, so the stack goldens pass as they were. TC-UI-231 now finds the checked rule in `serial_stack_results.dart`, where the rows moved.
+
+### Group 8: Report incident (2026-12-02): P-86, P-87
+**Already right:**
+- **Photos:** each is re-encoded to JPEG with no EXIF (no location, time or phone model), 2048 px and 1 MB at most, and the picked file is deleted once read (P-64).
+- **The note:** at most 1 000 code points, counted as the server counts them (`CodePointLimit`), and required.
+- **Filing:** once (`droppable`, `canEdit`); a lost answer is never filed again and sends the official to My Reports; a 404 names what is gone; a 429 waits; a 409 on a photo shows the server's own text, as the guide asks.
+- **Photos after filing:** one at a time, in order, stopping at a 429; the same photo twice is one tile.
+- **Leaving:** Back and Done ask before dropping a report not filed or a photo not sent; Back waits while the report files.
+
+#### P-86 (should, a bug): after the phone sleeps, the photo hour ends without a word
+**Evidence:** the page learned that the hour after filing was over only from a one-hour `Timer` (`_hour`). Dart's timers stop while an Android phone sleeps, so it fires late. The bloc's guard was right (`_withinWindow` asks the clock at every action), but until the timer came, Add Photo and a failed photo's retry stayed on the page, and a tap opened the sheet and then did nothing: `_onPick` and `_onRetry` returned without a word. TC-REP-009 expects "Not sent; window message"; its test checked only that nothing was sent.
+
+**Proposal:** an action that finds the hour over by the clock tells the page (`photoHourOver`) at once; the timer stays, for a phone that never slept.
+
+**Tests:**
+- **normal:** at 59 minutes a photo is added;
+- **edge:** at 61 minutes, the timer not fired, a pick says the hour is over and picks nothing;
+- **worst:** a retry at 61 minutes says so too and sends nothing.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-REP-078 (`features/incidents/report_incident_bloc_test`), red before.
+- **The change:** `_hourOpen(emit)` in place of `_withinWindow` in `_onPick`, `_onRetry` and `_onUpload`; it sets `photoHourOver` when the clock says the hour is over.
+
+#### P-87 (should, memory): each 104 px tile decoded its photo in full
+**Evidence:** `_PhotoTile` drew `Image.memory(photo.bytes, fit: BoxFit.cover)` with no size to decode at: a 2048 × 1536 photo is about 12.6 MB of pixels, three of them about 38 MB, kept in the image cache, on the low-memory phones the app is for.
+
+**Proposal:** decode at twice the tile's width in pixels (`cacheWidth`), enough to fill the square for a photo up to 2:1, about 1.2 MB a tile; the tile's side one constant (`_PhotoTile.side`).
+
+**Tests:**
+- **normal:** the tile is 104 × 104;
+- **edge:** its image is decoded at 2 × 104 × the pixel ratio wide;
+- **worst:** never the photo in full (no height given, so its shape is kept).
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-REP-079 (`flow/reports_edge_flow_test`), red before: a plain `MemoryImage`.
+- **The change:** `cacheWidth` on the tile's image; `_PhotoTile.side` used by both tiles. The report goldens pass as they were.
