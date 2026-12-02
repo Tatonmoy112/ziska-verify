@@ -39,6 +39,7 @@
 | TC-ROLE-021 | Each key grants its one capability | POS | P1 | AUTO | ✅ `features/profile/domain/permission_test` | `GET me` with each of `item:lookup`, `item:bulk_lookup`, `history:own`, `incident:report`, then all four | Map the profile | Each key becomes its `Permission` and opens only its own capability (`canLookup`, `canBulkLookup`, `canReadHistory`, `canReport`); all four open everything | §7 |
 | TC-ROLE-022 | An empty or withdrawn set grants nothing | EDGE | P1 | AUTO | ✅ `features/profile/domain/permission_test` | `GET me` with no permission; with `history:all` and `retail_user:add`; a key twice; bulk only | Map the profile | No permission and no capability for the empty and withdrawn sets; a repeated key is one; bulk only can scan many but not one, nor read History | §7 |
 | TC-ROLE-023 | A key not exactly the backend's grants nothing | WORST | P1 | AUTO | ✅ `features/profile/domain/permission_test` | Keys in upper or mixed case, with spaces or a line break, with a suffix, cut short, empty, two in one, unknown; and unknown keys beside `incident:report` | Map the profile | Each such key grants nothing; beside a real key, only the real one is kept | §7 |
+| TC-ROLE-024 | No features at a large font: the header scrolls with the empty page | EDGE | P3 | AUTO | ✅ `flow/role_nav_flow_test` | Fake backend; a trainee (no lookup, no tool); text at 3× | Open the app | "No Features Yet" under the header, both in the list that scrolls; no camera; nothing overflows | §13.7; production audit P-81 |
 
 ## NAV — Navigation
 

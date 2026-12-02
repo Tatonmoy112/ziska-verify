@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 3 of 12 checked; P-78 … P-80 fixed |
+| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 4 of 12 checked; P-78 … P-81 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2213,7 +2213,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 | 1 | Entry: Splash, Login, Verify code | ✅ Checked 2026-12-02: no findings |
 | 2 | Passwords: Forgot password, Reset password, Change password | ✅ Checked 2026-12-02: P-78 (fixed) |
 | 3 | Sign Up (Request access) | ✅ Checked 2026-12-02: P-79, P-80 (fixed) |
-| 4 | The Check tab (Verify screen, verifying view) | To check |
+| 4 | The Check tab (Verify screen, verifying view) | ✅ Checked 2026-12-02: P-81 (fixed) |
 | 5 | The result (Lookup result) | To check |
 | 6 | Scanner Mode | To check |
 | 7 | Serial Stack | To check |
@@ -2296,3 +2296,24 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 - **Tests first:** TC-AUTH-125 (`features/authentication/presentation/request_access_screen_test`, a real cubit driven into a 429) was red: the form sat under one countdown, the send button under two. TC-AUTH-126 (`access_request_test`) did not compile before `submitting` existed.
 - **The change:** `RequestAccessState.submitting`, set by `sendCode` (false) and `submit` (true), cleared on every answer (Freezed regenerated); the screen's builder switches on the stage and is built once per state; the widget's own flag and the bare `6` are gone.
 - **Unchanged:** the layout (the screen goldens pass as they were), the Sign Up flows, TC-AUTH-123 and the architecture rules.
+
+### Group 4: the Check tab (Verify screen, verifying view) (2026-12-02): P-81
+**Already right:**
+- **Scanning:** a QR is read once per window (`QrReadFilter`: 3 s while scanning, 5 s after its result), and ignored while busy, held, or before the formats are in; the link is never opened; a failed scan waits for Scan again and never resends by itself, so nothing repeats while offline.
+- **The camera:** it runs only while it can be seen (the tab shown, the app in front, nothing on top). When the permission is lost, `MobileScanner`'s own dispose stops the controller (mobile_scanner 7.5.0: `autoStart`, then `stop()`), so the camera never runs unseen.
+- **Back** waits while the one lookup runs; the scanner session is made outside `build` (P-43).
+- **The verifying view:** shown after 300 ms only, removed on every outcome and on dispose, hides the page under it from the screen reader; its painter never repaints.
+
+#### P-81 (nice, readability and a missing test): the no-lookup page is written twice
+**Evidence:** `verify_screen.dart` built the `CheckHeader` twice, and the page of a role that may not check one item (its tools, or "No Features Yet") twice: once in the list that scrolls with the header (a large font, landscape), once below the fixed header. Of the four cases, one had no test: no tool at a large font. `_way` was an instance field that never changes.
+
+**Proposal:** the header built once; one `NoLookupPage` widget (`presentation/widgets/no_lookup_page.dart`) for both; `_way` a `static const`.
+
+**Tests:**
+- **normal:** a trainee at 3× text sees "No Features Yet";
+- **edge:** the header is in the list that scrolls, with no camera;
+- **worst:** nothing overflows.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-ROLE-024 (`flow/role_nav_flow_test`) pins the untested case; it passed on the old code and passes on the new.
+- **The change:** the header and the no-lookup page are written once (`NoLookupPage`, a widget in `widgets/`, as TC-ARCH-070 and -053 ask), and `_way` is a constant. The layout is the same: the Check tab goldens, TC-E2E-006 and -007, the large-text and landscape flows pass as they were.

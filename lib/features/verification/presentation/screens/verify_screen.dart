@@ -16,12 +16,11 @@ import 'package:ziska_verify/features/verification/presentation/screens/verifyin
 import 'package:ziska_verify/features/verification/presentation/widgets/check_header.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/live_qr_camera.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/lookup_messages.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/no_lookup_page.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/serial_lookup_form.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/tools_section.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
-import 'package:ziska_verify/shared/widgets/app_empty_state.dart';
 import 'package:ziska_verify/shared/widgets/large_text.dart';
 import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
 import 'package:ziska_verify/shared/widgets/tab_visibility.dart';
@@ -70,7 +69,7 @@ class _VerifyScreenState extends State<VerifyScreen>
   final _input = TextEditingController();
   final _inputFocus = FocusNode();
   final _loader = VerifyingLoader();
-  final LookupWay _way = LookupWay.serial;
+  static const LookupWay _way = LookupWay.serial;
 
   /// Made when the role may check one item; the camera starts with it.
   ScannerSession? _session;
@@ -344,6 +343,11 @@ class _VerifyScreenState extends State<VerifyScreen>
     final scrollingHeader =
         isLargeText(context) ||
         MediaQuery.orientationOf(context) == Orientation.landscape;
+    final header = CheckHeader(
+      organisation: profile?.organisation ?? l10n.appTitle,
+      name: profile?.name ?? '',
+      onOpenProfile: widget.onOpenProfile,
+    );
     if (!canLookup && scrollingHeader) {
       return NavyStatusBar(
         child: Scaffold(
@@ -351,33 +355,14 @@ class _VerifyScreenState extends State<VerifyScreen>
           body: ListView(
             padding: EdgeInsets.zero,
             children: [
-              CheckHeader(
-                organisation: profile?.organisation ?? l10n.appTitle,
-                name: profile?.name ?? '',
-                onOpenProfile: widget.onOpenProfile,
-              ),
-              if (tools.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.screen),
-                  child: ToolsSection(tools: tools),
-                )
-              else
-                AppEmptyState(
-                  icon: LucideIcons.lockKeyhole,
-                  title: l10n.noFeaturesTitle,
-                  body: l10n.noFeaturesBody,
-                ),
+              header,
+              NoLookupPage(tools: tools, inList: true),
             ],
           ),
         ),
       );
     }
     final session = canLookup ? _session : null;
-    final header = CheckHeader(
-      organisation: profile?.organisation ?? l10n.appTitle,
-      name: profile?.name ?? '',
-      onOpenProfile: widget.onOpenProfile,
-    );
     return NavyStatusBar(
       scrim: scrollingHeader,
       child: Scaffold(
@@ -413,16 +398,7 @@ class _VerifyScreenState extends State<VerifyScreen>
                         ),
                       ),
                     )
-                  : tools.isNotEmpty
-                  ? ListView(
-                      padding: const EdgeInsets.all(AppSpacing.screen),
-                      children: [ToolsSection(tools: tools)],
-                    )
-                  : AppEmptyState(
-                      icon: LucideIcons.lockKeyhole,
-                      title: l10n.noFeaturesTitle,
-                      body: l10n.noFeaturesBody,
-                    ),
+                  : NoLookupPage(tools: tools, inList: false),
             ),
           ],
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/check_header.dart';
 
 import '../fakes/roles.dart';
 import 'harness.dart';
@@ -144,5 +145,27 @@ void main() {
       await app.tapText('Try Again');
       expect(find.text('Welcome back,'), findsOneWidget);
     });
+  });
+
+  // TC-ROLE-024 (production audit P-81): a role with neither lookup nor a
+  // tool, at a large font: the header scrolls with "No Features Yet".
+  testWidgets('TC-ROLE-024 no features at a large font: the header '
+      'scrolls with the empty page', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await startApp(tester, profile: Roles.trainee);
+    await tester.pumpAndSettle();
+
+    expect(find.text('No Features Yet'), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byType(CheckHeader),
+        matching: find.byType(ListView),
+      ),
+      findsOneWidget,
+      reason: 'the header scrolls with the page',
+    );
+    expect(find.byKey(const Key('verify.camera')), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }
