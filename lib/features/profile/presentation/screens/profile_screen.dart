@@ -58,9 +58,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
-  /// Whether the tab was in view at the last check; the shell turns
-  /// tickers off for the tabs it keeps off stage.
-
   /// Log out is running: the button spins (the login ends either way).
   bool _loggingOut = false;
 
@@ -116,10 +113,31 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
     );
   }
 
+  /// A permission's row, by its SRS name (FR-ACC-15). The switch has a case
+  /// for every permission, so a new one cannot be left off this card
+  /// (production audit P-91).
+  static Widget _permissionRow(AppLocalizations l10n, Permission permission) {
+    final (icon, title) = switch (permission) {
+      Permission.lookup => (LucideIcons.shieldCheck, l10n.permissionLookup),
+      Permission.bulkLookup => (LucideIcons.layers, l10n.permissionBulkLookup),
+      Permission.ownHistory => (LucideIcons.clock, l10n.permissionHistory),
+      Permission.report => (LucideIcons.flag, l10n.permissionReport),
+    };
+    return IconActionTile(
+      contentPadding: _rowPadding,
+      key: Key('profile.permission.${permission.key}'),
+      icon: icon,
+      title: title,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final profile = context.watch<ProfileCubit>().state.profile;
+    // Only the profile: a reload's loading or failure changes nothing here.
+    final profile = context.select<ProfileCubit, Profile?>(
+      (c) => c.state.profile,
+    );
     if (profile == null) return const SizedBox.shrink();
     final supportEmail = profile.supportEmail;
     final supportPhone = profile.supportPhone;
@@ -169,35 +187,9 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
                     _Card(
                       key: const Key('profile.permissions'),
                       children: [
-                        for (final (permission, icon, title) in [
-                          (
-                            Permission.lookup,
-                            LucideIcons.shieldCheck,
-                            l10n.permissionLookup,
-                          ),
-                          (
-                            Permission.bulkLookup,
-                            LucideIcons.layers,
-                            l10n.permissionBulkLookup,
-                          ),
-                          (
-                            Permission.ownHistory,
-                            LucideIcons.clock,
-                            l10n.permissionHistory,
-                          ),
-                          (
-                            Permission.report,
-                            LucideIcons.flag,
-                            l10n.permissionReport,
-                          ),
-                        ])
+                        for (final permission in Permission.values)
                           if (profile.can(permission))
-                            IconActionTile(
-                              contentPadding: _rowPadding,
-                              key: Key('profile.permission.${permission.key}'),
-                              icon: icon,
-                              title: title,
-                            ),
+                            _permissionRow(l10n, permission),
                         // Only the app's permissions are kept (the mapper).
                         if (profile.permissions.isEmpty)
                           IconActionTile(

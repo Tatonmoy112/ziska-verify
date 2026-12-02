@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ziska_verify/features/profile/domain/entities/profile.dart';
 
 import '../fakes/roles.dart';
 import 'harness.dart';
@@ -212,6 +213,15 @@ void main() {
         expect(
           find.descendant(of: card, matching: find.text(title)),
           findsOneWidget,
+        );
+      }
+      // Every permission the app knows has its row: a new one cannot be
+      // granted and left off this card (production audit P-91).
+      for (final permission in Permission.values) {
+        expect(
+          find.byKey(Key(row(permission.key))),
+          findsOneWidget,
+          reason: permission.key,
         );
       }
     });

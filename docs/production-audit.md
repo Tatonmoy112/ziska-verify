@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 10 of 12 checked; P-78 … P-90 fixed |
+| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 11 of 12 checked; P-78 … P-91 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2220,7 +2220,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 | 8 | Report incident | ✅ Checked 2026-12-02: P-86, P-87 (fixed) |
 | 9 | My reports | ✅ Checked 2026-12-02: P-88, P-89 (fixed) |
 | 10 | History, a session's checks | ✅ Checked 2026-12-02: P-90 (fixed) |
-| 11 | Profile | To check |
+| 11 | Profile | ✅ Checked 2026-12-02: P-91 (fixed) |
 | 12 | The shell, the "not available" page, the shared widgets (banners, buttons, countdowns) | To check |
 
 Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
@@ -2473,3 +2473,25 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 **✅ Fixed 2026-12-02:**
 - **Tests first:** TC-HIST-070 (`features/history/check_query_test`), red before: the rules did not exist on the query.
 - **The change:** as proposed; the History flows, the chip tests and the goldens pass as they were.
+
+### Group 11: Profile (2026-12-02): P-91
+**Already right:**
+- **Log out:** asked first, run once (`_loggingOut`), and nothing done when the page is gone by the answer (P-20).
+- **Support:** each channel the office set, or "Not set"; with no mail or phone app it says so, through the messenger taken before the wait.
+- **Language:** the shared sheet, applied only when it changes.
+- **Permissions:** only the four the app knows; an unknown or withdrawn key grants nothing (`Permission.fromKey`), and "None" shows for none.
+- **The profile:** loaded again after a 403 and kept until the new one is in; the tabs are reached only with a loaded profile (`app_router.dart`), so this tab is never blank in use. The counts are asked for each time the tab shows and on a pull, for a role with History only.
+
+#### P-91 (nice, fixability): the permission rows a list by hand; the tab rebuilt for nothing
+**Evidence:** the permissions card listed its four `(permission, icon, title)` by hand: a fifth `Permission` would be granted by the server and missing from Profile without anything failing. `context.watch<ProfileCubit>()` rebuilt the whole tab on every status change (loading, failure), though only the profile is read. A doc comment from before `TabVisibility` ("Whether the tab was in view…") was left over `_loggingOut`.
+
+**Proposal:** the rows from `Permission.values`, each icon and title from an exhaustive `switch`, so a new permission does not compile without its row; `select` the profile; the comment removed.
+
+**Tests:**
+- **normal:** a supervisor sees the four rows by their names;
+- **edge:** only what the role has; unknown keys are not shown;
+- **worst:** every `Permission` has its row.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-PROF-041 also checks every `Permission.values` has its row (green before and after: it pins the change).
+- **The change:** `_permissionRow` with an exhaustive switch; `select` for the profile; the comment gone. The Profile goldens pass as they were.
