@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 11 of 12 checked; P-78 … P-91 fixed |
+| 8 | Page-by-page review | Done 2026-12-02: all 12 groups checked; P-78 … P-93 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2221,7 +2221,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 | 9 | My reports | ✅ Checked 2026-12-02: P-88, P-89 (fixed) |
 | 10 | History, a session's checks | ✅ Checked 2026-12-02: P-90 (fixed) |
 | 11 | Profile | ✅ Checked 2026-12-02: P-91 (fixed) |
-| 12 | The shell, the "not available" page, the shared widgets (banners, buttons, countdowns) | To check |
+| 12 | The shell, the "not available" page, the shared widgets (banners, buttons, countdowns) | ✅ Checked 2026-12-02: P-92, P-93 (fixed) |
 
 Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 
@@ -2495,3 +2495,45 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 **✅ Fixed 2026-12-02:**
 - **Tests first:** TC-PROF-041 also checks every `Permission.values` has its row (green before and after: it pins the change).
 - **The change:** `_permissionRow` with an exhaustive switch; `select` for the profile; the comment gone. The Profile goldens pass as they were.
+
+### Group 12: the shell, the "not available" page, the shared widgets (2026-12-02): P-92, P-93
+**Already right:**
+- **The shell:** only the tabs the role may use (`routePermissions`); Back on another tab goes to Check; the current tab tapped goes to its first screen.
+- **"Not available":** Try Again only, through the Splash guard.
+- **`AppPaginatedList`:** every status in one place; the next page is asked for only after a page that arrived, a failed page waits for Retry, and repeats are dropped by the bloc (`droppable`).
+- **The banners:** `FailureBanner` over `ErrorBanner`, one layer each (a 429 counts down over the plain banner), with the reference, read as a live region.
+- **The offline banner:** follows the link only and sends nothing again; shown after 1 s offline, gone at once online; the tree below is kept.
+
+#### P-92 (should, a race): the offline banner could stick on a stale first answer
+**Evidence:** `NetworkStatusShell` listens to the link's changes and also asks once how it is. That first answer applied even when a change had come in before it, though it was older: started offline, the link back (a change: online), then the first answer, read while offline: the banner showed online, until the next change. The other way round, a late "online" hid a real "offline".
+
+**Proposal:** once a change is heard, the first answer changes nothing.
+
+**Tests:**
+- **normal:** a first answer "offline" alone: the banner after 1 s;
+- **edge:** offline heard, then a late "online": the banner stays;
+- **worst:** online heard, then a late "offline": no banner.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-ERR-058 (`shared/widgets/network_status_banner_test`), red before (edge and worst).
+- **The change:** `_heard`, set by the stream, and the first answer applied only without it. TC-ERR-037 … -045 pass as they were.
+
+#### P-93 (nice, timing): a countdown ended up to a second late
+**Evidence:** `RetryCountdown` ticked every second from its start (`Timer.periodic`), not on the seconds left: a 1.5 s wait showed 1 until 2 s, so Try Again opened up to a second after `Retry-After`. Every wait uses it: the banner, Try Again, Send Again, Check Serials.
+
+**Proposal:** one timer to the moment the number shown next changes (`left % 1000`, or a second), set again each time; early or late (a phone asleep), it counts from the clock again.
+
+**Tests:**
+- **normal:** 30 s shows 30, then 29;
+- **edge:** 1.5 s shows 2, 1 at 0.5 s, 0 at 1.5 s;
+- **worst:** no wait, or one over: 0 at once.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-ERR-059 (`shared/widgets/retry_countdown_test`), red before: no 1 at 0.5 s.
+- **The change:** as proposed; TC-MIG-100, the 429 flows and `RetryButton` pass as they were.
+
+### Step 8 summary (2026-12-02)
+All 12 groups checked against one list (security, correctness, readability, performance, tests). 16 findings, P-78 … P-93, all fixed with their tests first:
+- **Bugs (7):** P-82 (Contact Support silent without a phone app), P-83 (the torch threw before the camera started), P-84 (a large stack froze the screen), P-86 (the photo hour ended silently after a sleep), P-88 (a second My Reports), P-92 (the offline banner on a stale answer), P-87 (photo tiles decoded in full: memory).
+- **Readability, rebuilds and fixability (9):** P-78, P-79, P-80, P-81, P-85, P-89, P-90, P-91, P-93.
+- **No security hole** was found in the pages: Step 7's rules held on every page (secrets, screenshots, the server's text, route permissions, 429 waits, double sends).

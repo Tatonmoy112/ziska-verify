@@ -41,11 +41,22 @@ class _NetworkStatusShellState extends State<NetworkStatusShell> {
   Timer? _settling;
   bool _offline = false;
 
+  /// A change was heard: the first answer, asked before it, is older and
+  /// changes nothing (production audit P-92).
+  bool _heard = false;
+
   @override
   void initState() {
     super.initState();
-    _changes = widget.connectivity.online.listen(_onChange);
-    unawaited(widget.connectivity.isOnline().then(_onChange));
+    _changes = widget.connectivity.online.listen((online) {
+      _heard = true;
+      _onChange(online);
+    });
+    unawaited(
+      widget.connectivity.isOnline().then((online) {
+        if (!_heard) _onChange(online);
+      }),
+    );
   }
 
   void _onChange(bool online) {

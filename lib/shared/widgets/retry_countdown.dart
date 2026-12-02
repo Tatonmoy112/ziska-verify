@@ -42,13 +42,21 @@ class _RetryCountdownState extends State<RetryCountdown> {
     if (oldWidget.until != widget.until) _start();
   }
 
+  /// Wakes when the number shown next changes: at each whole second left,
+  /// so 0 shows when the wait is over, not up to a second later. A timer
+  /// that fires early, or late after the phone slept, just counts from the
+  /// clock again (production audit P-93).
   void _start() {
     _timer?.cancel();
-    if (_secondsLeft == 0) return;
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    final until = widget.until;
+    if (until == null) return;
+    final left = until.difference(clock.now()).inMilliseconds;
+    if (left <= 0) return;
+    final next = left % 1000;
+    _timer = Timer(Duration(milliseconds: next == 0 ? 1000 : next), () {
       if (!mounted) return;
       setState(() {});
-      if (_secondsLeft == 0) timer.cancel();
+      _start();
     });
   }
 
