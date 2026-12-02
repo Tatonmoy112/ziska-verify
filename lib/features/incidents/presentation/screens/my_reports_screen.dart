@@ -19,6 +19,7 @@ import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// My reports (final.md §13.5): the official's own reports, newest
 /// first, with their photo counts. Photos cannot be downloaded.
@@ -168,7 +169,8 @@ class _ReportMeta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Wrap(
+    // One row on every phone, drawn smaller where it must (P-97).
+    return OneLineGroup(
       spacing: AppSpacing.md,
       runSpacing: runSpacing,
       children: [

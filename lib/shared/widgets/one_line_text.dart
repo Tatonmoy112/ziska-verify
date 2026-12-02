@@ -58,6 +58,51 @@ class OneLineText extends StatelessWidget {
   }
 }
 
+/// A group (chips, counters, a row of details) that is one row on a large
+/// phone, one row on every phone, as [OneLineText] is one line: drawn
+/// smaller where it must, down to [minScale]; past that it wraps to more
+/// rows at its full size; above [OneLineText.largestOneLineFont] it simply
+/// wraps (final.md §19 N19; production audit P-95 … P-97). A [Wrap] laid
+/// out with no width limit is one row, which is what is measured.
+class OneLineGroup extends StatelessWidget {
+  const OneLineGroup({
+    required this.children,
+    this.spacing = 0,
+    this.runSpacing = 0,
+    this.alignment = WrapAlignment.start,
+    this.minScale = OneLineText.smallest,
+    super.key,
+  });
+
+  final List<Widget> children;
+  final double spacing;
+  final double runSpacing;
+  final WrapAlignment alignment;
+  final double minScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final wrap = Wrap(
+      spacing: spacing,
+      runSpacing: runSpacing,
+      alignment: alignment,
+      children: children,
+    );
+    final font = MediaQuery.textScalerOf(context).scale(1);
+    if (font > OneLineText.largestOneLineFont + 0.001) return wrap;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return _OneLine(
+      minScale: minScale,
+      alignment: switch (alignment) {
+        WrapAlignment.center => 0.5,
+        WrapAlignment.end => rtl ? 0 : 1,
+        _ => rtl ? 1 : 0,
+      },
+      child: wrap,
+    );
+  }
+}
+
 class _OneLine extends SingleChildRenderObjectWidget {
   const _OneLine({
     required this.minScale,

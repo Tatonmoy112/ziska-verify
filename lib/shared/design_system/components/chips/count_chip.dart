@@ -48,18 +48,24 @@ class CountChip extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: minHeight),
             child: Padding(
+              // Tight enough for a row of chips to keep one row on a small
+              // phone (the user's choice of 2026-12-02, P-95).
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
+                horizontal: AppSpacing.sm,
                 vertical: AppSpacing.xs,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    label,
-                    style: AppTypography.link.copyWith(
-                      color: text,
-                      fontWeight: FontWeight.w600,
+                  // At a large font a chip may be narrower than its label:
+                  // the label wraps inside it, never past the screen.
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: AppTypography.link.copyWith(
+                        color: text,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   if (count != null) ...[
@@ -77,7 +83,7 @@ class CountChip extends StatelessWidget {
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
+                          horizontal: AppSpacing.xxs,
                         ),
                         child: Text(
                           '$count',

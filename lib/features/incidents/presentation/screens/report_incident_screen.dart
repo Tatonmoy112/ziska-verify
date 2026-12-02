@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -322,23 +323,39 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                 SectionLabel(l10n.reportPhotosLabel),
                 Text(l10n.reportPhotosHint, style: AppTypography.caption),
                 const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    for (final photo in state.photos)
-                      _PhotoTile(
-                        photo: photo,
-                        onRetry: () => bloc.add(PhotoRetried(photo.localId)),
-                        onRemove: () => bloc.add(PhotoRemoved(photo.localId)),
-                      ),
-                    if (state.canAddPhoto &&
-                        state.filing != FilingStatus.filing)
-                      _AddPhotoTile(
-                        label: l10n.reportAddPhoto,
-                        onTap: () => unawaited(_addPhoto()),
-                      ),
-                  ],
+                // Three tiles in one row on every phone: a tile is 104 px,
+                // or smaller where three would not fit (P-112). Not drawn
+                // smaller as a whole, so a photo's remove button keeps its
+                // size.
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final side = math.min(
+                      _PhotoTile.side,
+                      (box.maxWidth - 2 * AppSpacing.sm) / 3,
+                    );
+                    return Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        for (final photo in state.photos)
+                          _PhotoTile(
+                            photo: photo,
+                            tileSide: side,
+                            onRetry: () =>
+                                bloc.add(PhotoRetried(photo.localId)),
+                            onRemove: () =>
+                                bloc.add(PhotoRemoved(photo.localId)),
+                          ),
+                        if (state.canAddPhoto &&
+                            state.filing != FilingStatus.filing)
+                          _AddPhotoTile(
+                            label: l10n.reportAddPhoto,
+                            side: side,
+                            onTap: () => unawaited(_addPhoto()),
+                          ),
+                      ],
+                    );
+                  },
                 ),
                 // The last refused or failed photo, with its reference (guide
                 // section 1); a 429 counts down on its own tile.
@@ -463,12 +480,16 @@ class _LinkRow extends StatelessWidget {
 class _PhotoTile extends StatelessWidget {
   const _PhotoTile({
     required this.photo,
+    required this.tileSide,
     required this.onRetry,
     required this.onRemove,
   });
 
-  /// A photo tile's side, and the add-photo tile's.
+  /// A photo tile's side, and the add-photo tile's, at most.
   static const double side = 104;
+
+  /// This tile's side: [side], or less on a narrow phone.
+  final double tileSide;
 
   final ReportPhoto photo;
   final VoidCallback onRetry;
@@ -504,7 +525,7 @@ class _PhotoTile extends StatelessWidget {
         photo.status == PhotoStatus.waiting ||
         (photo.status == PhotoStatus.failed && !photo.canRetry);
     return SizedBox(
-      width: side,
+      width: tileSide,
       child: Column(
         children: [
           Stack(
@@ -514,7 +535,7 @@ class _PhotoTile extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: AppRadius.input,
                   child: SizedBox.square(
-                    dimension: side,
+                    dimension: tileSide,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -527,7 +548,7 @@ class _PhotoTile extends StatelessWidget {
                           // audit P-87).
                           cacheWidth:
                               (2 *
-                                      side *
+                                      tileSide *
                                       MediaQuery.devicePixelRatioOf(context))
                                   .round(),
                         ),
@@ -575,7 +596,14 @@ class _PhotoTile extends StatelessWidget {
 }
 
 class _AddPhotoTile extends StatelessWidget {
-  const _AddPhotoTile({required this.label, required this.onTap});
+  const _AddPhotoTile({
+    required this.label,
+    required this.side,
+    required this.onTap,
+  });
+
+  /// The tile's side, as the photos'.
+  final double side;
 
   final String label;
   final VoidCallback onTap;
@@ -586,8 +614,8 @@ class _AddPhotoTile extends StatelessWidget {
     onTap: onTap,
     borderRadius: AppRadius.input,
     child: Container(
-      width: _PhotoTile.side,
-      height: _PhotoTile.side,
+      width: side,
+      height: side,
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: AppRadius.input,

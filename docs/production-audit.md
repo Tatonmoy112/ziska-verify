@@ -11,7 +11,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
 | 8 | Page-by-page review | Done 2026-12-02: all 12 groups checked; P-78 … P-93 fixed |
-| 9 | Responsive review | Identified 2026-12-02: P-94 … P-111. Group 1 fixed: P-94, P-98, P-100, P-102, P-103, P-105, P-107 |
+| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112) |
 | 10+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2709,3 +2709,19 @@ Each group's sweep checks become a real test: one line at 320–430 dp, 1.0–1.
   - TC-UI-240, the widget;
   - TC-UI-241, the gate: 15 pages × 3 languages × 5 widths × 3 sizes. It was red on 37 of 46 before the fix and is green now.
 - **Screenshots:** 53 goldens redrawn after review: the hint drawn as a widget (sub-pixel), the filter in the box, the tighter rows.
+
+### Step 9, group 2 fixed (2026-12-02): P-95, P-96, P-97, and P-112
+**P-112 (should, found by the group detector after group 1):** the Report page's photo tiles and "Add Photo" took two rows from 360 dp, where they are one row on a 430 dp phone.
+
+**The change:**
+- **`OneLineGroup`:** the `_OneLine` render object round a `Wrap`. A `Wrap` with no width limit is one row; given the room, it wraps. So a group keeps one row, drawn smaller to 80% at most, and takes two rows past that (the user's choice for History's chips: all visible, never cut, never tiny).
+- **Where it is used:** History's chips (they no longer scroll past the screen's edge), the filter sheet's way chips, `SessionCounters` and My Reports' details.
+- **`CountChip`:** a little tighter (side padding 12, count badge padding 4), so History's chips fit one row on more phones.
+- **At a large font:** a chip's label may wrap inside the chip, never past the screen.
+- **Report's photo tiles:** they get smaller, never under the room for three in a row (85 px at 320 dp), rather than being drawn smaller as a whole, so a photo's remove button keeps its size.
+
+**Tests:**
+- TC-UI-242, the group widget.
+- TC-UI-243, the groups gate: 9 pages × 3 languages × 5 widths × 3 sizes, red on 22 of 27 before, green now. A `RenderWrap`'s intrinsic width leaves out the gaps between its children, so the gate adds them.
+
+**Screenshots:** 19 goldens redrawn after review: History's chips in one row, the counters, My Reports, Scanner Mode.

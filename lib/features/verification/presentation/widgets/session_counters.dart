@@ -5,6 +5,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// A session's totals (app API guide §4.3–4.7, SRS FR-SCN-04): scanned,
 /// Genuine (`valid`), Invalid (warning, not found and not in a batch
@@ -21,7 +22,8 @@ class SessionCounters extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final left = totals.left;
-    return Wrap(
+    // One row on every phone, drawn smaller where it must (P-96).
+    return OneLineGroup(
       key: const Key('session.counters'),
       spacing: AppSpacing.xs,
       runSpacing: AppSpacing.xs,

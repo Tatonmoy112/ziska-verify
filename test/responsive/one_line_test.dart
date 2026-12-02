@@ -81,6 +81,93 @@ void main() {
     }
   }
 
+  // TC-UI-243 (P-95, P-96, P-97, P-112): a group of chips that is one row
+  // on a 430 dp phone stays one row on every phone, unless it would need
+  // to be drawn under 80% (then it may wrap: the user's choice for
+  // History's chips); nothing scrolls sideways; the Report page's photo
+  // tiles stay one row.
+  const groupPages = {
+    'history',
+    'history-filters',
+    'scanner',
+    'stack-results',
+    'scanner-summary',
+    'sessions',
+    'my-reports',
+    'my-reports-detail',
+    'report-photos',
+  };
+  for (final lang in ['en', 'bn', 'zh']) {
+    for (final scene in scenes.where((s) => groupPages.contains(s.name))) {
+      testWidgets('TC-UI-243 ${scene.name} ($lang): a group stays one '
+          'row', (tester) async {
+        await scene.open(SceneCtx(tester, lang));
+        final view = tester.view;
+        final ratio = view.devicePixelRatio;
+        final wrapped = <String>[];
+        final sideways = <String>{};
+        final tiles = <String>{};
+        try {
+          for (final size in sizes) {
+            final rows = <String, Map<double, ({int rows, double fit})>>{};
+            for (final width in widths) {
+              view.physicalSize = Size(width, width * 2.05) * ratio;
+              tester.platformDispatcher.textScaleFactorTestValue = size;
+              await tester.pump();
+              await tester.pump();
+              for (final r in tester.allRenderObjects.whereType<RenderWrap>()) {
+                final creator = r.debugCreator;
+                if (!r.attached || !r.hasSize || creator is! DebugCreator) {
+                  continue;
+                }
+                if (!isShown(creator.element)) continue;
+                final id = pathOf(creator.element);
+                (rows[id] ??= {})[width] = (rows: _rows(r), fit: _fit(r));
+              }
+              for (final s in visibleScrollables(tester)) {
+                final position = s.position;
+                if (position.axis != Axis.horizontal ||
+                    !position.hasContentDimensions ||
+                    position.maxScrollExtent <= 0.5 ||
+                    s.context.findAncestorWidgetOfExactType<EditableText>() !=
+                        null) {
+                  continue;
+                }
+                sideways.add('${pathOf(s.context as Element)} at $width dp');
+              }
+              if (scene.name == 'report-photos') {
+                final tops = {
+                  for (final e in find.byType(Image).evaluate())
+                    tester.getTopLeft(find.byWidget(e.widget)).dy.round(),
+                };
+                if (tops.length > 1) tiles.add('$width dp, ${size}x');
+              }
+            }
+            for (final MapEntry(key: id, value: at) in rows.entries) {
+              if (at[430]?.rows != 1) continue;
+              for (final MapEntry(key: width, value: v) in at.entries) {
+                if (v.rows > 1 && v.fit >= 0.8) {
+                  wrapped.add(
+                    '$id: ${v.rows} rows at $width dp, ${size}x '
+                    '(fits at ${(v.fit * 100).floor()}%)',
+                  );
+                }
+              }
+            }
+          }
+        } finally {
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+          view.reset();
+          await tester.pump();
+          await closeScene(tester, scene.name);
+        }
+        expect(wrapped, isEmpty, reason: 'one row on 430 dp, more here');
+        expect(sideways, isEmpty, reason: 'cut at the edge');
+        expect(tiles, isEmpty, reason: 'photo tiles on more than one row');
+      });
+    }
+  }
+
   // P-94: History's filter button is inside its search box (the user's
   // choice of 2026-12-02), so the hint has the room for one line.
   testWidgets('TC-UI-241 the filter is inside the History search box', (
@@ -139,3 +226,31 @@ const _components = {
 };
 
 const _titled = {'AuthPage', 'AppBottomSheet', 'AlertDialog', 'AppEmptyState'};
+
+/// A group's rows, by its children's tops.
+int _rows(RenderWrap r) {
+  final tops = <double>{};
+  r.visitChildren((c) {
+    final data = c.parentData;
+    if (data is WrapParentData) tops.add(data.offset.dy);
+  });
+  return tops.length;
+}
+
+/// The share of the group's one row that has room: the nearest width
+/// limit above it over its one-row width. A `RenderWrap`'s intrinsic width
+/// leaves out the spacing between its children, so it is added here.
+double _fit(RenderWrap r) {
+  var children = 0;
+  r.visitChildren((_) => children++);
+  final needed =
+      r.getMaxIntrinsicWidth(double.infinity) +
+      r.spacing * (children > 0 ? children - 1 : 0);
+  RenderObject? box = r;
+  while (box is RenderBox) {
+    final room = box.constraints.maxWidth;
+    if (room.isFinite) return needed <= 0 ? 1 : room / needed;
+    box = box.parent;
+  }
+  return 1;
+}

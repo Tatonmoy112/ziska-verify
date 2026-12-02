@@ -22,6 +22,7 @@ import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 import 'package:ziska_verify/shared/widgets/section_label.dart';
 import 'package:ziska_verify/shared/widgets/tab_visibility.dart';
 
@@ -328,15 +329,17 @@ class _Header extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          // The result chips scroll sideways, edge to edge (Figma).
-          SingleChildScrollView(
-            key: const Key('history.chips'),
-            scrollDirection: Axis.horizontal,
+          // The result chips: one row on every phone, drawn smaller where
+          // they must (to 80%), on two rows past that; never cut at the
+          // edge (the user's choice of 2026-12-02, P-95).
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-            child: Row(
+            child: OneLineGroup(
+              key: const Key('history.chips'),
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               children: [
-                for (final (i, (value, label, count)) in chips.indexed) ...[
-                  if (i > 0) const SizedBox(width: AppSpacing.xs),
+                for (final (value, label, count) in chips)
                   CountChip(
                     key: Key('history.chip.${value?.name ?? 'all'}'),
                     label: label,
@@ -344,7 +347,6 @@ class _Header extends StatelessWidget {
                     selected: picked == value,
                     onTap: () => onResult(value),
                   ),
-                ],
               ],
             ),
           ),
@@ -487,7 +489,8 @@ class _FilterSheetState extends State<_FilterSheet> {
           SectionLabel(l10n.historyWay),
           const SizedBox(height: AppSpacing.xs),
           // The same chip as the result chips on the screen (one style).
-          Wrap(
+          // One row on every phone (P-95).
+          OneLineGroup(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
