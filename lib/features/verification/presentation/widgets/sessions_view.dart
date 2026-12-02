@@ -17,6 +17,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// The official's own sessions, scanner sessions and serial stacks alike,
 /// newest first (app API guide §4.5, SRS FR-SCN-16). Shown in the History
@@ -178,7 +179,9 @@ class _SessionCard extends StatelessWidget {
             children: [
               Icon(icon, size: AppIconSize.lg, color: AppColors.primary),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(kind, style: AppTypography.bodyStrong)),
+              Expanded(
+                child: OneLineText(kind, style: AppTypography.bodyStrong),
+              ),
               if (status != null) AppPill(label: status),
               const SizedBox(width: AppSpacing.xs),
               const Icon(
@@ -189,14 +192,15 @@ class _SessionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(
+          // One line on every phone (P-105).
+          OneLineText(
             '${l.sessionsStarted}: '
             '${DisplayTime.dateTime(session.startedAt, locale)}',
             style: AppTypography.caption,
           ),
           // A stack starts and ends with its one request: one time.
           if (session.kind != SessionKind.serial)
-            Text(
+            OneLineText(
               '${l.sessionsLastScan}: '
               '${DisplayTime.dateTime(session.lastScanAt, locale)}',
               style: AppTypography.caption,

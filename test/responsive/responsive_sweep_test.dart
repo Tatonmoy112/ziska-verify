@@ -1,7 +1,6 @@
 @Tags(['sweep'])
 library;
 
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -10,15 +9,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ziska_verify/app/router/route_paths.dart';
 
-import '../fakes/fake_preferences_service.dart';
-import '../fakes/postman_examples.dart';
-import '../fakes/roles.dart';
-import '../flow/harness.dart';
 import '../ui/ui_helpers.dart';
+import 'sweep_support.dart';
 
 /// Step 9 of docs/production-audit.md: every page, at every phone width
 /// from 320 to 430 dp, at every font size, in English, Bangla and Chinese,
@@ -36,10 +29,10 @@ void main() {
   });
 
   for (final lang in _langs) {
-    for (final scene in _scenes) {
+    for (final scene in scenes) {
       testWidgets('sweep $lang ${scene.name}', skip: !asked, (tester) async {
         try {
-          await scene.open(_Ctx(tester, lang));
+          await scene.open(SceneCtx(tester, lang));
         } on Object catch (e) {
           _unreached.add('${scene.name} ($lang): ${_short('$e', 160)}');
           tester.takeException();
@@ -197,7 +190,7 @@ Future<void> _sweep(WidgetTester tester, String scene, String lang) async {
       if (f.shot == null) newShots.add(f);
     }
 
-    for (final p in _visibleParagraphs(tester)) {
+    for (final p in visibleParagraphs(tester)) {
       final text = p.text.toPlainText().trim();
       if (text.isEmpty) continue;
       final (role, where) = _roleOf(p);
@@ -218,8 +211,8 @@ Future<void> _sweep(WidgetTester tester, String scene, String lang) async {
       final id = '$text|$where';
       roles[id] = role ?? 'text';
       ((seen[scale] ??= {})[id] ??= {})[size.width] = (
-        lines: _lines(p),
-        fit: _fit(p),
+        lines: linesOf(p),
+        fit: fitOf(p),
       );
     }
 
@@ -229,7 +222,7 @@ Future<void> _sweep(WidgetTester tester, String scene, String lang) async {
       for (final r in tester.allRenderObjects.whereType<RenderWrap>()) {
         if (!r.attached || !r.hasSize) continue;
         final creator = r.debugCreator;
-        if (creator is! DebugCreator || !_shown(creator.element)) continue;
+        if (creator is! DebugCreator || !isShown(creator.element)) continue;
         final tops = <double>{};
         r.visitChildren((c) {
           final data = c.parentData;
@@ -244,7 +237,7 @@ Future<void> _sweep(WidgetTester tester, String scene, String lang) async {
             .evaluate()
             .map((e) => (e.widget as RichText).text.toPlainText())
             .join(' · ');
-        final id = '${_short(texts, 70)}|${_path(creator.element)} (Wrap)';
+        final id = '${_short(texts, 70)}|${pathOf(creator.element)} (Wrap)';
         roles[id] = 'group of chips';
         ((seen[scale] ??= {})[id] ??= {})[size.width] = (
           lines: tops.length,
@@ -255,7 +248,7 @@ Future<void> _sweep(WidgetTester tester, String scene, String lang) async {
 
     // 5. Cut sideways: a row that scrolls past the screen's edge.
     if (phone && scale <= _strict) {
-      for (final s in _visibleScrollables(tester)) {
+      for (final s in visibleScrollables(tester)) {
         final position = s.position;
         if (position.axis != Axis.horizontal) continue;
         if (!position.hasContentDimensions) continue;
@@ -279,7 +272,7 @@ Future<void> _sweep(WidgetTester tester, String scene, String lang) async {
           detector: 'cut sideways',
           role: 'scrolling row',
           text: _short(texts, 80),
-          where: _path(s.context as Element),
+          where: pathOf(s.context as Element),
           scene: scene,
           lang: lang,
           config: config,
@@ -367,71 +360,8 @@ Future<void> _sweep(WidgetTester tester, String scene, String lang) async {
     view.reset();
     await tester.pump();
     // Scanner Mode is left, so its timers end with the page.
-    if (scene.startsWith('scanner')) {
-      for (var i = 0; i < 3; i++) {
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-      }
-    }
+    await closeScene(tester, scene);
   }
-}
-
-/// How much of its one line [p] has room for: its width over the width it
-/// would need on one line (1 or more: it fits).
-double _fit(RenderParagraph p) {
-  final room = p.constraints.maxWidth;
-  final needed = p.getMaxIntrinsicWidth(double.infinity);
-  if (needed <= 0 || room.isInfinite) return 1;
-  return room / needed;
-}
-
-/// How many lines [p] takes: its height over one line's.
-int _lines(RenderParagraph p) {
-  final one = TextPainter(
-    text: p.text,
-    textDirection: p.textDirection,
-    textScaler: p.textScaler,
-    maxLines: 1,
-  )..layout();
-  final n = (p.size.height / one.height).round();
-  one.dispose();
-  return n < 1 ? 1 : n;
-}
-
-/// The texts painted on the page on top: not in a tab or a route that is
-/// hidden.
-Iterable<RenderParagraph> _visibleParagraphs(WidgetTester tester) sync* {
-  for (final r in tester.allRenderObjects) {
-    if (r is! RenderParagraph || !r.attached || !r.hasSize) continue;
-    if (r.size.isEmpty) continue;
-    final creator = r.debugCreator;
-    if (creator is! DebugCreator) continue;
-    if (!_shown(creator.element)) continue;
-    yield r;
-  }
-}
-
-Iterable<ScrollableState> _visibleScrollables(WidgetTester tester) sync* {
-  for (final e in find.byType(Scrollable).evaluate()) {
-    if (e is! StatefulElement) continue;
-    final state = e.state;
-    if (state is ScrollableState && _shown(e)) yield state;
-  }
-}
-
-/// Not under a hidden tab (`Offstage`), not on a route below the top one
-/// (a sheet or a dialog counts as the top).
-bool _shown(Element element) {
-  var shown = true;
-  element.visitAncestorElements((a) {
-    final w = a.widget;
-    if (w is Offstage && w.offstage) shown = false;
-    if (w is Visibility && !w.visible) shown = false;
-    return shown;
-  });
-  if (!shown) return false;
-  final route = ModalRoute.of(element);
-  return route == null || route.isCurrent;
 }
 
 /// The one-line role of [p], if one of [_oneLine] holds it, and the widgets
@@ -443,43 +373,8 @@ bool _shown(Element element) {
     role = _oneLine[a.widget.runtimeType.toString()];
     return role == null;
   });
-  return (role, _path(element));
+  return (role, pathOf(element));
 }
-
-/// The nearest named widgets above [element], for a reader to find it.
-String _path(Element element) {
-  final names = <String>[];
-  element.visitAncestorElements((a) {
-    final name = a.widget.runtimeType.toString();
-    final key = a.widget.key;
-    if (key is ValueKey<String>) names.add("$name('${key.value}')");
-    if (_named.contains(name) || name.startsWith('App')) names.add(name);
-    return names.length < 4;
-  });
-  return names.join(' ← ');
-}
-
-const _named = {
-  'CountChip',
-  'AppPill',
-  'ResultBadge',
-  'AppButton',
-  'NavyAppBar',
-  'NavigationBar',
-  'SegmentedButton',
-  'IconActionTile',
-  'SectionLabel',
-  'LabelValueRow',
-  'TextButton',
-  'ListTile',
-  'TextField',
-  'AlertDialog',
-  'CheckTile',
-  'ScanResultRow',
-  'InfoPanel',
-  'Row',
-  'Column',
-};
 
 /// Where a layout error happened: its creator chain, shortened.
 String _creator(FlutterErrorDetails e) {
@@ -565,7 +460,7 @@ void _writeReport() {
     ..writeln('# Responsive sweep')
     ..writeln()
     ..writeln(
-      '${_scenes.length} scenes × ${_langs.length} languages; '
+      '${scenes.length} scenes × ${_langs.length} languages; '
       '$_configsRun configurations; ${all.length} findings.',
     )
     ..writeln();
@@ -607,459 +502,3 @@ void _writeReport() {
   }
   File('${_out.path}/findings.md').writeAsStringSync(md.toString());
 }
-
-// ---------------------------------------------------------------- scenes --
-
-typedef _Scene = ({String name, Future<void> Function(_Ctx c) open});
-
-class _Ctx {
-  _Ctx(this.tester, this.lang);
-
-  final WidgetTester tester;
-  final String lang;
-  late FlowApp app;
-
-  Future<FlowApp> start({
-    Map<String, dynamic>? profile,
-    bool loggedIn = true,
-    Map<String, Answer> overrides = const {},
-  }) async => app = await startApp(
-    tester,
-    profile: profile ?? Roles.supervisor,
-    loggedIn: loggedIn,
-    overrides: overrides,
-    preferences: FakePreferencesService(language: lang == 'en' ? null : lang),
-  );
-
-  Future<void> push(String path) async {
-    final context = tester.element(find.byType(Scaffold).last);
-    unawaited(GoRouter.of(context).push(path));
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> tool(String key) async {
-    final tile = find.byKey(Key(key));
-    await tester.scrollUntilVisible(
-      tile,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await app.tap(tile);
-  }
-
-  Future<void> tab(IconData icon) => app.tap(
-    find.descendant(
-      of: find.byType(NavigationBar),
-      matching: find.byIcon(icon),
-    ),
-  );
-
-  Future<void> lookUp(String value) async {
-    await app.enter(const Key('verify.input'), value);
-    await app.tap(find.byKey(const Key('verify.submit')));
-  }
-
-  Future<void> wait([int ms = 600]) async {
-    await tester.pump(Duration(milliseconds: ms));
-    await tester.pumpAndSettle();
-  }
-}
-
-Map<String, dynamic> _lookup(
-  String example, [
-  void Function(Map<String, dynamic> data)? change,
-]) {
-  final body = postmanExample(request: 'Look up one item', example: example);
-  change?.call(body['data'] as Map<String, dynamic>);
-  return body;
-}
-
-const _qr = 'https://www.ziskaverify.com/q/Q8F2KD91XA7M';
-
-final List<_Scene> _scenes = [
-  // Logged out.
-  (name: 'login', open: (c) => c.start(loggedIn: false)),
-  (
-    name: 'login-failed',
-    open: (c) async {
-      await c.start(
-        loggedIn: false,
-        overrides: {
-          'POST auth/login': always(apiError(401, 'invalid_credentials')),
-        },
-      );
-      await logInToCode(c.app);
-    },
-  ),
-  (
-    name: 'language-sheet',
-    open: (c) async {
-      await c.start(loggedIn: false);
-      await c.app.tap(find.byKey(const Key('auth.language')));
-    },
-  ),
-  (
-    name: 'verify-code',
-    open: (c) async {
-      await c.start(loggedIn: false);
-      await logInToCode(c.app);
-    },
-  ),
-  (
-    name: 'forgot',
-    open: (c) async {
-      await c.start(loggedIn: false);
-      await c.push(RoutePaths.forgotPassword);
-    },
-  ),
-  (
-    name: 'reset',
-    open: (c) async {
-      await c.start(loggedIn: false);
-      await c.push(RoutePaths.forgotPassword);
-      await c.app.enter(const Key('forgot.email'), 'official@example.com');
-      await c.app.tap(find.byKey(const Key('forgot.submit')));
-    },
-  ),
-  (
-    name: 'sign-up',
-    open: (c) async {
-      await c.start(loggedIn: false);
-      await c.push(RoutePaths.requestAccess);
-    },
-  ),
-  (
-    name: 'sign-up-code',
-    open: (c) async {
-      await c.start(loggedIn: false);
-      await c.push(RoutePaths.requestAccess);
-      await c.app.enter(const Key('access.name'), 'Rahim Store');
-      await c.app.enter(const Key('access.password'), 'chosen-pass-1');
-      await c.app.enter(const Key('access.email'), 'person@example.com');
-      await c.app.tap(find.byKey(const Key('access.sendCode')));
-    },
-  ),
-  // The Check tab.
-  (name: 'check', open: (c) => c.start()),
-  (
-    name: 'check-tools',
-    open: (c) async {
-      await c.start();
-      await c.tester.drag(
-        find.byType(Scrollable).first,
-        const Offset(0, -3000),
-      );
-      await c.tester.pumpAndSettle();
-    },
-  ),
-  (
-    name: 'check-refused',
-    open: (c) async {
-      await c.start();
-      await c.lookUp('12ab');
-    },
-  ),
-  (name: 'check-trainee', open: (c) => c.start(profile: Roles.trainee)),
-  (
-    name: 'check-offline',
-    open: (c) async {
-      await c.start();
-      c.app.connectivity.set(online: false);
-      await c.wait(1200);
-    },
-  ),
-  // Results.
-  (
-    name: 'result-genuine',
-    open: (c) async {
-      await c.start();
-      await c.lookUp('1000001');
-    },
-  ),
-  (
-    name: 'result-genuine-checked',
-    open: (c) async {
-      await c.start(
-        overrides: {
-          'POST lookups': always(
-            ok(
-              _lookup('200 valid: genuine', (d) {
-                d['consumer'] = {'checked': true};
-              })['data'],
-            ),
-          ),
-        },
-      );
-      await c.lookUp('1000001');
-    },
-  ),
-  (
-    name: 'result-invalid',
-    open: (c) async {
-      await c.start(
-        overrides: {
-          'POST lookups': always(ok(_lookup('200 warning: expired')['data'])),
-        },
-      );
-      await c.lookUp('1000001');
-    },
-  ),
-  (
-    name: 'result-not-found-serial',
-    open: (c) async {
-      await c.start(
-        overrides: {
-          'POST lookups': always(ok(_lookup('200 not_found')['data'])),
-        },
-      );
-      await c.lookUp('1000999');
-    },
-  ),
-  (
-    name: 'result-not-found-qr',
-    open: (c) async {
-      await c.start(
-        overrides: {
-          'POST lookups': always(ok(_lookup('200 not_found')['data'])),
-        },
-      );
-      c.app.scanner.scan(_qr);
-      await c.wait();
-    },
-  ),
-  (
-    name: 'result-bottom',
-    open: (c) async {
-      await c.start();
-      await c.lookUp('1000001');
-      await c.tester.drag(find.byType(Scrollable).last, const Offset(0, -4000));
-      await c.tester.pumpAndSettle();
-    },
-  ),
-  // Scanner Mode.
-  (
-    name: 'scanner',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.bulk');
-    },
-  ),
-  (
-    name: 'scanner-live',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.bulk');
-      c.app.scanner.scan(_qr);
-      await c.wait();
-    },
-  ),
-  (
-    name: 'scanner-wrong-qr',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.bulk');
-      c.app.scanner.scan('https://www.google.com');
-      await c.wait();
-    },
-  ),
-  (
-    name: 'scanner-summary',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.bulk');
-      c.app.scanner.scan(_qr);
-      await c.wait();
-      await c.app.tap(find.byKey(const Key('session.finish')));
-    },
-  ),
-  // Serial Stack.
-  (
-    name: 'stack-form',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.serials');
-      await c.app.enter(
-        const Key('serials.input'),
-        '1000001 1000002 1000003 1000002',
-      );
-    },
-  ),
-  (
-    name: 'stack-results',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.serials');
-      await c.app.enter(
-        const Key('serials.input'),
-        '1000001 1000002 1000003',
-      );
-      await c.app.tap(find.byKey(const Key('serials.submit')));
-    },
-  ),
-  // Reports.
-  (
-    name: 'report',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.report');
-    },
-  ),
-  (
-    name: 'report-photo-sheet',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.report');
-      await c.app.tap(find.byKey(const Key('report.addPhoto')));
-    },
-  ),
-  (
-    name: 'report-photos',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.report');
-      for (var i = 0; i < 2; i++) {
-        await c.app.tap(find.byKey(const Key('report.addPhoto')));
-        await c.app.tap(find.byIcon(LucideIcons.image).last);
-      }
-    },
-  ),
-  (
-    name: 'retail-picker',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.report');
-      await c.app.tap(find.byKey(const Key('report.retailUser')));
-    },
-  ),
-  (
-    name: 'check-picker',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.report');
-      await c.app.tap(find.byKey(const Key('report.check')));
-    },
-  ),
-  (
-    name: 'my-reports',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.myReports');
-    },
-  ),
-  (
-    name: 'my-reports-detail',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.myReports');
-      final row = find.byWidgetPredicate(
-        (w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('reports.row.'),
-      );
-      await c.app.tap(row.first);
-    },
-  ),
-  // History.
-  (
-    name: 'history',
-    open: (c) async {
-      await c.start();
-      await c.tab(LucideIcons.clock);
-    },
-  ),
-  (
-    name: 'history-filters',
-    open: (c) async {
-      await c.start();
-      await c.tab(LucideIcons.clock);
-      await c.app.tap(find.byKey(const Key('history.filters')));
-    },
-  ),
-  (
-    name: 'history-tracking',
-    open: (c) async {
-      await c.start();
-      await c.tab(LucideIcons.clock);
-      await c.app.enter(const Key('history.search'), '1000001');
-      await c.wait();
-    },
-  ),
-  (
-    name: 'history-refused',
-    open: (c) async {
-      await c.start();
-      await c.tab(LucideIcons.clock);
-      await c.app.enter(const Key('history.search'), 'abc');
-      await c.wait();
-    },
-  ),
-  (
-    name: 'sessions',
-    open: (c) async {
-      await c.start();
-      await c.tab(LucideIcons.clock);
-      await c.app.tap(find.byKey(const Key('history.view.sessions')));
-    },
-  ),
-  (
-    name: 'session-checks',
-    open: (c) async {
-      await c.start();
-      await c.tab(LucideIcons.clock);
-      await c.app.tap(find.byKey(const Key('history.view.sessions')));
-      await c.app.tap(
-        find
-            .descendant(
-              of: find.byKey(const Key('sessions.list')),
-              matching: find.byType(InkWell),
-            )
-            .first,
-      );
-    },
-  ),
-  // Profile.
-  (
-    name: 'profile',
-    open: (c) async {
-      await c.start();
-      await c.tab(LucideIcons.user);
-    },
-  ),
-  (
-    name: 'profile-bottom',
-    open: (c) async {
-      await c.start();
-      await c.tab(LucideIcons.user);
-      await c.tester.drag(find.byType(Scrollable).last, const Offset(0, -3000));
-      await c.tester.pumpAndSettle();
-    },
-  ),
-  (
-    name: 'profile-logout-dialog',
-    open: (c) async {
-      await c.start();
-      await c.tab(LucideIcons.user);
-      final logout = find.byKey(const Key('profile.logout'));
-      await c.tester.scrollUntilVisible(
-        logout,
-        200,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await c.app.tap(logout);
-    },
-  ),
-  (
-    name: 'change-password',
-    open: (c) async {
-      await c.start();
-      await c.push(RoutePaths.changePassword);
-    },
-  ),
-  (
-    name: 'not-available',
-    open: (c) async {
-      await c.start();
-      await c.push('/no-such-page');
-    },
-  ),
-];

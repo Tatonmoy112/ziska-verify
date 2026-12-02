@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// Asks before an action that cannot be taken back, the same everywhere
 /// (final.md §19 N12): the title, what happens, Cancel and the action as
@@ -18,7 +19,8 @@ Future<bool> showConfirmDialog(
   final answer = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(title),
+      // One line on every phone (P-107).
+      title: OneLineText(title),
       content: Text(body),
       actions: [
         TextButton(

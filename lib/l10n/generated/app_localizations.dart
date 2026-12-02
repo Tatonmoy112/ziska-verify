@@ -973,7 +973,7 @@ abstract class AppLocalizations {
   /// No description provided for @historySearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Serial or reference number'**
+  /// **'Serial or reference'**
   String get historySearchHint;
 
   /// No description provided for @historyFilters.
@@ -1111,7 +1111,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickRetailUserHint.
   ///
   /// In en, this message translates to:
-  /// **'Part of a name, or a whole email'**
+  /// **'Name or email'**
   String get pickRetailUserHint;
 
   /// No description provided for @pickRetailUserEmpty.

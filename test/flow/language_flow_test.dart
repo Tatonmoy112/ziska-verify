@@ -89,7 +89,7 @@ void main() {
     await app.tap(tab('প্রোফাইল'));
     await app.tap(find.byKey(const Key('profile.logout')));
     await app.tapText('লগআউট');
-    expect(find.text('Track & Trace-এ লগইন করুন'), findsOneWidget);
+    expect(find.text('Track & Trace-এ লগইন'), findsOneWidget);
     expect(app.preferences.language, 'bn');
   });
 

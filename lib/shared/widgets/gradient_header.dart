@@ -5,6 +5,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/glass_icon_button.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// The navy header of the Sign up design: a title, and a subtitle and
 /// a back button when given.
@@ -45,7 +46,8 @@ class GradientHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],
-              Text(
+              // One line on every phone (P-107).
+              OneLineText(
                 title,
                 style: AppTypography.title.copyWith(
                   color: AppColors.onPrimary,

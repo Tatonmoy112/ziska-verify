@@ -11,7 +11,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
 | 8 | Page-by-page review | Done 2026-12-02: all 12 groups checked; P-78 … P-93 fixed |
-| 9 | Responsive review | Identified 2026-12-02: P-94 … P-111 (to fix, group by group) |
+| 9 | Responsive review | Identified 2026-12-02: P-94 … P-111. Group 1 fixed: P-94, P-98, P-100, P-102, P-103, P-105, P-107 |
 | 10+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2689,3 +2689,23 @@ The user's phone showed the History search hint "Serial or reference number" on 
 7. The sentences: P-106, as the user decides.
 
 Each group's sweep checks become a real test: one line at 320–430 dp, 1.0–1.3×, three languages.
+
+### Step 9, group 1 fixed (2026-12-02): P-94, P-98, P-100, P-102, P-103, P-105, P-107
+- **`OneLineText`** (`lib/shared/widgets/one_line_text.dart`): one line, drawn smaller where it must, to 80% at most; past that it wraps at its full size; above 1.3× it simply wraps; never cut. A render object, so it works in list tiles, in a field's hint and inside `IntrinsicHeight`.
+- **Used for:**
+  - search and field hints (`AppSearchField`, `AppTextField`); the role dropdown's hint (`AppDropdownField` works out a smaller hint size, since `DropdownMenu` takes a string);
+  - `NavyAppBar`'s title;
+  - `ScanResultRow`'s lines (with its padding tightened to 16 / 16 / 12, the user's choice);
+  - `IconActionTile`'s title and subtitle, and Profile's counts labels;
+  - Sessions rows;
+  - the titles of `AuthPage`, `GradientHeader` (Change Password), `AppBottomSheet`, `showConfirmDialog` and `AppEmptyState`.
+- **History's filters** sit inside its search box (the user's choice), so the hint has room.
+- **Shorter wordings (approved by the user):**
+  - History's hint "Serial or reference" (Bangla "সিরিয়াল বা রেফারেন্স");
+  - the retail picker's "Name or email" (Bangla and Chinese to match);
+  - the Bangla Login and Sign Up headlines;
+  - the Bangla title "খুচরা ব্যবহারকারী বেছে নিন".
+- **Tests:**
+  - TC-UI-240, the widget;
+  - TC-UI-241, the gate: 15 pages × 3 languages × 5 widths × 3 sizes. It was red on 37 of 46 before the fix and is green now.
+- **Screenshots:** 53 goldens redrawn after review: the hint drawn as a widget (sub-pixel), the filter in the box, the tighter rows.

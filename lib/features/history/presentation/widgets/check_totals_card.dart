@@ -10,6 +10,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/large_text.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 /// The official's own check counts, shown on Profile (final.md §13.7):
@@ -132,7 +133,8 @@ class _StatCard extends StatelessWidget {
               style: AppTypography.title.copyWith(color: color),
             ),
           );
-    final text = Text(
+    // One line on every phone (P-103).
+    final text = OneLineText(
       label,
       textAlign: wide ? TextAlign.start : TextAlign.center,
       style: AppTypography.caption.copyWith(

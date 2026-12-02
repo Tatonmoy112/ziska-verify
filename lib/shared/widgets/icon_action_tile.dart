@@ -4,6 +4,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// A row with an icon in a soft square, a title, an optional subtitle and,
 /// when it can be tapped, a chevron: the check tab's tools and Profile's
@@ -46,10 +47,11 @@ class IconActionTile extends StatelessWidget {
         ),
         child: Icon(icon, size: AppIconSize.lg, color: AppColors.primary),
       ),
-      title: Text(title, style: AppTypography.bodyStrong),
+      // One line on every phone (P-103).
+      title: OneLineText(title, style: AppTypography.bodyStrong),
       subtitle: subtitle == null
           ? null
-          : Text(subtitle, style: AppTypography.caption),
+          : OneLineText(subtitle, style: AppTypography.caption),
       trailing: onTap == null
           ? null
           : const Icon(

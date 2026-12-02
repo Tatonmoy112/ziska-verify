@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// The app bar of the History tab and of the screens opened above the tabs
 /// (Result, Scanner mode, Serial stack, Report incident, My reports,
@@ -22,7 +23,8 @@ class NavyAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final titleStyle = Theme.of(context).appBarTheme.titleTextStyle;
     return AppBar(
-      title: Text(title),
+      // One line, drawn smaller where it must; never cut (P-98).
+      title: OneLineText(title),
       actions: actions,
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.onPrimary,

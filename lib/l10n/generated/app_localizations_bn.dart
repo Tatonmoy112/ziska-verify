@@ -21,7 +21,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get brandTagline => 'TRACK · TRACE · CHECK';
 
   @override
-  String get loginTitle => 'Track & Trace-এ লগইন করুন';
+  String get loginTitle => 'Track & Trace-এ লগইন';
 
   @override
   String get loginSubtitle => 'পণ্য যাচাই করতে আপনার ইমেইল ও পাসওয়ার্ড দিন।';
@@ -190,7 +190,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'পাসওয়ার্ড বদলানো হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন; পরের লগইনে প্রতিটি ফোনে ইমেইলের কোড লাগবে।';
 
   @override
-  String get requestAccessTitle => 'Track & Trace-এ সাইন আপ';
+  String get requestAccessTitle => 'Track & Trace সাইন আপ';
 
   @override
   String get requestAccessSubtitle =>
@@ -484,7 +484,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get clearSearch => 'খোঁজা মুছুন';
 
   @override
-  String get historySearchHint => 'সিরিয়াল বা রেফারেন্স নম্বর খুঁজুন';
+  String get historySearchHint => 'সিরিয়াল বা রেফারেন্স';
 
   @override
   String get historyFilters => 'ফিল্টার';
@@ -566,10 +566,10 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get pickRetailUser => 'একজন খুচরা ব্যবহারকারী বেছে নিন';
+  String get pickRetailUser => 'খুচরা ব্যবহারকারী বেছে নিন';
 
   @override
-  String get pickRetailUserHint => 'নামের অংশ, বা পুরো ইমেইল';
+  String get pickRetailUserHint => 'নাম বা ইমেইল';
 
   @override
   String get pickRetailUserEmpty => 'কোনো খুচরা ব্যবহারকারী পাওয়া যায়নি';

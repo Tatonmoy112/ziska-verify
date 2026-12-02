@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// A search field (final.md §14.1): the Login field's box, text and height
 /// with a search icon and the [hint] inside, and no label above (the
@@ -16,6 +17,7 @@ class AppSearchField extends StatefulWidget {
     this.onClear,
     this.maxLength,
     this.fieldKey,
+    this.action,
     super.key,
   });
 
@@ -33,6 +35,11 @@ class AppSearchField extends StatefulWidget {
 
   /// Key of the inner [TextField], for tests.
   final Key? fieldKey;
+
+  /// A button at the box's right end, after the clear button: History's
+  /// filters (the user's choice of 2026-12-02, so the hint has room for one
+  /// line; production audit P-94).
+  final Widget? action;
 
   @override
   State<AppSearchField> createState() => _AppSearchFieldState();
@@ -72,18 +79,33 @@ class _AppSearchFieldState extends State<AppSearchField> {
         textInputAction: TextInputAction.search,
         style: AppTypography.body,
         decoration: InputDecoration(
-          hintText: widget.hint,
+          // One line on every phone, drawn smaller where it must; wrapping
+          // only at the large font sizes (final.md §19 N19).
+          // Not laid out under typed text: there it is not seen, and a
+          // narrower box (the clear button) must not make the field taller.
+          hint: value.text.isEmpty
+              ? OneLineText(
+                  widget.hint,
+                  style: Theme.of(context).inputDecorationTheme.hintStyle,
+                )
+              : null,
           prefixIcon: const Icon(LucideIcons.search, size: AppIconSize.lg),
           counterText: '',
-          // A long hint wraps instead of ending with "…" (as every field).
-          hintMaxLines: 3,
-          suffixIcon: value.text.isEmpty
-              ? null
-              : IconButton(
+          suffixIcon: switch ((value.text.isEmpty, widget.action)) {
+            (true, null) => null,
+            (true, final Widget action) => action,
+            (false, final action) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
                   tooltip: l10n.clearSearch,
                   icon: const Icon(LucideIcons.x, size: AppIconSize.md),
                   onPressed: _clear,
                 ),
+                ?action,
+              ],
+            ),
+          },
         ),
       ),
     );

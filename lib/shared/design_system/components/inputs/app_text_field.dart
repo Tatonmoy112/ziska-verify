@@ -4,6 +4,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// A labelled text field: an upper-case label above the input (Figma).
 class AppTextField extends StatelessWidget {
@@ -106,14 +107,17 @@ class AppTextField extends StatelessWidget {
                   color: AppColors.textMuted,
                 ),
           decoration: InputDecoration(
-            hintText: hint,
+            hint: hint == null
+                ? null
+                : OneLineText(
+                    hint!,
+                    style: Theme.of(context).inputDecorationTheme.hintStyle,
+                  ),
             prefixIcon: prefixIcon == null
                 ? null
                 : Icon(prefixIcon, size: AppIconSize.lg),
             errorText: errorText,
             counterText: counter ?? '',
-            // A long hint wraps instead of ending with "…".
-            hintMaxLines: 3,
           ),
         ),
       ],

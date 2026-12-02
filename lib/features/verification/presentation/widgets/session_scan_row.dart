@@ -9,6 +9,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// One scan in the list: its result's icon and colour, serial and product.
 /// Opens the full result when this run answered it.
@@ -64,10 +65,13 @@ class ScanResultRow extends StatelessWidget {
   /// N16).
   final bool checked;
 
-  /// A row's own padding: Material 3's default for a list tile, written out
-  /// so a checked row can line up with it.
+  /// A row's own padding, written out so a checked row can line up with
+  /// it: 16 at the start; 16 at the end and 12 after the icon, tighter than
+  /// Material's 24 and 16, so a row's line with a product name keeps one
+  /// line on a small phone (the user's choice of 2026-12-02, P-102).
   static const _start = 16.0;
-  static const _end = 24.0;
+  static const _end = 16.0;
+  static const _gap = 12.0;
 
   /// How far a checked row's gold frame sits in from the screen's edge.
   static const double _inset = AppSpacing.xs;
@@ -77,6 +81,7 @@ class ScanResultRow extends StatelessWidget {
     final style = outcomeStyle(look, AppLocalizations.of(context));
     final reference = this.reference;
     final tile = ListTile(
+      horizontalTitleGap: _gap,
       onTap: onTap,
       // Inside a frame, the inset is taken back, so the icon, the text and
       // the chevron stand where a plain row's do (the user's screenshot of
@@ -92,11 +97,12 @@ class ScanResultRow extends StatelessWidget {
           ? const RoundedRectangleBorder(borderRadius: AppRadius.input)
           : null,
       leading: Icon(style.icon, color: style.color),
-      title: Text(title, style: AppTypography.bodyStrong),
+      title: OneLineText(title, style: AppTypography.bodyStrong),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          // One line on every phone (P-102).
+          OneLineText(
             [style.title, ?product].join(' · '),
             style: AppTypography.caption.copyWith(color: style.color),
           ),

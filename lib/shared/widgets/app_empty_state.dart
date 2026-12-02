@@ -3,6 +3,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// An empty or "nothing here" state (final.md §14.2), and every state
 /// that is a message on its own: an icon, a title, a line, and what to do
@@ -44,7 +45,8 @@ class AppEmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: AppIconSize.empty, color: iconColor),
             const SizedBox(height: AppSpacing.md),
-            Text(
+            // One line on every phone (P-107).
+            OneLineText(
               title,
               key: titleKey,
               style: AppTypography.bodyStrong,

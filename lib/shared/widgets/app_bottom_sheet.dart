@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// Every bottom sheet of the app (final.md §14.1, §19 N12): the drag
 /// handle, out of the system bars, the [title] in `headline` read as a
@@ -54,7 +55,8 @@ class AppBottomSheet extends StatelessWidget {
             ),
             child: Semantics(
               header: true,
-              child: Text(title!, style: AppTypography.headline),
+              // One line on every phone (P-107).
+              child: OneLineText(title!, style: AppTypography.headline),
             ),
           );
     final body = padded ? Padding(padding: _sides, child: child) : child;

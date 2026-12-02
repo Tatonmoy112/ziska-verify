@@ -265,7 +265,7 @@
   "copyReference": "Copy Reference Number",
   "removeItem": "Remove",
   "clearSearch": "Clear the search",
-  "historySearchHint": "Serial or reference number",
+  "historySearchHint": "Serial or reference",
   "historyFilters": "Filters",
   "historyApply": "Apply",
   "historyReset": "Reset",
@@ -330,7 +330,7 @@
     }
   },
   "pickRetailUser": "Choose a Retail User",
-  "pickRetailUserHint": "Part of a name, or a whole email",
+  "pickRetailUserHint": "Name or email",
   "pickRetailUserEmpty": "No retail user found",
   "reportTitle": "Report Incident",
   "reportWhenNotNeeded": "No report is needed for a warning: a recalled, expired, damaged, or switched-off item is already sent to your office by the lookup. Report what a lookup cannot see, such as a fake-looking label or a torn seal.",

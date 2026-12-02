@@ -552,7 +552,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pickRetailUser => '选择零售用户';
 
   @override
-  String get pickRetailUserHint => '名称的一部分，或完整邮箱';
+  String get pickRetailUserHint => '名称或邮箱';
 
   @override
   String get pickRetailUserEmpty => '未找到零售用户';

@@ -35,6 +35,7 @@ import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/gradient_header.dart';
 import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
 
 import '../fakes/fake_preferences_service.dart';
@@ -227,8 +228,14 @@ void main() {
       final filters = tester.getRect(find.byKey(const Key('history.filters')));
       expect(search.left, AppSpacing.screen, reason: 'History search');
       expect(
-        filters.right,
+        search.right,
         phone.width - AppSpacing.screen,
+        reason: 'History search',
+      );
+      // The filters are inside the box, at its end (P-94).
+      expect(
+        filters.right,
+        lessThanOrEqualTo(search.right),
         reason: 'History filters',
       );
       sides(
@@ -561,7 +568,8 @@ void main() {
       await app.tap(tab(l10n.tabProfile));
       await app.tap(find.byKey(const Key('profile.logout')));
       final dialog = tester.widget<AlertDialog>(find.byType(AlertDialog));
-      expect((dialog.title! as Text).data, l10n.logoutConfirmTitle);
+      // One line on every phone (N19).
+      expect((dialog.title! as OneLineText).data, l10n.logoutConfirmTitle);
       expect(
         drawnStyle(tester, find.text(l10n.logoutConfirmTitle)).fontSize,
         AppTypography.headline.fontSize,

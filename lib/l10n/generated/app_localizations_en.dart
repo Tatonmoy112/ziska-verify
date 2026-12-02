@@ -485,7 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearSearch => 'Clear the search';
 
   @override
-  String get historySearchHint => 'Serial or reference number';
+  String get historySearchHint => 'Serial or reference';
 
   @override
   String get historyFilters => 'Filters';
@@ -570,7 +570,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickRetailUser => 'Choose a Retail User';
 
   @override
-  String get pickRetailUserHint => 'Part of a name, or a whole email';
+  String get pickRetailUserHint => 'Name or email';
 
   @override
   String get pickRetailUserEmpty => 'No retail user found';

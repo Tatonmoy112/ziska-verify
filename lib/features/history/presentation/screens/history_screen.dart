@@ -305,19 +305,17 @@ class _Header extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-            child: Row(
-              children: [
-                Expanded(
-                  child: AppSearchField(
-                    fieldKey: const Key('history.search'),
-                    controller: search,
-                    hint: l10n.historySearchHint,
-                    onChanged: onSearch,
-                    onClear: onClearSearch,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                IconButton.filledTonal(
+            // The filters are inside the box, at its end, so its hint has
+            // the room for one line on every phone (P-94).
+            child: AppSearchField(
+              fieldKey: const Key('history.search'),
+              controller: search,
+              hint: l10n.historySearchHint,
+              onChanged: onSearch,
+              onClear: onClearSearch,
+              action: Padding(
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
+                child: IconButton.filledTonal(
                   key: const Key('history.filters'),
                   tooltip: l10n.historyFilters,
                   onPressed: onFilters,
@@ -326,7 +324,7 @@ class _Header extends StatelessWidget {
                     child: const Icon(LucideIcons.slidersHorizontal),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),

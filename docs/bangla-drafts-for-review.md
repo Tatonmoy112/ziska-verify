@@ -48,7 +48,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 1 | `appSubtitle` | Product Authenticity Check | পণ্যের সত্যতা যাচাই | |
 | 2 | `splashTagline` | Check genuine products instantly | আসল পণ্য মুহূর্তেই যাচাই করুন | |
 | 3 | `brandTagline` | TRACK · TRACE · CHECK | TRACK · TRACE · CHECK | |
-| 4 | `loginTitle` | Login to Track & Trace | Track & Trace-এ লগইন করুন | |
+| 4 | `loginTitle` | Login to Track & Trace | Track & Trace-এ লগইন | **Shortened** 2026-12-02: one line on a 320 dp phone (N19) |
 | 5 | `loginSubtitle` | Enter your email and password to check products. | পণ্য যাচাই করতে আপনার ইমেইল ও পাসওয়ার্ড দিন। | |
 | 6 | `emailLabel` | Email | ইমেইল | |
 | 7 | `emailHint` | name@example.com | name@example.com | |
@@ -188,7 +188,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 141 | `bulkUnassigned` | Not in a batch | কোনো ব্যাচে নেই | **Removed 2026-11-29** (History and Profile show Genuine or Invalid, no reasons: the user's decision): no review needed |
 | 142 | `removeItem` | Remove | সরান | |
 | 143 | `clearSearch` | Clear the search | খোঁজা মুছুন | |
-| 144 | `historySearchHint` | Serial or reference number | সিরিয়াল বা রেফারেন্স নম্বর খুঁজুন | |
+| 144 | `historySearchHint` | Serial or reference | সিরিয়াল বা রেফারেন্স | **Shortened** 2026-12-02: one line on a 320 dp phone (N19) |
 | 145 | `historyFilters` | Filters | ফিল্টার | |
 | 146 | `historyApply` | Apply | প্রয়োগ করুন | |
 | 147 | `historyReset` | Reset | রিসেট | |
@@ -205,8 +205,8 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 158 | `historyTrackingLog` | Tracking Log | ট্র্যাকিং লগ | |
 | 159 | `historyCheckCount` | {count, plural, =1{1 check} other{{count} checks}} | {count, plural, =1{১টি যাচাই} other{{count}টি যাচাই}} | |
 | 160 | `historyTracking` | Your Checks of Serial {serial} | {serial} সিরিয়ালের আপনার যাচাইগুলো | |
-| 161 | `pickRetailUser` | Choose a Retail User | একজন খুচরা ব্যবহারকারী বেছে নিন | |
-| 162 | `pickRetailUserHint` | Part of a name, or a whole email | নামের অংশ, বা পুরো ইমেইল | |
+| 161 | `pickRetailUser` | Choose a Retail User | খুচরা ব্যবহারকারী বেছে নিন | **Shortened** 2026-12-02: one line on a 320 dp phone (N19) |
+| 162 | `pickRetailUserHint` | Name or email | নাম বা ইমেইল | **Shortened** 2026-12-02: one line on a 320 dp phone (N19) |
 | 163 | `pickRetailUserEmpty` | No retail user found | কোনো খুচরা ব্যবহারকারী পাওয়া যায়নি | |
 | 164 | `reportTitle` | Report Incident | ঘটনা রিপোর্ট করুন | |
 | 165 | `reportWhenNotNeeded` | No report is needed for a warning: a recalled, expired, damaged, or switched-off item is already sent to your office by the lookup. Report what a lookup cannot see, such as a fake-looking label or a torn seal. | সতর্কতার জন্য রিপোর্ট লাগে না: প্রত্যাহার করা, মেয়াদোত্তীর্ণ, ক্ষতিগ্রস্ত বা বন্ধ করা পণ্যের খবর যাচাইয়ের সময়ই আপনার অফিসে চলে যায়। যা যাচাইয়ে ধরা পড়ে না তা রিপোর্ট করুন, যেমন নকল মনে হওয়া লেবেল বা ছেঁড়া সিল। | |
@@ -301,7 +301,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 6 | `ruleNoControl` | no tabs or line breaks | ট্যাব বা লাইন ব্রেক নয় | 2026-11-17 | |
 | 7 | `resetCodeWrong` | The code is wrong or has expired. Ask for a new code. | কোডটি ভুল বা মেয়াদোত্তীর্ণ। নতুন কোড চান। | 2026-11-17 | |
 | 8 | `resetNewCode` | Send a New Code | নতুন কোড পাঠান | 2026-11-17 | |
-| 9 | `requestAccessTitle` | Sign Up to Track & Trace | Track & Trace-এ সাইন আপ | **Changed** 2026-11-30 (N13: Sign Up again) | |
+| 9 | `requestAccessTitle` | Sign Up to Track & Trace | Track & Trace সাইন আপ | **Changed** 2026-11-30 (N13: Sign Up again); **shortened** 2026-12-02 (one line on a 320 dp phone, N19) | |
 | 10 | `requestAccessSubtitle` | Ask for an account. Your office checks the request and emails you its answer. | একটি অ্যাকাউন্ট চান। অফিস আবেদনটি যাচাই করে ইমেইলে উত্তর জানাবে। | 2026-11-23 (guide §3.9: a request, not "Sign up") | |
 | 11 | `permissionsSection` | What You Can Do | আপনি যা করতে পারেন | 2026-11-17 | |
 | 12 | `permissionLookup` | Check One Item | একটি পণ্য যাচাই | 2026-11-17 | |

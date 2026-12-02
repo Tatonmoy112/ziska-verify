@@ -144,7 +144,7 @@ The app has 325 texts.
 | 136 | `copyReference` | Copy Reference Number | 复制参考号 | |
 | 137 | `removeItem` | Remove | 移除 | |
 | 138 | `clearSearch` | Clear the search | 清除搜索 | |
-| 139 | `historySearchHint` | Serial or reference number | 序列号或参考号 | |
+| 139 | `historySearchHint` | Serial or reference | 序列号或参考号 | |
 | 140 | `historyFilters` | Filters | 筛选 | |
 | 141 | `historyApply` | Apply | 应用 | |
 | 142 | `historyReset` | Reset | 重置 | |
@@ -167,7 +167,7 @@ The app has 325 texts.
 | 159 | `historyCheckCount` | {count, plural, =1{1 check} other{{count} checks}} | {count, plural, =1{1 次查验} other{{count} 次查验}} | |
 | 160 | `historyTracking` | Your Checks of Serial {serial} | 您对序列号 {serial} 的查验 | |
 | 161 | `pickRetailUser` | Choose a Retail User | 选择零售用户 | |
-| 162 | `pickRetailUserHint` | Part of a name, or a whole email | 名称的一部分，或完整邮箱 | |
+| 162 | `pickRetailUserHint` | Name or email | 名称或邮箱 | **Shortened** 2026-12-02: one line on a 320 dp phone (N19) |
 | 163 | `pickRetailUserEmpty` | No retail user found | 未找到零售用户 | |
 | 164 | `reportTitle` | Report Incident | 报告事件 | |
 | 165 | `reportWhenNotNeeded` | No report is needed for a warning: a recalled, expired, damaged, or switched-off item is already sent to your office by the lookup. Report what a lookup cannot see, such as a fake-looking label or a torn seal. | 警告无需报告：召回、过期、损坏或停用的产品已由查验发送给您的办公室。请报告查验无法发现的问题，例如疑似伪造的标签或破损的封条。 | |

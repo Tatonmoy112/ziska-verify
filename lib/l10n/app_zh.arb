@@ -168,7 +168,7 @@
   "historyCheckCount": "{count, plural, =1{1 次查验} other{{count} 次查验}}",
   "historyTracking": "您对序列号 {serial} 的查验",
   "pickRetailUser": "选择零售用户",
-  "pickRetailUserHint": "名称的一部分，或完整邮箱",
+  "pickRetailUserHint": "名称或邮箱",
   "pickRetailUserEmpty": "未找到零售用户",
   "reportTitle": "报告事件",
   "reportWhenNotNeeded": "警告无需报告：召回、过期、损坏或停用的产品已由查验发送给您的办公室。请报告查验无法发现的问题，例如疑似伪造的标签或破损的封条。",

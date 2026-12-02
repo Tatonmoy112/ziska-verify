@@ -8,6 +8,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_logo.dart';
 import 'package:ziska_verify/shared/widgets/language_button.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// One spacing round the error banner on every sign-in form (final.md
 /// §19 N12): a small gap above it, and the same gap before the form's
@@ -92,7 +93,8 @@ class AuthPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxl),
-                  Text(title, style: AppTypography.headline),
+                  // One line on every phone (P-107).
+                  OneLineText(title, style: AppTypography.headline),
                   const SizedBox(height: AppSpacing.xs),
                   Text(subtitle, style: AppTypography.subtitle),
                   const SizedBox(height: AppSpacing.xl),
