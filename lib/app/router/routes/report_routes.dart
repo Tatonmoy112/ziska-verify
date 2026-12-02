@@ -41,6 +41,9 @@ List<RouteBase> reportRoutes(RouteDeps d) {
           checkRef: state.uri.queryParameters['check_ref'],
         ),
         child: ReportIncidentScreen(
+          fromMyReports:
+              state.uri.queryParameters[ReportIncidentScreen.from] ==
+              ReportIncidentScreen.fromMyReportsValue,
           pickRetailUser: (context) => showRetailUserPicker(
             context,
             search: locator<SearchRetailUsers>(),

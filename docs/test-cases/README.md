@@ -25,7 +25,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | LOOK | [04-lookup.md](04-lookup.md) | 122 | 53 | 52 | 17 | 109 | 0 | 13 | 0 |
 | BULK | [05-bulk.md](05-bulk.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | HIST | [06-history.md](06-history.md) | 66 | 21 | 35 | 10 | 63 | 0 | 3 | 0 |
-| REP | [07-reports.md](07-reports.md) | 79 | 21 | 45 | 13 | 67 | 0 | 12 | 0 |
+| REP | [07-reports.md](07-reports.md) | 80 | 21 | 46 | 13 | 68 | 0 | 12 | 0 |
 | RTL | [08-retail-users.md](08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | PROF | [09-profile.md](09-profile.md) | 54 | 3 | 32 | 19 | 49 | 0 | 5 | 0 |
 | ERR | [10-errors-network.md](10-errors-network.md) | 57 | 11 | 32 | 14 | 52 | 0 | 5 | 0 |
@@ -37,7 +37,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1184** | 361 | 571 | 252 | 1055 | 4 | 125 | 0 |
+| **Total** | | **1185** | 361 | 572 | 252 | 1056 | 4 | 125 | 0 |
 
 ## 3. Case Format
 

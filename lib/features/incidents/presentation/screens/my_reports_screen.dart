@@ -9,6 +9,7 @@ import 'package:ziska_verify/core/pagination/paginated_state.dart';
 import 'package:ziska_verify/core/utils/display_time.dart';
 import 'package:ziska_verify/features/incidents/domain/entities/report.dart';
 import 'package:ziska_verify/features/incidents/presentation/bloc/my_reports_bloc.dart';
+import 'package:ziska_verify/features/incidents/presentation/screens/report_incident_screen.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
@@ -42,7 +43,13 @@ class MyReportsScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('reports.new'),
         onPressed: () async {
-          await context.pushNamed(RouteNames.reportIncident);
+          await context.pushNamed(
+            RouteNames.reportIncident,
+            queryParameters: const {
+              ReportIncidentScreen.from:
+                  ReportIncidentScreen.fromMyReportsValue,
+            },
+          );
           // A new report appears at the top.
           bloc.add(const MyReportsStarted(keepItems: true));
         },
@@ -78,7 +85,6 @@ class _ReportTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -116,26 +122,7 @@ class _ReportTile extends StatelessWidget {
               style: AppTypography.body,
             ),
             const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.xxs,
-              children: [
-                _Meta(
-                  icon: LucideIcons.image,
-                  text: l10n.myReportsPhotos(report.photos),
-                ),
-                if (report.checkRef != null)
-                  _Meta(
-                    icon: LucideIcons.fileCheck,
-                    text: report.checkRef!,
-                  ),
-                if (report.retailUserName != null)
-                  _Meta(
-                    icon: LucideIcons.store,
-                    text: report.retailUserName!,
-                  ),
-              ],
-            ),
+            _ReportMeta(report: report, runSpacing: AppSpacing.xxs),
           ],
         ),
       ),
@@ -146,7 +133,6 @@ class _ReportTile extends StatelessWidget {
 /// One report in full: the whole note, its time, photos, check, and retail
 /// user (SRS UC-09). Photos are not downloadable in the app (FR-INC-06).
 Future<void> _showReport(BuildContext context, Report report) {
-  final l10n = AppLocalizations.of(context);
   final locale = Localizations.localeOf(context).toLanguageTag();
   return AppBottomSheet.show<void>(
     context,
@@ -164,24 +150,39 @@ Future<void> _showReport(BuildContext context, Report report) {
           const SizedBox(height: AppSpacing.md),
           SelectableText(report.note, style: AppTypography.body),
           const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.xs,
-            children: [
-              _Meta(
-                icon: LucideIcons.image,
-                text: l10n.myReportsPhotos(report.photos),
-              ),
-              if (report.checkRef != null)
-                _Meta(icon: LucideIcons.fileCheck, text: report.checkRef!),
-              if (report.retailUserName != null)
-                _Meta(icon: LucideIcons.store, text: report.retailUserName!),
-            ],
-          ),
+          _ReportMeta(report: report, runSpacing: AppSpacing.xs),
         ],
       ),
     ),
   );
+}
+
+/// A report's photo count, check and retail user: on its row and in full
+/// (production audit P-89).
+class _ReportMeta extends StatelessWidget {
+  const _ReportMeta({required this.report, required this.runSpacing});
+
+  final Report report;
+  final double runSpacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: AppSpacing.md,
+      runSpacing: runSpacing,
+      children: [
+        _Meta(
+          icon: LucideIcons.image,
+          text: l10n.myReportsPhotos(report.photos),
+        ),
+        if (report.checkRef case final ref?)
+          _Meta(icon: LucideIcons.fileCheck, text: ref),
+        if (report.retailUserName case final name?)
+          _Meta(icon: LucideIcons.store, text: name),
+      ],
+    );
+  }
 }
 
 class _Meta extends StatelessWidget {

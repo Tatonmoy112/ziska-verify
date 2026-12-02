@@ -35,8 +35,17 @@ class ReportIncidentScreen extends StatefulWidget {
   const ReportIncidentScreen({
     required this.pickRetailUser,
     this.pickCheck,
+    this.fromMyReports = false,
     super.key,
   });
+
+  /// Opened from My Reports' New Report: Check My Reports goes back to that
+  /// list, never a second one on top (production audit P-88).
+  final bool fromMyReports;
+
+  /// The query that says so: `?from=reports`.
+  static const from = 'from';
+  static const fromMyReportsValue = 'reports';
 
   /// Picks one of the official's own checks; `null` without `history:own`
   /// (the picker reads the history).
@@ -374,8 +383,9 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                   AppButton(
                     key: const Key('report.checkMyReports'),
                     label: l10n.reportCheckMyReports,
-                    onPressed: () =>
-                        context.pushReplacementNamed(RouteNames.myReports),
+                    onPressed: () => widget.fromMyReports
+                        ? context.pop()
+                        : context.pushReplacementNamed(RouteNames.myReports),
                   )
                 else
                   AppButton(

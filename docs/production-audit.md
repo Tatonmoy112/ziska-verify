@@ -10,7 +10,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 5 | Dead code | Checked 2026-11-25: P-46 … P-53. **All fixed** (2026-11-26) |
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
-| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 8 of 12 checked; P-78 … P-87 fixed |
+| 8 | Page-by-page review | Started 2026-12-02: groups 1 … 9 of 12 checked; P-78 … P-89 fixed |
 | 9+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2218,7 +2218,7 @@ Every page against one checklist, one page or a small group at a time, read firs
 | 6 | Scanner Mode | ✅ Checked 2026-12-02: P-83 (fixed) |
 | 7 | Serial Stack | ✅ Checked 2026-12-02: P-84, P-85 (fixed) |
 | 8 | Report incident | ✅ Checked 2026-12-02: P-86, P-87 (fixed) |
-| 9 | My reports | To check |
+| 9 | My reports | ✅ Checked 2026-12-02: P-88, P-89 (fixed) |
 | 10 | History, a session's checks | To check |
 | 11 | Profile | To check |
 | 12 | The shell, the "not available" page, the shared widgets (banners, buttons, countdowns) | To check |
@@ -2426,3 +2426,28 @@ Findings are numbered from P-78, in the usual form (Evidence, Proposal, Tests).
 **✅ Fixed 2026-12-02:**
 - **Tests first:** TC-REP-079 (`flow/reports_edge_flow_test`), red before: a plain `MemoryImage`.
 - **The change:** `cacheWidth` on the tile's image; `_PhotoTile.side` used by both tiles. The report goldens pass as they were.
+
+### Group 9: My reports (2026-12-02): P-88, P-89
+**Already right:**
+- **The list:** paged by `PagedLoader` (P-27), with a skeleton, an empty page, Retry, and a 429 that waits and then asks again; pull to refresh keeps the list and waits on its own `done` (P-26), and is ignored while a load runs.
+- **A report:** opens in full in a sheet; its photos cannot be downloaded (FR-INC-06); the route's permission is the router's (step 7).
+- **New Report:** the list reloads on return; `bloc.add` after the push is safe, since go_router 17.5 completes a push only when it is popped, with My Reports still below.
+
+#### P-88 (should, a navigation bug): Check My Reports put a second My Reports on top
+**Evidence:** after a filing whose answer was lost or unreadable, the report offers Check My Reports, which did `pushReplacementNamed(myReports)`. Opened from My Reports' New Report, that replaced the report with a second My Reports above the first: Back showed My Reports again. No test tapped the button (TC-REP-056 stopped at finding it).
+
+**Proposal:** New Report opens the report with `?from=reports`; the route tells the screen (`fromMyReports`), and Check My Reports then goes back to that list, which reloads as it already does on return. From the Check tab or a result, it still replaces the report with My Reports.
+
+**Tests:**
+- **normal:** from the Check tab: My Reports, and Back to the tab;
+- **edge:** from My Reports: the list reloads;
+- **worst:** one My Reports only, and Back leaves it.
+
+**✅ Fixed 2026-12-02:**
+- **Tests first:** TC-REP-080 (`flow/reports_edge_flow_test`), red before: two My Reports.
+- **The change:** `ReportIncidentScreen.fromMyReports`, set by the route from `?from=reports` (`ReportIncidentScreen.from`, `fromMyReportsValue`); Check My Reports pops when it is set.
+
+#### P-89 (nice, duplication): a report's details written twice
+**Evidence:** the photo count, check and retail user (`_Meta` three times in a `Wrap`) were written in both the row and the sheet.
+
+**✅ Fixed 2026-12-02:** one `_ReportMeta`, used by both; the layout is the same, and the My Reports goldens pass as they were.

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/services/media/photo_service.dart';
+import 'package:ziska_verify/features/incidents/presentation/screens/my_reports_screen.dart';
 
 import '../fakes/scripted_adapter.dart';
 import 'harness.dart';
@@ -266,6 +267,63 @@ void main() {
         expect(app.backend.sent('POST', 'incidents'), hasLength(1));
       });
     }
+
+    // TC-REP-080 (production audit P-88): Check My Reports goes to one My
+    // Reports: back to the list a report came from, never a second copy.
+    group('TC-REP-080 Check My Reports', () {
+      final unconfirmed = {
+        'POST incidents': always(ok({'id': 'x'}, status: 201)),
+      };
+      final reports = find.byType(MyReportsScreen, skipOffstage: false);
+
+      Future<void> checkMyReports(FlowApp app) async {
+        final look = find.byKey(const Key('report.checkMyReports'));
+        final list = reportList(app.tester);
+        for (var i = 0; i < 10 && look.evaluate().isEmpty; i++) {
+          final position = app.tester.state<ScrollableState>(list).position;
+          position.jumpTo(position.maxScrollExtent);
+          await app.tester.pumpAndSettle();
+        }
+        await app.tap(look);
+      }
+
+      testWidgets('normal: from the Check tab, My Reports; Back, the tab', (
+        tester,
+      ) async {
+        final app = await openReport(tester, overrides: unconfirmed);
+        await file(app, 'Torn seal');
+        await checkMyReports(app);
+        expect(reports, findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(reports, findsNothing);
+        expect(find.byKey(const Key('verify.tool.report')), findsWidgets);
+      });
+
+      testWidgets('worst: from My Reports, back to that list, never a '
+          'second', (tester) async {
+        final app = await startApp(tester, overrides: unconfirmed);
+        final tool = find.byKey(const Key('verify.tool.myReports'));
+        await tester.scrollUntilVisible(
+          tool,
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await app.tap(tool);
+        await app.tap(find.byKey(const Key('reports.new')));
+        await file(app, 'Torn seal');
+        final asked = app.backend.sent('GET', 'incidents').length;
+        await checkMyReports(app);
+        expect(reports, findsOneWidget);
+        expect(
+          app.backend.sent('GET', 'incidents').length,
+          greaterThan(asked),
+        );
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(reports, findsNothing);
+      });
+    });
 
     testWidgets('TC-REP-041 a report from a not-found result', (
       tester,
