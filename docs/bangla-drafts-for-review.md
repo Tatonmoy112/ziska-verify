@@ -222,7 +222,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 175 | `reportGallery` | Choose from Gallery | গ্যালারি থেকে বেছে নিন | |
 | 176 | `reportFile` | File Report | রিপোর্ট জমা দিন | |
 | 177 | `reportFiled` | Report {id} filed. | রিপোর্ট {id} জমা হয়েছে। | |
-| 178 | `reportPhotoFailedRetry` | Not sent. Tap to send again. | পাঠানো হয়নি। আবার পাঠাতে চাপুন। | |
+| 178 | `reportPhotoFailedRetry` | Not sent. | পাঠানো হয়নি। | **Changed** 2026-12-03: Send Again is a button at the photo's corner now (N24) |
 | 179 | `reportPhotoRefused` | This photo was refused. | এই ছবিটি গ্রহণ করা হয়নি। | |
 | 180 | `reportPhotoSent` | Photo {n} | ছবি {n} | |
 | 181 | `reportPhotoTooLarge` | This photo is too large even after shrinking. | ছোট করার পরেও এই ছবিটি অনেক বড়। | |
@@ -454,6 +454,14 @@ Report Incident's photo preview (final.md §19 N24): the photo's state and Send 
 | 3 | `reportPhotoSending` | Sending… | পাঠানো হচ্ছে… | 2026-12-03 | |
 | 4 | `reportPhotoSentLine` | Sent as photo {n} of the report. | রিপোর্টের {n} নম্বর ছবি হিসেবে পাঠানো হয়েছে। | 2026-12-03 | |
 | 5 | `reportSendAgain` | Send Again | আবার পাঠান | 2026-12-03 | |
+
+## Added 2026-12-03 (5)
+
+Report Incident's photos card (final.md §19 N24): the places taken.
+
+| # | Key | English | Bangla | Drafted | Review |
+|---|---|---|---|---|---|
+| 1 | `reportPhotoCount` | {count} of {max} | {max}টির মধ্যে {count}টি | 2026-12-03 | |
 
 ## After the review
 

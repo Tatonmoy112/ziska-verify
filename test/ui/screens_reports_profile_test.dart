@@ -7,6 +7,7 @@ import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 
@@ -137,7 +138,7 @@ void main() {
       await app.tap(find.byKey(const Key('report.submit')));
       expect(find.text(l10n.reportFiled(1042)), findsOneWidget);
       expect(find.text('Photo 1'), findsOneWidget);
-      expect(find.text('Not sent. Tap to send again.'), findsOneWidget);
+      expect(find.text(l10n.reportPhotoFailedRetry), findsOneWidget);
       expect(find.text(l10n.reportPhotoConflict), findsOneWidget);
       expect(find.text(l10n.reportDone), findsOneWidget);
       await shot('screen_report_filed');
@@ -148,6 +149,123 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('photo.preview')), findsOneWidget);
       await shot('screen_report_preview');
+    });
+
+    // TC-UI-259: the photos in a card; each photo stays visible, with a
+    // badge for its state, its corner button and a caption (the user's
+    // decision of 2026-12-03, final.md §19 N24, step R3).
+    uiTest('TC-UI-259 the photos card: each photo visible with its state', (
+      tester,
+      _,
+    ) async {
+      var n = 0;
+      final app = await openReport(
+        tester,
+        overrides: {
+          'POST $photosPath': (_) => switch (n++) {
+            0 => ok({'n': 1}, status: 201),
+            1 => apiError(500, 'internal_error'),
+            _ => apiError(
+              409,
+              'conflict',
+              message: 'The report has 3 photos already.',
+            ),
+          },
+        },
+      );
+      final list = reportList(tester);
+      Finder tile(int i) => find.byKey(Key('report.photo.$i'));
+      Finder inTile(int i, Finder f) =>
+          find.descendant(of: tile(i), matching: f);
+      final badge = find.byKey(const Key('report.photo.0.badge'));
+      Color badgeOf(int i) =>
+          (tester
+                      .widget<DecoratedBox>(
+                        find.byKey(Key('report.photo.$i.badge')),
+                      )
+                      .decoration
+                  as BoxDecoration)
+              .color!;
+      // The photo is not covered: no dark layer over it.
+      Finder cover(int i) => inTile(
+        i,
+        find.byWidgetPredicate(
+          (w) =>
+              w is ColoredBox &&
+              w.color.withValues(alpha: 1) == AppColors.scrim,
+        ),
+      );
+      void expectTouch(Finder button) {
+        final size = tester.getSize(
+          find.ancestor(of: button, matching: find.byType(IconButton)).first,
+        );
+        expect(size.width, greaterThanOrEqualTo(kMinInteractiveDimension));
+        expect(size.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+      }
+
+      // Before filing: Remove at the corner, no badge, Add, one empty place.
+      await addPhoto(app);
+      expect(cover(0), findsNothing);
+      expect(badge, findsNothing);
+      expect(inTile(0, find.byTooltip(l10n.removeItem)), findsOneWidget);
+      expectTouch(inTile(0, find.byTooltip(l10n.removeItem)));
+      expect(find.byKey(const Key('report.addPhoto')), findsOneWidget);
+      expect(find.byKey(const Key('report.photo.empty')), findsOneWidget);
+      // Three places, one row.
+      expect(
+        tester.getRect(find.byKey(const Key('report.photo.empty'))).top,
+        tester.getRect(tile(0)).top,
+      );
+      await addPhoto(app);
+      await addPhoto(app);
+      expect(find.byKey(const Key('report.addPhoto')), findsNothing);
+      expect(find.byKey(const Key('report.photo.empty')), findsNothing);
+
+      await app.enter(const Key('report.note'), 'Seal is cut');
+      await toEnd(tester, list);
+      await app.tap(find.byKey(const Key('report.submit')));
+      final card = find.byKey(const Key('report.photos'));
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      expect(tester.widget(card), isA<AppCard>());
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text(l10n.reportPhotosLabel.toUpperCase()),
+        ),
+        findsOneWidget,
+      );
+      // Three places taken of three.
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.text(l10n.reportPhotoCount(3, 3)),
+        ),
+        findsOneWidget,
+      );
+
+      // Sent: green, nothing at the corner, "Photo 1".
+      expect(cover(0), findsNothing);
+      expect(badgeOf(0), AppColors.success);
+      expect(inTile(0, find.byType(IconButton)), findsNothing);
+      expect(inTile(0, find.text('Photo 1')), findsOneWidget);
+      // Not sent: red, Send Again at the corner, "Not sent."
+      expect(cover(1), findsNothing);
+      expect(badgeOf(1), AppColors.danger);
+      final again = inTile(1, find.byTooltip(l10n.reportSendAgain));
+      expect(again, findsOneWidget);
+      expectTouch(again);
+      expect(inTile(1, find.text(l10n.reportPhotoFailedRetry)), findsOneWidget);
+      // Refused: red, Remove at the corner, the reason.
+      expect(cover(2), findsNothing);
+      expect(badgeOf(2), AppColors.danger);
+      expect(inTile(2, find.byTooltip(l10n.removeItem)), findsOneWidget);
+      expect(inTile(2, find.text(l10n.reportPhotoConflict)), findsOneWidget);
+
+      // The corner sends it again in one tap.
+      final sent = app.backend.sent('POST', photosPath).length;
+      await app.tap(again);
+      expect(app.backend.sent('POST', photosPath), hasLength(sent + 1));
     });
 
     uiTest('TC-UI-117 report: filing failed', (tester, shot) async {

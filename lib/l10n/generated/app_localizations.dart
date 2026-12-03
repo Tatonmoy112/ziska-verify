@@ -1231,8 +1231,14 @@ abstract class AppLocalizations {
   /// No description provided for @reportPhotoFailedRetry.
   ///
   /// In en, this message translates to:
-  /// **'Not sent. Tap to send again.'**
+  /// **'Not sent.'**
   String get reportPhotoFailedRetry;
+
+  /// No description provided for @reportPhotoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max}'**
+  String reportPhotoCount(int count, int max);
 
   /// No description provided for @reportPhotoRefused.
   ///

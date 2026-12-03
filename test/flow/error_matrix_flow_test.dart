@@ -23,7 +23,7 @@ void main() {
   const resetCodeWrong =
       'The code is wrong or has expired. Ask for a new code.';
   const photoRefused = 'This photo was refused.';
-  const photoRetry = 'Not sent. Tap to send again.';
+  const photoRetry = 'Not sent.';
 
   Future<void> scrollTo(WidgetTester tester, Finder f) =>
       tester.scrollUntilVisible(

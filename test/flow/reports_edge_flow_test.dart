@@ -80,16 +80,19 @@ void main() {
     final app = await openReport(tester);
     await addPhoto(app);
     final image = find.descendant(
-      of: find.byType(Wrap),
+      of: find.byKey(const Key('report.photo.0')),
       matching: find.byType(Image),
     );
     expect(image, findsOneWidget);
     final provider = tester.widget<Image>(image).image;
     expect(provider, isA<ResizeImage>());
     final dpr = tester.view.devicePixelRatio;
-    expect((provider as ResizeImage).width, (2 * 104 * dpr).round());
+    // Twice the tile's side, the tile at most 104 px (in the photos card).
+    final side = tester.getSize(image).width;
+    expect(side, lessThanOrEqualTo(104));
+    expect(tester.getSize(image).height, side);
+    expect((provider as ResizeImage).width, (2 * side * dpr).round());
     expect(provider.height, isNull);
-    expect(tester.getSize(image), const Size.square(104));
   });
 
   group('Note', () {
@@ -428,7 +431,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(tile), findsWidgets);
-        expect(find.text('Not sent. Tap to send again.'), findsNothing);
+        expect(find.text('Not sent.'), findsNothing);
         await app.tap(find.text(tile).first);
         expect(app.backend.sent('POST', photosPath), hasLength(1));
       });
@@ -447,7 +450,7 @@ void main() {
       );
       await addPhoto(app);
       await file(app, 'Torn seal');
-      expect(find.text('Not sent. Tap to send again.'), findsOneWidget);
+      expect(find.text('Not sent.'), findsOneWidget);
       await app.tap(find.byKey(const Key('report.done')));
       expect(find.text('Photos Not Sent'), findsOneWidget);
       await app.tapText('Stay');
@@ -490,7 +493,7 @@ void main() {
           await tester.pump(Duration(seconds: wait + 1));
           await tester.pumpAndSettle();
         }
-        expect(find.text('Not sent. Tap to send again.'), findsOneWidget);
+        expect(find.text('Not sent.'), findsOneWidget);
 
         // The failed photo itself is tapped (TC-REP-006).
         await app.tap(find.byIcon(LucideIcons.refreshCw));
@@ -690,7 +693,7 @@ void main() {
       );
       await addPhoto(app);
       await file(app, 'Torn seal');
-      expect(find.text('Not sent. Tap to send again.'), findsOneWidget);
+      expect(find.text('Not sent.'), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

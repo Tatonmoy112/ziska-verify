@@ -23,6 +23,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
+import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/app_message.dart';
 import 'package:ziska_verify/shared/widgets/app_spinner.dart';
@@ -32,7 +33,6 @@ import 'package:ziska_verify/shared/widgets/info_panel.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
 import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
-import 'package:ziska_verify/shared/widgets/section_label.dart';
 
 /// Report incident (final.md §13.5).
 class ReportIncidentScreen extends StatefulWidget {
@@ -298,50 +298,36 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                     ),
                   ),
                 const SizedBox(height: AppSpacing.md),
-                SectionLabel(l10n.reportPhotosLabel),
-                Text(l10n.reportPhotosHint, style: AppTypography.caption),
-                const SizedBox(height: AppSpacing.sm),
-                // Three tiles in one row on every phone: a tile is 104 px,
-                // or smaller where three would not fit (P-112). Not drawn
-                // smaller as a whole, so a photo's remove button keeps its
-                // size.
-                LayoutBuilder(
-                  builder: (context, box) {
-                    final side = math.min(
-                      _PhotoTile.side,
-                      (box.maxWidth - 2 * AppSpacing.sm) / 3,
-                    );
-                    return Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
-                      children: [
-                        for (final (i, photo) in state.photos.indexed)
-                          _PhotoTile(
-                            key: Key('report.photo.$i'),
-                            photo: photo,
-                            tileSide: side,
-                            onOpen: () => unawaited(
-                              showPhotoPreview(
-                                context,
-                                localId: photo.localId,
-                                position: i + 1,
-                              ),
-                            ),
-                            onRetry: () =>
-                                bloc.add(PhotoRetried(photo.localId)),
-                            onRemove: () =>
-                                bloc.add(PhotoRemoved(photo.localId)),
-                          ),
-                        if (state.canAddPhoto &&
-                            state.filing != FilingStatus.filing)
-                          _AddPhotoTile(
-                            label: l10n.reportAddPhoto,
-                            side: side,
-                            onTap: () => unawaited(_addPhoto()),
-                          ),
-                      ],
-                    );
-                  },
+                // The photos in a card (N24, step R3): the count of places
+                // taken, the hint, and three places in one row.
+                AppCard(
+                  key: const Key('report.photos'),
+                  title: l10n.reportPhotosLabel,
+                  trailing: Text(
+                    l10n.reportPhotoCount(
+                      state.photos.length,
+                      ReportRules.maxPhotos,
+                    ),
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.reportPhotosHint,
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      _PhotoRow(
+                        state: state,
+                        onAdd: () => unawaited(_addPhoto()),
+                      ),
+                    ],
+                  ),
                 ),
                 // The last refused or failed photo, with its reference (guide
                 // section 1); a 429 counts down on its own tile.
@@ -485,6 +471,66 @@ class _LinkRow extends StatelessWidget {
   );
 }
 
+/// Three places in one row on every phone: a tile is 104 px, or smaller
+/// where three would not fit (P-112), never drawn smaller as a whole, so a
+/// photo's corner button keeps its size. The photos, then Add, then an
+/// empty place for each left (N24).
+class _PhotoRow extends StatelessWidget {
+  const _PhotoRow({required this.state, required this.onAdd});
+
+  final ReportIncidentState state;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<ReportIncidentBloc>();
+    final adding = state.canAddPhoto && state.filing != FilingStatus.filing;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final side = math.min(
+          _PhotoTile.side,
+          (box.maxWidth - 2 * AppSpacing.sm) / 3,
+        );
+        return Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final (i, photo) in state.photos.indexed)
+              _PhotoTile(
+                key: Key('report.photo.$i'),
+                photo: photo,
+                tileSide: side,
+                onOpen: () => unawaited(
+                  showPhotoPreview(
+                    context,
+                    localId: photo.localId,
+                    position: i + 1,
+                  ),
+                ),
+                onRetry: () => bloc.add(PhotoRetried(photo.localId)),
+                onRemove: () => bloc.add(PhotoRemoved(photo.localId)),
+              ),
+            if (adding) ...[
+              _AddPhotoTile(
+                label: l10n.reportAddPhoto,
+                side: side,
+                onTap: onAdd,
+              ),
+              for (
+                var i = state.photos.length + 1;
+                i < ReportRules.maxPhotos;
+                i++
+              )
+                _EmptyPlace(side: side),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _PhotoTile extends StatelessWidget {
   const _PhotoTile({
     required this.photo,
@@ -511,39 +557,32 @@ class _PhotoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (Widget? overlay, String? hint) = switch (photo.status) {
-      PhotoStatus.waiting => (null, null),
-      PhotoStatus.sending => (
-        const AppSpinner(color: AppColors.onPrimary),
-        null,
-      ),
-      PhotoStatus.sent => (
-        const Icon(LucideIcons.circleCheck, color: AppColors.onPrimary),
-        l10n.reportPhotoSent(photo.number ?? 0),
-      ),
-      PhotoStatus.failed => (
-        // Send Again in one tap; the rest of the tile opens the photo.
-        photo.canRetry
-            ? IconButton(
-                tooltip: l10n.reportSendAgain,
-                onPressed: onRetry,
-                icon: const Icon(
-                  LucideIcons.refreshCw,
-                  color: AppColors.onPrimary,
-                ),
-              )
-            : const Icon(LucideIcons.circleX, color: AppColors.onPrimary),
+    final refused = photo.status == PhotoStatus.failed && !photo.canRetry;
+    final hint = switch (photo.status) {
+      PhotoStatus.waiting => null,
+      PhotoStatus.sending => l10n.reportPhotoSending,
+      PhotoStatus.sent => l10n.reportPhotoSent(photo.number ?? 0),
+      PhotoStatus.failed =>
         photo.canRetry
             ? l10n.reportPhotoFailedRetry
             // 409: three photos already, or the hour is over (guide 6.2).
             : photo.failure?.exception is ConflictException
             ? l10n.reportPhotoConflict
             : l10n.reportPhotoRefused,
-      ),
     };
-    final removable =
-        photo.status == PhotoStatus.waiting ||
-        (photo.status == PhotoStatus.failed && !photo.canRetry);
+    // The state at the bottom corner: green sent, red not sent.
+    final badge = switch (photo.status) {
+      PhotoStatus.sent => (AppColors.success, LucideIcons.circleCheck),
+      PhotoStatus.failed => (AppColors.danger, LucideIcons.circleX),
+      PhotoStatus.waiting || PhotoStatus.sending => null,
+    };
+    // At the top corner: Send Again, or Remove for one not sent.
+    final corner = photo.canRetry
+        ? (LucideIcons.refreshCw, l10n.reportSendAgain, onRetry)
+        : photo.status == PhotoStatus.waiting || refused
+        ? (LucideIcons.x, l10n.removeItem, onRemove)
+        : null;
+    final key = this.key;
     return SizedBox(
       width: tileSide,
       child: Column(
@@ -559,6 +598,8 @@ class _PhotoTile extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
+                        // The place's own colour while the photo decodes.
+                        const ColoredBox(color: AppColors.surfaceMuted),
                         Image.memory(
                           photo.bytes,
                           fit: BoxFit.cover,
@@ -572,27 +613,73 @@ class _PhotoTile extends StatelessWidget {
                                       MediaQuery.devicePixelRatioOf(context))
                                   .round(),
                         ),
-                        if (overlay != null)
+                        // A thin edge, as every place in the row.
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: AppRadius.input,
+                            border: Border.fromBorderSide(
+                              BorderSide(color: AppColors.border),
+                            ),
+                          ),
+                        ),
+                        // Covered only while it is sending.
+                        if (photo.status == PhotoStatus.sending)
                           ColoredBox(
                             color: AppColors.scrim.withValues(
                               alpha: AppOpacity.disabled,
                             ),
-                            child: Center(child: overlay),
+                            child: const Center(
+                              child: AppSpinner(color: AppColors.onPrimary),
+                            ),
                           ),
                       ],
                     ),
                   ),
                 ),
               ),
-              if (removable)
-                Positioned(
-                  top: 2,
-                  right: 2,
+              if (badge case (final color, final icon))
+                PositionedDirectional(
+                  start: AppSpacing.xxs,
+                  bottom: AppSpacing.xxs,
+                  child: ExcludeSemantics(
+                    child: DecoratedBox(
+                      key: key is ValueKey<String>
+                          ? Key('${key.value}.badge')
+                          : null,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.onPrimary,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: SizedBox.square(
+                        dimension: _badge,
+                        child: Icon(
+                          icon,
+                          size: AppIconSize.sm,
+                          color: AppColors.onPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (corner case (final icon, final tip, final onPressed))
+                PositionedDirectional(
+                  top: 0,
+                  end: 0,
+                  // A small round button; its touch area stays 48 px.
                   child: IconButton.filledTonal(
-                    tooltip: AppLocalizations.of(context).removeItem,
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(LucideIcons.x, size: AppIconSize.sm),
-                    onPressed: onRemove,
+                    tooltip: tip,
+                    style: const ButtonStyle(
+                      fixedSize: WidgetStatePropertyAll(Size.square(32)),
+                      minimumSize: WidgetStatePropertyAll(Size.square(32)),
+                      padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                    icon: Icon(icon, size: AppIconSize.sm),
+                    onPressed: onPressed,
                   ),
                 ),
             ],
@@ -613,6 +700,28 @@ class _PhotoTile extends StatelessWidget {
       ),
     );
   }
+
+  /// The state badge's side.
+  static const double _badge = 24;
+}
+
+/// A place for a photo not taken yet: the row always shows three (N24).
+class _EmptyPlace extends StatelessWidget {
+  const _EmptyPlace({required this.side});
+
+  final double side;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key('report.photo.empty'),
+    width: side,
+    height: side,
+    decoration: BoxDecoration(
+      color: AppColors.surfaceMuted,
+      borderRadius: AppRadius.input,
+      border: Border.all(color: AppColors.border),
+    ),
+  );
 }
 
 class _AddPhotoTile extends StatelessWidget {
@@ -629,24 +738,36 @@ class _AddPhotoTile extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    key: const Key('report.addPhoto'),
-    onTap: onTap,
-    borderRadius: AppRadius.input,
-    child: Container(
-      width: side,
-      height: side,
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: AppRadius.input,
-        border: Border.all(color: AppColors.border),
-      ),
+  Widget build(BuildContext context) => SizedBox(
+    width: side,
+    child: InkWell(
+      key: const Key('report.addPhoto'),
+      onTap: onTap,
+      borderRadius: AppRadius.input,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(LucideIcons.imagePlus, color: AppColors.primary),
-          const SizedBox(height: AppSpacing.xxs),
-          OneLineText(label, style: AppTypography.caption),
+          // The icon in the square, the label under it like a photo's
+          // caption, so a large font never fills the square (N24).
+          Container(
+            width: side,
+            height: side,
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: AppRadius.input,
+              border: Border.all(color: AppColors.border),
+            ),
+            child: const Icon(
+              LucideIcons.imagePlus,
+              size: AppIconSize.xl,
+              color: AppColors.primary,
+            ),
+          ),
+          // One line, drawn smaller where it must (N19).
+          OneLineText(
+            label,
+            style: AppTypography.caption.copyWith(color: AppColors.primary),
+            textAlign: TextAlign.center,
+          ),
         ],
       ),
     ),

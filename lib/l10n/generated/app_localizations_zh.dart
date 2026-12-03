@@ -613,7 +613,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get reportPhotoFailedRetry => '未发送。点击重新发送。';
+  String get reportPhotoFailedRetry => '未发送。';
+
+  @override
+  String reportPhotoCount(int count, int max) {
+    return '$count/$max';
+  }
 
   @override
   String get reportPhotoRefused => '此照片被拒绝。';

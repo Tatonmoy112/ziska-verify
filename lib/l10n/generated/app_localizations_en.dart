@@ -632,7 +632,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reportPhotoFailedRetry => 'Not sent. Tap to send again.';
+  String get reportPhotoFailedRetry => 'Not sent.';
+
+  @override
+  String reportPhotoCount(int count, int max) {
+    return '$count of $max';
+  }
 
   @override
   String get reportPhotoRefused => 'This photo was refused.';

@@ -347,7 +347,18 @@
       }
     }
   },
-  "reportPhotoFailedRetry": "Not sent. Tap to send again.",
+  "reportPhotoFailedRetry": "Not sent.",
+  "reportPhotoCount": "{count} of {max}",
+  "@reportPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "reportPhotoRefused": "This photo was refused.",
   "reportPhotoConflict": "No more photos: the report has 3, or its hour is over.",
   "reportLeaveTitle": "Photos Not Sent",

@@ -631,7 +631,12 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get reportPhotoFailedRetry => 'পাঠানো হয়নি। আবার পাঠাতে চাপুন।';
+  String get reportPhotoFailedRetry => 'পাঠানো হয়নি।';
+
+  @override
+  String reportPhotoCount(int count, int max) {
+    return '$maxটির মধ্যে $countটি';
+  }
 
   @override
   String get reportPhotoRefused => 'এই ছবিটি গ্রহণ করা হয়নি।';

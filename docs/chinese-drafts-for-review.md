@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 332 texts.
+The app has 333 texts.
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -185,7 +185,7 @@ The app has 332 texts.
 | 177 | `reportGallery` | Choose from Gallery | 从相册选择 | |
 | 178 | `reportFile` | File Report | 提交报告 | |
 | 179 | `reportFiled` | Report {id} filed. | 报告 {id} 已提交。 | |
-| 180 | `reportPhotoFailedRetry` | Not sent. Tap to send again. | 未发送。点击重新发送。 | |
+| 180 | `reportPhotoFailedRetry` | Not sent. | 未发送。 | **Changed** 2026-12-03: Send Again is a button at the photo's corner now (N24) |
 | 181 | `reportPhotoRefused` | This photo was refused. | 此照片被拒绝。 | |
 | 182 | `reportPhotoConflict` | No more photos: the report has 3, or its hour is over. | 无法再添加照片：报告已有3张，或已超过一小时。 | |
 | 183 | `reportLeaveTitle` | Photos Not Sent | 照片未发送 | |
@@ -338,3 +338,4 @@ The app has 332 texts.
 | 330 | `reportPhotoSending` | Sending… | 正在发送… | Added 2026-12-03 (N24) |
 | 331 | `reportPhotoSentLine` | Sent as photo {n} of the report. | 已作为报告的第 {n} 张照片发送。 | Added 2026-12-03 (N24) |
 | 332 | `reportSendAgain` | Send Again | 重新发送 | Added 2026-12-03 (N24) |
+| 333 | `reportPhotoCount` | {count} of {max} | {count}/{max} | Added 2026-12-03 (N24) |
