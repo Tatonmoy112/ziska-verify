@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 import '../ui/ui_helpers.dart';
 import 'sweep_support.dart';
@@ -122,6 +123,14 @@ class _Finding {
 }
 
 final _findings = <String, _Finding>{};
+
+/// What the sweep lists apart, by the user's choices: not findings.
+const _sentence = 'sentence';
+const _allowedGroup = 'group, two rows';
+const Set<String> _allowed = {_sentence, _allowedGroup};
+
+/// The role of a group inside a `OneLineGroup`.
+const _oneLineGroup = 'one-line group';
 final _unreached = <String>[];
 var _configsRun = 0;
 
@@ -194,8 +203,9 @@ Future<void> _sweep(WidgetTester tester, String scene, String lang) async {
       final text = p.text.toPlainText().trim();
       if (text.isEmpty) continue;
       final (role, where) = _roleOf(p);
-      // 2. Cut: ends in "…" or stops at its line limit.
-      if (p.didExceedMaxLines) {
+      // 2. Cut: ends in "…" or stops at its line limit. My Reports' note
+      // preview is cut on purpose.
+      if (p.didExceedMaxLines && !isNotePreview(p)) {
         final f = _record(
           detector: 'cut',
           role: role ?? 'text',
@@ -238,7 +248,14 @@ Future<void> _sweep(WidgetTester tester, String scene, String lang) async {
             .map((e) => (e.widget as RichText).text.toPlainText())
             .join(' · ');
         final id = '${_short(texts, 70)}|${pathOf(creator.element)} (Wrap)';
-        roles[id] = 'group of chips';
+        // A `OneLineGroup` takes two rows only where one row would need
+        // less than 80% (the user's choice, final.md §19 N19); a plain
+        // `Wrap` has no such rule.
+        roles[id] =
+            creator.element.findAncestorWidgetOfExactType<OneLineGroup>() ==
+                null
+            ? 'group of chips'
+            : _oneLineGroup;
         ((seen[scale] ??= {})[id] ??= {})[size.width] = (
           lines: tops.length,
           fit: 1,
@@ -310,10 +327,19 @@ Future<void> _sweep(WidgetTester tester, String scene, String lang) async {
         if (wrapped.isEmpty) continue;
         final narrowest = wrapped.last;
         final i = id.lastIndexOf('|');
+        final text = id.substring(0, i);
+        final group = roles[id] == 'group of chips';
         final f = _record(
-          detector: 'wraps on narrow',
+          // Listed apart, not findings: a full sentence may wrap on a small
+          // phone (P-106), and a `OneLineGroup` takes two rows past 80%
+          // (N19). A plain group's chips are never a sentence.
+          detector: switch (roles[id]) {
+            _oneLineGroup => _allowedGroup,
+            _ when !group && isSentence(text) => _sentence,
+            _ => 'wraps on narrow',
+          },
           role: roles[id]!,
-          text: id.substring(0, i),
+          text: text,
           where: id.substring(i + 1),
           scene: scene,
           lang: lang,
@@ -430,12 +456,13 @@ Future<String> _picture(
 
 void _writeReport() {
   _out.createSync(recursive: true);
-  final all = _findings.values.toList()
-    ..sort(
-      (a, b) => '${a.detector}${a.role}${a.text}'.compareTo(
-        '${b.detector}${b.role}${b.text}',
-      ),
-    );
+  final all =
+      _findings.values.where((f) => !_allowed.contains(f.detector)).toList()
+        ..sort(
+          (a, b) => '${a.detector}${a.role}${a.text}'.compareTo(
+            '${b.detector}${b.role}${b.text}',
+          ),
+        );
   File('${_out.path}/findings.json').writeAsStringSync(
     const JsonEncoder.withIndent('  ').convert([
       for (final f in all)
@@ -480,25 +507,38 @@ void _writeReport() {
     'cut sideways',
   ]) {
     final some = all.where((f) => f.detector == detector).toList();
-    md
-      ..writeln('## $detector (${some.length})')
-      ..writeln()
-      ..writeln(
-        '| Role | Text | Where | Scenes | Langs | From | Fix | Fit 1.0 / 1.15 '
-        '/ 1.3 | Configs | Shot | Large |',
-      )
-      ..writeln('|---|---|---|---|---|---|---|---|---|---|---|');
-    for (final f in some) {
-      final configs = f.configs.take(4).join(', ');
-      md.writeln(
-        '| ${f.role} | ${f.text.replaceAll('|', '/')} | '
-        '${f.where.replaceAll('|', '/')} | ${f.scenes.join(', ')} | '
-        '${f.langs.join(' ')} | ${f.from?.toInt() ?? ''} | ${f.fix} | '
-        '${f.fits3} | '
-        '$configs | ${f.shot ?? ''} | ${f.compare ?? ''} |',
-      );
-    }
-    md.writeln();
+    _writeSection(md, '## $detector (${some.length})', some);
+  }
+  // Allowed by the user's choices, so not counted (final.md §19 N19).
+  for (final (detector, why) in [
+    (_sentence, 'a full sentence wraps on a small phone'),
+    (_allowedGroup, 'one row would need less than 80%: two rows'),
+  ]) {
+    final some = _findings.values.where((f) => f.detector == detector).toList()
+      ..sort((a, b) => a.text.compareTo(b.text));
+    _writeSection(md, '## $detector (${some.length}; allowed: $why)', some);
   }
   File('${_out.path}/findings.md').writeAsStringSync(md.toString());
+}
+
+void _writeSection(StringBuffer md, String heading, List<_Finding> some) {
+  md
+    ..writeln(heading)
+    ..writeln()
+    ..writeln(
+      '| Role | Text | Where | Scenes | Langs | From | Fix | Fit 1.0 / 1.15 '
+      '/ 1.3 | Configs | Shot | Large |',
+    )
+    ..writeln('|---|---|---|---|---|---|---|---|---|---|---|');
+  for (final f in some) {
+    final configs = f.configs.take(4).join(', ');
+    md.writeln(
+      '| ${f.role} | ${f.text.replaceAll('|', '/')} | '
+      '${f.where.replaceAll('|', '/')} | ${f.scenes.join(', ')} | '
+      '${f.langs.join(' ')} | ${f.from?.toInt() ?? ''} | ${f.fix} | '
+      '${f.fits3} | '
+      '$configs | ${f.shot ?? ''} | ${f.compare ?? ''} |',
+    );
+  }
+  md.writeln();
 }

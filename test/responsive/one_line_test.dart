@@ -245,7 +245,7 @@ void main() {
               for (final p in visibleParagraphs(tester)) {
                 // A paragraph waiting for layout is not on screen.
                 if (p.debugNeedsLayout) continue;
-                if (!p.didExceedMaxLines || _notePreview(p)) continue;
+                if (!p.didExceedMaxLines || isNotePreview(p)) continue;
                 final text = p.text.toPlainText().trim();
                 problems.add(
                   '"$text" [${pathOf(_element(p))}] cut at $width dp, '
@@ -479,19 +479,6 @@ bool _laidOut(RenderParagraph p) {
     return !found;
   });
   return found;
-}
-
-/// My Reports' note preview: its first two lines, on purpose (the whole
-/// note opens in the sheet; the user's choice of 2026-12-03).
-bool _notePreview(RenderParagraph p) {
-  if (p.maxLines != 2) return false;
-  var inRow = false;
-  _element(p).visitAncestorElements((a) {
-    final key = a.widget.key;
-    inRow = key is ValueKey<String> && key.value.startsWith('reports.row.');
-    return !inRow;
-  });
-  return inRow;
 }
 
 /// Group 5's own (P-108, P-110): buttons, links, the live card and the

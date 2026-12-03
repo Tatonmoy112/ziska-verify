@@ -38,6 +38,26 @@ int linesOf(RenderParagraph p) {
   return n < 1 ? 1 : n;
 }
 
+/// My Reports' row note: two lines, then "…", on purpose (the user's
+/// choice of 2026-12-03): the row opens the whole note in its sheet.
+bool isNotePreview(RenderParagraph p) {
+  if (p.maxLines != 2) return false;
+  var inRow = false;
+  (p.debugCreator! as DebugCreator).element.visitAncestorElements((a) {
+    final key = a.widget.key;
+    inRow = key is ValueKey<String> && key.value.startsWith('reports.row.');
+    return !inRow;
+  });
+  return inRow;
+}
+
+/// A full sentence (a message, a note, a hint that reads as one): it ends
+/// like one, or has 6 words or more. It may wrap on a small phone
+/// (production audit P-106; final.md §19 N19).
+bool isSentence(String text) =>
+    RegExp(r'[.।。!?！？]$').hasMatch(text.trim()) ||
+    text.trim().split(RegExp(r'\s+')).length >= 6;
+
 /// The texts painted on the page on top: not in a tab or a route that is
 /// hidden.
 Iterable<RenderParagraph> visibleParagraphs(WidgetTester tester) sync* {

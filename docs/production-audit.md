@@ -11,7 +11,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
 | 8 | Page-by-page review | Done 2026-12-02: all 12 groups checked; P-78 … P-93 fixed |
-| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112), group 3 (P-99), group 4 (P-101, P-104, P-109), group 5 (P-108, P-110), group 6 (P-111) |
+| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112), group 3 (P-99), group 4 (P-101, P-104, P-109), group 5 (P-108, P-110), group 6 (P-111); decided: group 7 (P-106). Done 2026-12-03: the sweep finds 0 |
 | 10+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2642,6 +2642,7 @@ The user's phone showed the History search hint "Serial or reference number" on 
   - the stack's count line;
   - empty-state bodies.
 - **Proposal:** shrinking them to 65% makes them hard to read, and shortening each costs meaning in three languages. **Asked of the user:** keep them one line (shortened and shrunk), or let full sentences wrap while every label, title, button, chip and row line stays one line.
+- **Decided 2026-12-03 (the user):** full sentences wrap; every label, title, button, chip and row line stays one line.
 
 #### P-107 (should): headlines and titles wrap
 - **Evidence:** these wrap at 320 dp, 1.15–1.3× (71–91%):
@@ -2775,3 +2776,13 @@ Each group's sweep checks become a real test: one line at 320–430 dp, 1.0–1.
 **Tests:** TC-UI-249: the 44 pages of the sweep × 3 languages × 320 and 360 dp × 1.5, 2 and 3×. It was red on 90 before (Ziska Pharma, the camera title, Scanner Mode's title, the dropdown hint, Choose Dates, the picker); green now.
 
 **Screenshots:** 3 goldens redrawn after review: the Bangla Check tab at 1× (the title moves by under a pixel) and at 2× (the title is no longer cut), and the long texts of My Reports (a long retail user wraps instead of "…").
+
+### Step 9, group 7 decided (2026-12-03): P-106
+**The user's choice:** a full sentence may wrap on a small phone. Every label, title, button, chip and row line keeps one line.
+
+**The sweep** (`SWEEP=1 flutter test test/responsive/responsive_sweep_test.dart`) now lists two cases apart, by the user's choices, and does not count them as findings:
+- **Sentences:** the text ends like a sentence (`.`, `।`, `。`, `!`, `?`) or has 6 words or more (`isSentence`). There are 35: messages, hints, the footer, the offline banner, the photo note, and the stack's count line ("3 of 50 serials · 1 repeated, sent once").
+- **Groups at two rows:** a `OneLineGroup` whose one row would need less than 80% (group 2's choice). There are 14: Scanner Mode's and Sessions' counters, History's chips at 320 dp and 1.3×, and the filter sheet's way chips.
+- **My Reports' note preview** is cut at two lines on purpose (`isNotePreview`), as in TC-UI-249.
+
+**The count:** 178 findings at the first sweep, 88 after group 4, **0** now. There is no overflow and no cut text at any size, no line that wraps against the rule, and nothing past the screen's edge.
