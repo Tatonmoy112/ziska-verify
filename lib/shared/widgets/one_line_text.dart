@@ -14,7 +14,18 @@ class OneLineText extends StatelessWidget {
     this.textAlign,
     this.minScale = smallest,
     super.key,
-  });
+  }) : keepsLine = false;
+
+  /// A number (a phone number, a serial, a batch, a code): always one
+  /// line, drawn as small as it must be, at every font size; a number is
+  /// never split (the user's choice of 2026-12-03, final.md §19 N19).
+  const OneLineText.number(
+    this.data, {
+    this.style,
+    this.textAlign,
+    super.key,
+  }) : minScale = 0,
+       keepsLine = true;
 
   final String data;
   final TextStyle? style;
@@ -22,6 +33,9 @@ class OneLineText extends StatelessWidget {
 
   /// The smallest it is drawn, as a share of its size.
   final double minScale;
+
+  /// One line at a large font too ([OneLineText.number]).
+  final bool keepsLine;
 
   /// The smallest a text is drawn to keep one line: 80% (the user's rule).
   static const double smallest = 0.8;
@@ -34,7 +48,7 @@ class OneLineText extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Text(data, style: style, textAlign: textAlign);
     final font = MediaQuery.textScalerOf(context).scale(1);
-    if (font > largestOneLineFont + 0.001) return text;
+    if (!keepsLine && font > largestOneLineFont + 0.001) return text;
     return _OneLine(
       minScale: minScale,
       alignment: _alignment(

@@ -132,7 +132,9 @@ class VerificationResultCard extends StatelessWidget {
               container: true,
               label: _spokenCode(l10n, code),
               excludeSemantics: true,
-              child: Text(
+              // One line at every size: a code is never split (the
+              // user's choice of 2026-12-03).
+              child: OneLineText.number(
                 '${l10n.codeLabel2}: $code',
                 key: const Key('result.hiddenCode'),
                 style: AppTypography.caption,

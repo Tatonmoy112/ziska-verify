@@ -6,6 +6,7 @@ import 'package:ziska_verify/features/verification/presentation/widgets/item_det
 import 'package:ziska_verify/features/verification/presentation/widgets/product_picture_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 import '../fakes/postman_examples.dart';
 import '../fakes/roles.dart';
@@ -704,7 +705,8 @@ void main() {
 
     final hiddenCode = find.byKey(const Key('result.hiddenCode'));
     final checkedAt = find.byKey(const Key('result.checkedAt'));
-    String lineOf(WidgetTester tester) => tester.widget<Text>(hiddenCode).data!;
+    String lineOf(WidgetTester tester) =>
+        tester.widget<OneLineText>(hiddenCode).data;
 
     testWidgets('TC-LOOK-145 above the time and place, on the result and in '
         'Scanner Mode', (tester) async {
@@ -715,7 +717,10 @@ void main() {
         tester.getTopLeft(hiddenCode).dy,
         lessThan(tester.getTopLeft(checkedAt).dy),
       );
-      expect(tester.widget<Text>(hiddenCode).textAlign, TextAlign.center);
+      expect(
+        tester.widget<OneLineText>(hiddenCode).textAlign,
+        TextAlign.center,
+      );
       // TalkBack hears what the stars stand for, not "star" five times.
       expect(
         find.bySemanticsLabel('Hidden Code ending 7K2'),

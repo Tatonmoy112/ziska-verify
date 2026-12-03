@@ -29,18 +29,23 @@ class ItemDetailsCard extends StatelessWidget {
     final batch = item.batch;
     String? date(DateTime? d) => d == null ? null : DisplayTime.date(d, locale);
 
-    final rows = <(String, String?)>[
-      (l10n.productLabel, product.name),
-      (l10n.genericLabel, product.genericName),
-      (l10n.shortNameLabel, product.shortName),
-      (l10n.batchLabel, batch.number),
-      (l10n.madeLabel, date(batch.made)),
-      (l10n.expiresLabel, date(batch.expires)),
-      (l10n.serialLabel, item.serial),
-      (l10n.codeLabel2, item.maskedCode),
+    // Each row: its label, its value, and whether it is a number, which
+    // keeps one line (the user's choice of 2026-12-03).
+    final rows = <(String, String?, bool)>[
+      (l10n.productLabel, product.name, false),
+      (l10n.genericLabel, product.genericName, false),
+      (l10n.shortNameLabel, product.shortName, false),
+      (l10n.batchLabel, batch.number, true),
+      (l10n.madeLabel, date(batch.made), false),
+      (l10n.expiresLabel, date(batch.expires), false),
+      (l10n.serialLabel, item.serial, true),
+      (l10n.codeLabel2, item.maskedCode, true),
     ];
     // A missing field stays, blank (FR-LKP-06: "missing ones are blank").
-    final shown = [for (final (label, value) in rows) (label, value ?? '—')];
+    final shown = [
+      for (final (label, value, number) in rows)
+        (label, value ?? '—', number && value != null),
+    ];
 
     return AppCard(
       child: Column(
@@ -62,13 +67,17 @@ class ItemDetailsCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          for (final (i, (label, value)) in shown.indexed) ...[
+          for (final (i, (label, value, number)) in shown.indexed) ...[
             if (i > 0) const Divider(height: AppSpacing.md),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
               // A long value (a generic name, say) wraps instead of
               // running off the screen.
-              child: LabelValueRow(label: label, value: value),
+              child: LabelValueRow(
+                label: label,
+                value: value,
+                number: number,
+              ),
             ),
           ],
         ],

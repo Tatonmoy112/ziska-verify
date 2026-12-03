@@ -84,9 +84,11 @@ class DistributorCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      // A long number at a large font wraps, never cut.
+                      // The number on one line on every phone, drawn as
+                      // small as it must be (the user's choice of
+                      // 2026-12-03).
                       const Expanded(
-                        child: Text(
+                        child: OneLineText.number(
                           Distributor.weChat,
                           textAlign: TextAlign.end,
                           style: AppTypography.bodyStrong,

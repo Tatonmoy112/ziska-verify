@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ziska_verify/shared/design_system/theme/app_theme.dart';
 import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
+import '../flow/harness.dart';
 import '../ui/ui_helpers.dart';
 import 'sweep_support.dart';
 
@@ -101,6 +102,82 @@ void main() {
       );
     }
   });
+
+  // TC-UI-250: a number on the result page (the WeChat number, the serial,
+  // the batch, the hidden code) is always one line, drawn as small as it
+  // must be, on every phone and at every font size (the user's choice of
+  // 2026-12-03). The longest a serial can be (19 digits) and a long batch.
+  const longSerial = '1234567890123456789';
+  const longBatch = 'BATCH-2026-0001-ABCDEF';
+  for (final lang in ['en', 'bn', 'zh']) {
+    testWidgets('TC-UI-250 ($lang): every number on the result page keeps '
+        'one line', (tester) async {
+      final c = SceneCtx(tester, lang);
+      await c.start(
+        overrides: {
+          'POST lookups': always(
+            ok(
+              lookupBody('200 valid: genuine', (d) {
+                final item = d['item'] as Map<String, dynamic>;
+                item['serial'] = longSerial;
+                (item['batch'] as Map<String, dynamic>)['number'] = longBatch;
+              })['data'],
+            ),
+          ),
+        },
+      );
+      await c.lookUp(longSerial);
+      const numbers = [longSerial, longBatch, '*****7K2', '+86 138 0013 8000'];
+      final view = tester.view;
+      final ratio = view.devicePixelRatio;
+      final problems = <String>{};
+      try {
+        for (final width in _widths) {
+          for (final size in const [1.0, 1.15, 1.3, 2.0, 3.0]) {
+            final errors = <FlutterErrorDetails>[];
+            final previous = FlutterError.onError;
+            FlutterError.onError = errors.add;
+            try {
+              // Tall enough that the whole page is laid out at once.
+              view.physicalSize = Size(width, 6000) * ratio;
+              tester.platformDispatcher.textScaleFactorTestValue = size;
+              await tester.pump();
+              await tester.pump();
+            } finally {
+              FlutterError.onError = previous;
+            }
+            tester.takeException();
+            for (final e in errors) {
+              problems.add(
+                '${e.exceptionAsString().split('\n').first} at $width dp, '
+                '${size}x',
+              );
+            }
+            for (final number in numbers) {
+              final shown = [
+                for (final p in visibleParagraphs(tester))
+                  if (p.text.toPlainText().contains(number)) p,
+              ];
+              if (shown.isEmpty) problems.add('$number not shown');
+              for (final p in shown) {
+                if (linesOf(p) > 1 || p.didExceedMaxLines) {
+                  problems.add(
+                    '"${p.text.toPlainText()}" on ${linesOf(p)} lines at '
+                    '$width dp, ${size}x',
+                  );
+                }
+              }
+            }
+          }
+        }
+      } finally {
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+        view.reset();
+        await tester.pump();
+      }
+      expect(problems, isEmpty);
+    });
+  }
 
   testWidgets('TC-UI-245 the role, the badge and the city on their own '
       'lines', (tester) async {

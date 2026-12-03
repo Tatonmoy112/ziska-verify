@@ -148,11 +148,11 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | NFR | [12-device-a11y-perf.md](test-cases/12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](test-cases/13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](test-cases/14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
-| UI | [15-ui.md](test-cases/15-ui.md) | 222 | 50 | 124 | 48 | 209 | 0 | 13 | 0 |
+| UI | [15-ui.md](test-cases/15-ui.md) | 223 | 51 | 124 | 48 | 210 | 0 | 13 | 0 |
 | MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
 | STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1203** | 369 | 580 | 254 | 1074 | 4 | 125 | 0 |
+| **Total** | | **1204** | 370 | 580 | 254 | 1075 | 4 | 125 | 0 |
 
 ---
 

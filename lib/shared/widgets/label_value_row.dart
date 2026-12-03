@@ -9,12 +9,15 @@ import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 /// The label is as wide as its text, at most 40 % of the row; the value
 /// gets the rest. A long value wraps; with [oneLine] it stays on one line
 /// beside the label when it fits. Otherwise (a large font) the label goes
-/// above the value, which wraps over the whole width: nothing is cut.
+/// above the value, which wraps over the whole width: nothing is cut. A
+/// [number] is never split: one line, drawn as small as it must be (the
+/// user's choice of 2026-12-03).
 class LabelValueRow extends StatelessWidget {
   const LabelValueRow({
     required this.label,
     required this.value,
     this.oneLine = false,
+    this.number = false,
     this.valueColor,
     super.key,
   });
@@ -22,6 +25,10 @@ class LabelValueRow extends StatelessWidget {
   final String label;
   final String value;
   final bool oneLine;
+
+  /// A serial, a batch, a code: one line at every size; beside the label
+  /// where it fits there at 80% or more, else under it at the full width.
+  final bool number;
 
   /// The value's colour, when it tells a state (a result).
   final Color? valueColor;
@@ -49,10 +56,14 @@ class LabelValueRow extends StatelessWidget {
         final labelWidth = width(label, style);
         // A one-line value that does not fit beside the label is not cut:
         // the row stacks and the value wraps over the whole width.
-        final valueFits =
-            !oneLine ||
-            width(value, style.merge(AppTypography.bodyStrong)) <=
-                constraints.maxWidth - labelWidth - AppSpacing.md;
+        final besideLabel = constraints.maxWidth - labelWidth - AppSpacing.md;
+        final valueWidth = width(value, style.merge(AppTypography.bodyStrong));
+        final valueFits = number
+            ? valueWidth * OneLineText.smallest <= besideLabel
+            : !oneLine || valueWidth <= besideLabel;
+        final valueStyle = AppTypography.bodyStrong.copyWith(
+          color: valueColor,
+        );
         if (labelWidth > constraints.maxWidth * 0.4 || !valueFits) {
           return SizedBox(
             width: constraints.maxWidth,
@@ -60,10 +71,10 @@ class LabelValueRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label, style: AppTypography.caption),
-                Text(
-                  value,
-                  style: AppTypography.bodyStrong.copyWith(color: valueColor),
-                ),
+                if (number)
+                  OneLineText.number(value, style: valueStyle)
+                else
+                  Text(value, style: valueStyle),
               ],
             ),
           );
@@ -80,11 +91,17 @@ class LabelValueRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             // One line where it fits at 80% or more, never cut (N19).
             Expanded(
-              child: OneLineText(
-                value,
-                textAlign: TextAlign.end,
-                style: AppTypography.bodyStrong.copyWith(color: valueColor),
-              ),
+              child: number
+                  ? OneLineText.number(
+                      value,
+                      textAlign: TextAlign.end,
+                      style: valueStyle,
+                    )
+                  : OneLineText(
+                      value,
+                      textAlign: TextAlign.end,
+                      style: valueStyle,
+                    ),
             ),
           ],
         );

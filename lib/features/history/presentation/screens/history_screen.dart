@@ -449,9 +449,13 @@ class _ItemCard extends StatelessWidget {
           if (check.product case final product?)
             LabelValueRow(label: l10n.productLabel, value: product),
           if (check.batch case final batch?)
-            LabelValueRow(label: l10n.batchLabel, value: batch),
+            LabelValueRow(label: l10n.batchLabel, value: batch, number: true),
           if (check.serial case final serial?)
-            LabelValueRow(label: l10n.waySerial, value: serial),
+            LabelValueRow(
+              label: l10n.waySerial,
+              value: serial,
+              number: true,
+            ),
         ],
       ),
     );
