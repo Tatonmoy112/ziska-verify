@@ -316,24 +316,31 @@ void main() {
     final button = find.byKey(const Key('result.screenshot'));
 
     /// Taps Save Screenshot and lets the picture be drawn, in real time.
-    Future<void> save(WidgetTester tester) async {
-      await tester.tap(button);
-      await tester.pump();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)),
-      );
-      await tester.pump();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pumpAndSettle();
-    }
-
     bool shown(WidgetTester tester) => tester
         .widget<Visibility>(
           find.ancestor(of: button, matching: find.byType(Visibility)),
         )
         .visible;
+
+    /// Lets the real picture be taken and encoded (outside the test's
+    /// clock) until the button is back, however busy the machine: at most
+    /// 5 s, never a fixed wait that a slow run outlasts.
+    Future<void> finishSave(WidgetTester tester) async {
+      for (var i = 0; i < 50; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+        if (shown(tester)) break;
+      }
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.tap(button);
+      await tester.pump();
+      await finishSave(tester);
+    }
 
     testWidgets('normal: one PNG of the page, named by its reference and '
         'the time; "Saved to gallery."', (tester) async {
@@ -369,10 +376,7 @@ void main() {
       expect(shown(tester), isFalse);
       // Hidden, it takes no tap: a second one saves nothing more.
       await tester.tap(button, warnIfMissed: false);
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)),
-      );
-      await tester.pumpAndSettle();
+      await finishSave(tester);
       expect(app.screenshots.saved, hasLength(1));
       expect(shown(tester), isTrue);
 
