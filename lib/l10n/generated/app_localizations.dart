@@ -322,6 +322,12 @@ abstract class AppLocalizations {
   /// **'The passwords do not match'**
   String get passwordsDoNotMatch;
 
+  /// No description provided for @passwordsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords match'**
+  String get passwordsMatch;
+
   /// No description provided for @changePasswordButton.
   ///
   /// In en, this message translates to:
@@ -373,7 +379,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordRuleBroken.
   ///
   /// In en, this message translates to:
-  /// **'The password does not meet the rules below.'**
+  /// **'The password does not meet the rules above.'**
   String get passwordRuleBroken;
 
   /// No description provided for @forgotTitle.

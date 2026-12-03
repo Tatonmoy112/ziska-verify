@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/authentication/domain/services/password_policy.dart';
 import 'package:ziska_verify/features/authentication/presentation/widgets/password_rules.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_password_field.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 
 /// A new password, its rules as typed, and the same again: the one form
 /// Reset and Change password share (production audit P-78). [ready] is the
-/// one place that decides when it may be sent (guide §3.6).
+/// one place that decides when it may be sent (guide §3.6). "Passwords
+/// match" shows once both are typed the same (final.md §19 N23).
 class NewPasswordFields extends StatelessWidget {
   const NewPasswordFields({
     required this.password,
@@ -38,6 +43,7 @@ class NewPasswordFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final differs = repeat.text.isNotEmpty && password.text != repeat.text;
+    final matches = repeat.text.isNotEmpty && password.text == repeat.text;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -64,6 +70,31 @@ class NewPasswordFields extends StatelessWidget {
           errorText: differs ? l10n.passwordsDoNotMatch : null,
           onChanged: (_) => onChanged(),
         ),
+        if (matches)
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Row(
+                children: [
+                  const Icon(
+                    LucideIcons.circleCheck,
+                    size: AppIconSize.md,
+                    color: AppColors.success,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: Text(
+                      l10n.passwordsMatch,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.success,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

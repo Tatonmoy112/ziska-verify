@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 326 texts.
+The app has 327 texts.
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@ The app has 326 texts.
 | 43 | `ruleLetter` | a letter | 一个字母 | |
 | 44 | `ruleNumber` | a number | 一个数字 | |
 | 45 | `ruleNoControl` | no tabs or line breaks | 不含制表符或换行 | |
-| 46 | `passwordRuleBroken` | The password does not meet the rules below. | 密码不符合以下规则。 | |
+| 46 | `passwordRuleBroken` | The password does not meet the rules above. | 密码不符合上方的规则。 | **Changed** 2026-12-03: the rules are above the message on every screen (N23) |
 | 47 | `forgotTitle` | Forgot Password | 忘记密码 | |
 | 48 | `forgotSubtitle` | Enter your email. If it has an account, we will send a 6-digit code. | 输入您的邮箱。如果该邮箱有账户，我们将发送一个6位数代码。 | |
 | 49 | `sendCodeButton` | Send Code | 发送代码 | |
@@ -332,3 +332,4 @@ The app has 326 texts.
 | 324 | `screenshotFailed` | Could not save the screenshot. Try again. | 无法保存截图。请重试。 | |
 | 325 | `reportCheckLinked` | Linked to this report | 已关联到此报告 | Added 2026-12-03 (N20) |
 | 326 | `optionalNote` | (optional) | （可选） | Added 2026-12-03 (N19) |
+| 327 | `passwordsMatch` | Passwords match | 密码一致 | Added 2026-12-03 (N23) |

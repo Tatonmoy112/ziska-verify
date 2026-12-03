@@ -413,6 +413,7 @@ void main() {
       expect(find.text(l10n.changePasswordTitle), findsOneWidget);
       expect(find.text(l10n.changePasswordForcedSubtitle), findsOneWidget);
       expect(back, findsNothing);
+      expect(find.byType(BackButton), findsNothing);
       for (final key in ['change.old', 'change.new', 'change.repeat']) {
         expect(find.byKey(Key(key)), findsOneWidget, reason: key);
       }
@@ -430,7 +431,8 @@ void main() {
       await app.tapText(l10n.tabProfile);
       await app.tapText(l10n.changePasswordRow);
       await atOneX(tester);
-      expect(back, findsOneWidget);
+      // The app bar's back arrow (N23).
+      expect(find.byType(BackButton), findsOneWidget);
       expect(find.text(l10n.changePasswordSubtitle), findsOneWidget);
       expect(find.text(l10n.changePasswordForcedSubtitle), findsNothing);
       await shot('screen_change_voluntary');

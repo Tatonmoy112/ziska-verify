@@ -13,7 +13,7 @@ void main() {
   Answer real(String name) =>
       (_) => stagingScripted(name);
 
-  const ruleBroken = 'The password does not meet the rules below.';
+  const ruleBroken = 'The password does not meet the rules above.';
 
   testWidgets('TC-STG-051 the real 401 for a wrong current password: '
       'said so, still logged in', (tester) async {

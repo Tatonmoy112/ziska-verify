@@ -11,10 +11,18 @@ import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 /// the content keeps the room; the sign-in screens keep the tall
 /// `GradientHeader` with its subtitle.
 class NavyAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const NavyAppBar({required this.title, this.actions, super.key});
+  const NavyAppBar({
+    required this.title,
+    this.actions,
+    this.back = true,
+    super.key,
+  });
 
   final String title;
   final List<Widget>? actions;
+
+  /// False where back is blocked (the forced Change Password): no arrow.
+  final bool back;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -37,6 +45,7 @@ class NavyAppBar extends StatelessWidget implements PreferredSizeWidget {
             )
           : OneLineText(title),
       actions: actions,
+      automaticallyImplyLeading: back,
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.onPrimary,
       surfaceTintColor: Colors.transparent,

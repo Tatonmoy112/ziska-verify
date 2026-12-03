@@ -128,6 +128,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordsDoNotMatch => 'The passwords do not match';
 
   @override
+  String get passwordsMatch => 'Passwords match';
+
+  @override
   String get changePasswordButton => 'Save Password';
 
   @override
@@ -153,7 +156,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordRuleBroken =>
-      'The password does not meet the rules below.';
+      'The password does not meet the rules above.';
 
   @override
   String get forgotTitle => 'Forgot Password';

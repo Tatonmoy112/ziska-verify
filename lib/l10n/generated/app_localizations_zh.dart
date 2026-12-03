@@ -124,6 +124,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get passwordsDoNotMatch => '两次输入的密码不一致';
 
   @override
+  String get passwordsMatch => '密码一致';
+
+  @override
   String get changePasswordButton => '保存密码';
 
   @override
@@ -148,7 +151,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ruleNoControl => '不含制表符或换行';
 
   @override
-  String get passwordRuleBroken => '密码不符合以下规则。';
+  String get passwordRuleBroken => '密码不符合上方的规则。';
 
   @override
   String get forgotTitle => '忘记密码';

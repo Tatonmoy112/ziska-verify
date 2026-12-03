@@ -13,7 +13,7 @@ void main() {
   const loginFailed = 'Email or password is incorrect.';
   const invalidEmail = 'Enter a valid email address';
   const noConnection = 'No connection. Check the internet and try again.';
-  const ruleBroken = 'The password does not meet the rules below.';
+  const ruleBroken = 'The password does not meet the rules above.';
   const rules = ['8 characters or more', 'a letter', 'a number'];
 
   Map<String, dynamic> body(FlowApp app, String method, String path) =>

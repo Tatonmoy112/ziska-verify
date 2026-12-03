@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/features/authentication/presentation/widgets/password_rules.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
@@ -35,6 +36,8 @@ import 'package:ziska_verify/shared/widgets/app_logo.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/gradient_header.dart';
+import 'package:ziska_verify/shared/widgets/info_panel.dart';
+import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
 import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
 import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 import 'package:ziska_verify/shared/widgets/retry_button.dart';
@@ -1276,6 +1279,182 @@ void main() {
         l10n.showPassword,
         l10n.hidePassword,
       );
+    });
+
+    // TC-UI-255: Change Password is a pushed screen like the others: the
+    // navy app bar on the grey page, the current password in one card, the
+    // new one in another, Save pinned at the bottom and above the keyboard
+    // (the user's decision of 2026-12-03, final.md §19 N23).
+    uiTest('TC-UI-255 Change Password: app bar, cards, Save at the bottom', (
+      tester,
+      _,
+    ) async {
+      Future<void> layout(String title, {required bool forced}) async {
+        expect(find.byType(GradientHeader), findsNothing);
+        final bar = find.byType(NavyAppBar);
+        expect(bar, findsOneWidget);
+        expect(
+          find.descendant(of: bar, matching: find.text(title)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: bar, matching: find.byType(BackButton)),
+          forced ? findsNothing : findsOneWidget,
+        );
+        final page = tester.widget<Scaffold>(
+          find.ancestor(of: bar, matching: find.byType(Scaffold)).first,
+        );
+        expect(page.backgroundColor, AppColors.surfaceMuted);
+        final current = find.byKey(const Key('change.card.current'));
+        final fresh = find.byKey(const Key('change.card.new'));
+        expect(tester.widget(current), isA<AppCard>());
+        expect(tester.widget(fresh), isA<AppCard>());
+        expect(
+          find.descendant(
+            of: current,
+            matching: find.byKey(const Key('change.old')),
+          ),
+          findsOneWidget,
+        );
+        for (final key in ['change.new', 'change.repeat']) {
+          expect(
+            find.descendant(of: fresh, matching: find.byKey(Key(key))),
+            findsOneWidget,
+            reason: key,
+          );
+        }
+        expect(
+          find.descendant(of: fresh, matching: find.byType(PasswordRules)),
+          findsOneWidget,
+        );
+        expect(
+          tester.getRect(current).bottom,
+          lessThan(tester.getRect(fresh).top),
+        );
+        // Save: pinned at the bottom, outside the scroll.
+        final save = find.byKey(const Key('change.submit'));
+        final saveBar = find.byKey(const Key('change.bar'));
+        expect(
+          find.ancestor(of: save, matching: find.byType(Scrollable)),
+          findsNothing,
+        );
+        expect(find.descendant(of: saveBar, matching: save), findsOneWidget);
+        final height =
+            tester.view.physicalSize.height / tester.view.devicePixelRatio;
+        expect(tester.getRect(saveBar).bottom, moreOrLessEquals(height));
+        // With the keyboard up, Save rides above it.
+        tester.view.viewInsets = FakeViewPadding(
+          bottom: 300 * tester.view.devicePixelRatio,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getRect(saveBar).bottom,
+          moreOrLessEquals(height - 300),
+        );
+        tester.view.resetViewInsets();
+        await tester.pumpAndSettle();
+        // The note on top: forced, a shield in the tinted panel.
+        final note = find.byKey(const Key('change.note'));
+        expect(
+          find.descendant(
+            of: note,
+            matching: find.text(
+              forced
+                  ? l10n.changePasswordForcedSubtitle
+                  : l10n.changePasswordSubtitle,
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester.getRect(note).bottom,
+          lessThan(tester.getRect(current).top),
+        );
+        final logout = find.byKey(const Key('change.logout'));
+        if (!forced) {
+          expect(logout, findsNothing);
+          return;
+        }
+        expect(tester.widget(note), isA<InfoPanel>());
+        expect(
+          find.descendant(
+            of: note,
+            matching: find.byIcon(LucideIcons.shieldCheck),
+          ),
+          findsOneWidget,
+        );
+        // Log Out: at the end of the scroll, after the cards.
+        await tester.ensureVisible(logout);
+        await tester.pumpAndSettle();
+        expect(
+          find.ancestor(of: logout, matching: find.byType(Scrollable)),
+          findsOneWidget,
+        );
+        expect(
+          tester.getRect(logout).top,
+          greaterThan(tester.getRect(fresh).bottom),
+        );
+      }
+
+      final app = await start(tester, profile: Roles.supervisor);
+      await app.tap(tab(l10n.tabProfile));
+      await app.tapText(l10n.changePasswordRow);
+      await layout(l10n.changePasswordRow, forced: false);
+      await start(
+        tester,
+        profile: {...Roles.supervisor, 'must_change_password': true},
+      );
+      await layout(l10n.changePasswordTitle, forced: true);
+    });
+
+    // TC-UI-256: "Passwords match" shows under the repeated password only
+    // when both are typed and the same, on Change and Reset Password (the
+    // user's decision of 2026-12-03, final.md §19 N23).
+    uiTest('TC-UI-256 "Passwords match" only when they match', (
+      tester,
+      _,
+    ) async {
+      Future<void> check(FlowApp app, String fresh, String again) async {
+        final match = find.text(l10n.passwordsMatch);
+        final differ = find.text(l10n.passwordsDoNotMatch);
+        expect(match, findsNothing);
+        await app.enter(Key(fresh), 'abcd1234');
+        expect(match, findsNothing);
+        await app.enter(Key(again), 'abcd123');
+        expect(match, findsNothing);
+        expect(differ, findsOneWidget);
+        await app.enter(Key(again), 'abcd1234');
+        expect(match, findsOneWidget);
+        expect(differ, findsNothing);
+        expect(drawnStyle(tester, match).color, AppColors.success);
+        expect(
+          tester.getRect(match).top,
+          greaterThan(tester.getRect(find.byKey(Key(again))).bottom),
+        );
+        final line = find.ancestor(
+          of: match,
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && (w.properties.liveRegion ?? false),
+          ),
+        );
+        expect(line, findsOneWidget);
+        await app.enter(Key(fresh), 'abcd12345');
+        expect(match, findsNothing);
+        await app.enter(Key(fresh), '');
+        await app.enter(Key(again), '');
+        expect(match, findsNothing);
+      }
+
+      var app = await start(
+        tester,
+        profile: {...Roles.supervisor, 'must_change_password': true},
+      );
+      await check(app, 'change.new', 'change.repeat');
+      app = await start(tester, loggedIn: false);
+      await app.tapText(l10n.forgotPassword);
+      await app.enter(const Key('forgot.email'), 'official@example.com');
+      await app.tap(find.byKey(const Key('forgot.submit')));
+      await check(app, 'reset.new', 'reset.repeat');
     });
 
     uiTest("TC-UI-215 every logged-out screen is Login's page", (

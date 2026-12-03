@@ -87,7 +87,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 40 | `ruleLength` | 8 characters or more | ৮ বা তার বেশি অক্ষর | |
 | 41 | `ruleLetter` | a letter | একটি বর্ণ | |
 | 42 | `ruleNumber` | a number | একটি সংখ্যা | |
-| 43 | `passwordRuleBroken` | The password does not meet the rules below. | পাসওয়ার্ডটি নিচের নিয়ম মানছে না। | |
+| 43 | `passwordRuleBroken` | The password does not meet the rules above. | পাসওয়ার্ডটি ওপরের নিয়ম মানছে না। | **Changed** 2026-12-03: the rules are above the message on every screen (N23) |
 | 44 | `forgotTitle` | Forgot Password | পাসওয়ার্ড ভুলে গেছেন | |
 | 45 | `forgotSubtitle` | Enter your email. If it has an account, we will send a 6-digit code. | আপনার ইমেইল দিন। এর কোনো অ্যাকাউন্ট থাকলে আমরা একটি ৬ অঙ্কের কোড পাঠাব। | |
 | 46 | `sendCodeButton` | Send Code | কোড পাঠান | |
@@ -434,6 +434,14 @@ Report's linked check while the reference number is hidden (final.md §19 N20), 
 |---|---|---|---|---|---|
 | 1 | `reportCheckLinked` | Linked to this report | এই রিপোর্টে যুক্ত | 2026-12-03 | |
 | 2 | `optionalNote` | (optional) | (ঐচ্ছিক) | 2026-12-03 | |
+
+## Added 2026-12-03 (3)
+
+The redesigned Change Password (final.md §19 N23): the green line under the repeated password.
+
+| # | Key | English | Bangla | Drafted | Review |
+|---|---|---|---|---|---|
+| 1 | `passwordsMatch` | Passwords match | পাসওয়ার্ড মিলেছে | 2026-12-03 | |
 
 ## After the review
 

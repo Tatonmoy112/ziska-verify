@@ -129,6 +129,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get passwordsDoNotMatch => 'পাসওয়ার্ড দুটি মেলেনি';
 
   @override
+  String get passwordsMatch => 'পাসওয়ার্ড মিলেছে';
+
+  @override
   String get changePasswordButton => 'পাসওয়ার্ড সংরক্ষণ করুন';
 
   @override
@@ -153,7 +156,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ruleNoControl => 'ট্যাব বা লাইন ব্রেক নয়';
 
   @override
-  String get passwordRuleBroken => 'পাসওয়ার্ডটি নিচের নিয়ম মানছে না।';
+  String get passwordRuleBroken => 'পাসওয়ার্ডটি ওপরের নিয়ম মানছে না।';
 
   @override
   String get forgotTitle => 'পাসওয়ার্ড ভুলে গেছেন';
