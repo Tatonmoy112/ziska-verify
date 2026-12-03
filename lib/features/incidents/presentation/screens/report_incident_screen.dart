@@ -23,7 +23,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
-import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
+import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/app_message.dart';
 import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
@@ -81,29 +81,13 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
 
   Future<void> _addPhoto() async {
     final l10n = AppLocalizations.of(context);
-    final source = await AppBottomSheet.show<PhotoSource>(
+    // A dialog with two tiles (N24, step R2); X, back or a tap outside
+    // picks nothing.
+    final source = await showAppDialog<PhotoSource>(
       context,
-      builder: (context) => AppBottomSheet(
+      builder: (context) => AppDialog(
         title: l10n.reportAddPhoto,
-        padded: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (source, icon, label) in [
-              (PhotoSource.camera, LucideIcons.camera, l10n.reportCamera),
-              (PhotoSource.gallery, LucideIcons.image, l10n.reportGallery),
-            ])
-              ListTile(
-                // The sheet's 24 px sides.
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screen,
-                ),
-                leading: Icon(icon, color: AppColors.primary),
-                title: Text(label, style: AppTypography.bodyStrong),
-                onTap: () => Navigator.of(context).pop(source),
-              ),
-          ],
-        ),
+        child: _PhotoSources(hint: l10n.reportPhotosHint),
       ),
     );
     if (source != null && mounted) {
@@ -664,6 +648,90 @@ class _AddPhotoTile extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           OneLineText(label, style: AppTypography.caption),
         ],
+      ),
+    ),
+  );
+}
+
+/// Add Photo's two choices, Take a Photo and Choose from Gallery: two
+/// full-width rows, one above the other, so each label keeps its line on
+/// every phone (N19). Each pops the dialog with its source.
+class _PhotoSources extends StatelessWidget {
+  const _PhotoSources({required this.hint});
+
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SourceTile(
+          key: const Key('photo.source.camera'),
+          source: PhotoSource.camera,
+          icon: LucideIcons.camera,
+          label: l10n.reportCamera,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _SourceTile(
+          key: const Key('photo.source.gallery'),
+          source: PhotoSource.gallery,
+          icon: LucideIcons.image,
+          label: l10n.reportGallery,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          hint,
+          style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+        ),
+      ],
+    );
+  }
+}
+
+class _SourceTile extends StatelessWidget {
+  const _SourceTile({
+    required this.source,
+    required this.icon,
+    required this.label,
+    super.key,
+  });
+
+  final PhotoSource source;
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.background,
+    shape: const RoundedRectangleBorder(
+      borderRadius: AppRadius.input,
+      side: BorderSide(color: AppColors.border),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => Navigator.of(context).pop(source),
+      child: ConstrainedBox(
+        // The app's one input height (N12).
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: AppIconSize.lg, color: AppColors.primary),
+              const SizedBox(width: AppSpacing.sm),
+              // One line, drawn smaller where it must; above 1.3× the font
+              // it wraps, never cut (N19).
+              Expanded(
+                child: OneLineText(label, style: AppTypography.bodyStrong),
+              ),
+            ],
+          ),
+        ),
       ),
     ),
   );

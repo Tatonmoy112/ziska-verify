@@ -445,7 +445,7 @@ final List<Scene> scenes = [
     },
   ),
   (
-    name: 'report-photo-sheet',
+    name: 'report-photo-dialog',
     open: (c) async {
       await c.start();
       await c.tool('verify.tool.report');

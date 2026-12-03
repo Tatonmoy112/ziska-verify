@@ -1119,7 +1119,7 @@ void main() {
       for (final (key, where) in [
         ('report.check', 'Check picker'),
         ('report.retailUser', 'Retail user picker'),
-        ('report.addPhoto', 'Photo source'),
+        // The photo source is a dialog (TC-UI-258).
       ]) {
         await scrollTo(tester, Key(key));
         await app.tap(find.byKey(Key(key)));
@@ -1190,6 +1190,100 @@ void main() {
     // TC-UI-253: History's filter button is a navy icon on a small white
     // button with a navy border, the icon centred; its touch area stays 48
     // (the user's requests of 2026-12-03, with their screenshots).
+    // TC-UI-258: Add Photo opens as a dialog: two full-width rows, Take a
+    // Photo and Choose from Gallery, each label on one line (the user's
+    // decision of 2026-12-03, final.md §19 N24, step R2).
+    uiTest('TC-UI-258 Add Photo opens as a dialog', (tester, shot) async {
+      final app = await start(tester, profile: Roles.supervisor);
+      await openTile(app, const Key('verify.tool.report'));
+      final camera = find.byKey(const Key('photo.source.camera'));
+      final gallery = find.byKey(const Key('photo.source.gallery'));
+      Future<void> open() async {
+        await scrollTo(tester, const Key('report.addPhoto'));
+        await app.tap(find.byKey(const Key('report.addPhoto')));
+        expectDialog('Add Photo', l10n.reportAddPhoto);
+      }
+
+      await open();
+      for (final (tile, label) in [
+        (camera, l10n.reportCamera),
+        (gallery, l10n.reportGallery),
+      ]) {
+        expect(
+          find.descendant(of: tile, matching: find.text(label)),
+          findsOneWidget,
+        );
+        expect(
+          tester.getSize(tile).height,
+          greaterThanOrEqualTo(kMinInteractiveDimension),
+        );
+      }
+      expect(
+        find.descendant(
+          of: find.byType(AppDialog),
+          matching: find.text(l10n.reportPhotosHint),
+        ),
+        findsOneWidget,
+      );
+      // One above the other, full width, one height; each label one line.
+      expect(
+        tester.getRect(camera).bottom,
+        lessThan(tester.getRect(gallery).top),
+      );
+      expect(tester.getSize(camera), tester.getSize(gallery));
+      for (final label in [l10n.reportCamera, l10n.reportGallery]) {
+        expect(
+          tester.getSize(find.text(label)).height,
+          lessThan(2 * AppTypography.bodyStrong.fontSize!),
+          reason: label,
+        );
+      }
+      await shot('screen_report_add_photo');
+
+      // Its X, a tap outside and back close it; nothing is picked.
+      final picked = app.photos.picked;
+      await app.tap(find.byKey(const Key('dialog.close')));
+      expect(find.byType(AppDialog), findsNothing);
+      await open();
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppDialog), findsNothing);
+      await open();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppDialog), findsNothing);
+      expect(app.photos.picked, picked);
+      expect(find.byKey(const Key('report.photo.0')), findsNothing);
+
+      // A choice closes it and picks the photo.
+      await open();
+      await app.tap(gallery);
+      expect(find.byType(AppDialog), findsNothing);
+      expect(app.photos.picked, picked + 1);
+      expect(find.byKey(const Key('report.photo.0')), findsOneWidget);
+    });
+
+    uiTest('TC-UI-258 Add Photo at font size 2×: nothing cut', (
+      tester,
+      _,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final app = await start(tester, profile: Roles.supervisor);
+      await openTile(app, const Key('verify.tool.report'));
+      await scrollTo(tester, const Key('report.addPhoto'));
+      await app.tap(find.byKey(const Key('report.addPhoto')));
+      final camera = tester.getRect(
+        find.byKey(const Key('photo.source.camera')),
+      );
+      final gallery = tester.getRect(
+        find.byKey(const Key('photo.source.gallery')),
+      );
+      expect(camera.bottom, lessThanOrEqualTo(gallery.top));
+      expect(camera.width, gallery.width);
+      expect(tester.takeException(), isNull);
+    });
+
     uiTest('TC-UI-253 the filter button: a navy icon on white', (
       tester,
       _,

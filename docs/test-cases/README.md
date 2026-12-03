@@ -33,11 +33,11 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | NFR | [12-device-a11y-perf.md](12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
-| UI | [15-ui.md](15-ui.md) | 230 | 57 | 125 | 48 | 217 | 0 | 13 | 0 |
+| UI | [15-ui.md](15-ui.md) | 231 | 58 | 125 | 48 | 218 | 0 | 13 | 0 |
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1211** | 376 | 581 | 254 | 1082 | 4 | 125 | 0 |
+| **Total** | | **1212** | 377 | 581 | 254 | 1083 | 4 | 125 | 0 |
 
 ## 3. Case Format
 
