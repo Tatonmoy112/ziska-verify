@@ -141,6 +141,13 @@ void main() {
       expect(find.text(l10n.reportPhotoConflict), findsOneWidget);
       expect(find.text(l10n.reportDone), findsOneWidget);
       await shot('screen_report_filed');
+
+      // The photo not sent, opened large (TC-UI-257, N24).
+      final tile = find.byKey(const Key('report.photo.1'));
+      await tester.tapAt(tester.getTopLeft(tile) + const Offset(12, 12));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('photo.preview')), findsOneWidget);
+      await shot('screen_report_preview');
     });
 
     uiTest('TC-UI-117 report: filing failed', (tester, shot) async {

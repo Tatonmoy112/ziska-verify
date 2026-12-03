@@ -11,6 +11,7 @@ import 'package:ziska_verify/core/services/media/photo_service.dart';
 import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/incidents/domain/entities/report.dart';
 import 'package:ziska_verify/features/incidents/presentation/bloc/report_incident_bloc.dart';
+import 'package:ziska_verify/features/incidents/presentation/widgets/photo_preview_dialog.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_password_field.dart';
@@ -188,19 +189,6 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
       )
       .lastOrNull;
 
-  /// A 409 shows the server's message when it gives one ("The report has 3
-  /// photos already.", guide section 6.2); the app's text otherwise.
-  static String _photoMessage(AppLocalizations l10n, ReportPhoto photo) {
-    final failure = photo.failure!;
-    final e = failure.exception;
-    if (photo.canRetry) return failure.message(l10n);
-    if (e is ConflictException) {
-      final text = e.message?.trim();
-      return text == null || text.isEmpty ? l10n.reportPhotoConflict : text;
-    }
-    return l10n.reportPhotoRefused;
-  }
-
   String _filingError(AppLocalizations l10n, ReportIncidentState state) =>
       switch (state.failure!.exception) {
         NotFoundException() => switch (state.missing) {
@@ -343,10 +331,18 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                       spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.sm,
                       children: [
-                        for (final photo in state.photos)
+                        for (final (i, photo) in state.photos.indexed)
                           _PhotoTile(
+                            key: Key('report.photo.$i'),
                             photo: photo,
                             tileSide: side,
+                            onOpen: () => unawaited(
+                              showPhotoPreview(
+                                context,
+                                localId: photo.localId,
+                                position: i + 1,
+                              ),
+                            ),
                             onRetry: () =>
                                 bloc.add(PhotoRetried(photo.localId)),
                             onRemove: () =>
@@ -370,7 +366,7 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                   FailureBanner(
                     key: const Key('report.photoFailure'),
                     failure: failed.failure!,
-                    message: _photoMessage(l10n, failed),
+                    message: photoFailureMessage(l10n, failed),
                   ),
                 ],
                 // The hour is over: a photo still waiting or failed is not
@@ -509,8 +505,10 @@ class _PhotoTile extends StatelessWidget {
   const _PhotoTile({
     required this.photo,
     required this.tileSide,
+    required this.onOpen,
     required this.onRetry,
     required this.onRemove,
+    super.key,
   });
 
   /// A photo tile's side, and the add-photo tile's, at most.
@@ -520,13 +518,16 @@ class _PhotoTile extends StatelessWidget {
   final double tileSide;
 
   final ReportPhoto photo;
+
+  /// Opens the photo large (N24).
+  final VoidCallback onOpen;
   final VoidCallback onRetry;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (overlay, hint) = switch (photo.status) {
+    final (Widget? overlay, String? hint) = switch (photo.status) {
       PhotoStatus.waiting => (null, null),
       PhotoStatus.sending => (
         const AppSpinner(color: AppColors.onPrimary),
@@ -537,10 +538,17 @@ class _PhotoTile extends StatelessWidget {
         l10n.reportPhotoSent(photo.number ?? 0),
       ),
       PhotoStatus.failed => (
-        Icon(
-          photo.canRetry ? LucideIcons.refreshCw : LucideIcons.circleX,
-          color: AppColors.onPrimary,
-        ),
+        // Send Again in one tap; the rest of the tile opens the photo.
+        photo.canRetry
+            ? IconButton(
+                tooltip: l10n.reportSendAgain,
+                onPressed: onRetry,
+                icon: const Icon(
+                  LucideIcons.refreshCw,
+                  color: AppColors.onPrimary,
+                ),
+              )
+            : const Icon(LucideIcons.circleX, color: AppColors.onPrimary),
         photo.canRetry
             ? l10n.reportPhotoFailedRetry
             // 409: three photos already, or the hour is over (guide 6.2).
@@ -559,7 +567,7 @@ class _PhotoTile extends StatelessWidget {
           Stack(
             children: [
               GestureDetector(
-                onTap: photo.canRetry ? onRetry : null,
+                onTap: onOpen,
                 child: ClipRRect(
                   borderRadius: AppRadius.input,
                   child: SizedBox.square(

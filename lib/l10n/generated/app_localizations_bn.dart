@@ -666,6 +666,23 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get reportPhotoWaiting => 'রিপোর্ট জমা হলে পাঠানো হবে।';
+
+  @override
+  String get reportPhotoQueued => 'পাঠানোর অপেক্ষায়।';
+
+  @override
+  String get reportPhotoSending => 'পাঠানো হচ্ছে…';
+
+  @override
+  String reportPhotoSentLine(int n) {
+    return 'রিপোর্টের $n নম্বর ছবি হিসেবে পাঠানো হয়েছে।';
+  }
+
+  @override
+  String get reportSendAgain => 'আবার পাঠান';
+
+  @override
   String get reportPhotoTooLarge => 'ছোট করার পরেও এই ছবিটি অনেক বড়।';
 
   @override

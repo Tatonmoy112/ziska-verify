@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/services/media/photo_service.dart';
 import 'package:ziska_verify/features/incidents/presentation/screens/my_reports_screen.dart';
+import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 
 import '../fakes/scripted_adapter.dart';
 import 'harness.dart';
@@ -788,6 +789,146 @@ void main() {
         expect(find.text(title), findsNothing);
         expect(find.byKey(const Key('report.done')), findsNothing);
       });
+    });
+  });
+
+  // TC-UI-257: a tap on a photo opens it large in a dialog, with its state
+  // and only the actions it has (the user's decision of 2026-12-03,
+  // final.md §19 N24, step R1).
+  group('TC-UI-257 the photo preview', () {
+    final preview = find.byKey(const Key('photo.preview'));
+    final retry = find.byKey(const Key('photo.retry'));
+    final remove = find.byKey(const Key('photo.remove'));
+
+    /// Opens the first photo: a tap at its corner, away from the tile's
+    /// own button in the middle.
+    Future<void> open(FlowApp app) async {
+      final tile = find.byKey(const Key('report.photo.0'));
+      await app.tester.ensureVisible(tile);
+      await app.tester.pumpAndSettle();
+      await app.tester.tapAt(
+        app.tester.getTopLeft(tile) + const Offset(12, 12),
+      );
+      await app.tester.pumpAndSettle();
+      expect(preview, findsOneWidget);
+    }
+
+    void expectFrame(WidgetTester tester, String state) {
+      expect(
+        find.ancestor(of: preview, matching: find.byType(AppDialog)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppDialog),
+          matching: find.text('Photo 1'),
+        ),
+        findsOneWidget,
+      );
+      final image = find.descendant(
+        of: preview,
+        matching: find.byType(Image),
+      );
+      expect(image, findsOneWidget);
+      expect(tester.widget<Image>(image).fit, BoxFit.contain);
+      // Decoded at the frame's width, never the 2048 px photo (P-87).
+      final provider = tester.widget<Image>(image).image;
+      expect(provider, isA<ResizeImage>());
+      final frame = tester.getSize(
+        find.byKey(const Key('photo.preview.frame')),
+      );
+      expect(
+        (provider as ResizeImage).width,
+        (frame.width * tester.view.devicePixelRatio).round(),
+      );
+      expect(
+        frame.height,
+        lessThanOrEqualTo(
+          0.6 * tester.view.physicalSize.height / tester.view.devicePixelRatio,
+        ),
+      );
+      expect(
+        find.descendant(of: preview, matching: find.byType(InteractiveViewer)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: preview, matching: find.text(state)),
+        findsOneWidget,
+      );
+    }
+
+    testWidgets('waiting: the photo, "sent when filed", Remove', (
+      tester,
+    ) async {
+      final app = await openReport(tester);
+      await addPhoto(app);
+      await open(app);
+      expectFrame(tester, 'Sent when the report is filed.');
+      expect(retry, findsNothing);
+      await app.tap(remove);
+      expect(preview, findsNothing);
+      expect(find.byKey(const Key('report.photo.0')), findsNothing);
+    });
+
+    testWidgets('sent: its number on the report, no action', (tester) async {
+      final app = await openReport(
+        tester,
+        overrides: {'POST $photosPath': always(photoN(1))},
+      );
+      await addPhoto(app);
+      await file(app, 'Torn seal');
+      await open(app);
+      expectFrame(tester, 'Sent as photo 1 of the report.');
+      expect(retry, findsNothing);
+      expect(remove, findsNothing);
+      await app.tap(find.byKey(const Key('dialog.close')));
+      expect(preview, findsNothing);
+      expect(find.byKey(const Key('report.photo.0')), findsOneWidget);
+    });
+
+    testWidgets('not sent: why, Remove and Send Again', (tester) async {
+      final app = await openReport(
+        tester,
+        overrides: {
+          'POST $photosPath': always(apiError(500, 'internal_error')),
+        },
+      );
+      await addPhoto(app);
+      await file(app, 'Torn seal');
+      await open(app);
+      expectFrame(tester, general);
+      expect(remove, findsOneWidget);
+      await app.tap(retry);
+      // Sent again from the dialog, which stays open with the answer.
+      expect(app.backend.sent('POST', photosPath), hasLength(2));
+      expect(preview, findsOneWidget);
+      expect(
+        find.descendant(of: preview, matching: find.text(general)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('refused: the reason, Remove only', (tester) async {
+      final app = await openReport(
+        tester,
+        overrides: {
+          'POST $photosPath': always(
+            apiError(
+              409,
+              'conflict',
+              message:
+                  'The report has 3 photos '
+                  'already.',
+            ),
+          ),
+        },
+      );
+      await addPhoto(app);
+      await file(app, 'Torn seal');
+      await open(app);
+      expectFrame(tester, 'The report has 3 photos already.');
+      expect(retry, findsNothing);
+      expect(remove, findsOneWidget);
     });
   });
 }

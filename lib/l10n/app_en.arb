@@ -367,6 +367,18 @@
       }
     }
   },
+  "reportPhotoWaiting": "Sent when the report is filed.",
+  "reportPhotoQueued": "Waiting to be sent.",
+  "reportPhotoSending": "Sending…",
+  "reportPhotoSentLine": "Sent as photo {n} of the report.",
+  "@reportPhotoSentLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "reportSendAgain": "Send Again",
   "reportPhotoTooLarge": "This photo is too large even after shrinking.",
   "reportPhotoUnreadable": "This photo could not be read. Try another.",
   "reportPhotoWindowOver": "Photos can be added only within an hour of the report.",

@@ -645,6 +645,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get reportPhotoWaiting => '提交报告后发送。';
+
+  @override
+  String get reportPhotoQueued => '等待发送。';
+
+  @override
+  String get reportPhotoSending => '正在发送…';
+
+  @override
+  String reportPhotoSentLine(int n) {
+    return '已作为报告的第 $n 张照片发送。';
+  }
+
+  @override
+  String get reportSendAgain => '重新发送';
+
+  @override
   String get reportPhotoTooLarge => '此照片即使压缩后仍然过大。';
 
   @override

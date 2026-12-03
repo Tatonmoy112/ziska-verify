@@ -443,6 +443,18 @@ The redesigned Change Password (final.md §19 N23): the green line under the rep
 |---|---|---|---|---|---|
 | 1 | `passwordsMatch` | Passwords match | পাসওয়ার্ড মিলেছে | 2026-12-03 | |
 
+## Added 2026-12-03 (4)
+
+Report Incident's photo preview (final.md §19 N24): the photo's state and Send Again.
+
+| # | Key | English | Bangla | Drafted | Review |
+|---|---|---|---|---|---|
+| 1 | `reportPhotoWaiting` | Sent when the report is filed. | রিপোর্ট জমা হলে পাঠানো হবে। | 2026-12-03 | |
+| 2 | `reportPhotoQueued` | Waiting to be sent. | পাঠানোর অপেক্ষায়। | 2026-12-03 | |
+| 3 | `reportPhotoSending` | Sending… | পাঠানো হচ্ছে… | 2026-12-03 | |
+| 4 | `reportPhotoSentLine` | Sent as photo {n} of the report. | রিপোর্টের {n} নম্বর ছবি হিসেবে পাঠানো হয়েছে। | 2026-12-03 | |
+| 5 | `reportSendAgain` | Send Again | আবার পাঠান | 2026-12-03 | |
+
 ## After the review
 
 Corrections go into `lib/l10n/app_bn.arb`, then `flutter gen-l10n`, then `flutter test test/l10n test/ui/wording_test.dart` (every key present, placeholders kept, no "verify" wording) and the Bangla goldens (`flutter test --tags golden test/ui/consistency_fit_test.dart`).

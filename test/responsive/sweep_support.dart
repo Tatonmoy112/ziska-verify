@@ -464,6 +464,16 @@ final List<Scene> scenes = [
     },
   ),
   (
+    name: 'report-photo-preview',
+    open: (c) async {
+      await c.start();
+      await c.tool('verify.tool.report');
+      await c.app.tap(find.byKey(const Key('report.addPhoto')));
+      await c.app.tap(find.byIcon(LucideIcons.image).last);
+      await c.app.tap(find.byKey(const Key('report.photo.0')));
+    },
+  ),
+  (
     name: 'retail-picker',
     open: (c) async {
       await c.start();

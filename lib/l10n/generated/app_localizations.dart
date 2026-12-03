@@ -1288,6 +1288,36 @@ abstract class AppLocalizations {
   /// **'Photo {n}'**
   String reportPhotoSent(int n);
 
+  /// No description provided for @reportPhotoWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent when the report is filed.'**
+  String get reportPhotoWaiting;
+
+  /// No description provided for @reportPhotoQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be sent.'**
+  String get reportPhotoQueued;
+
+  /// No description provided for @reportPhotoSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get reportPhotoSending;
+
+  /// No description provided for @reportPhotoSentLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as photo {n} of the report.'**
+  String reportPhotoSentLine(int n);
+
+  /// No description provided for @reportSendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Again'**
+  String get reportSendAgain;
+
   /// No description provided for @reportPhotoTooLarge.
   ///
   /// In en, this message translates to:

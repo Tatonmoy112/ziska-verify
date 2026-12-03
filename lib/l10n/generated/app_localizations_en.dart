@@ -667,6 +667,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get reportPhotoWaiting => 'Sent when the report is filed.';
+
+  @override
+  String get reportPhotoQueued => 'Waiting to be sent.';
+
+  @override
+  String get reportPhotoSending => 'Sending…';
+
+  @override
+  String reportPhotoSentLine(int n) {
+    return 'Sent as photo $n of the report.';
+  }
+
+  @override
+  String get reportSendAgain => 'Send Again';
+
+  @override
   String get reportPhotoTooLarge =>
       'This photo is too large even after shrinking.';
 
