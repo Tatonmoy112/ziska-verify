@@ -7,7 +7,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
-import 'package:ziska_verify/shared/widgets/large_text.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// Whether consumers checked this code on the client's verification
 /// website (`consumer.checked`, app API guide §4.2): status only, "Hidden
@@ -32,7 +32,10 @@ class ConsumerCheckCard extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: Text(l10n.consumerCheckLabel, style: AppTypography.body),
+          child: OneLineText(
+            l10n.consumerCheckLabel,
+            style: AppTypography.body,
+          ),
         ),
       ],
     );
@@ -47,24 +50,16 @@ class ConsumerCheckCard extends StatelessWidget {
       title: l10n.consumerCheckTitle,
       // Read as one item: "Hidden Code Check: Checked".
       child: MergeSemantics(
-        // At a large font the pill goes under the label instead of
-        // pushing it off the card.
-        child: isLargeText(context)
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  label,
-                  const SizedBox(height: AppSpacing.xs),
-                  pill,
-                ],
-              )
-            : Row(
-                children: [
-                  Expanded(child: label),
-                  const SizedBox(width: AppSpacing.sm),
-                  pill,
-                ],
-              ),
+        // The pill under the label on every phone, so the label keeps its
+        // one line (the user's choice of 2026-12-02, P-104).
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            label,
+            const SizedBox(height: AppSpacing.xs),
+            pill,
+          ],
+        ),
       ),
     );
   }

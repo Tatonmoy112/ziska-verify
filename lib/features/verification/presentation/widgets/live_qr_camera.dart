@@ -16,6 +16,7 @@ import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/app_spinner.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 import 'package:ziska_verify/shared/widgets/glass_icon_button.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 import 'package:ziska_verify/shared/widgets/pattern_background.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 
@@ -175,12 +176,11 @@ class _LiveQrCameraState extends State<LiveQrCamera> {
                 left: AppSpacing.screen,
                 right: AppSpacing.screen,
                 top: hintTop,
-                child: Text(
+                // One line on every phone (P-109).
+                child: OneLineText(
                   hint,
                   key: const Key('scanner.hint'),
                   textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: hintStyle,
                 ),
               ),

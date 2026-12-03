@@ -844,12 +844,6 @@ abstract class AppLocalizations {
   /// **'Checked By'**
   String get whoCheckedLabel;
 
-  /// No description provided for @checkedByValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} · {role}'**
-  String checkedByValue(String name, String role);
-
   /// No description provided for @checkedBySemantics.
   ///
   /// In en, this message translates to:
@@ -1954,11 +1948,11 @@ abstract class AppLocalizations {
   /// **'No internet connection. Checks need a connection.'**
   String get offlineBanner;
 
-  /// No description provided for @resultCheckedAtPlace.
+  /// No description provided for @resultCheckedWhen.
   ///
   /// In en, this message translates to:
-  /// **'Checked {when} · {place}'**
-  String resultCheckedAtPlace(String when, String place);
+  /// **'Checked {when}'**
+  String resultCheckedWhen(String when);
 
   /// No description provided for @locationUnknown.
   ///

@@ -12,6 +12,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/large_text.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// The badge, its colour, and the sentence of a check in History: Genuine
 /// or Invalid only, no reasons (the user's decision of 2026-11-29, final.md
@@ -81,47 +82,19 @@ class CheckTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // The badge on the serial's line; the lines under it take the
+            // card's full width, so each keeps one line on a small phone
+            // (P-101).
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (number != null) ...[
                   _Number(number),
                   const SizedBox(width: AppSpacing.sm),
                 ],
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        check.serial ?? check.ref,
-                        style: AppTypography.bodyStrong,
-                      ),
-                      if (details.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          details,
-                          key: const Key('checkTile.details'),
-                          style: AppTypography.caption,
-                        ),
-                      ],
-                      Text(
-                        when,
-                        key: const Key('checkTile.when'),
-                        style: AppTypography.caption,
-                      ),
-                      if (check.official.trim().isNotEmpty)
-                        Text(
-                          l10n.historyCheckedBy(check.official.trim()),
-                          key: const Key('checkTile.official'),
-                          style: AppTypography.caption,
-                        ),
-                      // Where it was made (backend DEC-431).
-                      Text(
-                        check.city ?? l10n.locationUnknown,
-                        key: const Key('checkTile.city'),
-                        style: AppTypography.caption,
-                      ),
-                    ],
+                  child: OneLineText(
+                    check.serial ?? check.ref,
+                    style: AppTypography.bodyStrong,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
@@ -132,6 +105,31 @@ class CheckTile extends StatelessWidget {
                       : PillTone.danger,
                 ),
               ],
+            ),
+            if (details.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xxs),
+              OneLineText(
+                details,
+                key: const Key('checkTile.details'),
+                style: AppTypography.caption,
+              ),
+            ],
+            OneLineText(
+              when,
+              key: const Key('checkTile.when'),
+              style: AppTypography.caption,
+            ),
+            if (check.official.trim().isNotEmpty)
+              OneLineText(
+                l10n.historyCheckedBy(check.official.trim()),
+                key: const Key('checkTile.official'),
+                style: AppTypography.caption,
+              ),
+            // Where it was made (backend DEC-431).
+            OneLineText(
+              check.city ?? l10n.locationUnknown,
+              key: const Key('checkTile.city'),
+              style: AppTypography.caption,
             ),
             const SizedBox(height: AppSpacing.sm),
             DecoratedBox(

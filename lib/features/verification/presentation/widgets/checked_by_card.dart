@@ -6,6 +6,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// Who made the check, at the top of every result: the logged-in
 /// official's name and role from `GET me`, so a result and its screenshot
@@ -75,10 +76,20 @@ class CheckedByCard extends StatelessWidget {
                               style: AppTypography.fieldLabel,
                             ),
                             const SizedBox(height: AppSpacing.xxs),
-                            Text(
-                              l10n.checkedByValue(name, role),
+                            // The name, then the role on a smaller line, so
+                            // each keeps one line on every phone (the user's
+                            // choice of 2026-12-02, P-104).
+                            OneLineText(
+                              name,
                               key: const Key('result.checkedBy.who'),
                               style: AppTypography.bodyStrong,
+                            ),
+                            OneLineText(
+                              role,
+                              key: const Key('result.checkedBy.role'),
+                              style: AppTypography.caption.copyWith(
+                                color: AppColors.textMuted,
+                              ),
                             ),
                           ],
                         ),

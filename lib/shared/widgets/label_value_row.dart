@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// A detail row: the label on the left in `caption`, the value on the right
 /// in `bodyStrong`, ending at the edge (item details, Profile).
@@ -77,13 +78,12 @@ class LabelValueRow extends StatelessWidget {
               child: Text(label, style: AppTypography.caption),
             ),
             const SizedBox(width: AppSpacing.md),
+            // One line where it fits at 80% or more, never cut (N19).
             Expanded(
-              child: Text(
+              child: OneLineText(
                 value,
                 textAlign: TextAlign.end,
                 style: AppTypography.bodyStrong.copyWith(color: valueColor),
-                maxLines: oneLine ? 1 : null,
-                overflow: oneLine ? TextOverflow.ellipsis : null,
               ),
             ),
           ],

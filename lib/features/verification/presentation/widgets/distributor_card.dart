@@ -9,6 +9,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_message.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// Who distributes the product, and how to reach them on WeChat: the same
 /// on every Genuine result (the user's decision of 2026-11-30, final.md
@@ -45,7 +46,7 @@ class DistributorCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xxs),
-                    const Text(
+                    const OneLineText(
                       Distributor.name,
                       style: AppTypography.bodyStrong,
                     ),

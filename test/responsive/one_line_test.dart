@@ -16,11 +16,14 @@ import 'sweep_support.dart';
 /// that is one line on a 430 dp phone is one line on every phone down to
 /// 320 dp, at font sizes up to 1.3x, in English, Bangla and Chinese, and
 /// is never cut (final.md §19 N19).
+const _widths = [430.0, 412.0, 393.0, 360.0, 320.0];
+const _sizes = [1.0, 1.15, 1.3];
+
 void main() {
   setUpAll(loadUiFonts);
 
-  const widths = [430.0, 412.0, 393.0, 360.0, 320.0];
-  const sizes = [1.0, 1.15, 1.3];
+  const widths = _widths;
+  const sizes = _sizes;
   const pages = {
     'history',
     'history-refused',
@@ -39,50 +42,47 @@ void main() {
     'profile-logout-dialog',
   };
 
-  for (final lang in ['en', 'bn', 'zh']) {
-    for (final scene in scenes.where((s) => pages.contains(s.name))) {
-      testWidgets('TC-UI-241 ${scene.name} ($lang): one line stays one '
-          'line', (tester) async {
-        final c = SceneCtx(tester, lang);
-        await scene.open(c);
-        final view = tester.view;
-        final ratio = view.devicePixelRatio;
-        final wrapped = <String>[];
-        final cut = <String>{};
-        try {
-          for (final size in sizes) {
-            final lines = <String, Map<double, int>>{};
-            for (final width in widths) {
-              view.physicalSize = Size(width, width * 2.05) * ratio;
-              tester.platformDispatcher.textScaleFactorTestValue = size;
-              await tester.pump();
-              await tester.pump();
-              for (final p in visibleParagraphs(tester)) {
-                final text = p.text.toPlainText().trim();
-                if (text.isEmpty || _sentence(text) || !_guarded(p)) continue;
-                final id = '$text  [${pathOf(_element(p))}]';
-                if (p.didExceedMaxLines) cut.add('$id at $width dp, ${size}x');
-                (lines[id] ??= {})[width] = linesOf(p);
-              }
-            }
-            for (final MapEntry(key: id, value: at) in lines.entries) {
-              if (at[430] != 1) continue;
-              for (final MapEntry(key: width, value: n) in at.entries) {
-                if (n > 1) wrapped.add('$id: $n lines at $width dp, ${size}x');
-              }
-            }
-          }
-        } finally {
-          tester.platformDispatcher.clearTextScaleFactorTestValue();
-          view.reset();
-          await tester.pump();
-          await closeScene(tester, scene.name);
-        }
-        expect(wrapped, isEmpty, reason: 'one line on 430 dp, more here');
-        expect(cut, isEmpty, reason: 'cut');
-      });
-    }
-  }
+  _oneLineCase('TC-UI-241', pages, _guarded);
+
+  // TC-UI-245 (P-101, P-104, P-109): the texts that a badge, a button or an
+  // icon squeezed, and the camera's, keep their one line: History's rows,
+  // the result page's Checked By, Consumer Check, time and place, the
+  // distributor, the item's details, Profile's name, My Reports' dates and
+  // the camera's hint and pill (the user's layouts of 2026-12-02).
+  const layoutPages = {
+    'history',
+    'check-picker',
+    'result-genuine',
+    'result-genuine-checked',
+    'result-invalid',
+    'result-bottom',
+    'profile',
+    'check',
+    'scanner',
+    'my-reports',
+  };
+  _oneLineCase('TC-UI-245', layoutPages, _laidOut);
+
+  testWidgets('TC-UI-245 the role, the badge and the city on their own '
+      'lines', (tester) async {
+    final c = SceneCtx(tester, 'en');
+    await scenes.firstWhere((s) => s.name == 'result-genuine').open(c);
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    // The role under the name, in the Checked By box.
+    expect(top('Supervisor'), greaterThan(top('Karim Supervisor')));
+    // The city under the time.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('result.checkedPlace'))).dy,
+      greaterThan(
+        tester.getTopLeft(find.byKey(const Key('result.checkedAt'))).dy,
+      ),
+    );
+    // The consumers' badge under "Hidden Code Check".
+    expect(
+      tester.getTopLeft(find.byKey(const Key('result.consumer'))).dy,
+      greaterThan(top('Hidden Code Check')),
+    );
+  });
 
   // TC-UI-243 (P-95, P-96, P-97, P-112): a group of chips that is one row
   // on a 430 dp phone stays one row on every phone, unless it would need
@@ -316,3 +316,89 @@ bool _inFieldNotHint(RenderParagraph p) {
   });
   return field && !hint;
 }
+
+/// Registers, per language and page, a test that every [guarded] text that
+/// is one line on a 430 dp phone stays one line on every narrower phone, at
+/// 1.0x to 1.3x, and is never cut.
+void _oneLineCase(
+  String id,
+  Set<String> pages,
+  bool Function(RenderParagraph p) guarded,
+) {
+  for (final lang in ['en', 'bn', 'zh']) {
+    for (final scene in scenes.where((s) => pages.contains(s.name))) {
+      testWidgets('$id ${scene.name} ($lang): one line stays one line', (
+        tester,
+      ) async {
+        await scene.open(SceneCtx(tester, lang));
+        final view = tester.view;
+        final ratio = view.devicePixelRatio;
+        final wrapped = <String>[];
+        final cut = <String>{};
+        try {
+          for (final size in _sizes) {
+            final lines = <String, Map<double, int>>{};
+            for (final width in _widths) {
+              view.physicalSize = Size(width, width * 2.05) * ratio;
+              tester.platformDispatcher.textScaleFactorTestValue = size;
+              await tester.pump();
+              await tester.pump();
+              for (final p in visibleParagraphs(tester)) {
+                final text = p.text.toPlainText().trim();
+                if (text.isEmpty || _sentence(text) || !guarded(p)) continue;
+                final key = '$text  [${pathOf(_element(p))}]';
+                if (p.didExceedMaxLines) cut.add('$key at $width dp, ${size}x');
+                (lines[key] ??= {})[width] = linesOf(p);
+              }
+            }
+            for (final MapEntry(:key, value: at) in lines.entries) {
+              if (at[430] != 1) continue;
+              for (final MapEntry(key: width, value: n) in at.entries) {
+                if (n > 1) wrapped.add('$key: $n lines at $width dp, ${size}x');
+              }
+            }
+          }
+        } finally {
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+          view.reset();
+          await tester.pump();
+          await closeScene(tester, scene.name);
+        }
+        expect(wrapped, isEmpty, reason: 'one line on 430 dp, more here');
+        expect(cut, isEmpty, reason: 'cut');
+      });
+    }
+  }
+}
+
+/// Group 4's own (P-101, P-104, P-109).
+bool _laidOut(RenderParagraph p) {
+  var found = false;
+  _element(p).visitAncestorElements((a) {
+    final type = a.widget.runtimeType.toString();
+    final key = a.widget.key;
+    final keyed = key is ValueKey<String> ? key.value : '';
+    found =
+        _layouts.contains(type) ||
+        _layoutKeys.contains(keyed) ||
+        keyed.startsWith('reports.row.');
+    return !found;
+  });
+  return found;
+}
+
+const _layouts = {
+  'CheckTile',
+  'CheckedByCard',
+  'ConsumerCheckCard',
+  'DistributorCard',
+  'LabelValueRow',
+  'VerificationResultCard',
+};
+
+const _layoutKeys = {
+  'profile.identity',
+  'scanner.hint',
+  'session.hint',
+  'scanner.status',
+};

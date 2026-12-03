@@ -271,7 +271,13 @@ void main() {
     ) async {
       await lookUp(tester);
       expect(find.text('CHECKED BY'), findsOneWidget);
-      expect(find.text('Asha Rao · Field inspector'), findsOneWidget);
+      // The name, and the role on its own line under it (N19).
+      expect(find.text('Asha Rao'), findsOneWidget);
+      expect(find.text('Field inspector'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Field inspector')).dy,
+        greaterThan(tester.getTopLeft(find.text('Asha Rao')).dy),
+      );
       expect(
         tester.getRect(box).bottom,
         lessThan(tester.getRect(find.byType(VerificationResultCard)).top),
@@ -285,8 +291,8 @@ void main() {
       app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
       await tester.pumpAndSettle();
       expect(find.byType(LookupResultScreen), findsOneWidget);
-      expect(find.text('Karim Supervisor · Supervisor'), findsOneWidget);
-      expect(find.text('Asha Rao · Field inspector'), findsNothing);
+      expect(find.text('Karim Supervisor'), findsOneWidget);
+      expect(find.text('Asha Rao'), findsNothing);
     });
 
     testWidgets('worst: at 2× text on a small phone it wraps, never '
@@ -299,7 +305,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await lookUp(tester);
       expect(box, findsOneWidget);
-      expect(find.text('Asha Rao · Field inspector'), findsOneWidget);
+      expect(find.text('Asha Rao'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -527,7 +533,12 @@ void main() {
     };
 
     final checkedAt = find.byKey(const Key('result.checkedAt'));
-    String lineOf(WidgetTester tester) => tester.widget<Text>(checkedAt).data!;
+    final checkedPlace = find.byKey(const Key('result.checkedPlace'));
+
+    /// The time line and the place line under it (N19), read as one.
+    String lineOf(WidgetTester tester) =>
+        '${textOf(tester, checkedAt).data} · '
+        '${textOf(tester, checkedPlace).data}';
 
     /// What an Invalid result never shows.
     void expectInvalid(WidgetTester tester, String why) {

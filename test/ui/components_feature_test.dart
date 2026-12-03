@@ -205,17 +205,20 @@ void main() {
       shot,
     ) async {
       final line = find.byKey(const Key('result.checkedAt'));
+      final place = find.byKey(const Key('result.checkedPlace'));
       for (final outcome in LookupOutcome.values) {
         await card(tester, _result(outcome));
         expect(line, findsOneWidget, reason: '$outcome');
-        // 03:14 UTC is 9:14 AM in Dhaka.
+        // 03:14 UTC is 9:14 AM in Dhaka; the place on its own line (N19).
+        expect(textOf(tester, line).data, 'Checked Nov 25, 2026 9:14 AM');
+        expect(textOf(tester, place).data, 'Dhaka');
         expect(
-          tester.widget<Text>(line).data,
-          'Checked Nov 25, 2026 9:14 AM · Dhaka',
+          tester.getTopLeft(place).dy,
+          greaterThan(tester.getTopLeft(line).dy),
         );
       }
       expect(drawnStyle(tester, line).fontSize, AppTypography.caption.fontSize);
-      expect(tester.widget<Text>(line).textAlign, TextAlign.center);
+      expect(textOf(tester, line).textAlign, TextAlign.center);
       // The reference row stays below it.
       expect(
         tester.getRect(line).bottom,
@@ -226,10 +229,8 @@ void main() {
         tester,
         _result(LookupOutcome.valid).copyWith(city: null),
       );
-      expect(
-        find.text('Checked Nov 25, 2026 9:14 AM · ${l10n.locationUnknown}'),
-        findsOneWidget,
-      );
+      expect(find.text('Checked Nov 25, 2026 9:14 AM'), findsOneWidget);
+      expect(find.text(l10n.locationUnknown), findsOneWidget);
       await shot('result_checked_at_unknown');
     });
 

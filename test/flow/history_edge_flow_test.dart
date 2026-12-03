@@ -544,17 +544,13 @@ void main() {
     );
     tall(tester);
     await tester.pumpAndSettle();
-    String textOf(String ref, String key) => tester
-        .widget<Text>(
-          find.descendant(
-            of: find.ancestor(
-              of: find.text(ref),
-              matching: find.byType(CheckTile),
-            ),
-            matching: find.byKey(Key(key)),
-          ),
-        )
-        .data!;
+    String lineOf(String ref, String key) => textOf(
+      tester,
+      find.descendant(
+        of: find.ancestor(of: find.text(ref), matching: find.byType(CheckTile)),
+        matching: find.byKey(Key(key)),
+      ),
+    ).data!;
     final badges = {
       for (final ref in [
         'MA-2026-000301',
@@ -595,9 +591,9 @@ void main() {
     // No reasons, no amber.
     expect(find.textContaining('recalled'), findsNothing);
     expect(find.textContaining('Expired'), findsNothing);
-    expect(textOf('MA-2026-000301', 'checkTile.city'), 'Dhaka');
-    expect(textOf('MA-2026-000302', 'checkTile.city'), 'Location unknown');
-    expect(textOf('MA-2026-000303', 'checkTile.city'), 'Chattogram');
+    expect(lineOf('MA-2026-000301', 'checkTile.city'), 'Dhaka');
+    expect(lineOf('MA-2026-000302', 'checkTile.city'), 'Location unknown');
+    expect(lineOf('MA-2026-000303', 'checkTile.city'), 'Chattogram');
   });
 
   testWidgets('TC-HIST-065 chips: All, Genuine, Invalid; Invalid is the '

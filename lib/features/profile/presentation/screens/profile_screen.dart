@@ -20,6 +20,7 @@ import 'package:ziska_verify/shared/widgets/icon_action_tile.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
 import 'package:ziska_verify/shared/widgets/language_sheet.dart';
 import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 import 'package:ziska_verify/shared/widgets/section_label.dart';
 import 'package:ziska_verify/shared/widgets/tab_visibility.dart';
 
@@ -382,7 +383,10 @@ class _HeaderAndCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(profile.name, style: AppTypography.heading),
+                          OneLineText(
+                            profile.name,
+                            style: AppTypography.heading,
+                          ),
                           const SizedBox(height: AppSpacing.xxs),
                           _Role(role: profile.role),
                         ],

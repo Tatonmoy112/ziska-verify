@@ -4,6 +4,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// What a pill says by its colour.
 enum PillTone {
@@ -82,8 +83,9 @@ class AppPill extends StatelessWidget {
               leading,
               const SizedBox(width: AppSpacing.xs),
             ],
+            // One line on every phone (P-109).
             Flexible(
-              child: Text(
+              child: OneLineText(
                 label,
                 style: AppTypography.pill.copyWith(color: text),
               ),

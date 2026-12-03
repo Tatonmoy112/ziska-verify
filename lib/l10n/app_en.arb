@@ -224,17 +224,6 @@
   "torch": "Torch",
   "resultTitle": "Check Result",
   "whoCheckedLabel": "Checked By",
-  "checkedByValue": "{name} · {role}",
-  "@checkedByValue": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "checkedBySemantics": "Checked by {name}, {role}",
   "@checkedBySemantics": {
     "placeholders": {
@@ -615,13 +604,10 @@
     }
   },
   "offlineBanner": "No internet connection. Checks need a connection.",
-  "resultCheckedAtPlace": "Checked {when} · {place}",
-  "@resultCheckedAtPlace": {
+  "resultCheckedWhen": "Checked {when}",
+  "@resultCheckedWhen": {
     "placeholders": {
       "when": {
-        "type": "String"
-      },
-      "place": {
         "type": "String"
       }
     }

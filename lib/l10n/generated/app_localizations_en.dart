@@ -417,11 +417,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whoCheckedLabel => 'Checked By';
 
   @override
-  String checkedByValue(String name, String role) {
-    return '$name · $role';
-  }
-
-  @override
   String checkedBySemantics(String name, String role) {
     return 'Checked by $name, $role';
   }
@@ -1065,8 +1060,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'No internet connection. Checks need a connection.';
 
   @override
-  String resultCheckedAtPlace(String when, String place) {
-    return 'Checked $when · $place';
+  String resultCheckedWhen(String when) {
+    return 'Checked $when';
   }
 
   @override

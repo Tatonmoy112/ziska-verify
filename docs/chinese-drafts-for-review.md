@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 325 texts.
+The app has 324 texts.
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -308,7 +308,7 @@ The app has 325 texts.
 | 300 | `copyrightNotice` | © {year} Ziska Pharmaceuticals Ltd. All rights reserved. | © {year} Ziska Pharmaceuticals Ltd. 保留所有权利。 | |
 | 301 | `appVersionShort` | Version {version} ({build}) | 版本 {version}（{build}） | |
 | 302 | `offlineBanner` | No internet connection. Checks need a connection. | 无网络连接。查验需要网络连接。 | |
-| 303 | `resultCheckedAtPlace` | Checked {when} · {place} | 查验于 {when} · {place} | |
+| 303 | `resultCheckedWhen` | Checked {when} | 查验于 {when} | Changed 2026-12-02: the city on its own line (N19) |
 | 304 | `locationUnknown` | Location unknown | 位置未知 | |
 | 305 | `consumerCheckTitle` | Consumer Check | 消费者查验 | |
 | 306 | `consumerCheckLabel` | Hidden Code Check | 隐藏码查验 | |
@@ -325,9 +325,8 @@ The app has 325 texts.
 | 317 | `serialStackFieldHint` | 1000001, 1000002, 1000003 | 1000001, 1000002, 1000003 | |
 | 318 | `retryIn` | Try Again in {seconds} s | {seconds} 秒后重试 | |
 | 319 | `whoCheckedLabel` | Checked By | 查验人 | |
-| 320 | `checkedByValue` | {name} · {role} | {name} · {role} | |
-| 321 | `checkedBySemantics` | Checked by {name}, {role} | 查验人 {name}，{role} | |
-| 322 | `saveScreenshot` | Save Screenshot | 保存截图 | |
-| 323 | `screenshotSaved` | Saved to gallery. | 已保存到相册。 | |
-| 324 | `screenshotNoAccess` | Allow access to photos in Settings to save screenshots. | 请在设置中允许访问照片，以保存截图。 | |
-| 325 | `screenshotFailed` | Could not save the screenshot. Try again. | 无法保存截图。请重试。 | |
+| 320 | `checkedBySemantics` | Checked by {name}, {role} | 查验人 {name}，{role} | |
+| 321 | `saveScreenshot` | Save Screenshot | 保存截图 | |
+| 322 | `screenshotSaved` | Saved to gallery. | 已保存到相册。 | |
+| 323 | `screenshotNoAccess` | Allow access to photos in Settings to save screenshots. | 请在设置中允许访问照片，以保存截图。 | |
+| 324 | `screenshotFailed` | Could not save the screenshot. Try again. | 无法保存截图。请重试。 | |

@@ -747,6 +747,18 @@ Future<void> logInWithCode(FlowApp app) async {
   await app.tap(find.byKey(const Key('verify.submit')));
 }
 
+/// The `Text` a keyed line shows: itself, or the one inside its
+/// `OneLineText` (final.md §19 N19).
+Text textOf(WidgetTester tester, Finder line) => tester.widget<Text>(
+  find.descendant(of: line, matching: find.byType(Text), matchRoot: true).first,
+);
+
+/// [textOf] each of the lines [lines] finds.
+List<Text> textsOf(WidgetTester tester, Finder lines) => [
+  for (final element in lines.evaluate())
+    textOf(tester, find.byElementPredicate((e) => identical(e, element))),
+];
+
 /// A tab of the bottom bar.
 Finder tab(String label) => find.descendant(
   of: find.byType(NavigationBar),

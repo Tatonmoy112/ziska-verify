@@ -13,6 +13,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_message.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// The look of a result: only Genuine or Invalid (the user's decision of
 /// 2026-11-29, final.md §13.1; [ResultLook]): the colour, the icon, the
@@ -129,16 +130,22 @@ class VerificationResultCard extends StatelessWidget {
           ],
           // No time from the server (an answer before the 2026-11-25
           // change reaches it): no line, never a made-up time.
-          if (result.at case final at?)
-            Text(
-              l10n.resultCheckedAtPlace(
-                DisplayTime.dateTime(at, locale),
-                result.city ?? l10n.locationUnknown,
-              ),
+          // The time, then the place on its own line, so each keeps one
+          // line on every phone (the user's choice of 2026-12-02, P-104).
+          if (result.at case final at?) ...[
+            OneLineText(
+              l10n.resultCheckedWhen(DisplayTime.dateTime(at, locale)),
               key: const Key('result.checkedAt'),
               style: AppTypography.caption,
               textAlign: TextAlign.center,
             ),
+            OneLineText(
+              result.city ?? l10n.locationUnknown,
+              key: const Key('result.checkedPlace'),
+              style: AppTypography.caption,
+              textAlign: TextAlign.center,
+            ),
+          ],
           const Divider(height: AppSpacing.xl),
           _ReferenceRow(reference: result.ref),
         ],

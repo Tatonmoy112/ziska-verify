@@ -2223,7 +2223,8 @@ void main() {
       );
       await lookUp(app);
       expect(find.text(zh.resultValidTitle), findsWidgets);
-      final checkedAt = tester.widget<Text>(
+      final checkedAt = textOf(
+        tester,
         find.byKey(const Key('result.checkedAt')),
       );
       expect(checkedAt.data, contains('2026年'));

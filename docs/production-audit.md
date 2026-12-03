@@ -11,7 +11,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
 | 8 | Page-by-page review | Done 2026-12-02: all 12 groups checked; P-78 … P-93 fixed |
-| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112), group 3 (P-99) |
+| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112), group 3 (P-99), group 4 (P-101, P-104, P-109) |
 | 10+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2730,3 +2730,21 @@ Each group's sweep checks become a real test: one line at 320–430 dp, 1.0–1.
 - **The change:** the theme gives a field's error and helper up to 10 lines (`errorMaxLines`, `helperMaxLines`; Flutter's default is one, cut with "…"). Every field takes it: `AppTextField`, `AppPasswordField`, `AppDropdownField` (from the theme), Login and the new-password fields. An error is a sentence: it wraps, never cut.
 - **Tests:** TC-UI-244: the theme, and the Check tab's refused serial, a failed login and Login sent empty, in three languages, at 430 to 320 dp and 1.0× to 3.0×. It was red before: the serial's error was cut at 320 dp, 1.0×, and Login's errors at large sizes. Green now.
 - **Screenshots:** no golden changed: the errors in them already fitted one line.
+
+### Step 9, group 4 fixed (2026-12-02): P-101, P-104, P-109
+**The user's choices:** Checked By shows the role on a smaller second line; the consumer check's badge sits below "Hidden Code Check"; the result card's time and city are two lines.
+
+**The change:**
+- **History's rows (`CheckTile`, P-101):** the top line holds the number (in a tracking log), the serial and the badge; the product and batch, the time, who checked it and the city each take the card's full width, as `OneLineText`.
+- **The result page and Profile (P-104):**
+  - `CheckedByCard`: the name, then the role in a grey caption; the `checkedByValue` text is gone.
+  - `ConsumerCheckCard`: always the column, the badge below its label (at a large font it already was).
+  - `VerificationResultCard`: "Checked {time}" (`resultCheckedWhen`), then the city or "Location unknown" on its own line; `resultCheckedAtPlace` is gone.
+  - The distributor's name, Profile's name, My Reports' dates and `LabelValueRow`'s value shrink to fit.
+- **The camera (P-109):** the Check tab's and Scanner Mode's hints and `AppPill`'s label (the scanning pill, and every badge) are `OneLineText`. Scanner Mode's hint is no longer clipped at 320 dp, 1.3×: it now takes one line.
+
+**Tests:** TC-UI-245: 10 pages × 3 languages × 5 widths × 3 sizes, plus the three layouts. It was red before ("Paracetamol 500 · Batch B-1042", "Karim Supervisor · Supervisor", "Hidden Code Check" and more wrapped); green now. The tests that read the old one-line texts read the two lines now.
+
+**Screenshots:** 57 goldens redrawn after review: the results, History, Profile, Scanner Mode and the Check tab.
+
+**Sweep:** 88 findings now (115 before this group).

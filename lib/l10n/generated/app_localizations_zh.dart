@@ -401,11 +401,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get whoCheckedLabel => '查验人';
 
   @override
-  String checkedByValue(String name, String role) {
-    return '$name · $role';
-  }
-
-  @override
   String checkedBySemantics(String name, String role) {
     return '查验人 $name，$role';
   }
@@ -1022,8 +1017,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get offlineBanner => '无网络连接。查验需要网络连接。';
 
   @override
-  String resultCheckedAtPlace(String when, String place) {
-    return '查验于 $when · $place';
+  String resultCheckedWhen(String when) {
+    return '查验于 $when';
   }
 
   @override

@@ -415,11 +415,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get whoCheckedLabel => 'যাচাই করেছেন';
 
   @override
-  String checkedByValue(String name, String role) {
-    return '$name · $role';
-  }
-
-  @override
   String checkedBySemantics(String name, String role) {
     return 'যাচাই করেছেন $name, $role';
   }
@@ -1064,8 +1059,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get offlineBanner => 'ইন্টারনেট সংযোগ নেই। যাচাই করতে সংযোগ প্রয়োজন।';
 
   @override
-  String resultCheckedAtPlace(String when, String place) {
-    return 'যাচাই: $when · $place';
+  String resultCheckedWhen(String when) {
+    return 'যাচাই: $when';
   }
 
   @override

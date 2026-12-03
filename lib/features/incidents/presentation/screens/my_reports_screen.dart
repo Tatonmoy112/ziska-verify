@@ -107,7 +107,7 @@ class _ReportTile extends StatelessWidget {
                 Text('#${report.id}', style: AppTypography.bodyStrong),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: Text(
+                  child: OneLineText(
                     DisplayTime.dateTime(report.at, locale),
                     style: AppTypography.caption,
                     textAlign: TextAlign.end,

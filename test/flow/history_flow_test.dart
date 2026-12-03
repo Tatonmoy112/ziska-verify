@@ -188,7 +188,7 @@ void main() {
       // checks".
       final names = find.byKey(const Key('checkTile.official'));
       expect(names, findsWidgets);
-      for (final name in tester.widgetList<Text>(names)) {
+      for (final name in textsOf(tester, names)) {
         expect(name.data, startsWith('Checked by '));
       }
       await app.tap(find.byKey(const Key('history.filters')));

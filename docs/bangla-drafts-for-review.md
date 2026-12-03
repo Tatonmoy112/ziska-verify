@@ -271,7 +271,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 224 | `sessionDone` | Done | সম্পন্ন | |
 | 225 | `historySession` | Session {id} | সেশন {id} | |
 | 226 | `historyCheckedBy` | Checked by {name} | যাচাই করেছেন {name} | |
-| 227 | `resultCheckedAtPlace` | Checked {when} · {place} | যাচাই: {when} · {place} | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
+| 227 | `resultCheckedWhen` | Checked {when} | যাচাই: {when} | **Changed** 2026-12-02: the city on its own line (N19; was `resultCheckedAtPlace`, added 2026-11-29 for DEC-431) |
 | 228 | `locationUnknown` | Location unknown | অবস্থান অজানা | **Added 2026-11-29** (backend DEC-431: the check's time and place, consumers' checks) |
 | 229 | `consumerChecksTitle` | Consumer checks | ক্রেতার যাচাই | **Removed 2026-11-29** (no consumer checks shown: the user's decision): no review needed |
 | 230 | `consumerChecksNone` | No consumer has checked this code on the website yet. | এখনো কোনো ক্রেতা ওয়েবসাইটে এই কোডটি যাচাই করেননি। | **Removed 2026-11-29** (no consumer checks shown: the user's decision): no review needed |
@@ -413,19 +413,18 @@ Asking before a lost stack is sent again (audit 6.2), a lost check answer (audit
 | 10 | `reportDiscardTitle` | Leave This Report? | এই রিপোর্ট ছেড়ে যাবেন? | 2026-11-23 | |
 | 11 | `reportDiscardBody` | What you entered here is not kept: the note, photos, and choices. | এখানে যা দিয়েছেন তা রাখা হবে না: লেখা, ছবি ও বেছে নেওয়া তথ্য। | 2026-11-23 | |
 
-## Added 2026-12-02 (7)
+## Added 2026-12-02 (6)
 
 The result page's Checked By box and its Save Screenshot button (final.md §19 N18).
 
 | # | Key | English | Bangla | Drafted | Review |
 |---|---|---|---|---|---|
 | 1 | `whoCheckedLabel` | Checked By | যাচাই করেছেন | 2026-12-02 | |
-| 2 | `checkedByValue` | {name} · {role} | {name} · {role} | 2026-12-02 | |
-| 3 | `checkedBySemantics` | Checked by {name}, {role} | যাচাই করেছেন {name}, {role} | 2026-12-02 | |
-| 4 | `saveScreenshot` | Save Screenshot | স্ক্রিনশট সংরক্ষণ করুন | 2026-12-02 | |
-| 5 | `screenshotSaved` | Saved to gallery. | গ্যালারিতে সংরক্ষিত হয়েছে। | 2026-12-02 | |
-| 6 | `screenshotNoAccess` | Allow access to photos in Settings to save screenshots. | স্ক্রিনশট সংরক্ষণ করতে সেটিংসে ছবিতে অ্যাক্সেস দিন। | 2026-12-02 | |
-| 7 | `screenshotFailed` | Could not save the screenshot. Try again. | স্ক্রিনশট সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন। | 2026-12-02 | |
+| 2 | `checkedBySemantics` | Checked by {name}, {role} | যাচাই করেছেন {name}, {role} | 2026-12-02 | |
+| 3 | `saveScreenshot` | Save Screenshot | স্ক্রিনশট সংরক্ষণ করুন | 2026-12-02 | |
+| 4 | `screenshotSaved` | Saved to gallery. | গ্যালারিতে সংরক্ষিত হয়েছে। | 2026-12-02 | |
+| 5 | `screenshotNoAccess` | Allow access to photos in Settings to save screenshots. | স্ক্রিনশট সংরক্ষণ করতে সেটিংসে ছবিতে অ্যাক্সেস দিন। | 2026-12-02 | |
+| 6 | `screenshotFailed` | Could not save the screenshot. Try again. | স্ক্রিনশট সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন। | 2026-12-02 | |
 
 ## After the review
 

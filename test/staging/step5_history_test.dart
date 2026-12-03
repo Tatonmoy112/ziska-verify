@@ -41,7 +41,7 @@ void main() {
     // 06:36:39 UTC is 12:36 PM in Dhaka.
     final times = find.byKey(const Key('checkTile.when'));
     expect(
-      tester.widget<Text>(times.first).data,
+      textOf(tester, times.first).data,
       contains('12:36 PM'),
     );
     expect(tester.takeException(), isNull);

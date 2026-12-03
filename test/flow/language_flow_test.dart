@@ -252,7 +252,7 @@ void main() {
     await app.tap(tab('ইতিহাস'));
     final times = find.byKey(const Key('checkTile.when'));
     expect(times, findsWidgets);
-    for (final time in tester.widgetList<Text>(times)) {
+    for (final time in textsOf(tester, times)) {
       expect(time.data, contains(banglaDigit));
       expect(time.data, isNot(contains(RegExp('[0-9]'))));
     }
