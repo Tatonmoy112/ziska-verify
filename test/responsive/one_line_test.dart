@@ -63,6 +63,45 @@ void main() {
   };
   _oneLineCase('TC-UI-245', layoutPages, _laidOut);
 
+  // TC-UI-248 (P-108, P-110): a button's or a link's label, Scanner Mode's
+  // live card and the Add Photo tile keep their one line; Report's links
+  // carry "(optional)" on a small line of their own (the user's choice of
+  // 2026-12-03).
+  const actionPages = {
+    'result-genuine',
+    'result-invalid',
+    'result-not-found-serial',
+    'result-bottom',
+    'stack-results',
+    'scanner-summary',
+    'scanner-live',
+    'report',
+    'report-photos',
+  };
+  _oneLineCase('TC-UI-248', actionPages, _action);
+
+  testWidgets('TC-UI-248 "(optional)" sits under its link', (tester) async {
+    await scenes
+        .firstWhere((s) => s.name == 'report')
+        .open(SceneCtx(tester, 'en'));
+    for (final key in ['report.retailUser', 'report.check']) {
+      final link = find.byKey(Key(key));
+      final note = find.descendant(of: link, matching: find.text('(optional)'));
+      expect(note, findsOneWidget, reason: key);
+      final label = find.descendant(
+        of: link,
+        matching: find.textContaining(
+          key == 'report.check' ? 'Link One of Your Checks' : 'Retail User',
+        ),
+      );
+      expect(
+        tester.getTopLeft(note).dy,
+        greaterThan(tester.getTopLeft(label).dy),
+        reason: key,
+      );
+    }
+  });
+
   testWidgets('TC-UI-245 the role, the badge and the city on their own '
       'lines', (tester) async {
     final c = SceneCtx(tester, 'en');
@@ -386,6 +425,25 @@ bool _laidOut(RenderParagraph p) {
   });
   return found;
 }
+
+/// Group 5's own (P-108, P-110): buttons, links, the live card and the
+/// Add Photo tile.
+bool _action(RenderParagraph p) {
+  var found = false;
+  _element(p).visitAncestorElements((a) {
+    final type = a.widget.runtimeType.toString();
+    final key = a.widget.key;
+    final keyed = key is ValueKey<String> ? key.value : '';
+    found =
+        _actions.contains(type) ||
+        keyed == 'session.live' ||
+        keyed == 'report.addPhoto';
+    return !found;
+  });
+  return found;
+}
+
+const _actions = {'AppButton', 'TextButton'};
 
 const _layouts = {
   'CheckTile',

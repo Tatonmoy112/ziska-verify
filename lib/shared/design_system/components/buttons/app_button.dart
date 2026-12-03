@@ -6,6 +6,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_spinner.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 enum AppButtonVariant {
   /// Filled navy ("Login securely").
@@ -76,15 +77,14 @@ class AppButton extends StatelessWidget {
                 Icon(icon, size: AppIconSize.lg),
                 const SizedBox(width: AppSpacing.xs),
               ],
-              // A label too long for one line takes a second (a large
-              // font, Bangla) before it is ever cut.
+              // One line up to 1.3x, drawn smaller where it must (to 80%),
+              // then wrapping; above 1.3x it wraps. Never cut (P-108,
+              // P-111).
               Flexible(
-                child: Text(
+                child: OneLineText(
                   label,
                   style: AppTypography.button,
                   textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

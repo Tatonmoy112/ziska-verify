@@ -593,10 +593,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportRetailUserLabel => 'Retail User';
 
   @override
-  String get reportChooseRetailUser => 'Choose a Retail User (optional)';
+  String get reportChooseRetailUser => 'Choose a Retail User';
 
   @override
-  String get reportChooseCheck => 'Link One of Your Checks (optional)';
+  String get reportChooseCheck => 'Link One of Your Checks';
+
+  @override
+  String get optionalNote => '(optional)';
 
   @override
   String get pickCheck => 'Choose a Check';

@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 325 texts.
+The app has 326 texts.
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -175,8 +175,8 @@ The app has 325 texts.
 | 167 | `reportNoteHint` | Describe the problem | 描述问题 | |
 | 168 | `reportCheckLabel` | Check | 查验 | |
 | 169 | `reportRetailUserLabel` | Retail User | 零售用户 | |
-| 170 | `reportChooseRetailUser` | Choose a Retail User (optional) | 选择零售用户（可选） | |
-| 171 | `reportChooseCheck` | Link One of Your Checks (optional) | 关联一次您的查验（可选） | |
+| 170 | `reportChooseRetailUser` | Choose a Retail User | 选择零售用户 | Changed 2026-12-03: "(optional)" on its own line (N19) |
+| 171 | `reportChooseCheck` | Link One of Your Checks | 关联一次您的查验 | Changed 2026-12-03: "(optional)" on its own line (N19) |
 | 172 | `pickCheck` | Choose a Check | 选择一次查验 | |
 | 173 | `reportPhotosLabel` | Photos | 照片 | |
 | 174 | `reportPhotosHint` | Up to 3 photos. Location and other details in the photo are removed. | 最多3张照片。照片中的位置等信息将被移除。 | |
@@ -331,3 +331,4 @@ The app has 325 texts.
 | 323 | `screenshotNoAccess` | Allow access to photos in Settings to save screenshots. | 请在设置中允许访问照片，以保存截图。 | |
 | 324 | `screenshotFailed` | Could not save the screenshot. Try again. | 无法保存截图。请重试。 | |
 | 325 | `reportCheckLinked` | Linked to this report | 已关联到此报告 | Added 2026-12-03 (N20) |
+| 326 | `optionalNote` | (optional) | （可选） | Added 2026-12-03 (N19) |

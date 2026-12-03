@@ -11,7 +11,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
 | 8 | Page-by-page review | Done 2026-12-02: all 12 groups checked; P-78 … P-93 fixed |
-| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112), group 3 (P-99), group 4 (P-101, P-104, P-109) |
+| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112), group 3 (P-99), group 4 (P-101, P-104, P-109), group 5 (P-108, P-110) |
 | 10+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2748,3 +2748,17 @@ Each group's sweep checks become a real test: one line at 320–430 dp, 1.0–1.
 **Screenshots:** 57 goldens redrawn after review: the results, History, Profile, Scanner Mode and the Check tab.
 
 **Sweep:** 88 findings now (115 before this group).
+
+### Step 9, group 5 fixed (2026-12-03): P-108, P-110
+**The user's choices:** "(optional)" leaves Report's two links and stands on a small grey line under each; the Bangla "Add Photo" is shortened to "ছবি যোগ".
+
+**The change:**
+- **`AppButton`'s label** is a `OneLineText`: one line up to 1.3×, drawn smaller to 80%, then wrapping; above 1.3× it wraps with no limit. It is never cut (it was two lines, then "…").
+- **Report's links** (`_OptionalLink`): the link on one line, and `optionalNote` ("(optional)") below it. `reportChooseRetailUser` and `reportChooseCheck` lose "(optional)" in all three languages.
+- **Scanner Mode's live card (P-110):** its title and its "serial · product" line are `OneLineText`, so they are never cut.
+- **The Add Photo tile's label** is a `OneLineText`; the Bangla label is shortened to fit 85 px at 1.3×.
+
+**Tests:** TC-UI-248: 9 pages × 3 languages × 5 widths × 3 sizes, plus "(optional)" under its link. It was red on 12 before (Scan More, the links, the live card, Add Photo); green now.
+
+**Screenshots:** 55 goldens redrawn after review: every button's text moves by under a pixel; Report's links take two lines each.
+

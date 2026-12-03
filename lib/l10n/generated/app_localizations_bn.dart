@@ -592,11 +592,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reportRetailUserLabel => 'খুচরা ব্যবহারকারী';
 
   @override
-  String get reportChooseRetailUser =>
-      'একজন খুচরা ব্যবহারকারী বেছে নিন (ঐচ্ছিক)';
+  String get reportChooseRetailUser => 'একজন খুচরা ব্যবহারকারী বেছে নিন';
 
   @override
-  String get reportChooseCheck => 'আপনার একটি যাচাই যুক্ত করুন (ঐচ্ছিক)';
+  String get reportChooseCheck => 'আপনার একটি যাচাই যুক্ত করুন';
+
+  @override
+  String get optionalNote => '(ঐচ্ছিক)';
 
   @override
   String get pickCheck => 'একটি যাচাই বেছে নিন';
@@ -609,7 +611,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সর্বোচ্চ ৩টি ছবি। ছবির অবস্থান ও অন্যান্য তথ্য মুছে ফেলা হয়।';
 
   @override
-  String get reportAddPhoto => 'ছবি যোগ করুন';
+  String get reportAddPhoto => 'ছবি যোগ';
 
   @override
   String get reportCamera => 'ছবি তুলুন';

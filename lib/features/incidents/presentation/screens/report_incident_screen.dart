@@ -29,6 +29,7 @@ import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/info_panel.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 import 'package:ziska_verify/shared/widgets/section_label.dart';
 
@@ -302,7 +303,7 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                         LucideIcons.fileCheck,
                         size: AppIconSize.md,
                       ),
-                      label: Text(l10n.reportChooseCheck),
+                      label: _OptionalLink(l10n.reportChooseCheck),
                     ),
                   ),
                 if (state.retailUser != null)
@@ -321,7 +322,7 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                       key: const Key('report.retailUser'),
                       onPressed: () => unawaited(_chooseRetailUser()),
                       icon: const Icon(LucideIcons.store, size: AppIconSize.md),
-                      label: Text(l10n.reportChooseRetailUser),
+                      label: _OptionalLink(l10n.reportChooseRetailUser),
                     ),
                   ),
                 const SizedBox(height: AppSpacing.md),
@@ -451,6 +452,28 @@ class _Filed extends StatelessWidget {
       child: Text(l10n.reportFiled(id), style: AppTypography.bodyStrong),
     );
   }
+}
+
+/// A link to something a report may carry: its text on one line, and
+/// "(optional)" on a small grey line under it, so the link keeps its one
+/// line on a small phone (the user's choice of 2026-12-03, P-108).
+class _OptionalLink extends StatelessWidget {
+  const _OptionalLink(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      OneLineText(text),
+      Text(
+        AppLocalizations.of(context).optionalNote,
+        style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+      ),
+    ],
+  );
 }
 
 class _LinkRow extends StatelessWidget {
@@ -631,7 +654,7 @@ class _AddPhotoTile extends StatelessWidget {
         children: [
           const Icon(LucideIcons.imagePlus, color: AppColors.primary),
           const SizedBox(height: AppSpacing.xxs),
-          Text(label, style: AppTypography.caption),
+          OneLineText(label, style: AppTypography.caption),
         ],
       ),
     ),

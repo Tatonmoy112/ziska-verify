@@ -575,10 +575,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportRetailUserLabel => '零售用户';
 
   @override
-  String get reportChooseRetailUser => '选择零售用户（可选）';
+  String get reportChooseRetailUser => '选择零售用户';
 
   @override
-  String get reportChooseCheck => '关联一次您的查验（可选）';
+  String get reportChooseCheck => '关联一次您的查验';
+
+  @override
+  String get optionalNote => '（可选）';
 
   @override
   String get pickCheck => '选择一次查验';

@@ -1159,14 +1159,20 @@ abstract class AppLocalizations {
   /// No description provided for @reportChooseRetailUser.
   ///
   /// In en, this message translates to:
-  /// **'Choose a Retail User (optional)'**
+  /// **'Choose a Retail User'**
   String get reportChooseRetailUser;
 
   /// No description provided for @reportChooseCheck.
   ///
   /// In en, this message translates to:
-  /// **'Link One of Your Checks (optional)'**
+  /// **'Link One of Your Checks'**
   String get reportChooseCheck;
+
+  /// No description provided for @optionalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'(optional)'**
+  String get optionalNote;
 
   /// No description provided for @pickCheck.
   ///

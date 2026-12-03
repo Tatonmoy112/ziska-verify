@@ -214,10 +214,10 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 167 | `reportNoteHint` | Describe the problem | সমস্যাটি বর্ণনা করুন | |
 | 168 | `reportCheckLabel` | Check | যাচাই | |
 | 169 | `reportRetailUserLabel` | Retail User | খুচরা ব্যবহারকারী | |
-| 170 | `reportChooseRetailUser` | Choose a Retail User (optional) | একজন খুচরা ব্যবহারকারী বেছে নিন (ঐচ্ছিক) | |
+| 170 | `reportChooseRetailUser` | Choose a Retail User | একজন খুচরা ব্যবহারকারী বেছে নিন | **Changed** 2026-12-03: "(optional)" on its own line (`optionalNote`, N19) |
 | 171 | `reportPhotosLabel` | Photos | ছবি | |
 | 172 | `reportPhotosHint` | Up to 3 photos. Location and other details in the photo are removed. | সর্বোচ্চ ৩টি ছবি। ছবির অবস্থান ও অন্যান্য তথ্য মুছে ফেলা হয়। | |
-| 173 | `reportAddPhoto` | Add Photo | ছবি যোগ করুন | |
+| 173 | `reportAddPhoto` | Add Photo | ছবি যোগ | **Shortened** 2026-12-03: one line in the photo tile on a 320 dp phone (N19) |
 | 174 | `reportCamera` | Take a Photo | ছবি তুলুন | |
 | 175 | `reportGallery` | Choose from Gallery | গ্যালারি থেকে বেছে নিন | |
 | 176 | `reportFile` | File Report | রিপোর্ট জমা দিন | |
@@ -314,7 +314,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 19 | `supportNotSet` | Not set by your office | আপনার অফিস সেট করেনি | 2026-11-17 | |
 | 20 | `wayOther` | Other | অন্যান্য | 2026-11-17 | |
 | 21 | `historyNoChecksYet` | Your checks appear here after your first check. | প্রথম যাচাইয়ের পর আপনার যাচাইগুলো এখানে দেখা যাবে। | 2026-11-17 | |
-| 22 | `reportChooseCheck` | Link One of Your Checks (optional) | আপনার একটি যাচাই যুক্ত করুন (ঐচ্ছিক) | 2026-11-17 | |
+| 22 | `reportChooseCheck` | Link One of Your Checks | আপনার একটি যাচাই যুক্ত করুন | 2026-11-17 | **Changed** 2026-12-03: "(optional)" on its own line (`optionalNote`, N19) |
 | 23 | `pickCheck` | Choose a Check | একটি যাচাই বেছে নিন | 2026-11-17 | |
 | 24 | `reportPhotoConflict` | No more photos: the report has 3, or its hour is over. | আর ছবি নয়: রিপোর্টে ৩টি আছে, অথবা এক ঘণ্টা পেরিয়ে গেছে। | 2026-11-17 | |
 | 25 | `reportLeaveTitle` | Photos Not Sent | ছবি পাঠানো হয়নি | 2026-11-17 | |
@@ -426,13 +426,14 @@ The result page's Checked By box and its Save Screenshot button (final.md §19 N
 | 5 | `screenshotNoAccess` | Allow access to photos in Settings to save screenshots. | স্ক্রিনশট সংরক্ষণ করতে সেটিংসে ছবিতে অ্যাক্সেস দিন। | 2026-12-02 | |
 | 6 | `screenshotFailed` | Could not save the screenshot. Try again. | স্ক্রিনশট সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন। | 2026-12-02 | |
 
-## Added 2026-12-03 (1)
+## Added 2026-12-03 (2)
 
-Report's linked check while the reference number is hidden (final.md §19 N20).
+Report's linked check while the reference number is hidden (final.md §19 N20), and "(optional)" on its own line under Report's links (N19).
 
 | # | Key | English | Bangla | Drafted | Review |
 |---|---|---|---|---|---|
 | 1 | `reportCheckLinked` | Linked to this report | এই রিপোর্টে যুক্ত | 2026-12-03 | |
+| 2 | `optionalNote` | (optional) | (ঐচ্ছিক) | 2026-12-03 | |
 
 ## After the review
 

@@ -204,19 +204,17 @@ class ScanLiveResult extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      // One line each up to 1.3x, drawn smaller where they
+                      // must; above that they wrap. Never cut (P-110).
+                      OneLineText(
                         title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.bodyStrong.copyWith(
                           color: style.color,
                         ),
                       ),
                       if (detail.isNotEmpty)
-                        Text(
+                        OneLineText(
                           detail,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: AppTypography.caption.copyWith(
                             color: AppColors.textStrong,
                           ),
