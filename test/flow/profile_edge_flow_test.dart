@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/features/history/presentation/screens/history_screen.dart';
 import 'package:ziska_verify/features/profile/domain/entities/profile.dart';
+import 'package:ziska_verify/features/profile/presentation/screens/profile_screen.dart';
+import 'package:ziska_verify/features/verification/presentation/screens/scan_session_screen.dart';
+import 'package:ziska_verify/features/verification/presentation/screens/verify_screen.dart';
 
 import '../fakes/roles.dart';
 import 'harness.dart';
@@ -238,6 +243,81 @@ void main() {
       expect(find.byKey(Key(row('item:lookup'))), findsNothing);
       expect(find.byKey(Key(row('retail_user:add'))), findsNothing);
       expect(find.text('None. Ask your office.'), findsNothing);
+    });
+
+    // TC-PROF-055 (the user's decision of 2026-12-03): each row opens what
+    // it names; Check One Item is the Check tab, never Scanner Mode.
+    Future<void> open(FlowApp app, String key) async {
+      await permissions(app);
+      await app.tap(find.byKey(Key(row(key))));
+    }
+
+    /// Back, as often as it takes (Scanner Mode ends its session), to
+    /// Profile.
+    Future<void> backToProfile(WidgetTester tester) async {
+      for (
+        var i = 0;
+        i < 3 && find.byType(ProfileScreen).hitTestable().evaluate().isEmpty;
+        i++
+      ) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(ProfileScreen).hitTestable(), findsOneWidget);
+    }
+
+    testWidgets('TC-PROF-055 normal: Check One Item opens the Check tab, '
+        'Own History the History tab', (tester) async {
+      final app = await openProfile(tester, Roles.supervisor);
+      await open(app, 'item:lookup');
+      expect(find.byType(VerifyScreen).hitTestable(), findsOneWidget);
+      expect(find.byType(ScanSessionScreen), findsNothing);
+
+      await app.tap(tab('Profile'));
+      await open(app, 'history:own');
+      expect(find.byType(HistoryScreen).hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('TC-PROF-055 edge: Check Many Items opens Scanner Mode, '
+        'Report Incidents a new report; Back returns to Profile', (
+      tester,
+    ) async {
+      final app = await openProfile(tester, Roles.supervisor);
+      await open(app, 'item:bulk_lookup');
+      expect(find.byType(ScanSessionScreen), findsOneWidget);
+      await backToProfile(tester);
+
+      await open(app, 'incident:report');
+      expect(find.byKey(const Key('report.note')), findsOneWidget);
+      await backToProfile(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('TC-PROF-055 worst: every row can be tapped; "None" '
+        'cannot', (tester) async {
+      var app = await openProfile(tester, Roles.supervisor);
+      for (final permission in Permission.values) {
+        expect(
+          find.descendant(
+            of: find.byKey(Key(row(permission.key))),
+            matching: find.byIcon(LucideIcons.chevronRight),
+          ),
+          findsOneWidget,
+          reason: permission.key,
+        );
+      }
+      app = await openProfile(tester, Roles.only([]));
+      final card = await permissions(app);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byIcon(LucideIcons.chevronRight),
+        ),
+        findsNothing,
+      );
+      await app.tap(find.text('None. Ask your office.'));
+      expect(find.byType(ProfileScreen).hitTestable(), findsOneWidget);
     });
 
     testWidgets('none: "None. Ask your office."', (tester) async {

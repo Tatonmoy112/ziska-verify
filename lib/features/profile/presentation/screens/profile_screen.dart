@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/locale/app_languages.dart';
+import 'package:ziska_verify/core/navigation/route_names.dart';
 import 'package:ziska_verify/features/profile/domain/entities/profile.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -33,6 +35,9 @@ class ProfileScreen extends StatefulWidget {
     required this.onChangePassword,
     required this.onContactSupport,
     required this.onLogout,
+    required this.onOpenScannerMode,
+    required this.onOpenHistory,
+    required this.onNewReport,
     this.totals,
     super.key,
   });
@@ -52,6 +57,13 @@ class ProfileScreen extends StatefulWidget {
   /// Opens the mail app for `email` or the dialler for `phone`; `false`
   /// when the phone has no such app.
   final Future<bool> Function({String? email, String? phone}) onContactSupport;
+
+  /// What the "What You Can Do" rows open besides the Check tab (the
+  /// user's decision of 2026-12-03): Scanner Mode, the History tab, a new
+  /// report.
+  final VoidCallback onOpenScannerMode;
+  final VoidCallback onOpenHistory;
+  final VoidCallback onNewReport;
   final Future<void> Function() onLogout;
 
   @override
@@ -114,10 +126,26 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
     );
   }
 
-  /// A permission's row, by its SRS name (FR-ACC-15). The switch has a case
-  /// for every permission, so a new one cannot be left off this card
-  /// (production audit P-91).
-  static Widget _permissionRow(AppLocalizations l10n, Permission permission) {
+  /// What a permission's row opens (the user's decision of 2026-12-03):
+  /// one product is the Check tab, opened here like every screen opens Home
+  /// (production audit P-41), never Scanner Mode; the rest the router hands
+  /// in. Every route is guarded by its permission, and a row shows only
+  /// with it.
+  void _open(Permission permission) => switch (permission) {
+    Permission.lookup => context.goNamed(RouteNames.home),
+    Permission.bulkLookup => widget.onOpenScannerMode(),
+    Permission.ownHistory => widget.onOpenHistory(),
+    Permission.report => widget.onNewReport(),
+  };
+
+  /// A permission's row, by its SRS name (FR-ACC-15), opening what it
+  /// names ([onTap]). The switch has a case for every permission, so a new
+  /// one cannot be left off this card (production audit P-91).
+  static Widget _permissionRow(
+    AppLocalizations l10n,
+    Permission permission,
+    VoidCallback onTap,
+  ) {
     final (icon, title) = switch (permission) {
       Permission.lookup => (LucideIcons.shieldCheck, l10n.permissionLookup),
       Permission.bulkLookup => (LucideIcons.layers, l10n.permissionBulkLookup),
@@ -129,6 +157,7 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
       key: Key('profile.permission.${permission.key}'),
       icon: icon,
       title: title,
+      onTap: onTap,
     );
   }
 
@@ -190,7 +219,11 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
                       children: [
                         for (final permission in Permission.values)
                           if (profile.can(permission))
-                            _permissionRow(l10n, permission),
+                            _permissionRow(
+                              l10n,
+                              permission,
+                              () => _open(permission),
+                            ),
                         // Only the app's permissions are kept (the mapper).
                         if (profile.permissions.isEmpty)
                           IconActionTile(

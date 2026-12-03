@@ -47,6 +47,14 @@ StatefulShellBranch profileBranch(RouteDeps d) {
                   : launcher.call(phone!);
             },
             onLogout: locator<Logout>().call,
+            // What "What You Can Do" opens besides the Check tab (the
+            // user's decision of 2026-12-03); each route is guarded by its
+            // permission.
+            onOpenScannerMode: () =>
+                unawaited(context.pushNamed<void>(RouteNames.scannerMode)),
+            onOpenHistory: () => context.goNamed(RouteNames.history),
+            onNewReport: () =>
+                unawaited(context.pushNamed<void>(RouteNames.reportIncident)),
           );
           // The check counts come from History: only for a profile
           // that can read it (final.md §13.7).

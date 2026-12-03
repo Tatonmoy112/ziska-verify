@@ -229,7 +229,7 @@ Only `GET retail-users` remains. It requires incident permission, searches activ
 
 Retain the current token-based visual design. Home shows serial entry/QR for single permission and separate Scanner mode/Serial stack tools for bulk permission, plus permitted reports. Empty permissions show an empty state.
 
-Profile shows identity, role, organisation, support, language (Section 16), version, voluntary password change and logout. A **What you can do** card lists the official's permissions by their names in the SRS (FR-ACC-15): Check one item, Check many items, Own history, Report incidents; unknown keys are not shown, and an empty set shows "None. Ask your office.". Check totals require history permission; they show Checks, Genuine and Invalid, which add up (TC-PROF-054). Crashlytics provisioning remains separate release work.
+Profile shows identity, role, organisation, support, language (Section 16), version, voluntary password change and logout. A **What you can do** card lists the official's permissions by their names in the SRS (FR-ACC-15): Check one item, Check many items, Own history, Report incidents; each row opens what it names: Check one item the Check tab (one product, not Scanner Mode), Check many items Scanner Mode, Own history the History tab, Report incidents a new report (the user's decision of 2026-12-03; TC-PROF-055); unknown keys are not shown, and an empty set shows "None. Ask your office.". Check totals require history permission; they show Checks, Genuine and Invalid, which add up (TC-PROF-054). Crashlytics provisioning remains separate release work.
 
 ### 13.8 Public access requests
 

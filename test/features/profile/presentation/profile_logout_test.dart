@@ -66,6 +66,9 @@ void main() {
                     onChangePassword: () {},
                     onContactSupport: ({email, phone}) async => true,
                     onLogout: () async => logouts++,
+                    onOpenScannerMode: () {},
+                    onOpenHistory: () {},
+                    onNewReport: () {},
                   )
                 : const SizedBox.shrink(),
           ),
