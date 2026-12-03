@@ -317,10 +317,21 @@ class _Header extends StatelessWidget {
               onClear: onClearSearch,
               action: Padding(
                 padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                child: IconButton.filledTonal(
+                // A navy icon on white with a thin border, as the language
+                // chip (the user's request of 2026-12-03).
+                child: IconButton(
                   key: const Key('history.filters'),
                   tooltip: l10n.historyFilters,
                   onPressed: onFilters,
+                  style: const ButtonStyle(
+                    backgroundColor: WidgetStatePropertyAll(
+                      AppColors.background,
+                    ),
+                    foregroundColor: WidgetStatePropertyAll(AppColors.primary),
+                    side: WidgetStatePropertyAll(
+                      BorderSide(color: AppColors.border),
+                    ),
+                  ),
                   icon: Badge(
                     isLabelVisible: filtered,
                     child: const Icon(LucideIcons.slidersHorizontal),

@@ -1185,6 +1185,33 @@ void main() {
       expect(languageOf(tester), 'en');
     });
 
+    // TC-UI-253: History's filter button is a navy icon on a white button
+    // with a thin border, the icon centred (the user's request of
+    // 2026-12-03, with their screenshot).
+    uiTest('TC-UI-253 the filter button: a navy icon on white', (
+      tester,
+      _,
+    ) async {
+      final app = await start(tester, profile: Roles.supervisor);
+      await app.tap(tab(l10n.tabHistory));
+      final button = find.byKey(const Key('history.filters'));
+      final style = tester.widget<IconButton>(button).style;
+      const none = <WidgetState>{};
+      expect(style?.backgroundColor?.resolve(none), AppColors.background);
+      expect(style?.foregroundColor?.resolve(none), AppColors.primary);
+      expect(style?.side?.resolve(none)?.color, AppColors.border);
+      final icon = find.descendant(of: button, matching: find.byType(Icon));
+      expect(
+        IconTheme.of(tester.element(icon)).color,
+        AppColors.primary,
+      );
+      final centre = tester.getCenter(icon);
+      final box = tester.getCenter(
+        find.descendant(of: button, matching: find.byType(Material)).first,
+      );
+      expect((centre - box).distance, lessThan(0.5));
+    });
+
     uiTest("TC-UI-215 every logged-out screen is Login's page", (
       tester,
       _,
