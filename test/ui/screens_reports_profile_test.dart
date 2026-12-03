@@ -268,6 +268,76 @@ void main() {
       expect(app.backend.sent('POST', photosPath), hasLength(sent + 1));
     });
 
+    // TC-UI-260: the form in three cards, its button pinned under it and
+    // above the keyboard (the user's decision of 2026-12-03, final.md §19
+    // N24, step R4).
+    uiTest('TC-UI-260 report: the form in cards, its button pinned', (
+      tester,
+      _,
+    ) async {
+      final app = await start(tester, profile: Roles.supervisor);
+      await openTile(app, const Key('verify.tool.report'));
+      final note = find.byKey(const Key('report.card.note'));
+      final links = find.byKey(const Key('report.card.links'));
+      final photos = find.byKey(const Key('report.photos'));
+      // Three cards, in order.
+      for (final card in [note, links, photos]) {
+        expect(tester.widget(card), isA<AppCard>());
+      }
+      expect(tester.getRect(note).bottom, lessThan(tester.getRect(links).top));
+      expect(
+        tester.getRect(links).bottom,
+        lessThan(tester.getRect(photos).top),
+      );
+      expect(
+        find.descendant(
+          of: note,
+          matching: find.byKey(const Key('report.note')),
+        ),
+        findsOneWidget,
+      );
+      for (final key in ['report.check', 'report.retailUser']) {
+        expect(
+          find.descendant(of: links, matching: find.byKey(Key(key))),
+          findsOneWidget,
+        );
+      }
+      expect(
+        find.descendant(of: links, matching: find.byType(Divider)),
+        findsOneWidget,
+      );
+
+      // File Report: in the bar, outside the scroll, at the bottom.
+      final bar = find.byKey(const Key('report.bar'));
+      Finder inBar(String key) =>
+          find.descendant(of: bar, matching: find.byKey(Key(key)));
+      final submit = find.byKey(const Key('report.submit'));
+      expect(inBar('report.submit'), findsOneWidget);
+      expect(
+        find.ancestor(of: submit, matching: find.byType(Scrollable)),
+        findsNothing,
+      );
+      final height =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      expect(tester.getRect(bar).bottom, moreOrLessEquals(height));
+      // With the keyboard up, it rides above it.
+      tester.view.viewInsets = FakeViewPadding(
+        bottom: 300 * tester.view.devicePixelRatio,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getRect(bar).bottom, moreOrLessEquals(height - 300));
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+
+      // Filed: Done in the bar; nothing linked, so no links card.
+      await app.enter(const Key('report.note'), 'Seal is cut');
+      await app.tap(submit);
+      expect(inBar('report.done'), findsOneWidget);
+      expect(submit, findsNothing);
+      expect(links, findsNothing);
+      expect(note, findsOneWidget);
+    });
+
     uiTest('TC-UI-117 report: filing failed', (tester, shot) async {
       final app = await openReport(
         tester,
@@ -283,6 +353,13 @@ void main() {
       await app.tap(find.byKey(const Key('report.submit')));
       expect(find.text(l10n.errorNotAvailable), findsOneWidget);
       expect(find.text('Reference: req-rep'), findsOneWidget);
+      // The banner is scrolled into view, above the pinned button (N24, R4).
+      expect(
+        tester.getRect(find.byKey(const Key('report.filingFailure'))).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(const Key('report.bar'))).top,
+        ),
+      );
       await shot('screen_report_error');
     });
   });

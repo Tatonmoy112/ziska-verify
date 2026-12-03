@@ -215,7 +215,8 @@ void main() {
       sides(find.byKey(const Key('serials.input')), 'Serial Stack');
       await back();
       await openTile(app, const Key('verify.tool.report'));
-      sides(find.byKey(const Key('report.note')), 'Report Incident');
+      // The form is in cards (N24, step R4): the card meets the sides.
+      sides(find.byKey(const Key('report.card.note')), 'Report Incident');
       await back();
       await openTile(app, const Key('verify.tool.myReports'));
       sides(

@@ -20,6 +20,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/extensions/failure_message.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_message.dart';
+import 'package:ziska_verify/shared/widgets/bottom_action_bar.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/info_panel.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
@@ -162,7 +163,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 ],
               ),
             ),
-            _SaveBar(child: save),
+            BottomActionBar(key: const Key('change.bar'), child: save),
           ],
         );
       },
@@ -210,34 +211,5 @@ class _Note extends StatelessWidget {
         ),
       ),
     ],
-  );
-}
-
-/// Save, pinned under the form: white with a thin line above it, like the
-/// scan session's bar. In the body, so it rides above the keyboard.
-class _SaveBar extends StatelessWidget {
-  const _SaveBar({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    key: const Key('change.bar'),
-    decoration: const BoxDecoration(
-      color: AppColors.background,
-      border: Border(top: BorderSide(color: AppColors.border)),
-    ),
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screen,
-          AppSpacing.sm,
-          AppSpacing.screen,
-          AppSpacing.sm,
-        ),
-        child: child,
-      ),
-    ),
   );
 }

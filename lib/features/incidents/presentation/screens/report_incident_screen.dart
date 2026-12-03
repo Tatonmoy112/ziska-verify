@@ -27,6 +27,7 @@ import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/app_message.dart';
 import 'package:ziska_verify/shared/widgets/app_spinner.dart';
+import 'package:ziska_verify/shared/widgets/bottom_action_bar.dart';
 import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/failure_banner.dart';
 import 'package:ziska_verify/shared/widgets/info_panel.dart';
@@ -72,6 +73,11 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
 
   /// The last [ReportIncidentState.samePhotoCount] already shown.
   int _shownSame = 0;
+
+  /// The filing error, scrolled into view when it shows: the button is
+  /// pinned under the form, so the end of the form may be out of view
+  /// (N24, step R4).
+  final GlobalKey _filingFailure = GlobalKey();
 
   @override
   void dispose() {
@@ -190,206 +196,212 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocConsumer<ReportIncidentBloc, ReportIncidentState>(
-      listenWhen: (a, b) =>
-          a.photoProblemCount != b.photoProblemCount ||
-          a.samePhotoCount != b.samePhotoCount,
-      listener: (context, state) {
-        final previous = _shownSame;
-        _shownSame = state.samePhotoCount;
-        showAppMessage(
-          context,
-          state.samePhotoCount != previous
-              ? l10n.reportPhotoSame
-              : state.photoProblem == PhotoProblem.tooLarge
-              ? l10n.reportPhotoTooLarge
-              : l10n.reportPhotoUnreadable,
-        );
-      },
-      builder: (context, state) {
-        final bloc = context.read<ReportIncidentBloc>();
-        final editable = state.canEdit;
-        final filing = state.filing == FilingStatus.filing;
-        // Back (the app bar's and the phone's) asks what Done asks; while
-        // the report is filing it waits, so a filed report always goes on
-        // to its photos (UI audit 2026-11-22, 8.1). A report not filed yet
-        // with something entered asks before dropping it (F-5).
-        return PopScope(
-          canPop: !filing && !_photosPending(state) && !_unfiled(state),
-          onPopInvokedWithResult: (didPop, _) {
-            if (didPop || filing) return;
-            unawaited(_done(state));
-          },
-          child: Scaffold(
-            backgroundColor: AppColors.surfaceMuted,
-            appBar: NavyAppBar(title: l10n.reportTitle),
-            body: ListView(
-              padding: const EdgeInsets.all(AppSpacing.screen),
-              children: [
-                if (state.isFiled)
-                  _Filed(id: state.reportId!)
-                else
-                  _Note(text: l10n.reportWhenNotNeeded),
-                const SizedBox(height: AppSpacing.lg),
-                AppTextField(
-                  fieldKey: const Key('report.note'),
-                  label: l10n.reportNoteLabel,
-                  hint: l10n.reportNoteHint,
-                  controller: _note,
-                  enabled: editable,
-                  minLines: 4,
-                  maxLines: 8,
-                  // The server counts characters as code points (guide
-                  // sections 3.6, 6.1), so an emoji of two counts as two,
-                  // after removing the spaces around the note.
-                  inputFormatters: const [
-                    CodePointLimit(
-                      ReportRules.noteMaxLength,
-                      outerSpaceFree: true,
-                    ),
-                  ],
-                  counter: '$_noteLength/${ReportRules.noteMaxLength}',
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (_) => setState(() {}),
-                ),
-                if (state.checkRef != null)
-                  _LinkRow(
-                    icon: LucideIcons.fileCheck,
-                    label: l10n.reportCheckLabel,
-                    // "Linked to this report" while the reference is
-                    // hidden (N20).
-                    value: ReferenceDisplay.shown
-                        ? state.checkRef!
-                        : l10n.reportCheckLinked,
-                    onClear: editable
-                        ? () => bloc.add(const CheckRefCleared())
-                        : null,
-                  )
-                else if (editable && widget.pickCheck != null)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      key: const Key('report.check'),
-                      onPressed: () => unawaited(_chooseCheck()),
-                      icon: const Icon(
-                        LucideIcons.fileCheck,
-                        size: AppIconSize.md,
-                      ),
-                      label: _OptionalLink(l10n.reportChooseCheck),
-                    ),
-                  ),
-                if (state.retailUser != null)
-                  _LinkRow(
-                    icon: LucideIcons.store,
-                    label: l10n.reportRetailUserLabel,
-                    value: state.retailUser!.name,
-                    onClear: editable
-                        ? () => bloc.add(const RetailUserChosen(null))
-                        : null,
-                  )
-                else if (editable)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      key: const Key('report.retailUser'),
-                      onPressed: () => unawaited(_chooseRetailUser()),
-                      icon: const Icon(LucideIcons.store, size: AppIconSize.md),
-                      label: _OptionalLink(l10n.reportChooseRetailUser),
-                    ),
-                  ),
-                const SizedBox(height: AppSpacing.md),
-                // The photos in a card (N24, step R3): the count of places
-                // taken, the hint, and three places in one row.
-                AppCard(
-                  key: const Key('report.photos'),
-                  title: l10n.reportPhotosLabel,
-                  trailing: Text(
-                    l10n.reportPhotoCount(
-                      state.photos.length,
-                      ReportRules.maxPhotos,
-                    ),
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        l10n.reportPhotosHint,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.textMuted,
+    return BlocListener<ReportIncidentBloc, ReportIncidentState>(
+      listenWhen: (a, b) => a.filing != b.filing && b.failure != null,
+      listener: (context, state) =>
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            final banner = _filingFailure.currentContext;
+            if (banner == null || !banner.mounted) return;
+            unawaited(
+              Scrollable.ensureVisible(
+                banner,
+                // A short glide; none when the phone asks for no motion.
+                duration: MediaQuery.disableAnimationsOf(banner)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 250),
+                alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+              ),
+            );
+          }),
+      child: BlocConsumer<ReportIncidentBloc, ReportIncidentState>(
+        listenWhen: (a, b) =>
+            a.photoProblemCount != b.photoProblemCount ||
+            a.samePhotoCount != b.samePhotoCount,
+        listener: (context, state) {
+          final previous = _shownSame;
+          _shownSame = state.samePhotoCount;
+          showAppMessage(
+            context,
+            state.samePhotoCount != previous
+                ? l10n.reportPhotoSame
+                : state.photoProblem == PhotoProblem.tooLarge
+                ? l10n.reportPhotoTooLarge
+                : l10n.reportPhotoUnreadable,
+          );
+        },
+        builder: (context, state) {
+          final bloc = context.read<ReportIncidentBloc>();
+          final editable = state.canEdit;
+          final filing = state.filing == FilingStatus.filing;
+          // Back (the app bar's and the phone's) asks what Done asks; while
+          // the report is filing it waits, so a filed report always goes on
+          // to its photos (UI audit 2026-11-22, 8.1). A report not filed yet
+          // with something entered asks before dropping it (F-5).
+          return PopScope(
+            canPop: !filing && !_photosPending(state) && !_unfiled(state),
+            onPopInvokedWithResult: (didPop, _) {
+              if (didPop || filing) return;
+              unawaited(_done(state));
+            },
+            child: Scaffold(
+              backgroundColor: AppColors.surfaceMuted,
+              appBar: NavyAppBar(title: l10n.reportTitle),
+              // The form scrolls in cards; its button is pinned under it and
+              // rides above the keyboard (N24, step R4).
+              body: Column(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.all(AppSpacing.screen),
+                      children: [
+                        if (state.isFiled)
+                          _Filed(id: state.reportId!)
+                        else
+                          _Note(text: l10n.reportWhenNotNeeded),
+                        const SizedBox(height: AppSpacing.lg),
+                        // Card 1: what was found.
+                        AppCard(
+                          key: const Key('report.card.note'),
+                          child: AppTextField(
+                            fieldKey: const Key('report.note'),
+                            label: l10n.reportNoteLabel,
+                            hint: l10n.reportNoteHint,
+                            controller: _note,
+                            enabled: editable,
+                            minLines: 4,
+                            maxLines: 8,
+                            // The server counts characters as code points
+                            // (guide sections 3.6, 6.1), so an emoji of two
+                            // counts as two, after removing the spaces around
+                            // the note.
+                            inputFormatters: const [
+                              CodePointLimit(
+                                ReportRules.noteMaxLength,
+                                outerSpaceFree: true,
+                              ),
+                            ],
+                            counter:
+                                '$_noteLength/${ReportRules.noteMaxLength}',
+                            textCapitalization: TextCapitalization.sentences,
+                            onChanged: (_) => setState(() {}),
+                          ),
                         ),
+                        // Card 2: what the report may point to, each optional.
+                        _LinksCard(
+                          state: state,
+                          onChooseCheck: widget.pickCheck == null
+                              ? null
+                              : () => unawaited(_chooseCheck()),
+                          onChooseRetailUser: () =>
+                              unawaited(_chooseRetailUser()),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        // Card 3: the photos (N24, step R3): the places
+                        // taken, the hint, and three places in one row.
+                        AppCard(
+                          key: const Key('report.photos'),
+                          title: l10n.reportPhotosLabel,
+                          trailing: Text(
+                            l10n.reportPhotoCount(
+                              state.photos.length,
+                              ReportRules.maxPhotos,
+                            ),
+                            style: AppTypography.caption.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                l10n.reportPhotosHint,
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              _PhotoRow(
+                                state: state,
+                                onAdd: () => unawaited(_addPhoto()),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // The last refused or failed photo, with its
+                        // reference (guide section 1); a 429 counts down on
+                        // its own tile.
+                        if (_lastPhotoFailure(state) case final failed?) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          FailureBanner(
+                            key: const Key('report.photoFailure'),
+                            failure: failed.failure!,
+                            message: photoFailureMessage(l10n, failed),
+                          ),
+                        ],
+                        // The hour is over: a photo still waiting or failed
+                        // is not sent.
+                        if (state.photoHourOver &&
+                            state.photos.any(
+                              (p) =>
+                                  p.canRetry || p.status == PhotoStatus.waiting,
+                            )) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            l10n.reportPhotoWindowOver,
+                            style: AppTypography.caption,
+                          ),
+                        ],
+                        if (state.filing == FilingStatus.failed ||
+                            state.filing == FilingStatus.unconfirmed) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          KeyedSubtree(
+                            key: const Key('report.filingFailure'),
+                            child: FailureBanner(
+                              key: _filingFailure,
+                              failure: state.failure!,
+                              retryAt: state.retryAt,
+                              message: _filingError(l10n, state),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  BottomActionBar(
+                    key: const Key('report.bar'),
+                    child: switch (state) {
+                      _ when state.isFiled => AppButton(
+                        key: const Key('report.done'),
+                        label: l10n.reportDone,
+                        onPressed: () => unawaited(_done(state)),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      _PhotoRow(
-                        state: state,
-                        onAdd: () => unawaited(_addPhoto()),
+                      // The report may be filed: look, never file again here.
+                      _ when state.filing == FilingStatus.unconfirmed =>
+                        AppButton(
+                          key: const Key('report.checkMyReports'),
+                          label: l10n.reportCheckMyReports,
+                          onPressed: () => widget.fromMyReports
+                              ? context.pop()
+                              : context.pushReplacementNamed(
+                                  RouteNames.myReports,
+                                ),
+                        ),
+                      _ => AppButton(
+                        key: const Key('report.submit'),
+                        label: l10n.reportFile,
+                        loading: state.filing == FilingStatus.filing,
+                        onPressed: _note.text.trim().isEmpty
+                            ? null
+                            : () => bloc.add(ReportSubmitted(_note.text)),
                       ),
-                    ],
-                  ),
-                ),
-                // The last refused or failed photo, with its reference (guide
-                // section 1); a 429 counts down on its own tile.
-                if (_lastPhotoFailure(state) case final failed?) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  FailureBanner(
-                    key: const Key('report.photoFailure'),
-                    failure: failed.failure!,
-                    message: photoFailureMessage(l10n, failed),
+                    },
                   ),
                 ],
-                // The hour is over: a photo still waiting or failed is not
-                // sent.
-                if (state.photoHourOver &&
-                    state.photos.any(
-                      (p) => p.canRetry || p.status == PhotoStatus.waiting,
-                    )) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.reportPhotoWindowOver,
-                    style: AppTypography.caption,
-                  ),
-                ],
-                if (state.filing == FilingStatus.failed ||
-                    state.filing == FilingStatus.unconfirmed) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  FailureBanner(
-                    failure: state.failure!,
-                    retryAt: state.retryAt,
-                    message: _filingError(l10n, state),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.xl),
-                if (state.isFiled)
-                  AppButton(
-                    key: const Key('report.done'),
-                    label: l10n.reportDone,
-                    onPressed: () => unawaited(_done(state)),
-                  )
-                else if (state.filing == FilingStatus.unconfirmed)
-                  // The report may be filed: look, never file again here.
-                  AppButton(
-                    key: const Key('report.checkMyReports'),
-                    label: l10n.reportCheckMyReports,
-                    onPressed: () => widget.fromMyReports
-                        ? context.pop()
-                        : context.pushReplacementNamed(RouteNames.myReports),
-                  )
-                else
-                  AppButton(
-                    key: const Key('report.submit'),
-                    label: l10n.reportFile,
-                    loading: state.filing == FilingStatus.filing,
-                    onPressed: _note.text.trim().isEmpty
-                        ? null
-                        : () => bloc.add(ReportSubmitted(_note.text)),
-                  ),
-              ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -442,6 +454,92 @@ class _OptionalLink extends StatelessWidget {
   );
 }
 
+/// Card 2: the check and the retail user a report may point to, each
+/// chosen (with its X) or offered (with "(optional)"), split by a line.
+/// Nothing at all when there is no row (filed with nothing linked).
+class _LinksCard extends StatelessWidget {
+  const _LinksCard({
+    required this.state,
+    required this.onChooseCheck,
+    required this.onChooseRetailUser,
+  });
+
+  final ReportIncidentState state;
+
+  /// Null where this screen offers no check (opened from a result).
+  final VoidCallback? onChooseCheck;
+  final VoidCallback onChooseRetailUser;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<ReportIncidentBloc>();
+    final editable = state.canEdit;
+    final checkRef = state.checkRef;
+    final retailUser = state.retailUser;
+    final onChooseCheck = this.onChooseCheck;
+    final rows = <Widget>[
+      if (checkRef != null)
+        _LinkRow(
+          icon: LucideIcons.fileCheck,
+          label: l10n.reportCheckLabel,
+          // "Linked to this report" while the reference is hidden (N20).
+          value: ReferenceDisplay.shown ? checkRef : l10n.reportCheckLinked,
+          onClear: editable ? () => bloc.add(const CheckRefCleared()) : null,
+        )
+      else if (editable && onChooseCheck != null)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const Key('report.check'),
+            onPressed: onChooseCheck,
+            icon: const Icon(LucideIcons.fileCheck, size: AppIconSize.md),
+            label: _OptionalLink(l10n.reportChooseCheck),
+          ),
+        ),
+      if (retailUser != null)
+        _LinkRow(
+          icon: LucideIcons.store,
+          label: l10n.reportRetailUserLabel,
+          value: retailUser.name,
+          onClear: editable
+              ? () => bloc.add(const RetailUserChosen(null))
+              : null,
+        )
+      else if (editable)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const Key('report.retailUser'),
+            onPressed: onChooseRetailUser,
+            icon: const Icon(LucideIcons.store, size: AppIconSize.md),
+            label: _OptionalLink(l10n.reportChooseRetailUser),
+          ),
+        ),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: AppCard(
+        key: const Key('report.card.links'),
+        // No side padding of its own: a link's button brings its 12 px, and
+        // a chosen row matches it, so the Bangla links keep one line on a
+        // 320 dp phone (P-108).
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, row) in rows.indexed) ...[
+              if (i > 0) const Divider(height: 1, color: AppColors.border),
+              row,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _LinkRow extends StatelessWidget {
   const _LinkRow({
     required this.icon,
@@ -457,7 +555,11 @@ class _LinkRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
+    // The icon where a link's icon is, 12 from the card's edge.
+    contentPadding: const EdgeInsetsDirectional.only(
+      start: AppSpacing.sm,
+      end: AppSpacing.xxs,
+    ),
     leading: Icon(icon, color: AppColors.primary),
     title: Text(label, style: AppTypography.caption),
     subtitle: Text(value, style: AppTypography.bodyStrong),
