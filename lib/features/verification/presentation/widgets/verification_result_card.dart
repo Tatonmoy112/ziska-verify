@@ -44,6 +44,18 @@ outcomeStyle(ResultLook look, AppLocalizations l10n) => switch (look) {
   ),
 };
 
+/// A result's frame, in a list of results and on Scanner Mode's live
+/// card (final.md §19 N16; every row framed by the user's decision of
+/// 2026-12-03): gold when consumers checked a Genuine item's hidden code,
+/// green for any other Genuine result, red for an Invalid one, checked or
+/// not.
+Color resultFrameColor(ResultLook look, {required bool checked}) =>
+    switch (look) {
+      ResultLook.genuine when checked => AppColors.checkedBorder,
+      ResultLook.genuine => AppColors.success,
+      ResultLook.invalid => AppColors.danger,
+    };
+
 /// The top card of the result screen (final.md §13.1, decision
 /// 46): a round icon, the title, a badge, what the result means, when and
 /// where the check was made (backend DEC-431: in the phone's time zone;

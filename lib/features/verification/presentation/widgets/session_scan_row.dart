@@ -65,20 +65,20 @@ class ScanResultRow extends StatelessWidget {
   final String? reference;
   final VoidCallback? onTap;
 
-  /// A gold border round the row, its colours unchanged: a Genuine result
-  /// whose hidden code consumers checked (`LookupResult.checkedByConsumers`,
-  /// N16).
+  /// Consumers checked this Genuine result's hidden code
+  /// (`LookupResult.checkedByConsumers`, N16): its frame is gold, not
+  /// green. An Invalid row is red either way.
   final bool checked;
 
-  /// A row's own padding, written out so a checked row can line up with
-  /// it: 16 at the start; 16 at the end and 12 after the icon, tighter than
-  /// Material's 24 and 16, so a row's line with a product name keeps one
-  /// line on a small phone (the user's choice of 2026-12-02, P-102).
+  /// A row's padding inside its frame: 16 at the start and the end and
+  /// 12 after the icon, tighter than Material's 24 and 16, so a row's line
+  /// with a product name keeps one line on a small phone (the user's
+  /// choice of 2026-12-02, P-102), less the frame's inset.
   static const _start = 16.0;
   static const _end = 16.0;
   static const _gap = 12.0;
 
-  /// How far a checked row's gold frame sits in from the screen's edge.
+  /// How far a row's frame sits in from the screen's edge.
   static const double _inset = AppSpacing.xs;
 
   @override
@@ -88,19 +88,15 @@ class ScanResultRow extends StatelessWidget {
     final tile = ListTile(
       horizontalTitleGap: _gap,
       onTap: onTap,
-      // Inside a frame, the inset is taken back, so the icon, the text and
-      // the chevron stand where a plain row's do (the user's screenshot of
-      // 2026-12-02).
-      contentPadding: checked
-          ? const EdgeInsetsDirectional.only(
-              start: _start - _inset,
-              end: _end - _inset,
-            )
-          : const EdgeInsetsDirectional.only(start: _start, end: _end),
+      // Inside the frame, the inset is taken back, so the icon, the text
+      // and the chevron stand where they did before rows were framed (the
+      // user's screenshot of 2026-12-02).
+      contentPadding: const EdgeInsetsDirectional.only(
+        start: _start - _inset,
+        end: _end - _inset,
+      ),
       // A tap's ripple keeps to the frame's round corners.
-      shape: checked
-          ? const RoundedRectangleBorder(borderRadius: AppRadius.input)
-          : null,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.input),
       leading: Icon(style.icon, color: style.color),
       title: OneLineText(title, style: AppTypography.bodyStrong),
       subtitle: Column(
@@ -128,19 +124,22 @@ class ScanResultRow extends StatelessWidget {
               color: AppColors.textMuted,
             ),
     );
-    if (!checked) return tile;
-    // The row framed in gold, clear of the screen's edge (N16), and clear of
-    // the next frame: 4 px above and below, so two checked rows stand 8 px
-    // apart and never share a border.
+    // Every row framed in its colour: gold, green or red (N16, the user's
+    // decision of 2026-12-03), clear of the screen's edge and of the next
+    // frame: 4 px above and below, so two rows stand 8 px apart and never
+    // share a border.
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: _inset,
         vertical: AppSpacing.xxs,
       ),
       child: DecoratedBox(
-        key: const Key('row.checked'),
+        key: const Key('row.frame'),
         decoration: BoxDecoration(
-          border: Border.all(color: AppColors.checkedBorder, width: 1.5),
+          border: Border.all(
+            color: resultFrameColor(look, checked: checked),
+            width: 1.5,
+          ),
           borderRadius: AppRadius.input,
         ),
         child: tile,

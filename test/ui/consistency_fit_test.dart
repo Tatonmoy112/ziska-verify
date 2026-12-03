@@ -1844,9 +1844,10 @@ void main() {
         '${widgets}verification_result_card.dart',
         tokens,
       ]);
+      // One rule picks the frame's colour for the rows and the banner
+      // (`resultFrameColor`, 2026-12-03).
       expect(using('checkedBorder'), [
-        '${widgets}scan_camera_area.dart',
-        '${widgets}session_scan_row.dart',
+        '${widgets}verification_result_card.dart',
         tokens,
       ]);
       expect(using('checkedText'), isEmpty);
@@ -1888,11 +1889,11 @@ void main() {
           .first,
     ).color;
 
-    /// The gold border round a checked row, when there is one.
+    /// The colour of a row's frame: every row has one since 2026-12-03.
     Color? rowBorder(WidgetTester tester, Key key) {
       final box = find.descendant(
         of: find.byKey(key),
-        matching: find.byKey(const Key('row.checked')),
+        matching: find.byKey(const Key('row.frame')),
       );
       if (box.evaluate().isEmpty) return null;
       final decoration =
@@ -1959,7 +1960,7 @@ void main() {
         expect(statusColor(tester, key), AppColors.success);
       }
       expect(rowBorder(tester, checked), AppColors.checkedBorder);
-      expect(rowBorder(tester, plain), isNull);
+      expect(rowBorder(tester, plain), AppColors.success);
       await shot('scanner_summary_checked');
       await app.tap(find.byKey(const Key('session.done')));
     });
@@ -2026,9 +2027,9 @@ void main() {
       await app.tap(find.byKey(const Key('serials.submit')));
       for (final (n, colour, border) in [
         ('1', AppColors.success, AppColors.checkedBorder),
-        ('2', AppColors.success, null),
-        // Invalid: red, never bordered, checked or not.
-        ('3', AppColors.danger, null),
+        ('2', AppColors.success, AppColors.success),
+        // Invalid: a red frame, never gold, checked or not.
+        ('3', AppColors.danger, AppColors.danger),
       ]) {
         final key = Key('serials.row.$n');
         expect(row(tester, key).tileColor, isNull, reason: n);
@@ -2046,7 +2047,7 @@ void main() {
       await app.tap(find.byKey(const Key('session.finish')));
       const invalid = ValueKey('summary.MA-2026-004103');
       expect(statusColor(tester, invalid), AppColors.danger);
-      expect(rowBorder(tester, invalid), isNull);
+      expect(rowBorder(tester, invalid), AppColors.danger);
       await app.tap(find.byKey(const Key('session.done')));
 
       app = await scannerScan(
@@ -2059,7 +2060,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // A row with no answer from this run (a session resumed from the
-      // server): the app cannot know, so it has no border.
+      // server): the app cannot know, so a Genuine one is green.
       await pumpUi(
         tester,
         const SessionScanRow(
@@ -2073,7 +2074,7 @@ void main() {
         ),
       );
       expect(statusColor(tester, const Key('resumed')), AppColors.success);
-      expect(rowBorder(tester, const Key('resumed')), isNull);
+      expect(rowBorder(tester, const Key('resumed')), AppColors.success);
     });
 
     // TC-UI-235 … -237: Chinese (Simplified) as a third language, chosen
