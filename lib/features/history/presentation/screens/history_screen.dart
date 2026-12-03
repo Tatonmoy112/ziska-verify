@@ -16,8 +16,8 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
-import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
@@ -83,9 +83,10 @@ class _HistoryScreenState extends State<HistoryScreen> with TabVisibility {
   }
 
   Future<void> _openFilters(CheckQuery query) async {
-    final picked = await AppBottomSheet.show<CheckQuery>(
+    // A dialog over the page (the user's decision of 2026-12-03, N21).
+    final picked = await showAppDialog<CheckQuery>(
       context,
-      builder: (_) => _FilterSheet(query: query),
+      builder: (_) => _FilterDialog(query: query),
     );
     if (picked != null && mounted) {
       context.read<HistoryBloc>().add(HistoryQueryChanged(picked));
@@ -170,7 +171,7 @@ class _ChecksView extends StatelessWidget {
 
   final TextEditingController search;
 
-  /// Opens the filter sheet on the current filters.
+  /// Opens the filter dialog on the current filters.
   final Future<void> Function(CheckQuery query) onFilters;
 
   @override
@@ -462,16 +463,16 @@ class _ItemCard extends StatelessWidget {
   }
 }
 
-class _FilterSheet extends StatefulWidget {
-  const _FilterSheet({required this.query});
+class _FilterDialog extends StatefulWidget {
+  const _FilterDialog({required this.query});
 
   final CheckQuery query;
 
   @override
-  State<_FilterSheet> createState() => _FilterSheetState();
+  State<_FilterDialog> createState() => _FilterDialogState();
 }
 
-class _FilterSheetState extends State<_FilterSheet> {
+class _FilterDialogState extends State<_FilterDialog> {
   late CheckQuery _query = widget.query;
 
   @override
@@ -484,7 +485,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       (CheckWay.hiddenCode, l10n.wayHiddenCode),
     ];
 
-    return AppBottomSheet(
+    return AppDialog(
       title: l10n.historyFilters,
       // The result is picked with the chips on the screen.
       child: Column(

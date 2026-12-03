@@ -230,7 +230,7 @@ final List<Scene> scenes = [
     },
   ),
   (
-    name: 'language-sheet',
+    name: 'language-dialog',
     open: (c) async {
       await c.start(loggedIn: false);
       await c.app.tap(find.byKey(const Key('auth.language')));

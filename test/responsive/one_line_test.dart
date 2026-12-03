@@ -513,7 +513,13 @@ const _components = {
   'AppTextField',
 };
 
-const _titled = {'AuthPage', 'AppBottomSheet', 'AlertDialog', 'AppEmptyState'};
+const _titled = {
+  'AuthPage',
+  'AppBottomSheet',
+  'AlertDialog',
+  'AppDialog',
+  'AppEmptyState',
+};
 
 /// A group's rows, by its children's tops.
 int _rows(RenderWrap r) {

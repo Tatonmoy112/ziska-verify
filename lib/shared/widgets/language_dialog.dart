@@ -5,17 +5,18 @@ import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
-import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
+import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 
-/// The language sheet of Profile and of the language button (final.md §16,
-/// §19 N17): every language of `AppLanguages`, named in its own language,
-/// the current one marked. Returns the picked language's code, or `null`.
-Future<String?> showLanguageSheet(BuildContext context) {
+/// The language dialog of Profile and of the language button (final.md
+/// §16, §19 N17, N21): every language of `AppLanguages`, named in its own
+/// language, the current one marked. Returns the picked language's code,
+/// or `null`.
+Future<String?> showLanguageDialog(BuildContext context) {
   final l10n = AppLocalizations.of(context);
   final current = Localizations.localeOf(context).languageCode;
-  return AppBottomSheet.show<String>(
+  return showAppDialog<String>(
     context,
-    builder: (context) => AppBottomSheet(
+    builder: (context) => AppDialog(
       title: l10n.languageTitle,
       padded: false,
       child: Column(

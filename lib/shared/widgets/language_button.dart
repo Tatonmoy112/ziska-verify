@@ -11,11 +11,11 @@ import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
-import 'package:ziska_verify/shared/widgets/language_sheet.dart';
+import 'package:ziska_verify/shared/widgets/language_dialog.dart';
 
 /// The language button at the top right of every logged-out screen
 /// (final.md §16, §19 N17): the current language's short name; a tap opens
-/// the language sheet, and a choice switches the app at once and is kept.
+/// the language dialog, and a choice switches the app at once and is kept.
 class LanguageButton extends StatelessWidget {
   const LanguageButton({super.key});
 
@@ -42,7 +42,7 @@ class LanguageButton extends StatelessWidget {
         child: InkWell(
           onTap: () async {
             final locales = context.read<LocaleCubit>();
-            final picked = await showLanguageSheet(context);
+            final picked = await showLanguageDialog(context);
             if (picked != null) unawaited(locales.choose(Locale(picked)));
           },
           child: ConstrainedBox(

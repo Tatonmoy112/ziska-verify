@@ -20,7 +20,7 @@ import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/confirm_dialog.dart';
 import 'package:ziska_verify/shared/widgets/icon_action_tile.dart';
 import 'package:ziska_verify/shared/widgets/label_value_row.dart';
-import 'package:ziska_verify/shared/widgets/language_sheet.dart';
+import 'package:ziska_verify/shared/widgets/language_dialog.dart';
 import 'package:ziska_verify/shared/widgets/navy_status_bar.dart';
 import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 import 'package:ziska_verify/shared/widgets/section_label.dart';
@@ -101,10 +101,10 @@ class _ProfileScreenState extends State<ProfileScreen> with TabVisibility {
   }
 
   /// English, Bangla or Chinese, the current one marked (final.md §13.7,
-  /// §19 N17): the shared language sheet.
+  /// §19 N17): the shared language dialog (N21).
   Future<void> _chooseLanguage(BuildContext context) async {
     final current = Localizations.localeOf(context).languageCode;
-    final picked = await showLanguageSheet(context);
+    final picked = await showLanguageDialog(context);
     if (picked != null && picked != current) {
       await widget.onChooseLanguage(picked);
     }

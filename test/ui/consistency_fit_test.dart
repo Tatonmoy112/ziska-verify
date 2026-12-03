@@ -29,6 +29,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/app_empty_state.dart';
 import 'package:ziska_verify/shared/widgets/app_logo.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
@@ -1094,17 +1095,8 @@ void main() {
       tester,
       _,
     ) async {
+      // History's filters and the language open as a dialog (TC-UI-252).
       final app = await start(tester, profile: Roles.supervisor);
-      await app.tap(tab(l10n.tabHistory));
-      await app.tap(find.byKey(const Key('history.filters')));
-      await expectSheet(tester, 'History filters');
-
-      await app.tap(tab(l10n.tabProfile));
-      await scrollTo(tester, const Key('profile.language'));
-      await app.tap(find.byKey(const Key('profile.language')));
-      await expectSheet(tester, 'Language');
-
-      await app.tap(tab(l10n.tabVerify));
       await openTile(app, const Key('verify.tool.myReports'));
       await app.tap(
         find
@@ -1131,6 +1123,66 @@ void main() {
         await app.tap(find.byKey(Key(key)));
         await expectSheet(tester, where);
       }
+    });
+
+    // TC-UI-252: History's filters and the language open as a dialog, not
+    // a bottom sheet (the user's decision of 2026-12-03, final.md §19 N21).
+
+    /// The open dialog: one `AppDialog`, no sheet, its [title].
+    void expectDialog(String where, String title) {
+      expect(find.byType(AppDialog), findsOneWidget, reason: where);
+      expect(find.byType(BottomSheet), findsNothing, reason: where);
+      expect(
+        find.descendant(of: find.byType(AppDialog), matching: find.text(title)),
+        findsOneWidget,
+        reason: where,
+      );
+    }
+
+    String languageOf(WidgetTester tester) => Localizations.localeOf(
+      tester.element(find.byType(Scaffold).first),
+    ).languageCode;
+
+    uiTest('TC-UI-252 Filters and Language open as a dialog', (
+      tester,
+      _,
+    ) async {
+      var app = await start(tester, profile: Roles.supervisor);
+      await app.tap(tab(l10n.tabHistory));
+      await app.tap(find.byKey(const Key('history.filters')));
+      expectDialog('History filters', l10n.historyFilters);
+      // Its X closes it.
+      await app.tap(find.byKey(const Key('dialog.close')));
+      expect(find.byType(AppDialog), findsNothing);
+      // Apply closes it too.
+      await app.tap(find.byKey(const Key('history.filters')));
+      await app.tap(find.byKey(const Key('history.way.qr')));
+      await app.tap(find.text(l10n.historyApply));
+      expect(find.byType(AppDialog), findsNothing);
+
+      await app.tap(tab(l10n.tabProfile));
+      await scrollTo(tester, const Key('profile.language'));
+      await app.tap(find.byKey(const Key('profile.language')));
+      expectDialog('Language', l10n.languageTitle);
+      // A tap outside closes it; the language stays.
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppDialog), findsNothing);
+      expect(languageOf(tester), 'en');
+      // A pick switches the app.
+      await app.tap(find.byKey(const Key('profile.language')));
+      await app.tap(find.byKey(const Key('language.bn')));
+      expect(find.byType(AppDialog), findsNothing);
+      expect(languageOf(tester), 'bn');
+
+      app = await start(tester, loggedIn: false);
+      await app.tap(find.byKey(const Key('auth.language')));
+      expectDialog('The language button', l10n.languageTitle);
+      // Back closes it; the language stays.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppDialog), findsNothing);
+      expect(languageOf(tester), 'en');
     });
 
     uiTest("TC-UI-215 every logged-out screen is Login's page", (
@@ -1253,6 +1305,7 @@ void main() {
           if (!path.startsWith(shared))
             for (final (name, pattern) in [
               ('a bottom sheet', RegExp(r'showModalBottomSheet\b')),
+              ('a dialog', RegExp(r'\bshowDialog\b')),
               ('a snack bar', RegExp(r'\bSnackBar\(')),
               ('a spinner', RegExp(r'CircularProgressIndicator\(')),
             ])

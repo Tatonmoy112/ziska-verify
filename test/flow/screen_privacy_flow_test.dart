@@ -74,7 +74,7 @@ void main() {
       expectAlternating(app);
     });
 
-    testWidgets('the language sheet on Login keeps it protected', (
+    testWidgets('the language dialog on Login keeps it protected', (
       tester,
     ) async {
       final app = await startApp(tester, loggedIn: false);
