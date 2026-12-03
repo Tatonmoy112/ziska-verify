@@ -49,6 +49,10 @@ class AppDropdownField<T> extends StatelessWidget {
   /// The chevron's button: the icon and its padding.
   static const double _iconButton = AppIconSize.lg + 2 * AppSpacing.xs;
 
+  /// At a large font the hint takes as many lines as it needs: more than
+  /// any hint here ever takes.
+  static const _largeHintLines = 8;
+
   /// The hint's style when it would not fit on one line: drawn smaller, to
   /// 80% at most, as `OneLineText` draws a text (P-100); `null` when it fits
   /// or at a large font, where it is left to the field. `DropdownMenu` takes
@@ -99,6 +103,12 @@ class AppDropdownField<T> extends StatelessWidget {
         LayoutBuilder(
           builder: (context, box) {
             final hintStyle = _fittedHint(context, box.maxWidth, text);
+            // Above 1.3× the font the hint wraps and the box grows; never
+            // cut (P-111). The field's own text is one line, so its hint
+            // would otherwise be one line too.
+            final largeFont =
+                MediaQuery.textScalerOf(context).scale(1) >
+                OneLineText.largestOneLineFont + 0.001;
             return DropdownMenu<T>(
               key: fieldKey,
               // A new value from outside starts the field again.
@@ -123,6 +133,7 @@ class AppDropdownField<T> extends StatelessWidget {
                       maxHeight: _iconButton,
                     ),
                     hintStyle: hintStyle,
+                    hintMaxLines: largeFont ? _largeHintLines : null,
                   ),
               leadingIcon: prefixIcon == null
                   ? null

@@ -88,7 +88,7 @@ class _LiveQrCameraState extends State<LiveQrCamera> {
     // Measured at the phone's text size, so nothing overlaps or is cut at
     // a large font: the title row, the hint, then the frame, then the
     // status (and Scan again after a failure).
-    double measure(String text, TextStyle style, double maxWidth, int lines) =>
+    double measure(String text, TextStyle style, double maxWidth, int? lines) =>
         (TextPainter(
           text: TextSpan(text: text, style: style),
           textDirection: TextDirection.ltr,
@@ -96,11 +96,16 @@ class _LiveQrCameraState extends State<LiveQrCamera> {
           maxLines: lines,
         )..layout(maxWidth: math.max(0, maxWidth))).height;
     final textWidth = width - 2 * AppSpacing.screen;
+    // One line up to 1.3× the font; above that the title wraps, never
+    // cut, and the row grows to hold it (P-111).
+    final largeFont = scaler.scale(1) > OneLineText.largestOneLineFont + 0.001;
     final titleHeight = measure(
       l10n.verifyItemTitle,
-      titleStyle,
+      // On the inherited style, as the title is drawn: the theme's font,
+      // so it wraps here only where it wraps on screen.
+      DefaultTextStyle.of(context).style.merge(titleStyle),
       textWidth - _torchSize,
-      1,
+      largeFont ? null : 1,
     );
     final rowHeight = math.max(titleHeight, _torchSize);
     final hintTop = AppSpacing.xs + rowHeight + AppSpacing.xs;
@@ -164,11 +169,9 @@ class _LiveQrCameraState extends State<LiveQrCamera> {
                 left: AppSpacing.screen,
                 right: AppSpacing.screen + _torchSize,
                 top: AppSpacing.xs + (rowHeight - titleHeight) / 2,
-                child: Text(
+                child: OneLineText(
                   l10n.verifyItemTitle,
                   key: const Key('verify.cameraTitle'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: titleStyle,
                 ),
               ),

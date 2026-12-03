@@ -22,9 +22,20 @@ class NavyAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final titleStyle = Theme.of(context).appBarTheme.titleTextStyle;
+    final font = MediaQuery.textScalerOf(context).scale(1);
     return AppBar(
-      // One line, drawn smaller where it must; never cut (P-98).
-      title: OneLineText(title),
+      // One line, drawn smaller where it must; never cut (P-98). The bar
+      // has one row's height, so above 1.3× the font the title cannot wrap
+      // either: it is drawn smaller only as far as it must to fit, the one
+      // place a large font shrinks (P-111, final.md §19 N19).
+      title: font > OneLineText.largestOneLineFont + 0.001
+          ? FittedBox(
+              key: const Key('appBar.fitted'),
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(title),
+            )
+          : OneLineText(title),
       actions: actions,
       backgroundColor: AppColors.primary,
       foregroundColor: AppColors.onPrimary,

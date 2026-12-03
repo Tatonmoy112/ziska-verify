@@ -11,7 +11,7 @@ The production-grade review of the app, done on the `production` branch one area
 | 6 | Comments | Checked 2026-11-26: P-54 … P-61. Fixed: P-54 … P-61 (2026-11-29): step 6 done |
 | 7 | Security | Checked 2026-12-01: P-62 … P-77. Decided: P-66, P-70, P-74, P-76, P-77. Fixed: P-62 … P-66, P-68, P-69, P-71 … P-73, P-75. Closed by the backend's answer: P-67 |
 | 8 | Page-by-page review | Done 2026-12-02: all 12 groups checked; P-78 … P-93 fixed |
-| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112), group 3 (P-99), group 4 (P-101, P-104, P-109), group 5 (P-108, P-110) |
+| 9 | Responsive review | Identified 2026-12-02: P-94 … P-112. Fixed: group 1 (P-94, P-98, P-100, P-102, P-103, P-105, P-107), group 2 (P-95, P-96, P-97, P-112), group 3 (P-99), group 4 (P-101, P-104, P-109), group 5 (P-108, P-110), group 6 (P-111) |
 | 10+ | Data layer, UI components, state and lifecycle, build and release, monitoring, tests, localisation, performance, docs | To do |
 
 **Severity:**
@@ -2762,3 +2762,16 @@ Each group's sweep checks become a real test: one line at 320–430 dp, 1.0–1.
 
 **Screenshots:** 55 goldens redrawn after review: every button's text moves by under a pixel; Report's links take two lines each.
 
+### Step 9, group 6 fixed (2026-12-03): P-111
+**The rule:** above 1.3× the font, text wraps and keeps its size; nothing is cut and nothing runs over an edge.
+
+**The change:**
+- **The Check tab's camera title** ("Check Authenticity") is a `OneLineText`. Above 1.3× it wraps, and the title row is measured on the theme's font for as many lines as it takes, so the hint and the frame move down to make room. It was one line with "…".
+- **The Check tab header's organisation name** ("Ziska Pharma"), **"Choose Dates"** (History and Sessions) and **My Reports' meta lines** (photos, retail user) are `OneLineText`; they were one line with "…".
+- **The role dropdown's hint** wraps above 1.3× (`hintMaxLines`), and the box grows.
+- **The app bar's title:** the bar is one row high, so above 1.3× the title cannot wrap either. It is drawn smaller only as far as it must to fit (`FittedBox`), never cut: the one place where a large font shrinks.
+- **The pickers (`AppBottomSheet`, `fill`):** the title and the search share at most 60% of the sheet and scroll there, so the list always keeps the rest. At 3× the Bangla check picker's wrapped title left the search no room (12 px over).
+
+**Tests:** TC-UI-249: the 44 pages of the sweep × 3 languages × 320 and 360 dp × 1.5, 2 and 3×. It was red on 90 before (Ziska Pharma, the camera title, Scanner Mode's title, the dropdown hint, Choose Dates, the picker); green now.
+
+**Screenshots:** 3 goldens redrawn after review: the Bangla Check tab at 1× (the title moves by under a pixel) and at 2× (the title is no longer cut), and the long texts of My Reports (a long retail user wraps instead of "…").

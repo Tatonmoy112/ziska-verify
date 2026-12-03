@@ -26,22 +26,18 @@ class PickerSheetFrame extends StatelessWidget {
       title: title,
       fill: true,
       padded: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            // The page's sides (24), as History's search.
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screen,
-              0,
-              AppSpacing.screen,
-              AppSpacing.md,
-            ),
-            child: search,
-          ),
-          Expanded(child: list),
-        ],
+      // With the title: at a large font both scroll above the list.
+      above: Padding(
+        // The page's sides (24), as History's search.
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          0,
+          AppSpacing.screen,
+          AppSpacing.md,
+        ),
+        child: search,
       ),
+      child: list,
     );
   }
 }

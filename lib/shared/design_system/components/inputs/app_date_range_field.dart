@@ -10,6 +10,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// Days to filter by, drawn as the Login field (the user's decision of
 /// 2026-11-30, final.md §19 N12): the upper-case label above, the same box
@@ -81,7 +82,9 @@ class AppDateRangeField extends StatelessWidget {
                       onPressed: () => onChanged(null),
                     ),
             ),
-            child: Text(
+            // One line, drawn smaller where it must; above 1.3× the font
+            // it wraps and the box grows, never cut (P-111).
+            child: OneLineText(
               chosen == null
                   ? placeholder
                   : '${DisplayTime.date(chosen.start, locale)} – '
@@ -89,8 +92,6 @@ class AppDateRangeField extends StatelessWidget {
               style: chosen == null
                   ? AppTypography.body.copyWith(color: AppColors.textMuted)
                   : AppTypography.body,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),

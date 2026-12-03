@@ -210,6 +210,61 @@ void main() {
     }
   }
 
+  // TC-UI-249 (P-111): at the large font sizes (1.5x, 2x, 3x) text may
+  // wrap but is never cut and never overflows, on every page, on the
+  // narrowest phones, in three languages. My Reports' two-line note preview
+  // is the one text cut on purpose (the user's choice of 2026-12-03): the
+  // whole note opens in its sheet.
+  for (final lang in ['en', 'bn', 'zh']) {
+    for (final scene in scenes) {
+      testWidgets('TC-UI-249 ${scene.name} ($lang): nothing cut or over an '
+          'edge at a large font', (tester) async {
+        await scene.open(SceneCtx(tester, lang));
+        final view = tester.view;
+        final ratio = view.devicePixelRatio;
+        final problems = <String>{};
+        try {
+          for (final width in const [320.0, 360.0]) {
+            for (final size in const [1.5, 2.0, 3.0]) {
+              final errors = <FlutterErrorDetails>[];
+              final previous = FlutterError.onError;
+              FlutterError.onError = errors.add;
+              try {
+                view.physicalSize = Size(width, width * 2.05) * ratio;
+                tester.platformDispatcher.textScaleFactorTestValue = size;
+                await tester.pump();
+                await tester.pump();
+              } finally {
+                FlutterError.onError = previous;
+              }
+              tester.takeException();
+              for (final e in errors) {
+                final text = e.exceptionAsString().split('\n').first;
+                problems.add('$text at $width dp, ${size}x');
+              }
+              for (final p in visibleParagraphs(tester)) {
+                // A paragraph waiting for layout is not on screen.
+                if (p.debugNeedsLayout) continue;
+                if (!p.didExceedMaxLines || _notePreview(p)) continue;
+                final text = p.text.toPlainText().trim();
+                problems.add(
+                  '"$text" [${pathOf(_element(p))}] cut at $width dp, '
+                  '${size}x',
+                );
+              }
+            }
+          }
+        } finally {
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+          view.reset();
+          await tester.pump();
+          await closeScene(tester, scene.name);
+        }
+        expect(problems, isEmpty);
+      });
+    }
+  }
+
   // TC-UI-244 (P-99): a field's error is a sentence: it gets the lines it
   // needs, at every phone width and every font size, and is never cut.
   test("TC-UI-244 the theme gives a field's error its lines", () {
@@ -424,6 +479,19 @@ bool _laidOut(RenderParagraph p) {
     return !found;
   });
   return found;
+}
+
+/// My Reports' note preview: its first two lines, on purpose (the whole
+/// note opens in the sheet; the user's choice of 2026-12-03).
+bool _notePreview(RenderParagraph p) {
+  if (p.maxLines != 2) return false;
+  var inRow = false;
+  _element(p).visitAncestorElements((a) {
+    final key = a.widget.key;
+    inRow = key is ValueKey<String> && key.value.startsWith('reports.row.');
+    return !inRow;
+  });
+  return inRow;
 }
 
 /// Group 5's own (P-108, P-110): buttons, links, the live card and the

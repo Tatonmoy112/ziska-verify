@@ -201,12 +201,10 @@ class _Meta extends StatelessWidget {
     children: [
       Icon(icon, size: AppIconSize.xs, color: AppColors.textMuted),
       const SizedBox(width: AppSpacing.xxs),
+      // One line, drawn smaller where it must; above 1.3× the font it
+      // wraps, never cut (P-111).
       Flexible(
-        child: Text(
-          text,
-          style: AppTypography.caption,
-          overflow: TextOverflow.ellipsis,
-        ),
+        child: OneLineText(text, style: AppTypography.caption),
       ),
     ],
   );

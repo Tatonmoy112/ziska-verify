@@ -12,6 +12,7 @@ class AppBottomSheet extends StatelessWidget {
     this.title,
     this.fill = false,
     this.padded = true,
+    this.above,
     super.key,
   });
 
@@ -40,7 +41,17 @@ class AppBottomSheet extends StatelessWidget {
   /// carry the sides themselves (a ListTile's content padding).
   final bool padded;
 
+  /// In a [fill] sheet, what sits under the title and above the list (a
+  /// picker's search). It stays with the title: see [_topShare].
+  final Widget? above;
+
   static const _sides = EdgeInsets.symmetric(horizontal: AppSpacing.screen);
+
+  /// In a [fill] sheet the title and [above] take at most this share of
+  /// the sheet and scroll there, so the list always keeps the rest: at a
+  /// large font a wrapped title and the search would not leave it any
+  /// room (P-111).
+  static const _topShare = 0.6;
 
   @override
   Widget build(BuildContext context) {
@@ -67,12 +78,25 @@ class AppBottomSheet extends StatelessWidget {
         ),
         child: SizedBox(
           height: MediaQuery.sizeOf(context).height * 0.8,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ?heading,
-              Expanded(child: body),
-            ],
+          child: LayoutBuilder(
+            builder: (context, box) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (heading != null || above != null)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: box.maxHeight * _topShare,
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [?heading, ?above],
+                      ),
+                    ),
+                  ),
+                Expanded(child: body),
+              ],
+            ),
           ),
         ),
       );

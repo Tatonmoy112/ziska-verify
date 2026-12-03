@@ -6,6 +6,7 @@ import 'package:ziska_verify/shared/design_system/tokens/app_opacity.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
 import 'package:ziska_verify/shared/widgets/glass_icon_button.dart';
+import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 import 'package:ziska_verify/shared/widgets/pattern_background.dart';
 
 class CheckHeader extends StatelessWidget {
@@ -82,12 +83,13 @@ class _HeaderContent extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: Text(
+                  // One line, drawn smaller where it must; above 1.3× the
+                  // font it wraps, never cut (P-111).
+                  child: OneLineText(
                     organisation,
                     style: AppTypography.bodyStrong.copyWith(
                       color: AppColors.onPrimary,
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 GlassIconButton(
