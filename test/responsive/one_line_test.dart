@@ -179,8 +179,78 @@ void main() {
     });
   }
 
-  testWidgets('TC-UI-245 the role, the badge and the city on their own '
-      'lines', (tester) async {
+  // TC-UI-251: the consumer check's badge ("Checked" / "Not Checked")
+  // sits beside "Hidden Code Check", on the same line, on every phone and
+  // at every font size; up to 1.3x the label keeps one line (the user's
+  // choice of 2026-12-03, with their Bangla screenshot).
+  const consumerLabel = {
+    'en': 'Hidden Code Check',
+    'bn': 'গোপন কোড যাচাই',
+    'zh': '隐藏码查验',
+  };
+  for (final lang in ['en', 'bn', 'zh']) {
+    for (final scene in ['result-genuine', 'result-genuine-checked']) {
+      testWidgets('TC-UI-251 $scene ($lang): the badge beside Hidden Code '
+          'Check', (tester) async {
+        await scenes
+            .firstWhere((s) => s.name == scene)
+            .open(SceneCtx(tester, lang));
+        final view = tester.view;
+        final ratio = view.devicePixelRatio;
+        final label = find.text(consumerLabel[lang]!);
+        final badge = find.byKey(const Key('result.consumer'));
+        final problems = <String>{};
+        try {
+          for (final width in _widths) {
+            for (final size in const [1.0, 1.15, 1.3, 2.0, 3.0]) {
+              final errors = <FlutterErrorDetails>[];
+              final previous = FlutterError.onError;
+              FlutterError.onError = errors.add;
+              try {
+                view.physicalSize = Size(width, 6000) * ratio;
+                tester.platformDispatcher.textScaleFactorTestValue = size;
+                await tester.pump();
+                await tester.pump();
+              } finally {
+                FlutterError.onError = previous;
+              }
+              tester.takeException();
+              final at = '$width dp, ${size}x';
+              for (final e in errors) {
+                problems.add(
+                  '${e.exceptionAsString().split('\n').first} at $at',
+                );
+              }
+              final l = tester.getRect(label);
+              final b = tester.getRect(badge);
+              if (b.center.dy < l.top || b.center.dy > l.bottom) {
+                problems.add("the badge is not on the label's line at $at");
+              }
+              if (b.left < l.right - 0.5) {
+                problems.add('the badge is not beside the label at $at');
+              }
+              final text = tester.renderObject<RenderParagraph>(
+                find.descendant(of: label, matching: find.byType(RichText)),
+              );
+              if (text.didExceedMaxLines) problems.add('label cut at $at');
+              if (size <= OneLineText.largestOneLineFont && linesOf(text) > 1) {
+                problems.add('label on ${linesOf(text)} lines at $at');
+              }
+            }
+          }
+        } finally {
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+          view.reset();
+          await tester.pump();
+          await closeScene(tester, scene);
+        }
+        expect(problems, isEmpty);
+      });
+    }
+  }
+
+  testWidgets('TC-UI-245 the role and the city on their own lines; the '
+      'badge beside its label', (tester) async {
     final c = SceneCtx(tester, 'en');
     await scenes.firstWhere((s) => s.name == 'result-genuine').open(c);
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
@@ -193,11 +263,12 @@ void main() {
         tester.getTopLeft(find.byKey(const Key('result.checkedAt'))).dy,
       ),
     );
-    // The consumers' badge under "Hidden Code Check".
-    expect(
-      tester.getTopLeft(find.byKey(const Key('result.consumer'))).dy,
-      greaterThan(top('Hidden Code Check')),
-    );
+    // The consumers' badge beside "Hidden Code Check", on its line (the
+    // user's choice of 2026-12-03, TC-UI-251).
+    final badge = tester.getRect(find.byKey(const Key('result.consumer')));
+    final label = tester.getRect(find.text('Hidden Code Check'));
+    expect(badge.center.dy, inInclusiveRange(label.top, label.bottom));
+    expect(badge.left, greaterThanOrEqualTo(label.right - 0.5));
   });
 
   // TC-UI-243 (P-95, P-96, P-97, P-112): a group of chips that is one row
