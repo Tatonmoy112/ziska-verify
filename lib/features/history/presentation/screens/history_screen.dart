@@ -317,24 +317,36 @@ class _Header extends StatelessWidget {
               onClear: onClearSearch,
               action: Padding(
                 padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-                // A navy icon on white with a thin border, as the language
-                // chip (the user's request of 2026-12-03).
-                child: IconButton(
-                  key: const Key('history.filters'),
-                  tooltip: l10n.historyFilters,
-                  onPressed: onFilters,
-                  style: const ButtonStyle(
-                    backgroundColor: WidgetStatePropertyAll(
-                      AppColors.background,
+                // A navy icon on a small white button with a navy border
+                // (the user's requests of 2026-12-03); its touch area
+                // stays 48 px. Centred, so the field's 48 px slot does not
+                // stretch it.
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: IconButton(
+                    key: const Key('history.filters'),
+                    tooltip: l10n.historyFilters,
+                    onPressed: onFilters,
+                    iconSize: AppIconSize.lg,
+                    style: const ButtonStyle(
+                      fixedSize: WidgetStatePropertyAll(Size.square(36)),
+                      minimumSize: WidgetStatePropertyAll(Size.square(36)),
+                      padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                      backgroundColor: WidgetStatePropertyAll(
+                        AppColors.background,
+                      ),
+                      foregroundColor: WidgetStatePropertyAll(
+                        AppColors.primary,
+                      ),
+                      side: WidgetStatePropertyAll(
+                        BorderSide(color: AppColors.primary),
+                      ),
                     ),
-                    foregroundColor: WidgetStatePropertyAll(AppColors.primary),
-                    side: WidgetStatePropertyAll(
-                      BorderSide(color: AppColors.border),
+                    icon: Badge(
+                      isLabelVisible: filtered,
+                      child: const Icon(LucideIcons.slidersHorizontal),
                     ),
-                  ),
-                  icon: Badge(
-                    isLabelVisible: filtered,
-                    child: const Icon(LucideIcons.slidersHorizontal),
                   ),
                 ),
               ),

@@ -1185,9 +1185,9 @@ void main() {
       expect(languageOf(tester), 'en');
     });
 
-    // TC-UI-253: History's filter button is a navy icon on a white button
-    // with a thin border, the icon centred (the user's request of
-    // 2026-12-03, with their screenshot).
+    // TC-UI-253: History's filter button is a navy icon on a small white
+    // button with a navy border, the icon centred; its touch area stays 48
+    // (the user's requests of 2026-12-03, with their screenshots).
     uiTest('TC-UI-253 the filter button: a navy icon on white', (
       tester,
       _,
@@ -1199,17 +1199,23 @@ void main() {
       const none = <WidgetState>{};
       expect(style?.backgroundColor?.resolve(none), AppColors.background);
       expect(style?.foregroundColor?.resolve(none), AppColors.primary);
-      expect(style?.side?.resolve(none)?.color, AppColors.border);
+      expect(style?.side?.resolve(none)?.color, AppColors.primary);
       final icon = find.descendant(of: button, matching: find.byType(Icon));
       expect(
         IconTheme.of(tester.element(icon)).color,
         AppColors.primary,
       );
+      final circle = find
+          .descendant(of: button, matching: find.byType(Material))
+          .first;
+      expect(tester.getSize(circle), const Size.square(36));
+      expect(tester.getSize(icon), const Size.square(AppIconSize.lg));
       final centre = tester.getCenter(icon);
-      final box = tester.getCenter(
-        find.descendant(of: button, matching: find.byType(Material)).first,
-      );
-      expect((centre - box).distance, lessThan(0.5));
+      expect((centre - tester.getCenter(circle)).distance, lessThan(0.5));
+      // The touch area stays 48 px.
+      final touch = tester.getSize(button);
+      expect(touch.width, greaterThanOrEqualTo(kMinInteractiveDimension));
+      expect(touch.height, greaterThanOrEqualTo(kMinInteractiveDimension));
     });
 
     uiTest("TC-UI-215 every logged-out screen is Login's page", (
