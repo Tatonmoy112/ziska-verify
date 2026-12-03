@@ -277,20 +277,26 @@ void main() {
       EditableText input() =>
           tester.widget<EditableText>(find.byType(EditableText));
       expect(input().obscureText, isTrue);
-      final link = drawnStyle(tester, find.text(l10n.showPassword));
-      expect(link.fontSize, AppTypography.link.fontSize);
-      expect(link.fontWeight, AppTypography.link.fontWeight);
-      expect(link.color, AppColors.primary);
+      // A navy eye at the field's end (N22), no link below it.
+      final eye = find.byTooltip(l10n.showPassword);
+      expect(eye, findsOneWidget);
+      expect(find.byType(TextButton), findsNothing);
       expect(
-        tester.getRect(find.byType(TextButton)).right,
-        tester.getRect(find.byType(TextField)).right,
+        IconTheme.of(
+          tester.element(find.byIcon(LucideIcons.eye)),
+        ).color,
+        AppColors.primary,
       );
+      final field = tester.getRect(find.byType(TextField));
+      expect(field.contains(tester.getCenter(eye)), isTrue);
+      expect(tester.getCenter(eye).dx, greaterThan(field.center.dx));
       await shot('password_hidden');
 
-      await tester.tap(find.text(l10n.showPassword));
+      await tester.tap(eye);
       await _finishAnimations(tester);
       expect(input().obscureText, isFalse);
-      expect(find.text(l10n.hidePassword), findsOneWidget);
+      expect(find.byTooltip(l10n.hidePassword), findsOneWidget);
+      expect(find.byIcon(LucideIcons.eyeOff), findsOneWidget);
       await shot('password_shown');
     });
 

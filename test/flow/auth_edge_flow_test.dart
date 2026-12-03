@@ -114,10 +114,10 @@ void main() {
           .obscureText;
 
       expect(hidden(), isTrue);
-      await tester.tap(find.text('Show Password'));
+      await tester.tap(find.byTooltip('Show Password'));
       await tester.pumpAndSettle();
       expect(hidden(), isFalse);
-      await tester.tap(find.text('Hide Password'));
+      await tester.tap(find.byTooltip('Hide Password'));
       await tester.pumpAndSettle();
       expect(hidden(), isTrue);
     });

@@ -599,7 +599,6 @@ void main() {
 
     uiTest('TC-UI-202 every text button is the link style', (tester, _) async {
       final app = await start(tester, loggedIn: false);
-      expectLink(tester, l10n.showPassword);
       expectLink(tester, l10n.forgotPassword);
       await logInToCode(app);
       // "Send Again in 60 s" (waiting), then the History screen's Reset.
@@ -1216,6 +1215,67 @@ void main() {
       final touch = tester.getSize(button);
       expect(touch.width, greaterThanOrEqualTo(kMinInteractiveDimension));
       expect(touch.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+    });
+
+    // TC-UI-254: every password field shows or hides its password with an
+    // eye at the field's end; no link below it (the user's decision of
+    // 2026-12-03, final.md §19 N22).
+    uiTest('TC-UI-254 an eye in every password field', (tester, _) async {
+      Future<void> eyes(List<String> keys, String show, String hide) async {
+        for (final key in keys) {
+          final field = find.byKey(Key(key));
+          final eye = find.byKey(Key('$key.eye'));
+          expect(eye, findsOneWidget, reason: key);
+          await tester.ensureVisible(eye);
+          await tester.pumpAndSettle();
+          final box = tester.getRect(field);
+          final at = tester.getRect(eye);
+          expect(box.contains(at.center), isTrue, reason: key);
+          expect(at.center.dx, greaterThan(box.center.dx), reason: key);
+          expect(at.width, greaterThanOrEqualTo(kMinInteractiveDimension));
+          expect(at.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+          bool hidden() => tester.widget<TextField>(field).obscureText;
+          String? tip() => tester.widget<IconButton>(eye).tooltip;
+          expect(hidden(), isTrue, reason: key);
+          expect(tip(), show, reason: key);
+          await tester.tap(eye);
+          await tester.pumpAndSettle();
+          expect(hidden(), isFalse, reason: key);
+          expect(tip(), hide, reason: key);
+          await tester.tap(eye);
+          await tester.pumpAndSettle();
+          expect(hidden(), isTrue, reason: key);
+        }
+        expect(find.widgetWithText(TextButton, show), findsNothing);
+        expect(find.widgetWithText(TextButton, hide), findsNothing);
+      }
+
+      var app = await start(tester, loggedIn: false);
+      await eyes(['login.password'], l10n.showPassword, l10n.hidePassword);
+      await app.tapText(l10n.forgotPassword);
+      await app.enter(const Key('forgot.email'), 'official@example.com');
+      await app.tap(find.byKey(const Key('forgot.submit')));
+      await eyes(
+        ['reset.new', 'reset.repeat'],
+        l10n.showPassword,
+        l10n.hidePassword,
+      );
+      app = await start(tester, loggedIn: false);
+      await app.tapText(l10n.requestAccessButton);
+      await eyes(
+        ['access.password'],
+        l10n.accessShowPassword,
+        l10n.accessHidePassword,
+      );
+      app = await start(
+        tester,
+        profile: {...Roles.supervisor, 'must_change_password': true},
+      );
+      await eyes(
+        ['change.old', 'change.new', 'change.repeat'],
+        l10n.showPassword,
+        l10n.hidePassword,
+      );
     });
 
     uiTest("TC-UI-215 every logged-out screen is Login's page", (

@@ -13,6 +13,7 @@ class AppTextField extends StatelessWidget {
     this.controller,
     this.hint,
     this.prefixIcon,
+    this.suffix,
     this.keyboardType,
     this.textInputAction,
     this.autofillHints,
@@ -38,6 +39,9 @@ class AppTextField extends StatelessWidget {
   final TextEditingController? controller;
   final String? hint;
   final IconData? prefixIcon;
+
+  /// A button at the field's end: the password field's eye.
+  final Widget? suffix;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
@@ -116,6 +120,7 @@ class AppTextField extends StatelessWidget {
             prefixIcon: prefixIcon == null
                 ? null
                 : Icon(prefixIcon, size: AppIconSize.lg),
+            suffixIcon: suffix,
             errorText: errorText,
             counterText: counter ?? '',
           ),

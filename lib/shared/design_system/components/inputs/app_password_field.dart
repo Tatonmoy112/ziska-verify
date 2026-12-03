@@ -3,9 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/utils/text_limits.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_text_field.dart';
-import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 
-/// A password field with "Show password" (app build guide §4.9). A pasted
+/// A password field with an eye at its end that shows or hides the
+/// password (app build guide §4.9; the user's decision of 2026-12-03,
+/// final.md §19 N22). With a [fieldKey] `'x'`, the eye's key is `'x.eye'`.
+/// A pasted
 /// control character is kept, never removed without telling: the screen's
 /// own rule then refuses the password (final.md §6).
 class AppPasswordField extends StatefulWidget {
@@ -26,7 +30,8 @@ class AppPasswordField extends StatefulWidget {
 
   final String label;
 
-  /// "Show password" / "Hide password", localized by the caller.
+  /// "Show password" / "Hide password", localized by the caller: the
+  /// eye's tooltip, read by TalkBack and VoiceOver.
   final String showLabel;
   final String hideLabel;
   final TextEditingController? controller;
@@ -50,36 +55,33 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        AppTextField(
-          enabled: widget.enabled,
-          fieldKey: widget.fieldKey,
-          label: widget.label,
-          controller: widget.controller,
-          prefixIcon: LucideIcons.lock,
-          obscureText: !_visible,
-          // Never learned, even shown (P-72).
-          secret: true,
-          keyboardType: TextInputType.visiblePassword,
-          textInputAction: widget.textInputAction,
-          autofillHints: widget.autofillHints,
-          // 128 characters as the backend and PasswordPolicy count them
-          // (code points), not as the screen shows them (final.md §6).
-          inputFormatters: const [CodePointLimit(128)],
-          errorText: widget.errorText,
-          onChanged: widget.onChanged,
-          onSubmitted: widget.onSubmitted,
-        ),
-        TextButton(
-          onPressed: () => setState(() => _visible = !_visible),
-          child: Text(
-            _visible ? widget.hideLabel : widget.showLabel,
-            style: AppTypography.link,
-          ),
-        ),
-      ],
+    final key = widget.fieldKey;
+    return AppTextField(
+      enabled: widget.enabled,
+      fieldKey: widget.fieldKey,
+      label: widget.label,
+      controller: widget.controller,
+      prefixIcon: LucideIcons.lock,
+      obscureText: !_visible,
+      // Never learned, even shown (P-72).
+      secret: true,
+      keyboardType: TextInputType.visiblePassword,
+      textInputAction: widget.textInputAction,
+      autofillHints: widget.autofillHints,
+      // 128 characters as the backend and PasswordPolicy count them
+      // (code points), not as the screen shows them (final.md §6).
+      inputFormatters: const [CodePointLimit(128)],
+      errorText: widget.errorText,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      suffix: IconButton(
+        key: key is ValueKey<String> ? Key('${key.value}.eye') : null,
+        tooltip: _visible ? widget.hideLabel : widget.showLabel,
+        onPressed: () => setState(() => _visible = !_visible),
+        color: AppColors.primary,
+        iconSize: AppIconSize.lg,
+        icon: Icon(_visible ? LucideIcons.eyeOff : LucideIcons.eye),
+      ),
     );
   }
 }

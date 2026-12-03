@@ -72,7 +72,7 @@ void main() {
           hideLabel: 'Hide',
         ),
       );
-      await tester.tap(find.text('Show'));
+      await tester.tap(find.byTooltip('Show'));
       await tester.pump();
       final field = tester.widget<TextField>(find.byType(TextField));
       expect(field.obscureText, isFalse);
@@ -96,10 +96,10 @@ void main() {
     test('none of them is declared', () {
       const gone = <String, List<String>>{
         // `this.secret` is back, passed by the password and code fields
-        // (production audit P-72).
+        // (production audit P-72); `this.suffix` too, the password field's
+        // eye (final.md §19 N22).
         'lib/shared/design_system/components/inputs/app_text_field.dart': [
           'this.showCounter',
-          'this.suffix',
         ],
         'lib/shared/design_system/components/inputs/app_search_field.dart': [
           'this.autofocus',
