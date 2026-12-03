@@ -184,7 +184,7 @@ void main() {
     );
     expect(
       find.descendant(of: detail, matching: find.text('MA-2026-000032')),
-      findsOneWidget,
+      whileReferenceShown(findsOneWidget),
     );
     final body = stagingAnswer('reports_200.json')['body'] as Map;
     final reports = (body['data'] as Map)['reports'] as List;

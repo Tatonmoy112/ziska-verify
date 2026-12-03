@@ -426,6 +426,14 @@ The result page's Checked By box and its Save Screenshot button (final.md §19 N
 | 5 | `screenshotNoAccess` | Allow access to photos in Settings to save screenshots. | স্ক্রিনশট সংরক্ষণ করতে সেটিংসে ছবিতে অ্যাক্সেস দিন। | 2026-12-02 | |
 | 6 | `screenshotFailed` | Could not save the screenshot. Try again. | স্ক্রিনশট সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন। | 2026-12-02 | |
 
+## Added 2026-12-03 (1)
+
+Report's linked check while the reference number is hidden (final.md §19 N20).
+
+| # | Key | English | Bangla | Drafted | Review |
+|---|---|---|---|---|---|
+| 1 | `reportCheckLinked` | Linked to this report | এই রিপোর্টে যুক্ত | 2026-12-03 | |
+
 ## After the review
 
 Corrections go into `lib/l10n/app_bn.arb`, then `flutter gen-l10n`, then `flutter test test/l10n test/ui/wording_test.dart` (every key present, placeholders kept, no "verify" wording) and the Bangla goldens (`flutter test --tags golden test/ui/consistency_fit_test.dart`).

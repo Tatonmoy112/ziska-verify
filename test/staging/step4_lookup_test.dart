@@ -44,7 +44,7 @@ void main() {
       'value': '1',
     });
     expect(find.text('Genuine Product'), findsOneWidget);
-    expect(find.text('MA-2026-000005'), findsOneWidget);
+    expect(find.text('MA-2026-000005'), whileReferenceShown(findsOneWidget));
     for (final text in [
       'Napa Extra 500',
       'Paracetamol + Caffeine',
@@ -86,7 +86,7 @@ void main() {
   ) async {
     await check(tester, '1000001');
     expect(find.text('Invalid Product'), findsWidgets);
-    expect(find.text('MA-2026-000001'), findsWidgets);
+    expect(find.text('MA-2026-000001'), whileReferenceShown(findsWidgets));
     expect(tester.takeException(), isNull);
   });
 
@@ -95,7 +95,7 @@ void main() {
   ) async {
     await check(tester, '1234567890');
     expect(find.text('Invalid Product'), findsWidgets);
-    expect(find.text('MA-2026-000006'), findsWidgets);
+    expect(find.text('MA-2026-000006'), whileReferenceShown(findsWidgets));
     expect(find.text('1234567890'), findsWidgets);
   });
 
@@ -110,7 +110,7 @@ void main() {
       'value': 'Q8F2KD91XA7M',
     });
     expect(find.text('Invalid Product'), findsWidgets);
-    expect(find.text('MA-2026-000008'), findsWidgets);
+    expect(find.text('MA-2026-000008'), whileReferenceShown(findsWidgets));
   });
 
   group('TC-STG-024 what the app never sends', () {

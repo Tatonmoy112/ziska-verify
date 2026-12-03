@@ -174,6 +174,7 @@
   "reportNoteLabel": "আপনি কী পেয়েছেন?",
   "reportNoteHint": "সমস্যাটি বর্ণনা করুন",
   "reportCheckLabel": "যাচাই",
+  "reportCheckLinked": "এই রিপোর্টে যুক্ত",
   "reportRetailUserLabel": "খুচরা ব্যবহারকারী",
   "reportChooseRetailUser": "একজন খুচরা ব্যবহারকারী বেছে নিন (ঐচ্ছিক)",
   "reportChooseCheck": "আপনার একটি যাচাই যুক্ত করুন (ঐচ্ছিক)",

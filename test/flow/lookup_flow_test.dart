@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 
 import '../fakes/roles.dart';
 import 'harness.dart';
@@ -30,19 +31,24 @@ void main() {
       expect(find.text('Paracetamol 500'), findsOneWidget);
       expect(find.text('*****7K2'), findsOneWidget);
       expect(find.text('B-1042'), findsOneWidget);
-      expect(find.text('MA-2026-000123'), findsOneWidget);
+      expect(find.text('MA-2026-000123'), whileReferenceShown(findsOneWidget));
       expect(app.backend.sent('POST', 'lookups').single.data, {
         'way': 'serial',
         'value': '1000001',
       });
     });
 
-    testWidgets('TC-LOOK-010 the reference can be copied', (tester) async {
-      final app = await startApp(tester);
-      await lookUpSerial(app, '1000001');
-      await app.tap(find.byTooltip('Copy Reference Number'));
-      expect(find.text('Copied'), findsWidgets);
-    });
+    testWidgets(
+      'TC-LOOK-010 the reference can be copied',
+      (tester) async {
+        final app = await startApp(tester);
+        await lookUpSerial(app, '1000001');
+        await app.tap(find.byTooltip('Copy Reference Number'));
+        expect(find.text('Copied'), findsWidgets);
+      },
+      // Copy goes with the reference while it is hidden (N20, TC-UI-246).
+      skip: !ReferenceDisplay.shown,
+    );
 
     testWidgets('TC-LOOK-011 the Report button only with incident:report', (
       tester,

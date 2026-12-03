@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
@@ -99,7 +100,12 @@ void main() {
       await app.tap(find.byKey(const Key('report.retailUser')));
       await app.tapText('Rahim Store');
       expect(find.text(l10n.reportCheckLabel), findsWidgets);
-      expect(find.textContaining('MA-2026-'), findsWidgets);
+      expect(
+        find.textContaining(
+          ReferenceDisplay.shown ? 'MA-2026-' : 'Linked to this report',
+        ),
+        findsWidgets,
+      );
       expect(find.text('Rahim Store'), findsOneWidget);
       // Each link can be removed.
       expect(find.byIcon(LucideIcons.x), findsNWidgets(2));

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/utils/display_time.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
@@ -146,8 +147,12 @@ class VerificationResultCard extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ],
-          const Divider(height: AppSpacing.xl),
-          _ReferenceRow(reference: result.ref),
+          // The reference number, hidden by the user's decision of
+          // 2026-12-03 (N20): one switch brings it back.
+          if (ReferenceDisplay.shown) ...[
+            const Divider(height: AppSpacing.xl),
+            _ReferenceRow(reference: result.ref),
+          ],
         ],
       ),
     );

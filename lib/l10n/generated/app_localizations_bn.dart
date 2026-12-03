@@ -586,6 +586,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reportCheckLabel => 'যাচাই';
 
   @override
+  String get reportCheckLinked => 'এই রিপোর্টে যুক্ত';
+
+  @override
   String get reportRetailUserLabel => 'খুচরা ব্যবহারকারী';
 
   @override

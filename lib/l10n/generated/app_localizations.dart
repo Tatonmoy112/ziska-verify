@@ -1144,6 +1144,12 @@ abstract class AppLocalizations {
   /// **'Check'**
   String get reportCheckLabel;
 
+  /// No description provided for @reportCheckLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to this report'**
+  String get reportCheckLinked;
+
   /// No description provided for @reportRetailUserLabel.
   ///
   /// In en, this message translates to:

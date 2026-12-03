@@ -35,7 +35,7 @@ void main() {
       (app.backend.sent('POST', 'lookups').single.data as Map)['value'],
       padded20,
     );
-    expect(find.text('MA-2026-000035'), findsWidgets);
+    expect(find.text('MA-2026-000035'), whileReferenceShown(findsWidgets));
   });
 
   group('the repository on the real answers', () {

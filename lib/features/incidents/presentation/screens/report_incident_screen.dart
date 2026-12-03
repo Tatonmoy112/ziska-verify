@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/errors/app_exception.dart';
 import 'package:ziska_verify/core/navigation/route_names.dart';
 import 'package:ziska_verify/core/services/media/photo_service.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/incidents/domain/entities/report.dart';
 import 'package:ziska_verify/features/incidents/presentation/bloc/report_incident_bloc.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -282,7 +283,11 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
                   _LinkRow(
                     icon: LucideIcons.fileCheck,
                     label: l10n.reportCheckLabel,
-                    value: state.checkRef!,
+                    // "Linked to this report" while the reference is
+                    // hidden (N20).
+                    value: ReferenceDisplay.shown
+                        ? state.checkRef!
+                        : l10n.reportCheckLinked,
                     onClear: editable
                         ? () => bloc.add(const CheckRefCleared())
                         : null,

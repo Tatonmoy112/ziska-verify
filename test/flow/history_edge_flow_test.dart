@@ -413,7 +413,9 @@ void main() {
         ),
       },
     );
-    expect(find.text('MA-2026-000304'), findsWidgets);
+    // A row without a serial shows its way, not its reference (N20).
+    expect(checkRow('MA-2026-000304'), findsOneWidget);
+    expect(find.text('MA-2026-000304'), whileReferenceShown(findsWidgets));
     expect(find.textContaining('null'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -547,7 +549,7 @@ void main() {
     String lineOf(String ref, String key) => textOf(
       tester,
       find.descendant(
-        of: find.ancestor(of: find.text(ref), matching: find.byType(CheckTile)),
+        of: checkRow(ref),
         matching: find.byKey(Key(key)),
       ),
     ).data!;
@@ -561,10 +563,7 @@ void main() {
         ref: [
           for (final t in tester.widgetList<Text>(
             find.descendant(
-              of: find.ancestor(
-                of: find.text(ref),
-                matching: find.byType(CheckTile),
-              ),
+              of: checkRow(ref),
               matching: find.byType(Text),
             ),
           ))
@@ -646,7 +645,7 @@ void main() {
 
     await app.tap(find.byKey(const Key('history.chip.genuine')));
     expect(checksSent(app).last['result'], 'valid');
-    expect(find.text('MA-G-1'), findsOneWidget);
+    expect(checkRow('MA-G-1'), findsOneWidget);
 
     await app.tap(find.byKey(const Key('history.chip.invalid')));
     final asked = {
@@ -655,14 +654,8 @@ void main() {
     };
     expect(asked, {'warning', 'not_found', 'unassigned'});
     // One list, newest first, across the warning list's two pages.
-    final refs = [
-      for (final t in tester.widgetList<Text>(
-        find.byKey(const Key('checkTile.ref')),
-      ))
-        t.data,
-    ];
-    expect(refs, ['MA-W-1', 'MA-N-1', 'MA-N-2', 'MA-W-2']);
-    expect(find.text('MA-G-1'), findsNothing);
+    expect(checkRowRefs(tester), ['MA-W-1', 'MA-N-1', 'MA-N-2', 'MA-W-2']);
+    expect(checkRow('MA-G-1'), findsNothing);
     // The chips still count every result.
     expect(historyChipCount(tester, 'invalid'), 40);
   });

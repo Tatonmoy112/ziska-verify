@@ -171,7 +171,7 @@ Expected: the dialler opens with `+8800000000000` (the mock's office number). No
 1. Open the Check tab: the camera starts at once. Allow the camera.
 2. Point at **Q1**.
 
-Expected: "Checking…", then the result screen "Genuine Product" with reference `MA-2026-000123`, and its masked code (stars, then the last characters) just above "Checked … · …".
+Expected: "Checking…", then the result screen "Genuine Product" with no reference number (N20), and its masked code (stars, then the last characters) just above "Checked …" and the city.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -263,10 +263,10 @@ Expected: the mail app opens to `help@ziska.example`.
 #### TC-PROF-018 · Switch to Bangla · P2
 With the app in Bangla (TC-PROF-006):
 1. Visit every screen: Check, a result (serial `1000001`), Scanner mode, Serial stack, Report incident, My reports, History (Checks and Sessions), Profile, Change password.
-2. Look up `1000003` (not found) and read the reference line.
+2. Look up `1000003` (not found): no reference number shows (N20).
 3. Log out: Login, Forgot password and Request access.
 
-Expected: every app text in Bangla, Bangla letters drawn properly (no boxes); "রেফারেন্স: …" with the reference itself unchanged; times with Bangla digits. Product names, serials and references stay as sent. Switch back to English at the end.
+Expected: every app text in Bangla, Bangla letters drawn properly (no boxes); no reference number on the result; an error's "রেফারেন্স: …" with the request ID unchanged; times with Bangla digits. Product names and serials stay as sent. Switch back to English at the end.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 

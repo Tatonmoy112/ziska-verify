@@ -457,7 +457,7 @@ void main() {
       expect(find.text(l10n.resultValidTitle), findsOneWidget);
       expect(find.byType(VerificationResultCard), findsOneWidget);
       expect(find.byType(ItemDetailsCard), findsOneWidget);
-      expect(find.text('MA-2026-000777'), findsOneWidget);
+      expect(find.text('MA-2026-000777'), whileReferenceShown(findsOneWidget));
       expect(
         find.text(l10n.detailsProductTitle.toUpperCase()),
         findsOneWidget,
@@ -517,7 +517,10 @@ void main() {
       // TC-LOOK-115: no item, no picture card.
       expect(find.byType(ProductPictureCard), findsNothing);
       expect(find.byType(EnteredCard), findsOneWidget);
-      expect(find.text('MA-2026-000777'), findsNWidgets(2));
+      expect(
+        find.text('MA-2026-000777'),
+        whileReferenceShown(findsNWidgets(2)),
+      );
       await shot('screen_result_not_found');
       await tester.scrollUntilVisible(
         find.byKey(const Key('result.backToVerify')),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 
 import 'harness.dart';
 
@@ -47,8 +48,12 @@ void main() {
       expect(find.text('Choose a Check'), findsOneWidget);
       // The history example's first page: one check, MA-2026-000123.
       const ref = 'MA-2026-000123';
-      await app.tap(find.text(ref).first);
-      expect(find.text(ref), findsOneWidget);
+      await app.tap(checkRow(ref));
+      // The reference itself, or "Linked" while it is hidden (N20).
+      expect(
+        find.text(ReferenceDisplay.shown ? ref : 'Linked to this report'),
+        findsOneWidget,
+      );
 
       await app.enter(const Key('report.note'), 'Seal is cut');
       await app.tap(find.byKey(const Key('report.submit')));
@@ -162,7 +167,12 @@ void main() {
       await app.tap(find.byKey(const Key('verify.submit')));
       await app.tap(find.byKey(const Key('result.report')));
 
-      expect(find.text('MA-2026-000123'), findsOneWidget);
+      expect(
+        find.text(
+          ReferenceDisplay.shown ? 'MA-2026-000123' : 'Linked to this report',
+        ),
+        findsOneWidget,
+      );
       await app.tap(
         find.descendant(
           of: find.byType(ListTile),

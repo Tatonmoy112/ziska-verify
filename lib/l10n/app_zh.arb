@@ -174,6 +174,7 @@
   "reportNoteLabel": "您发现了什么？",
   "reportNoteHint": "描述问题",
   "reportCheckLabel": "查验",
+  "reportCheckLinked": "已关联到此报告",
   "reportRetailUserLabel": "零售用户",
   "reportChooseRetailUser": "选择零售用户（可选）",
   "reportChooseCheck": "关联一次您的查验（可选）",

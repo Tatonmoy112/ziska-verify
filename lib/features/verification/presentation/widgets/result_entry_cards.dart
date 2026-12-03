@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
@@ -32,7 +33,8 @@ class EnteredCard extends StatelessWidget {
     final rows = <(String, String, Color?)>[
       (wayName(view.input.way, l10n), view.input.shown, null),
       (l10n.resultRowLabel, style.title, style.color),
-      (l10n.referenceNumber, view.result.ref, null),
+      // Hidden while the reference is (N20).
+      if (ReferenceDisplay.shown) (l10n.referenceNumber, view.result.ref, null),
     ];
     return AppCard(
       child: Column(

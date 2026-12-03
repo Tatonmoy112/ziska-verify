@@ -587,6 +587,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportCheckLabel => 'Check';
 
   @override
+  String get reportCheckLinked => 'Linked to this report';
+
+  @override
   String get reportRetailUserLabel => 'Retail User';
 
   @override

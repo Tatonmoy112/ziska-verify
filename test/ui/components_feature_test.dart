@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/history/domain/entities/check.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
@@ -219,11 +220,13 @@ void main() {
       }
       expect(drawnStyle(tester, line).fontSize, AppTypography.caption.fontSize);
       expect(textOf(tester, line).textAlign, TextAlign.center);
-      // The reference row stays below it.
-      expect(
-        tester.getRect(line).bottom,
-        lessThan(tester.getRect(find.text(_ref)).top),
-      );
+      // The reference row, while shown (N20), stays below it.
+      if (ReferenceDisplay.shown) {
+        expect(
+          tester.getRect(line).bottom,
+          lessThan(tester.getRect(find.text(_ref)).top),
+        );
+      }
 
       await card(
         tester,
@@ -234,17 +237,20 @@ void main() {
       await shot('result_checked_at_unknown');
     });
 
+    // While the reference is hidden (N20), the card has no reference row:
+    // no number, no Copy button.
     uiTest('TC-UI-062 result card: the reference row', (tester, shot) async {
+      const shown = ReferenceDisplay.shown ? findsOneWidget : findsNothing;
       for (final outcome in LookupOutcome.values) {
         await card(tester, _result(outcome));
         expect(
           find.byWidgetPredicate((w) => w is SelectableText && w.data == _ref),
-          findsOneWidget,
+          shown,
           reason: '$outcome',
         );
-        expect(find.byIcon(LucideIcons.copy), findsOneWidget);
+        expect(find.byIcon(LucideIcons.copy), shown);
         // The button says what it does, before anything is copied.
-        expect(find.byTooltip(l10n.copyReference), findsOneWidget);
+        expect(find.byTooltip(l10n.copyReference), shown);
       }
     });
   });
@@ -393,9 +399,12 @@ void main() {
       await tiles(tester, [
         _check(CheckResult.notFound, serial: null, product: null, batch: null),
       ], height: 240);
+      // Its reference as the title, or its way while the reference is
+      // hidden (N20).
+      final name = ReferenceDisplay.shown ? _ref : l10n.wayQr;
       final title = find.byWidgetPredicate(
         (w) =>
-            w is Text && w.data == _ref && w.style == AppTypography.bodyStrong,
+            w is Text && w.data == name && w.style == AppTypography.bodyStrong,
       );
       expect(title, findsOneWidget);
       expect(find.textContaining(l10n.batchLabel), findsNothing);

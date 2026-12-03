@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/session_counters.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/session_scan_row.dart';
@@ -50,7 +51,8 @@ class SerialStackResults extends StatelessWidget {
               look: row.result.look,
               title: row.serial,
               product: row.result.item?.product.name,
-              reference: row.result.ref,
+              // Hidden while the reference is (N20).
+              reference: ReferenceDisplay.shown ? row.result.ref : null,
               checked: row.result.checkedByConsumers,
               onTap: () => onOpenRow(row),
             );

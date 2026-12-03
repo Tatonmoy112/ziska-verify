@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/navigation/route_names.dart';
 import 'package:ziska_verify/core/pagination/paginated_state.dart';
 import 'package:ziska_verify/core/utils/display_time.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/incidents/domain/entities/report.dart';
 import 'package:ziska_verify/features/incidents/presentation/bloc/my_reports_bloc.dart';
 import 'package:ziska_verify/features/incidents/presentation/screens/report_incident_screen.dart';
@@ -178,7 +179,8 @@ class _ReportMeta extends StatelessWidget {
           icon: LucideIcons.image,
           text: l10n.myReportsPhotos(report.photos),
         ),
-        if (report.checkRef case final ref?)
+        // Hidden while the reference is (N20).
+        if (report.checkRef case final ref? when ReferenceDisplay.shown)
           _Meta(icon: LucideIcons.fileCheck, text: ref),
         if (report.retailUserName case final name?)
           _Meta(icon: LucideIcons.store, text: name),

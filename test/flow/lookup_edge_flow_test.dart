@@ -340,7 +340,10 @@ void main() {
         expect(find.text('Invalid Product'), findsNWidgets(2));
         // No sentence under the badge (the user's decision of 2026-11-30).
         expect(find.textContaining('Do not sell it'), findsNothing);
-        expect(find.textContaining('MA-2026-000777'), findsNWidgets(2));
+        expect(
+          find.textContaining('MA-2026-000777'),
+          whileReferenceShown(findsNWidgets(2)),
+        );
         expect(find.text('Batch'), findsNothing);
         expect(find.text('Product'), findsNothing);
       });
@@ -371,12 +374,12 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      await tester.scrollUntilVisible(
+      // The page lays out every card (N18), so the reference is in the
+      // tree once, while the switch shows it (N20).
+      expect(
         find.textContaining('MA-2026-000777'),
-        300,
-        scrollable: find.byType(Scrollable).first,
+        whileReferenceShown(findsOneWidget),
       );
-      expect(find.textContaining('MA-2026-000777'), findsOneWidget);
     });
 
     testWidgets('TC-LOOK-055 unknown fields are ignored', (tester) async {

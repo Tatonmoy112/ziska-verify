@@ -36,7 +36,7 @@ void main() {
     final app = await startApp(tester);
     await openHistory(app);
     expect(find.text('1000001'), findsOneWidget);
-    expect(find.text('MA-2026-000123'), findsOneWidget);
+    expect(find.text('MA-2026-000123'), whileReferenceShown(findsOneWidget));
     expectHistoryChipCounts(tester);
   });
 

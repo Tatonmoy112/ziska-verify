@@ -344,7 +344,10 @@ void main() {
       await app.enter(const Key('verify.input'), '1000001');
       await app.tap(find.byKey(const Key('verify.submit')));
       await app.tap(find.byKey(const Key('result.report')));
-      expect(find.textContaining('MA-2026-000888'), findsWidgets);
+      expect(
+        find.textContaining('MA-2026-000888'),
+        whileReferenceShown(findsWidgets),
+      );
       await file(app, 'Not in the system');
       expect(filed(app)['check_ref'], 'MA-2026-000888');
     });

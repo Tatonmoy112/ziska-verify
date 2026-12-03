@@ -120,7 +120,7 @@ void main() {
       AppColors.danger,
     );
     // The reference in the top card and in the rows.
-    expect(find.text('MA-2026-000999'), findsNWidgets(2));
+    expect(find.text('MA-2026-000999'), whileReferenceShown(findsNWidgets(2)));
   });
 
   testWidgets('TC-LOOK-096 hints from the formats', (tester) async {
@@ -833,7 +833,7 @@ void main() {
       // The rest as usual: the hidden code, the details, the reference.
       expect(find.text('Hidden Code: *****7K2'), findsOneWidget);
       expect(find.byType(ItemDetailsCard), findsOneWidget);
-      expect(find.text('MA-2026-000123'), findsOneWidget);
+      expect(find.text('MA-2026-000123'), whileReferenceShown(findsOneWidget));
     });
 
     testWidgets('TC-LOOK-152 not found, with no time; the support mail', (

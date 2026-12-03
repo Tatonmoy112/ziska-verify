@@ -326,6 +326,7 @@
   "reportNoteLabel": "What Did You Find?",
   "reportNoteHint": "Describe the problem",
   "reportCheckLabel": "Check",
+  "reportCheckLinked": "Linked to this report",
   "reportRetailUserLabel": "Retail User",
   "reportChooseRetailUser": "Choose a Retail User (optional)",
   "reportChooseCheck": "Link One of Your Checks (optional)",

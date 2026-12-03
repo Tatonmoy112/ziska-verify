@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/utils/display_time.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/history/domain/entities/check.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
@@ -72,6 +73,8 @@ class CheckTile extends StatelessWidget {
     final number = this.number;
 
     return Padding(
+      // The row, found by its check whether or not the reference shows.
+      key: Key('check.${check.ref}'),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
         0,
@@ -92,8 +95,11 @@ class CheckTile extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                 ],
                 Expanded(
+                  // No serial: the way, while the reference is hidden
+                  // (N20).
                   child: OneLineText(
-                    check.serial ?? check.ref,
+                    check.serial ??
+                        (ReferenceDisplay.shown ? check.ref : wayLabel),
                     style: AppTypography.bodyStrong,
                   ),
                 ),
@@ -182,13 +188,16 @@ class CheckTile extends StatelessWidget {
                   ),
                 ],
               ),
-              reference: Text(
-                check.ref,
-                key: const Key('checkTile.ref'),
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.textMuted,
-                ),
-              ),
+              // Hidden while the reference is (N20).
+              reference: ReferenceDisplay.shown
+                  ? Text(
+                      check.ref,
+                      key: const Key('checkTile.ref'),
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    )
+                  : null,
             ),
           ],
         ),
@@ -233,15 +242,18 @@ class _Number extends StatelessWidget {
 }
 
 /// The way on the left, the reference on the right; one above the other
-/// at a large font, so the reference never breaks.
+/// at a large font, so the reference never breaks. The way alone while
+/// the reference is hidden (N20).
 class _Footer extends StatelessWidget {
   const _Footer({required this.way, required this.reference});
 
   final Widget way;
-  final Text reference;
+  final Text? reference;
 
   @override
   Widget build(BuildContext context) {
+    final reference = this.reference;
+    if (reference == null) return way;
     if (isLargeText(context)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

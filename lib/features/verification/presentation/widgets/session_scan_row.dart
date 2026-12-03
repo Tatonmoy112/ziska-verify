@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
@@ -32,7 +33,11 @@ class SessionScanRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ScanResultRow(
     look: ResultLook.of(row.outcome, const <LookupReason>[]),
-    title: row.serial ?? row.ref,
+    // No serial: "QR Code" (Scanner Mode reads QR codes only), while the
+    // reference is hidden (N20).
+    title:
+        row.serial ??
+        (ReferenceDisplay.shown ? row.ref : AppLocalizations.of(context).wayQr),
     product: row.product,
     onTap: onTap,
     checked: checked,

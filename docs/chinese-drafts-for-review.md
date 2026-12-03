@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 324 texts.
+The app has 325 texts.
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -330,3 +330,4 @@ The app has 324 texts.
 | 322 | `screenshotSaved` | Saved to gallery. | 已保存到相册。 | |
 | 323 | `screenshotNoAccess` | Allow access to photos in Settings to save screenshots. | 请在设置中允许访问照片，以保存截图。 | |
 | 324 | `screenshotFailed` | Could not save the screenshot. Try again. | 无法保存截图。请重试。 | |
+| 325 | `reportCheckLinked` | Linked to this report | 已关联到此报告 | Added 2026-12-03 (N20) |

@@ -20,6 +20,7 @@ import 'package:ziska_verify/core/services/permission/permission_service.dart';
 import 'package:ziska_verify/core/services/scanner/scanner_service.dart';
 import 'package:ziska_verify/core/services/screenshot/screenshot_service.dart';
 import 'package:ziska_verify/core/services/storage/secure_storage_service.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/shared/design_system/components/chips/count_chip.dart';
 
 import '../fakes/fake_logger_service.dart';
@@ -843,3 +844,25 @@ Future<void> fillAccessForm(
   await app.enter(const Key('access.password'), 'chosen-pass-1');
   await app.enter(const Key('access.email'), email);
 }
+
+/// What a finder for a check's reference number (`MA-…`) finds: [shown]
+/// while the switch shows it, nothing while it is off (final.md §19 N20).
+Matcher whileReferenceShown(Matcher shown) =>
+    ReferenceDisplay.shown ? shown : findsNothing;
+
+/// A check's row in History or the check picker, by its reference, which
+/// may not be shown (N20).
+Finder checkRow(String ref) => find.byKey(Key('check.$ref'));
+
+/// The references of the check rows on the page, top to bottom.
+List<String> checkRowRefs(WidgetTester tester) => [
+  for (final w in tester.widgetList(
+    find.byWidgetPredicate(
+      (w) => switch (w.key) {
+        ValueKey<String>(:final value) => value.startsWith('check.MA-'),
+        _ => false,
+      },
+    ),
+  ))
+    (w.key! as ValueKey<String>).value.substring('check.'.length),
+];

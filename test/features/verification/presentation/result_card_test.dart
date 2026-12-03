@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -44,7 +45,11 @@ void main() {
         ),
       );
       expect(find.text(title), findsOneWidget, reason: '$outcome');
-      expect(find.text('MA-$outcome'), findsOneWidget);
+      // Shown only while the switch shows it (N20).
+      expect(
+        find.text('MA-$outcome'),
+        ReferenceDisplay.shown ? findsOneWidget : findsNothing,
+      );
     }
   });
 

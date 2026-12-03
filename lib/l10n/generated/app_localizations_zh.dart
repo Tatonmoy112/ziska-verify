@@ -569,6 +569,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportCheckLabel => '查验';
 
   @override
+  String get reportCheckLinked => '已关联到此报告';
+
+  @override
   String get reportRetailUserLabel => '零售用户';
 
   @override

@@ -36,7 +36,7 @@ void main() {
     expect(historyChipCount(tester, 'genuine'), 3);
     expect(historyChipCount(tester, 'invalid'), 10);
     // The newest: not found, so its reference stands for the serial.
-    expect(find.text('MA-2026-000013'), findsWidgets);
+    expect(find.text('MA-2026-000013'), whileReferenceShown(findsWidgets));
     expect(find.text('Checked by Test Official'), findsWidgets);
     // 06:36:39 UTC is 12:36 PM in Dhaka.
     final times = find.byKey(const Key('checkTile.when'));
@@ -66,8 +66,7 @@ void main() {
     expect(find.text('MA-2026-000013'), findsNothing);
     // Only the check the filter's page recorded is listed (an edited
     // first page counts 3 genuine; see TC-STG-026 above).
-    expect(find.byKey(const Key('checkTile.ref')), findsOneWidget);
-    expect(find.text('MA-2026-000005'), findsOneWidget);
+    expect(checkRowRefs(tester), ['MA-2026-000005']);
     expect(historyChipCount(tester, 'all'), 13);
     expect(historyChipCount(tester, 'genuine'), 3);
     expect(tester.takeException(), isNull);
@@ -93,7 +92,7 @@ void main() {
         r.queryParameters['cursor'],
     ];
     expect(cursors, [null, '9', '4']);
-    expect(find.text('MA-2026-000001'), findsWidgets);
+    expect(find.text('MA-2026-000001'), whileReferenceShown(findsWidgets));
     expect(tester.takeException(), isNull);
   });
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ziska_verify/app/router/route_paths.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 
 import '../fakes/roles.dart';
 import 'harness.dart';
@@ -59,7 +60,11 @@ void main() {
       final ref = at(tester).queryParameters['check_ref'];
       expect(at(tester).path, RoutePaths.reportIncident);
       expect(ref, matches(RegExp(r'^MA-\d{4}-\d{6}$')));
-      expect(find.text(ref!), findsOneWidget);
+      // The reference itself, or "Linked" while it is hidden (N20).
+      expect(
+        find.text(ReferenceDisplay.shown ? ref! : 'Linked to this report'),
+        findsOneWidget,
+      );
       // (Back asks before dropping a report with its check: TC-REP-067.)
     });
   });
