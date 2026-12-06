@@ -458,6 +458,48 @@ void main() {
       expect(body(app, 'POST', 'auth/verify-phone')['code'], '222222');
     });
 
+    // TC-AUTH-050 (production audit P-55): the server keeps only the
+    // newest code; the app sends what is typed and shows the server's
+    // answer, so the first code fails after a resend and the new one works.
+    testWidgets('TC-AUTH-050 the old code after a resend is refused; the new '
+        'one works', (tester) async {
+      final app = await startApp(
+        tester,
+        loggedIn: false,
+        overrides: {
+          'POST auth/verify-phone': (r) async =>
+              (r.data as Map<String, dynamic>)['code'] == '222222'
+              ? loggedIn()
+              : apiError(401, 'unauthenticated'),
+        },
+      );
+      await logInToCode(app);
+
+      // The first code's minute passes; a new code is sent.
+      await tester.pump(const Duration(seconds: 61));
+      await tester.pumpAndSettle();
+      await app.tapText('Send the Code Again');
+      expect(app.backend.sent('POST', 'auth/resend-code'), hasLength(1));
+
+      // The first code: refused, still on the code screen.
+      await app.enter(const Key('verify.code'), '111111');
+      await app.tap(find.byKey(const Key('verify.submit')));
+      expect(find.text(wrongCode), findsOneWidget);
+      expect(find.byKey(const Key('verify.input')), findsNothing);
+
+      // The new code logs in.
+      await app.enter(const Key('verify.code'), '222222');
+      await app.tap(find.byKey(const Key('verify.submit')));
+      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(
+        [
+          for (final r in app.backend.sent('POST', 'auth/verify-phone'))
+            (r.data as Map<String, dynamic>)['code'],
+        ],
+        ['111111', '222222'],
+      );
+    });
+
     testWidgets('TC-AUTH-051 five wrong codes, then a new login with a new '
         'code', (tester) async {
       var logins = 0;

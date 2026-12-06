@@ -134,17 +134,17 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 
 | Area | File | Cases | P1 | P2 | P3 | ✅ Auto | ⏳ To automate | ✋ Manual | ⛔ Blocked |
 |---|---|---|---|---|---|---|---|---|---|
-| AUTH | [01-auth.md](test-cases/01-auth.md) | 113 | 39 | 52 | 22 | 97 | 3 | 13 | 0 |
+| AUTH | [01-auth.md](test-cases/01-auth.md) | 113 | 39 | 52 | 22 | 100 | 0 | 13 | 0 |
 | SESS | [02-session.md](test-cases/02-session.md) | 48 | 21 | 21 | 6 | 43 | 0 | 5 | 0 |
 | ROLE and NAV | [03-roles-nav.md](test-cases/03-roles-nav.md) | 47 | 17 | 23 | 7 | 44 | 0 | 3 | 0 |
-| LOOK | [04-lookup.md](test-cases/04-lookup.md) | 127 | 56 | 54 | 17 | 114 | 0 | 13 | 0 |
+| LOOK | [04-lookup.md](test-cases/04-lookup.md) | 127 | 56 | 54 | 17 | 113 | 0 | 13 | 1 |
 | BULK | [05-bulk.md](test-cases/05-bulk.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | HIST | [06-history.md](test-cases/06-history.md) | 70 | 21 | 38 | 11 | 67 | 0 | 3 | 0 |
 | REP | [07-reports.md](test-cases/07-reports.md) | 83 | 21 | 49 | 13 | 71 | 0 | 12 | 0 |
 | RTL | [08-retail-users.md](test-cases/08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | PROF | [09-profile.md](test-cases/09-profile.md) | 55 | 3 | 33 | 19 | 50 | 0 | 5 | 0 |
 | ERR | [10-errors-network.md](test-cases/10-errors-network.md) | 59 | 11 | 33 | 15 | 54 | 0 | 5 | 0 |
-| SEC | [11-security.md](test-cases/11-security.md) | 53 | 25 | 26 | 2 | 44 | 1 | 8 | 0 |
+| SEC | [11-security.md](test-cases/11-security.md) | 53 | 25 | 26 | 2 | 45 | 0 | 8 | 0 |
 | NFR | [12-device-a11y-perf.md](test-cases/12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](test-cases/13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](test-cases/14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
@@ -152,7 +152,7 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
 | STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1232** | 387 | 591 | 254 | 1103 | 4 | 125 | 0 |
+| **Total** | | **1232** | 387 | 591 | 254 | 1106 | 0 | 125 | 1 |
 
 ---
 
@@ -163,9 +163,9 @@ The backend team's checklist (`app-build-guide.md` §5) mapped to test cases. **
 | Build step | Checklist items | Test cases | State |
 |---|---|---|---|
 | 1. API client and secure store | Phone ID once; typed errors; one renewal; 429 `Retry-After` | SESS-001, -004, -011 … -022, -025, ERR-001, -004, -007 … -030 | 41: 39 ✅, 2 ✋ |
-| 2. Logging in | New phone → code; resend once a minute; forced change → Home; same failed message; forgot password; password rule ticks; weak passwords stopped | AUTH-001 … -021, -023 … -082, -084 | 82: 67 ✅, 12 ✋, 3 ⏳ |
+| 2. Logging in | New phone → code; resend once a minute; forced change → Home; same failed message; forgot password; password rule ticks; weak passwords stopped | AUTH-001 … -021, -023 … -082, -084 | 82: 70 ✅, 12 ✋, 0 ⏳ |
 | 3. Staying logged in | Silent renewal; logout keeps phone ID; `401` → Login; Home shows only permitted features | SESS-002 … -010, -023 … -032, ROLE-001 … -014, -016 … -020, NAV-001 … -015 | 53: 47 ✅, 6 ✋ |
-| 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001 … -003, -006 … -012, -014 … -022, -024 … -032, -038 … -050, -052 … -067, -133 … -138, -157 … -159, SEC-016, -017 | 68: 56 ✅, 12 ✋ |
+| 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001 … -003, -006 … -012, -014 … -022, -024 … -032, -038 … -050, -052 … -067, -133 … -138, -157 … -159, SEC-016, -017 | 68: 55 ✅, 12 ✋, 1 ⛔ (LOOK-010 while the reference is hidden, N20) |
 | 4a. Result screen and product picture | One screen for every path; the loader after 300 ms with honest steps; what was entered and hints from the formats; the picture card in each state; HTTPS only, no access pass, memory only | LOOK-089 … -094, -096 … -117, -139 … -153, SEC-027, -028 | 45: 44 ✅, 1 ✋ |
 | 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; serial stacks of 1 to 50, all or nothing, a `503` sent again once; hidden without `item:bulk_lookup` | MIG-012 … -028, -046 … -049, -053 … -056, -092 … -097 | 31: 30 ✅, 1 ✋ |
 | 6. History | Filters; paging until `null`; totals; own checks only, no `scope` sent | HIST-001 … -008, -010 … -041, -044 … -046, -061 … -069 | 52: 49 ✅, 3 ✋ |
@@ -189,7 +189,7 @@ Every acceptance check has test cases. Two need a real phone or the test server 
 | Forgotten password | AUTH-020, -021, -075 … -082, -109, -111, -112 | 13: 11 ✅, 2 ✋ |
 | Session | SESS-003, -005, -007, -008, -011, -023, -026 … -030, SESS-035, -039 | 13: 11 ✅, 2 ✋ |
 | Permissions | ROLE-001 … -014, -016 … -020, NAV-001, E2E-001 … -008 | 28: 27 ✅, 1 ✋ |
-| Navigation | NAV-002, -003, -008 … -015, AUTH-013, -061, SEC-004 | 13: 11 ✅, 1 ✋, 1 ⏳ |
+| Navigation | NAV-002, -003, -008 … -015, AUTH-013, -061, SEC-004 | 13: 12 ✅, 1 ✋, 0 ⏳ |
 | Lookup | LOOK-006 … -009, -015, -020 … -022, -024 … -032, -038 … -050, -052 … -061 | 40: 37 ✅, 3 ✋ |
 | Many items (scanner mode, serial stacks) | MIG-012 … -028, -031 | 18: 18 ✅ |
 | History | HIST-002, -003, -014 … -041, -044 … -046 | 33: 32 ✅, 1 ✋ |
@@ -198,7 +198,7 @@ Every acceptance check has test cases. Two need a real phone or the test server 
 | Photo metadata | REP-010 | 1: 0 ✅, 1 ✋ |
 | Transport | SEC-001, -018, ERR-033 | 3: 2 ✅, 1 ✋ |
 | Time display | HIST-012, -018, LOOK-052 | 3: 2 ✅, 1 ✋ |
-| Request access | AUTH-023 … -025, -084 | 4: 0 ✅, 2 ✋, 2 ⏳ |
+| Request access | AUTH-023 … -025, -084 | 4: 2 ✅, 2 ✋, 0 ⏳ |
 | The retail user picker | REP-013, MIG-030 | 2: 2 ✅ |
 | Password rule | AUTH-015, -016, -031, -065, -068 … -074 | 11: 11 ✅ |
 

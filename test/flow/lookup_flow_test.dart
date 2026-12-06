@@ -38,8 +38,11 @@ void main() {
       });
     });
 
+    // The reference's copy case of 04-lookup.md: blocked (⛔) while the
+    // reference is hidden (N20), so it names no case ID; it runs again,
+    // and is cited again, when ReferenceDisplay.shown is turned on.
     testWidgets(
-      'TC-LOOK-010 the reference can be copied',
+      'the reference can be copied',
       (tester) async {
         final app = await startApp(tester);
         await lookUpSerial(app, '1000001');

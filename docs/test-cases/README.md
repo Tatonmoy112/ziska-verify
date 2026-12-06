@@ -19,17 +19,17 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 
 | Area | File | Cases | P1 | P2 | P3 | ✅ Auto | ⏳ To automate | ✋ Manual | ⛔ Blocked |
 |---|---|---|---|---|---|---|---|---|---|
-| AUTH | [01-auth.md](01-auth.md) | 113 | 39 | 52 | 22 | 97 | 3 | 13 | 0 |
+| AUTH | [01-auth.md](01-auth.md) | 113 | 39 | 52 | 22 | 100 | 0 | 13 | 0 |
 | SESS | [02-session.md](02-session.md) | 48 | 21 | 21 | 6 | 43 | 0 | 5 | 0 |
 | ROLE and NAV | [03-roles-nav.md](03-roles-nav.md) | 47 | 17 | 23 | 7 | 44 | 0 | 3 | 0 |
-| LOOK | [04-lookup.md](04-lookup.md) | 127 | 56 | 54 | 17 | 114 | 0 | 13 | 0 |
+| LOOK | [04-lookup.md](04-lookup.md) | 127 | 56 | 54 | 17 | 113 | 0 | 13 | 1 |
 | BULK | [05-bulk.md](05-bulk.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | HIST | [06-history.md](06-history.md) | 70 | 21 | 38 | 11 | 67 | 0 | 3 | 0 |
 | REP | [07-reports.md](07-reports.md) | 83 | 21 | 49 | 13 | 71 | 0 | 12 | 0 |
 | RTL | [08-retail-users.md](08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | PROF | [09-profile.md](09-profile.md) | 55 | 3 | 33 | 19 | 50 | 0 | 5 | 0 |
 | ERR | [10-errors-network.md](10-errors-network.md) | 59 | 11 | 33 | 15 | 54 | 0 | 5 | 0 |
-| SEC | [11-security.md](11-security.md) | 53 | 25 | 26 | 2 | 44 | 1 | 8 | 0 |
+| SEC | [11-security.md](11-security.md) | 53 | 25 | 26 | 2 | 45 | 0 | 8 | 0 |
 | NFR | [12-device-a11y-perf.md](12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
@@ -37,7 +37,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1232** | 387 | 591 | 254 | 1103 | 4 | 125 | 0 |
+| **Total** | | **1232** | 387 | 591 | 254 | 1106 | 0 | 125 | 1 |
 
 ## 3. Case Format
 

@@ -650,6 +650,11 @@ Future<FlowApp> startApp(
   /// The distributor card (`AppConfig.showDistributor`); on in the tests,
   /// as in a real backend's build. Off: the mock build (N25).
   bool showDistributor = true,
+
+  /// The office's contacts on Sign Up; [testConfig]'s when not given, and
+  /// empty for none.
+  String? officeEmail,
+  String? officePhone,
 }) async {
   if (!_timezonesLoaded) {
     tz_data.initializeTimeZones();
@@ -688,19 +693,15 @@ Future<FlowApp> startApp(
   final screenshots = FakeScreenshots();
 
   registerCore(
-    config: switch ((showSerialForm, showDistributor)) {
-      (true, true) => testConfig,
-      (false, true) => testConfigNoSerialForm,
-      (_, false) => AppConfig(
-        flavor: AppFlavor.mock,
-        baseUrl: testConfig.baseUrl,
-        clientSlug: testConfig.clientSlug,
-        officeEmail: testConfig.officeEmail,
-        officePhone: testConfig.officePhone,
-        showSerialForm: showSerialForm,
-        showDistributor: false,
-      ),
-    },
+    config: AppConfig(
+      flavor: AppFlavor.mock,
+      baseUrl: testConfig.baseUrl,
+      clientSlug: testConfig.clientSlug,
+      officeEmail: officeEmail ?? testConfig.officeEmail,
+      officePhone: officePhone ?? testConfig.officePhone,
+      showSerialForm: showSerialForm,
+      showDistributor: showDistributor,
+    ),
     logger: logger,
     // The fakes are handed in; no registration is replaced (P-35).
     platform: PlatformServices(
