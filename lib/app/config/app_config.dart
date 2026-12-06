@@ -17,6 +17,7 @@ class AppConfig {
     required this.officePhone,
     this.postmanMockRouting = false,
     this.showSerialForm = false,
+    this.showDistributor = true,
     this.crashReporting,
   });
 
@@ -84,6 +85,9 @@ class AppConfig {
       officePhone: officePhone,
       postmanMockRouting: postmanMockRouting,
       showSerialForm: showSerialForm,
+      // The mock build's answers are the Postman examples, whose
+      // distributor is made up: only a real backend's is shown (N25).
+      showDistributor: flavor.single != AppFlavor.mock,
       crashReporting: crashReportingFrom(
         flavor.single,
         projectId: firebaseProjectId ?? '',
@@ -118,6 +122,12 @@ class AppConfig {
   /// §19, N9). Its code is kept, so `"SHOW_SERIAL_FORM": true` in
   /// `config/<flavor>.json` brings it back.
   final bool showSerialForm;
+
+  /// The result page's distributor card: on in the staging and live
+  /// builds, off in the mock build, whose answers carry a made-up
+  /// distributor (the user's decision of 2026-12-06, final.md §19 N25).
+  /// Constructed directly (a test), it is on, as a real backend's build.
+  final bool showDistributor;
 
   /// The Firebase app crash reports go to; `null` (no `FIREBASE_*` value):
   /// crash reporting stays off (production audit P-10).

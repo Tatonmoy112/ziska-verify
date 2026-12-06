@@ -20,8 +20,10 @@ import '../../../fakes/scripted_adapter.dart';
 
 /// TC-LOOK-157 … -159 (docs/test-cases/04-lookup.md): who the client gave
 /// a found item to (app API guide §4.2, §4.3, §4.7; backend D67, DEC-432;
-/// final.md §19 N25). Read from every lookup kind; read leniently: a
-/// distributor that is missing or malformed is `null`, never a refusal.
+/// final.md §19 N25). Read from every lookup kind: the name, WhatsApp and
+/// WeChat, the parts the result page shows (the user's decision of
+/// 2026-12-06); read leniently: a distributor that is missing or malformed
+/// is `null`, never a refusal.
 void main() {
   late VerificationRepositoryImpl repository;
   late ScriptedAnswer next;
@@ -51,18 +53,13 @@ void main() {
 
   const dhaka = Distributor(
     name: 'Dhaka Pharma Ltd',
-    phone: '+8801712345678',
-    email: 'orders@dhakapharma.example',
     whatsApp: '+8801712345678',
-    region: 'Dhaka',
-    contactPerson: 'Rahim Uddin',
   );
 
   group('TC-LOOK-157 normal: every lookup kind carries its distributor', () {
-    test('one item: every part', () async {
+    test('one item: its name and WhatsApp', () async {
       final r = await lookup(example('Look up one item', '200 valid: genuine'));
       expect(r.distributor, dhaka);
-      expect(r.distributor!.weChat, isNull);
     });
 
     test('given to nobody, or nothing found: none', () async {
@@ -111,12 +108,7 @@ void main() {
       final scan = await repository.scan('Q8F2KD91XA7M', sessionId);
       expect(
         (scan as Success<ScanResult>).value.result.distributor,
-        const Distributor(
-          name: 'Shenzhen Med Co',
-          phone: '+8613800138000',
-          email: 'sales@szmed.example',
-          weChat: 'szmed_01',
-        ),
+        const Distributor(name: 'Shenzhen Med Co', weChat: 'szmed_01'),
       );
     });
   });
@@ -128,33 +120,35 @@ void main() {
       'distributor': distributor,
     }).toEntity().distributor;
 
-    test('WeChat only: no WhatsApp', () {
-      final d = read({
-        'name': 'Shenzhen Med Co',
-        'phone': '+8613800138000',
-        'email': 'sales@szmed.example',
-        'whatsapp': null,
-        'wechat': '+8613800138000',
-        'region': null,
-        'contact_person': null,
-      })!;
-      expect(d.weChat, '+8613800138000');
-      expect(d.whatsApp, isNull);
-      expect([d.region, d.contactPerson], [null, null]);
+    test('one way to reach them: WeChat first, else WhatsApp', () {
+      for (final (whatsapp, wechat, shown)
+          in <(String?, String?, DistributorContact?)>[
+            (null, 'szmed_01', const WeChatContact('szmed_01')),
+            ('+8613800138000', null, const WhatsAppContact('+8613800138000')),
+            // Both: WeChat only (the user's decision of 2026-12-06).
+            ('+8613800138000', 'szmed_01', const WeChatContact('szmed_01')),
+            (null, null, null),
+          ]) {
+        final contact = read({
+          'name': 'Shenzhen Med Co',
+          'whatsapp': whatsapp,
+          'wechat': wechat,
+        })!.contact;
+        expect(contact, shown, reason: '$whatsapp $wechat');
+      }
     });
 
     test('a blank part is none; text is trimmed', () {
       final d = read({
         'name': '  Dhaka Pharma Ltd ',
-        'phone': '+8801712345678',
-        'email': ' ',
-        'wechat': '',
-        'region': '\t',
-        'contact_person': ' Rahim Uddin',
+        'whatsapp': ' ',
+        'wechat': ' dhakapharma_01 ',
       })!;
-      expect(d.name, 'Dhaka Pharma Ltd');
-      expect([d.email, d.weChat, d.region], [null, null, null]);
-      expect(d.contactPerson, 'Rahim Uddin');
+      expect(
+        d,
+        const Distributor(name: 'Dhaka Pharma Ltd', weChat: 'dhakapharma_01'),
+      );
+      expect(read({'name': 'Dhaka Pharma Ltd', 'wechat': ''})!.weChat, isNull);
     });
 
     test('the test server today sends none: no distributor', () {
@@ -184,8 +178,8 @@ void main() {
         42,
         <Object?>[],
         <String, Object?>{},
-        {'phone': '+8801712345678', 'email': 'orders@dhakapharma.example'},
-        {'name': 7, 'phone': '+8801712345678'},
+        {'whatsapp': '+8801712345678', 'wechat': 'dhakapharma_01'},
+        {'name': 7, 'whatsapp': '+8801712345678'},
         {'name': '   '},
       ]) {
         final body = postmanExample(
@@ -199,28 +193,22 @@ void main() {
       }
     });
 
-    test('a number of the wrong form is dropped; nothing calls it', () {
+    test('a WhatsApp number of the wrong form is dropped; no chat', () {
       for (final bad in <Object?>[
         '8801712345678',
         '+880 1712 345678',
         '+1234567',
         '+1234567890123456',
-        'tel:+8801712345678',
+        'https://wa.me/8801712345678',
         8801712345678,
       ]) {
         final d = LookupResultDto.fromJson({
           'ref': 'R',
           'result': 'valid',
-          'distributor': {
-            'name': 'Dhaka Pharma Ltd',
-            'phone': bad,
-            'whatsapp': bad,
-            'wechat': 'dhakapharma_01',
-          },
+          'distributor': {'name': 'Dhaka Pharma Ltd', 'whatsapp': bad},
         }).toEntity().distributor!;
-        expect(d.phone, isNull, reason: '$bad');
         expect(d.whatsApp, isNull, reason: '$bad');
-        expect(d.weChat, 'dhakapharma_01', reason: '$bad');
+        expect(d.contact, isNull, reason: '$bad');
       }
     });
   });

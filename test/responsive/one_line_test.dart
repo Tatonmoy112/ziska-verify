@@ -131,10 +131,8 @@ void main() {
         longSerial,
         longBatch,
         '*****7K2',
-        // The distributor's phone and WhatsApp (the same in the example) and
-        // email (N25).
+        // The distributor's WhatsApp (N25).
         '+8801712345678',
-        'orders@dhakapharma.example',
       ];
       final view = tester.view;
       final ratio = view.devicePixelRatio;

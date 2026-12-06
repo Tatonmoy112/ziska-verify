@@ -636,6 +636,10 @@ Future<FlowApp> startApp(
 
   /// The Check tab's serial card (`SHOW_SERIAL_FORM`); on in the tests.
   bool showSerialForm = true,
+
+  /// The distributor card (`AppConfig.showDistributor`); on in the tests,
+  /// as in a real backend's build. Off: the mock build (N25).
+  bool showDistributor = true,
 }) async {
   if (!_timezonesLoaded) {
     tz_data.initializeTimeZones();
@@ -673,7 +677,19 @@ Future<FlowApp> startApp(
   final screenshots = FakeScreenshots();
 
   registerCore(
-    config: showSerialForm ? testConfig : testConfigNoSerialForm,
+    config: switch ((showSerialForm, showDistributor)) {
+      (true, true) => testConfig,
+      (false, true) => testConfigNoSerialForm,
+      (_, false) => AppConfig(
+        flavor: AppFlavor.mock,
+        baseUrl: testConfig.baseUrl,
+        clientSlug: testConfig.clientSlug,
+        officeEmail: testConfig.officeEmail,
+        officePhone: testConfig.officePhone,
+        showSerialForm: showSerialForm,
+        showDistributor: false,
+      ),
+    },
     logger: logger,
     // The fakes are handed in; no registration is replaced (P-35).
     platform: PlatformServices(

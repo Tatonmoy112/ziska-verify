@@ -677,25 +677,9 @@
   "@copyWeChat": {
     "description": "The distributor card's copy button, read by screen readers."
   },
-  "distributorContactPerson": "Contact Person",
-  "@distributorContactPerson": {
-    "description": "The label of the person to ask for at the distributor."
-  },
-  "distributorPhone": "Phone",
-  "@distributorPhone": {
-    "description": "The label of the distributor's phone number."
-  },
   "whatsAppLabel": "WhatsApp",
   "@whatsAppLabel": {
     "description": "The label of the distributor's WhatsApp number (a brand name)."
-  },
-  "callDistributor": "Call Distributor",
-  "@callDistributor": {
-    "description": "The distributor card's call button, read by screen readers."
-  },
-  "emailDistributor": "Email Distributor",
-  "@emailDistributor": {
-    "description": "The distributor card's email button, read by screen readers."
   },
   "openWhatsApp": "Open WhatsApp Chat",
   "@openWhatsApp": {

@@ -2074,35 +2074,11 @@ abstract class AppLocalizations {
   /// **'Copy WeChat Number'**
   String get copyWeChat;
 
-  /// The label of the person to ask for at the distributor.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact Person'**
-  String get distributorContactPerson;
-
-  /// The label of the distributor's phone number.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone'**
-  String get distributorPhone;
-
   /// The label of the distributor's WhatsApp number (a brand name).
   ///
   /// In en, this message translates to:
   /// **'WhatsApp'**
   String get whatsAppLabel;
-
-  /// The distributor card's call button, read by screen readers.
-  ///
-  /// In en, this message translates to:
-  /// **'Call Distributor'**
-  String get callDistributor;
-
-  /// The distributor card's email button, read by screen readers.
-  ///
-  /// In en, this message translates to:
-  /// **'Email Distributor'**
-  String get emailDistributor;
 
   /// The distributor card's WhatsApp button, read by screen readers.
   ///

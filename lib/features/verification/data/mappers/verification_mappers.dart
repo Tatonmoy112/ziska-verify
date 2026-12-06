@@ -44,15 +44,8 @@ extension LookupResultMapper on LookupResultDto {
 }
 
 extension DistributorMapper on DistributorDto {
-  Distributor toEntity() => Distributor(
-    name: name,
-    phone: phone,
-    email: email,
-    whatsApp: whatsapp,
-    weChat: wechat,
-    region: region,
-    contactPerson: contactPerson,
-  );
+  Distributor toEntity() =>
+      Distributor(name: name, whatsApp: whatsapp, weChat: wechat);
 }
 
 DateTime? _date(String? value) => value == null ? null : ApiDates.day(value);

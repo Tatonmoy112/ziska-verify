@@ -14,11 +14,12 @@ import 'package:ziska_verify/shared/widgets/app_message.dart';
 import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
 /// Who the client gave the item to, as the answer says (guide §4.2;
-/// backend D67, DEC-432), on a Genuine and an Invalid result alike (the
-/// user's decision of 2026-12-06, final.md §19 N25): the name and region,
-/// then one row for each way to reach them that the answer has. A phone
-/// is called, an email written, a WhatsApp chat opened; WeChat has no link,
-/// so its ID is copied. The brand icons are used here only (TC-UI-226).
+/// backend D67, DEC-432), on a Genuine and an Invalid result alike:
+/// "Distributed by" and the name, then one way to reach them, WeChat when
+/// the answer has it, otherwise WhatsApp, never both (the user's decisions
+/// of 2026-12-06, final.md §19 N25). WeChat has no link, so its ID is
+/// copied; a WhatsApp chat is opened. The brand icons are used here only
+/// (TC-UI-226).
 class DistributorCard extends StatelessWidget {
   const DistributorCard({
     required this.distributor,
@@ -32,122 +33,60 @@ class DistributorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final d = distributor;
-
-    /// Opens [open]; when no app can, says how to reach them by hand.
-    Future<void> reach(Future<bool> open, String otherwise) async {
-      final messenger = ScaffoldMessenger.of(context);
-      if (!await open) messenger.showAppMessage(otherwise);
-    }
-
-    final rows = [
-      if (d.contactPerson case final person?)
-        _ContactRow(
-          part: 'contactPerson',
-          icon: const Icon(
-            LucideIcons.user,
-            size: AppIconSize.lg,
-            color: AppColors.textMuted,
-          ),
-          label: l10n.distributorContactPerson,
-          value: person,
+    final contact = switch (distributor.contact) {
+      WeChatContact(value: final id) => _ContactRow(
+        part: 'weChat',
+        icon: const FaIcon(
+          FontAwesomeIcons.weixin,
+          size: AppIconSize.lg,
+          color: AppColors.weChat,
         ),
-      if (d.phone case final phone?)
-        _ContactRow(
-          part: 'phone',
-          icon: const Icon(
-            LucideIcons.phone,
-            size: AppIconSize.lg,
-            color: AppColors.textMuted,
-          ),
-          label: l10n.distributorPhone,
-          value: phone,
-          keepsLine: true,
-          action: IconButton(
-            key: const Key('distributor.call'),
-            tooltip: l10n.callDistributor,
-            icon: const Icon(LucideIcons.phoneCall, size: AppIconSize.lg),
-            onPressed: () =>
-                reach(launcher.call(phone), l10n.noPhoneApp(phone)),
-          ),
+        label: l10n.weChatLabel,
+        value: id,
+        action: IconButton(
+          key: const Key('distributor.copy'),
+          tooltip: l10n.copyWeChat,
+          icon: const Icon(LucideIcons.copy, size: AppIconSize.lg),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: id));
+            if (!context.mounted) return;
+            showAppMessage(context, l10n.copied);
+          },
         ),
-      if (d.email case final email?)
-        _ContactRow(
-          part: 'email',
-          icon: const Icon(
-            LucideIcons.mail,
-            size: AppIconSize.lg,
-            color: AppColors.textMuted,
-          ),
-          label: l10n.emailLabel,
-          value: email,
-          keepsLine: true,
-          action: IconButton(
-            key: const Key('distributor.email'),
-            tooltip: l10n.emailDistributor,
-            icon: const Icon(LucideIcons.send, size: AppIconSize.lg),
-            onPressed: () =>
-                reach(launcher.email(to: email), l10n.noMailApp(email)),
-          ),
+      ),
+      WhatsAppContact(value: final number) => _ContactRow(
+        part: 'whatsApp',
+        icon: const FaIcon(
+          FontAwesomeIcons.whatsapp,
+          size: AppIconSize.lg,
+          color: AppColors.whatsApp,
         ),
-      if (d.whatsApp case final number?)
-        _ContactRow(
-          part: 'whatsApp',
-          icon: const FaIcon(
-            FontAwesomeIcons.whatsapp,
-            size: AppIconSize.lg,
-            color: AppColors.whatsApp,
-          ),
-          label: l10n.whatsAppLabel,
-          value: number,
-          keepsLine: true,
-          action: IconButton(
-            key: const Key('distributor.whatsApp'),
-            tooltip: l10n.openWhatsApp,
-            icon: const Icon(
-              LucideIcons.messageCircle,
-              size: AppIconSize.lg,
-            ),
-            onPressed: () =>
-                reach(launcher.whatsApp(number), l10n.noWhatsApp(number)),
-          ),
+        label: l10n.whatsAppLabel,
+        value: number,
+        action: IconButton(
+          key: const Key('distributor.whatsApp'),
+          tooltip: l10n.openWhatsApp,
+          icon: const Icon(LucideIcons.messageCircle, size: AppIconSize.lg),
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            if (!await launcher.whatsApp(number)) {
+              // No app opens it: the number, to use by hand.
+              messenger.showAppMessage(l10n.noWhatsApp(number));
+            }
+          },
         ),
-      if (d.weChat case final weChat?)
-        _ContactRow(
-          part: 'weChat',
-          icon: const FaIcon(
-            FontAwesomeIcons.weixin,
-            size: AppIconSize.lg,
-            color: AppColors.weChat,
-          ),
-          label: l10n.weChatLabel,
-          value: weChat,
-          keepsLine: true,
-          action: IconButton(
-            key: const Key('distributor.copy'),
-            tooltip: l10n.copyWeChat,
-            icon: const Icon(LucideIcons.copy, size: AppIconSize.lg),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: weChat));
-              if (!context.mounted) return;
-              showAppMessage(context, l10n.copied);
-            },
-          ),
-        ),
-    ];
+      ),
+      null => null,
+    };
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(name: d.name, region: d.region),
-          if (rows.isNotEmpty) ...[
+          _Header(name: distributor.name),
+          if (contact != null) ...[
             const Divider(height: AppSpacing.xl),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.sm,
-              children: rows,
-            ),
+            contact,
           ],
         ],
       ),
@@ -155,17 +94,15 @@ class DistributorCard extends StatelessWidget {
   }
 }
 
-/// "Distributed by", the name, and the region under it when known.
+/// "Distributed by" and the name.
 class _Header extends StatelessWidget {
-  const _Header({required this.name, required this.region});
+  const _Header({required this.name});
 
   final String name;
-  final String? region;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final muted = AppTypography.caption.copyWith(color: AppColors.textMuted);
     // The icon beside "Distributed by", so that the name has the card's
     // whole width.
     return Column(
@@ -173,7 +110,14 @@ class _Header extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text(l10n.distributedBy, style: muted)),
+            Expanded(
+              child: Text(
+                l10n.distributedBy,
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ),
             const SizedBox(width: AppSpacing.sm),
             const Icon(
               LucideIcons.building2,
@@ -183,35 +127,31 @@ class _Header extends StatelessWidget {
           ],
         ),
         OneLineText(name, style: AppTypography.bodyStrong),
-        if (region case final region?)
-          Text(region, key: const Key('distributor.region'), style: muted),
       ],
     );
   }
 }
 
-/// One way to reach the distributor: its icon, the label over the value
-/// (read as one: "Phone +880…"), and what a tap does, if anything.
+/// The way to reach the distributor: its logo, the label over the ID or
+/// number (read as one: "WeChat szmed_01"), and what a tap does.
 class _ContactRow extends StatelessWidget {
   const _ContactRow({
     required this.part,
     required this.icon,
     required this.label,
     required this.value,
-    this.keepsLine = false,
-    this.action,
+    required this.action,
   });
 
   /// Names the row's key, `distributor.row.<part>`.
   final String part;
   final Widget icon;
   final String label;
-  final String value;
 
-  /// A number, an ID or an address: kept on one line, drawn as small as
-  /// it must be, never split (N19; the user's choice of 2026-12-03).
-  final bool keepsLine;
-  final Widget? action;
+  /// An ID or a number: one line, drawn as small as it must be, never
+  /// split (N19; the user's choice of 2026-12-03).
+  final String value;
+  final Widget action;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -221,8 +161,8 @@ class _ContactRow extends StatelessWidget {
         child: MergeSemantics(
           child: Row(
             children: [
-              // One width for every icon, so that the labels line up: the
-              // brand logos are narrower than the others.
+              // One width for both logos, so that the label sits where the
+              // other's would.
               ExcludeSemantics(
                 child: SizedBox.square(
                   dimension: AppIconSize.lg,
@@ -240,13 +180,7 @@ class _ContactRow extends StatelessWidget {
                         color: AppColors.textMuted,
                       ),
                     ),
-                    if (keepsLine)
-                      OneLineText.number(
-                        value,
-                        style: AppTypography.bodyStrong,
-                      )
-                    else
-                      OneLineText(value, style: AppTypography.bodyStrong),
+                    OneLineText.number(value, style: AppTypography.bodyStrong),
                   ],
                 ),
               ),
@@ -254,7 +188,7 @@ class _ContactRow extends StatelessWidget {
           ),
         ),
       ),
-      ?action,
+      action,
     ],
   );
 }

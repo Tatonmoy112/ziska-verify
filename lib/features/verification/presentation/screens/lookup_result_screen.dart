@@ -41,6 +41,7 @@ class LookupResultScreen extends StatelessWidget {
     required this.screenshots,
     required this.onReport,
     this.canTypeSerial = false,
+    this.showsDistributor = false,
     super.key,
   });
 
@@ -59,6 +60,10 @@ class LookupResultScreen extends StatelessWidget {
   /// The Check tab has the serial card (`SHOW_SERIAL_FORM`): a scanned QR
   /// not found may be told to type its serial.
   final bool canTypeSerial;
+
+  /// A real backend's build: the distributor the answer names is shown
+  /// (`AppConfig.showDistributor`; never in the mock build, N25).
+  final bool showsDistributor;
 
   @override
   Widget build(BuildContext context) {
@@ -136,10 +141,11 @@ class LookupResultScreen extends StatelessWidget {
                       ),
                     ],
                   ],
-                  // Who the client gave it to, when the answer says: under
-                  // Product Image on a Genuine result, under what was
+                  // Who the client gave it to, when a real backend says:
+                  // under Product Image on a Genuine result, under what was
                   // entered on an Invalid one (N25).
-                  if (result.distributor case final distributor?) ...[
+                  if (result.distributor case final distributor?
+                      when showsDistributor) ...[
                     const SizedBox(height: AppSpacing.lg),
                     DistributorCard(
                       distributor: distributor,

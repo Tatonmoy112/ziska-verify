@@ -88,29 +88,19 @@ class LookupResultDto {
 
 /// `distributor` of a lookup answer (guide §4.2), read leniently by hand:
 /// the answer is the item's, and a malformed distributor must never refuse
-/// it (final.md §19 N25). A part that is missing, blank or not text is
-/// `null`; a phone or WhatsApp number not of the documented form (`+` and
-/// 8 to 15 digits) too, so that nothing calls or opens a wrong number.
+/// it (final.md §19 N25). Only what the result page shows is read: the
+/// name, WhatsApp and WeChat (the user's decision of 2026-12-06). A part
+/// that is missing, blank or not text is `null`; a WhatsApp number not of
+/// the documented form (`+` and 8 to 15 digits) too, so that no chat opens
+/// with a wrong number.
 class DistributorDto {
-  const DistributorDto({
-    required this.name,
-    this.phone,
-    this.email,
-    this.whatsapp,
-    this.wechat,
-    this.region,
-    this.contactPerson,
-  });
+  const DistributorDto({required this.name, this.whatsapp, this.wechat});
 
   final String name;
-  final String? phone;
-  final String? email;
   final String? whatsapp;
   final String? wechat;
-  final String? region;
-  final String? contactPerson;
 
-  /// A phone or WhatsApp number: `+` and 8 to 15 digits.
+  /// A WhatsApp number: `+` and 8 to 15 digits.
   static final _number = RegExp(r'^\+\d{8,15}$');
 
   /// The distributor in [json], or `null` when there is none of the
@@ -121,20 +111,15 @@ class DistributorDto {
       final String s when s.trim().isNotEmpty => s.trim(),
       _ => null,
     };
-    String? number(String key) => switch (text(key)) {
-      final n? when _number.hasMatch(n) => n,
-      _ => null,
-    };
     final name = text('name');
     if (name == null) return null;
     return DistributorDto(
       name: name,
-      phone: number('phone'),
-      email: text('email'),
-      whatsapp: number('whatsapp'),
+      whatsapp: switch (text('whatsapp')) {
+        final n? when _number.hasMatch(n) => n,
+        _ => null,
+      },
       wechat: text('wechat'),
-      region: text('region'),
-      contactPerson: text('contact_person'),
     );
   }
 }

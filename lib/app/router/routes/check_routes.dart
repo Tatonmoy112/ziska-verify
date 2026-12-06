@@ -63,6 +63,7 @@ List<RouteBase> checkRoutes(RouteDeps d) {
         return LookupResultScreen(
           view: view,
           canTypeSerial: locator<AppConfig>().showSerialForm,
+          showsDistributor: locator<AppConfig>().showDistributor,
           pictures: locator<PictureImageService>(),
           launcher: locator<LauncherService>(),
           screenshots: locator<ScreenshotService>(),
