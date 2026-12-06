@@ -282,6 +282,15 @@
       }
     }
   },
+  "historyDistributedBy": "Distributed by {name}",
+  "@historyDistributedBy": {
+    "description": "On a History row: the distributor who held the item when it was checked (guide §5; final.md N25).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "historyEmptyBody": "No check matches these filters.",
   "historyNoChecksYet": "Your checks appear here after your first check.",
   "historySearchRefusedTitle": "Not a Serial or a Reference Number",

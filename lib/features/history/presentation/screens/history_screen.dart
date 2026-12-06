@@ -39,8 +39,13 @@ class HistoryScreen extends StatefulWidget {
     this.title,
     this.top,
     this.onSessionsShown,
+    this.showsDistributor = false,
     super.key,
   });
+
+  /// A real backend's build: each row names who held the item
+  /// (`AppConfig.showDistributor`; never in the mock build, N25).
+  final bool showsDistributor;
 
   /// Called when the tab comes back with the Sessions view open, so the
   /// list is fresh (final.md §13.4).
@@ -100,7 +105,11 @@ class _HistoryScreenState extends State<HistoryScreen> with TabVisibility {
     final sessions = widget.sessions;
     final body = sessions != null && _view == _HistoryView.sessions
         ? sessions
-        : _ChecksView(search: _search, onFilters: _openFilters);
+        : _ChecksView(
+            search: _search,
+            onFilters: _openFilters,
+            showsDistributor: widget.showsDistributor,
+          );
     final top = widget.top;
     return Scaffold(
       backgroundColor: AppColors.surfaceMuted,
@@ -167,7 +176,13 @@ class _HistoryScreenState extends State<HistoryScreen> with TabVisibility {
 
 /// The checks: the search, the filters and the paged list.
 class _ChecksView extends StatelessWidget {
-  const _ChecksView({required this.search, required this.onFilters});
+  const _ChecksView({
+    required this.search,
+    required this.onFilters,
+    required this.showsDistributor,
+  });
+
+  final bool showsDistributor;
 
   final TextEditingController search;
 
@@ -194,6 +209,7 @@ class _ChecksView extends StatelessWidget {
           itemBuilder: (context, check) => CheckTile(
             check: check,
             number: places[check],
+            showsDistributor: showsDistributor,
           ),
           onNextPage: () => bloc.add(const HistoryNextPageRequested()),
           onRetry: () => bloc.add(const HistoryRetried()),

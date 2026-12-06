@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ziska_verify/app/config/app_config.dart';
 import 'package:ziska_verify/app/router/route_paths.dart';
 import 'package:ziska_verify/app/router/routes/route_deps.dart';
 import 'package:ziska_verify/core/navigation/route_names.dart';
@@ -51,8 +52,11 @@ List<RouteBase> reportRoutes(RouteDeps d) {
           // The picker reads the official's own history.
           pickCheck:
               profileCubit.state.permissions.contains(Permission.ownHistory)
-              ? (context) =>
-                    showCheckPicker(context, getChecks: locator<GetChecks>())
+              ? (context) => showCheckPicker(
+                  context,
+                  getChecks: locator<GetChecks>(),
+                  showsDistributor: locator<AppConfig>().showDistributor,
+                )
               : null,
         ),
       ),

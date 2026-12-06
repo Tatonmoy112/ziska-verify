@@ -31,6 +31,7 @@ CheckDto _$CheckDtoFromJson(Map<String, dynamic> json) => CheckDto(
   batch: json['batch'] as String?,
   sessionId: json['session_id'] as String?,
   city: json['city'] as String?,
+  distributor: CheckDto._name(json['distributor']),
 );
 
 TotalsDto _$TotalsDtoFromJson(Map<String, dynamic> json) => TotalsDto(

@@ -105,6 +105,10 @@ abstract class CheckRecord with _$CheckRecord {
     /// Where the check was made (guide §5; backend DEC-431); `null` when
     /// not known.
     String? city,
+
+    /// The name of the distributor who held the item when it was checked
+    /// (guide §5; backend DEC-432; final.md N25); `null` when nobody did.
+    String? distributor,
   }) = _CheckRecord;
 
   const CheckRecord._();

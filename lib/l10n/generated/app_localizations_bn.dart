@@ -519,6 +519,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String historyDistributedBy(String name) {
+    return 'পরিবেশক: $name';
+  }
+
+  @override
   String get historyEmptyBody => 'এই ফিল্টারের সাথে কোনো যাচাই মেলেনি।';
 
   @override

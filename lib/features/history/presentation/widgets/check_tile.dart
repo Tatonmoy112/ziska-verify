@@ -38,11 +38,22 @@ import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 /// saying Genuine or Invalid; the way, the
 /// session when the check belongs to one, and the reference (SRS
 /// FR-HIS-04: "the official, and the session if any"). The official is
-/// always the one logged in (backend D61).
+/// always the one logged in (backend D61). Under the city, who held the
+/// item when it was checked, when the answer names them and the build
+/// shows it (final.md N25).
 class CheckTile extends StatelessWidget {
-  const CheckTile({required this.check, this.number, super.key});
+  const CheckTile({
+    required this.check,
+    this.number,
+    this.showsDistributor = false,
+    super.key,
+  });
 
   final CheckRecord check;
+
+  /// A real backend's build: the distributor's name is shown
+  /// (`AppConfig.showDistributor`; never in the mock build, N25).
+  final bool showsDistributor;
 
   /// The place in a tracking log ("01"), newest first; none in the plain
   /// list.
@@ -137,6 +148,13 @@ class CheckTile extends StatelessWidget {
               key: const Key('checkTile.city'),
               style: AppTypography.caption,
             ),
+            // Who held it then (guide §5; backend DEC-432; N25).
+            if (check.distributor case final name? when showsDistributor)
+              OneLineText(
+                l10n.historyDistributedBy(name),
+                key: const Key('checkTile.distributor'),
+                style: AppTypography.caption,
+              ),
             const SizedBox(height: AppSpacing.sm),
             DecoratedBox(
               key: const Key('checkTile.sentence'),

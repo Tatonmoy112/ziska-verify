@@ -520,6 +520,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String historyDistributedBy(String name) {
+    return 'Distributed by $name';
+  }
+
+  @override
   String get historyEmptyBody => 'No check matches these filters.';
 
   @override

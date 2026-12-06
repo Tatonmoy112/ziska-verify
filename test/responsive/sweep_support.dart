@@ -545,6 +545,23 @@ final List<Scene> scenes = [
     },
   ),
   (
+    // A row naming its distributor (N25): a long but real name.
+    name: 'history-distributor',
+    open: (c) async {
+      final body = postmanExample(
+        request: 'History of checks',
+        example: '200 First page',
+      );
+      // One page: the list asks for no other.
+      final data = (body['data'] as Map<String, dynamic>)
+        ..['next_cursor'] = null;
+      ((data['checks'] as List).single as Map<String, dynamic>)['distributor'] =
+          'Guangzhou Pharmaceutical Ltd';
+      await c.start(overrides: {'GET checks': always(ok(data))});
+      await c.tab(LucideIcons.clock);
+    },
+  ),
+  (
     name: 'history-filters',
     open: (c) async {
       await c.start();

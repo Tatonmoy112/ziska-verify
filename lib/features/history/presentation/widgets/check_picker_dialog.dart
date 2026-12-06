@@ -15,20 +15,26 @@ import 'package:ziska_verify/shared/widgets/picker_dialog_frame.dart';
 /// Picks one of the official's own checks for a report (SRS UC-08: the
 /// official "optionally picks one of own checks"; app API guide §5 and
 /// §6 `check_ref`). Returns the check's reference number, or `null`.
+///
+/// [showsDistributor]: each row names who held the item, as in History
+/// (`AppConfig.showDistributor`, N25).
 Future<String?> showCheckPicker(
   BuildContext context, {
   required GetChecks getChecks,
+  bool showsDistributor = false,
 }) => showAppDialog<String>(
   context,
   builder: (_) => BlocProvider(
     create: (_) =>
         HistoryBloc(getChecks)..add(const HistoryQueryChanged(CheckQuery())),
-    child: const _CheckPickerDialog(),
+    child: _CheckPickerDialog(showsDistributor: showsDistributor),
   ),
 );
 
 class _CheckPickerDialog extends StatelessWidget {
-  const _CheckPickerDialog();
+  const _CheckPickerDialog({required this.showsDistributor});
+
+  final bool showsDistributor;
 
   static final _placeholder = CheckRecord(
     ref: 'MA-2026-000000',
@@ -59,7 +65,10 @@ class _CheckPickerDialog extends StatelessWidget {
           placeholderItem: _placeholder,
           itemBuilder: (context, check) => InkWell(
             onTap: () => Navigator.of(context).pop(check.ref),
-            child: CheckTile(check: check),
+            child: CheckTile(
+              check: check,
+              showsDistributor: showsDistributor,
+            ),
           ),
           onNextPage: () => bloc.add(const HistoryNextPageRequested()),
           onRetry: () => bloc.add(const HistoryRetried()),

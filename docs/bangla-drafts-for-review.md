@@ -481,6 +481,12 @@ The distributor card from the answer (final.md §19 N25, steps D2 and D3): the W
 | 5 | `openWhatsApp` | Open WhatsApp Chat | WhatsApp চ্যাট খুলুন | 2026-12-06 | |
 | 6 | `noWhatsApp` | WhatsApp could not open. The number is {number}. | WhatsApp খোলা যায়নি। নম্বরটি {number}। | 2026-12-06 | |
 
+History's rows name the distributor who held the item (final.md §19 N25, step G1).
+
+| # | Key | English | Bangla | Drafted | Review |
+|---|---|---|---|---|---|
+| 7 | `historyDistributedBy` | Distributed by {name} | পরিবেশক: {name} | 2026-12-06 | |
+
 ## After the review
 
 Corrections go into `lib/l10n/app_bn.arb`, then `flutter gen-l10n`, then `flutter test test/l10n test/ui/wording_test.dart` (every key present, placeholders kept, no "verify" wording) and the Bangla goldens (`flutter test --tags golden test/ui/consistency_fit_test.dart`).

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ziska_verify/app/config/app_config.dart';
 import 'package:ziska_verify/app/router/route_paths.dart';
 import 'package:ziska_verify/app/router/routes/route_deps.dart';
 import 'package:ziska_verify/core/navigation/route_names.dart';
@@ -32,6 +33,7 @@ List<RouteBase> historyRoutes(RouteDeps d) {
               HistoryBloc(locator<GetChecks>(), initialQuery: query)
                 ..add(HistoryQueryChanged(query)),
           child: HistoryScreen(
+            showsDistributor: locator<AppConfig>().showDistributor,
             title: AppLocalizations.of(context).sessionChecksTitle,
             top: BlocProvider(
               key: ValueKey(query.sessionId),
@@ -80,6 +82,7 @@ StatefulShellBranch historyBranch(RouteDeps d) {
               ),
             ],
             child: HistoryScreen(
+              showsDistributor: locator<AppConfig>().showDistributor,
               onSessionsShown: (context) =>
                   unawaited(context.read<SessionsCubit>().load()),
               sessions: SessionsView(

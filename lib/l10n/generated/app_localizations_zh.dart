@@ -503,6 +503,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String historyDistributedBy(String name) {
+    return '经销商：$name';
+  }
+
+  @override
   String get historyEmptyBody => '没有符合这些筛选条件的查验。';
 
   @override

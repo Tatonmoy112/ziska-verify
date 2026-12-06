@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 339 texts.
+The app has 340 texts.
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -345,3 +345,4 @@ The app has 339 texts.
 | 337 | `whatsAppLabel` | WhatsApp | WhatsApp | Added 2026-12-06 (N25) |
 | 338 | `openWhatsApp` | Open WhatsApp Chat | 打开 WhatsApp 聊天 | Added 2026-12-06 (N25) |
 | 339 | `noWhatsApp` | WhatsApp could not open. The number is {number}. | 无法打开 WhatsApp。号码是 {number}。 | Added 2026-12-06 (N25) |
+| 340 | `historyDistributedBy` | Distributed by {name} | 经销商：{name} | Added 2026-12-06 (N25, History) |

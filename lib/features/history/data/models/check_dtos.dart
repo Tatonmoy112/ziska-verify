@@ -33,6 +33,7 @@ class CheckDto {
     this.batch,
     this.sessionId,
     this.city,
+    this.distributor,
   });
 
   factory CheckDto.fromJson(Map<String, dynamic> json) =>
@@ -52,6 +53,18 @@ class CheckDto {
 
   /// `null` when not known.
   final String? city;
+
+  /// The name of the distributor who held the item when it was checked
+  /// (guide §5; backend D67, DEC-432); `null` when nobody did. Read
+  /// leniently: anything but a non-blank text is none, never a refused
+  /// page.
+  @JsonKey(fromJson: _name)
+  final String? distributor;
+
+  static String? _name(Object? json) => switch (json) {
+    final String text when text.trim().isNotEmpty => text.trim(),
+    _ => null,
+  };
 }
 
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)

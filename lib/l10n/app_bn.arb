@@ -156,6 +156,7 @@
   "historyEmptyTitle": "কোনো যাচাই নেই",
   "historySession": "সেশন {id}",
   "historyCheckedBy": "যাচাই করেছেন {name}",
+  "historyDistributedBy": "পরিবেশক: {name}",
   "historyEmptyBody": "এই ফিল্টারের সাথে কোনো যাচাই মেলেনি।",
   "historyNoChecksYet": "প্রথম যাচাইয়ের পর আপনার যাচাইগুলো এখানে দেখা যাবে।",
   "historySearchRefusedTitle": "এটি সিরিয়াল বা রেফারেন্স নম্বর নয়",

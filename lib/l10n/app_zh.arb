@@ -156,6 +156,7 @@
   "historyEmptyTitle": "暂无查验",
   "historySession": "会话 {id}",
   "historyCheckedBy": "查验人：{name}",
+  "historyDistributedBy": "经销商：{name}",
   "historyEmptyBody": "没有符合这些筛选条件的查验。",
   "historyNoChecksYet": "完成首次查验后，您的查验将显示在这里。",
   "historySearchRefusedTitle": "不是序列号或参考号",

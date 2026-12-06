@@ -1036,6 +1036,12 @@ abstract class AppLocalizations {
   /// **'Checked by {name}'**
   String historyCheckedBy(String name);
 
+  /// On a History row: the distributor who held the item when it was checked (guide §5; final.md N25).
+  ///
+  /// In en, this message translates to:
+  /// **'Distributed by {name}'**
+  String historyDistributedBy(String name);
+
   /// No description provided for @historyEmptyBody.
   ///
   /// In en, this message translates to:

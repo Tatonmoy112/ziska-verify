@@ -19,7 +19,9 @@ mixin _$CheckRecord {
  String get official;/// `null` for `not_found`; [product] and [batch] also for `unassigned`.
  String? get serial; String? get product; String? get batch; String? get sessionId;/// Where the check was made (guide §5; backend DEC-431); `null` when
 /// not known.
- String? get city;
+ String? get city;/// The name of the distributor who held the item when it was checked
+/// (guide §5; backend DEC-432; final.md N25); `null` when nobody did.
+ String? get distributor;
 /// Create a copy of CheckRecord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,16 +32,16 @@ $CheckRecordCopyWith<CheckRecord> get copyWith => _$CheckRecordCopyWithImpl<Chec
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckRecord&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.at, at) || other.at == at)&&(identical(other.way, way) || other.way == way)&&(identical(other.result, result) || other.result == result)&&const DeepCollectionEquality().equals(other.reasons, reasons)&&(identical(other.official, official) || other.official == official)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.product, product) || other.product == product)&&(identical(other.batch, batch) || other.batch == batch)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.city, city) || other.city == city));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckRecord&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.at, at) || other.at == at)&&(identical(other.way, way) || other.way == way)&&(identical(other.result, result) || other.result == result)&&const DeepCollectionEquality().equals(other.reasons, reasons)&&(identical(other.official, official) || other.official == official)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.product, product) || other.product == product)&&(identical(other.batch, batch) || other.batch == batch)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.city, city) || other.city == city)&&(identical(other.distributor, distributor) || other.distributor == distributor));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ref,at,way,result,const DeepCollectionEquality().hash(reasons),official,serial,product,batch,sessionId,city);
+int get hashCode => Object.hash(runtimeType,ref,at,way,result,const DeepCollectionEquality().hash(reasons),official,serial,product,batch,sessionId,city,distributor);
 
 @override
 String toString() {
-  return 'CheckRecord(ref: $ref, at: $at, way: $way, result: $result, reasons: $reasons, official: $official, serial: $serial, product: $product, batch: $batch, sessionId: $sessionId, city: $city)';
+  return 'CheckRecord(ref: $ref, at: $at, way: $way, result: $result, reasons: $reasons, official: $official, serial: $serial, product: $product, batch: $batch, sessionId: $sessionId, city: $city, distributor: $distributor)';
 }
 
 
@@ -50,7 +52,7 @@ abstract mixin class $CheckRecordCopyWith<$Res>  {
   factory $CheckRecordCopyWith(CheckRecord value, $Res Function(CheckRecord) _then) = _$CheckRecordCopyWithImpl;
 @useResult
 $Res call({
- String ref, DateTime at, CheckWay way, CheckResult result, List<CheckReason> reasons, String official, String? serial, String? product, String? batch, String? sessionId, String? city
+ String ref, DateTime at, CheckWay way, CheckResult result, List<CheckReason> reasons, String official, String? serial, String? product, String? batch, String? sessionId, String? city, String? distributor
 });
 
 
@@ -67,7 +69,7 @@ class _$CheckRecordCopyWithImpl<$Res>
 
 /// Create a copy of CheckRecord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ref = null,Object? at = null,Object? way = null,Object? result = null,Object? reasons = null,Object? official = null,Object? serial = freezed,Object? product = freezed,Object? batch = freezed,Object? sessionId = freezed,Object? city = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ref = null,Object? at = null,Object? way = null,Object? result = null,Object? reasons = null,Object? official = null,Object? serial = freezed,Object? product = freezed,Object? batch = freezed,Object? sessionId = freezed,Object? city = freezed,Object? distributor = freezed,}) {
   return _then(_self.copyWith(
 ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as String,at: null == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
@@ -80,6 +82,7 @@ as String?,product: freezed == product ? _self.product : product // ignore: cast
 as String?,batch: freezed == batch ? _self.batch : batch // ignore: cast_nullable_to_non_nullable
 as String?,sessionId: freezed == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String?,distributor: freezed == distributor ? _self.distributor : distributor // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -165,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ref,  DateTime at,  CheckWay way,  CheckResult result,  List<CheckReason> reasons,  String official,  String? serial,  String? product,  String? batch,  String? sessionId,  String? city)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ref,  DateTime at,  CheckWay way,  CheckResult result,  List<CheckReason> reasons,  String official,  String? serial,  String? product,  String? batch,  String? sessionId,  String? city,  String? distributor)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CheckRecord() when $default != null:
-return $default(_that.ref,_that.at,_that.way,_that.result,_that.reasons,_that.official,_that.serial,_that.product,_that.batch,_that.sessionId,_that.city);case _:
+return $default(_that.ref,_that.at,_that.way,_that.result,_that.reasons,_that.official,_that.serial,_that.product,_that.batch,_that.sessionId,_that.city,_that.distributor);case _:
   return orElse();
 
 }
@@ -186,10 +189,10 @@ return $default(_that.ref,_that.at,_that.way,_that.result,_that.reasons,_that.of
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ref,  DateTime at,  CheckWay way,  CheckResult result,  List<CheckReason> reasons,  String official,  String? serial,  String? product,  String? batch,  String? sessionId,  String? city)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ref,  DateTime at,  CheckWay way,  CheckResult result,  List<CheckReason> reasons,  String official,  String? serial,  String? product,  String? batch,  String? sessionId,  String? city,  String? distributor)  $default,) {final _that = this;
 switch (_that) {
 case _CheckRecord():
-return $default(_that.ref,_that.at,_that.way,_that.result,_that.reasons,_that.official,_that.serial,_that.product,_that.batch,_that.sessionId,_that.city);case _:
+return $default(_that.ref,_that.at,_that.way,_that.result,_that.reasons,_that.official,_that.serial,_that.product,_that.batch,_that.sessionId,_that.city,_that.distributor);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +209,10 @@ return $default(_that.ref,_that.at,_that.way,_that.result,_that.reasons,_that.of
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ref,  DateTime at,  CheckWay way,  CheckResult result,  List<CheckReason> reasons,  String official,  String? serial,  String? product,  String? batch,  String? sessionId,  String? city)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ref,  DateTime at,  CheckWay way,  CheckResult result,  List<CheckReason> reasons,  String official,  String? serial,  String? product,  String? batch,  String? sessionId,  String? city,  String? distributor)?  $default,) {final _that = this;
 switch (_that) {
 case _CheckRecord() when $default != null:
-return $default(_that.ref,_that.at,_that.way,_that.result,_that.reasons,_that.official,_that.serial,_that.product,_that.batch,_that.sessionId,_that.city);case _:
+return $default(_that.ref,_that.at,_that.way,_that.result,_that.reasons,_that.official,_that.serial,_that.product,_that.batch,_that.sessionId,_that.city,_that.distributor);case _:
   return null;
 
 }
@@ -221,7 +224,7 @@ return $default(_that.ref,_that.at,_that.way,_that.result,_that.reasons,_that.of
 
 
 class _CheckRecord extends CheckRecord {
-  const _CheckRecord({required this.ref, required this.at, required this.way, required this.result, required final  List<CheckReason> reasons, required this.official, this.serial, this.product, this.batch, this.sessionId, this.city}): _reasons = reasons,super._();
+  const _CheckRecord({required this.ref, required this.at, required this.way, required this.result, required final  List<CheckReason> reasons, required this.official, this.serial, this.product, this.batch, this.sessionId, this.city, this.distributor}): _reasons = reasons,super._();
   
 
 @override final  String ref;
@@ -247,6 +250,9 @@ class _CheckRecord extends CheckRecord {
 /// Where the check was made (guide §5; backend DEC-431); `null` when
 /// not known.
 @override final  String? city;
+/// The name of the distributor who held the item when it was checked
+/// (guide §5; backend DEC-432; final.md N25); `null` when nobody did.
+@override final  String? distributor;
 
 /// Create a copy of CheckRecord
 /// with the given fields replaced by the non-null parameter values.
@@ -258,16 +264,16 @@ _$CheckRecordCopyWith<_CheckRecord> get copyWith => __$CheckRecordCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckRecord&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.at, at) || other.at == at)&&(identical(other.way, way) || other.way == way)&&(identical(other.result, result) || other.result == result)&&const DeepCollectionEquality().equals(other._reasons, _reasons)&&(identical(other.official, official) || other.official == official)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.product, product) || other.product == product)&&(identical(other.batch, batch) || other.batch == batch)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.city, city) || other.city == city));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckRecord&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.at, at) || other.at == at)&&(identical(other.way, way) || other.way == way)&&(identical(other.result, result) || other.result == result)&&const DeepCollectionEquality().equals(other._reasons, _reasons)&&(identical(other.official, official) || other.official == official)&&(identical(other.serial, serial) || other.serial == serial)&&(identical(other.product, product) || other.product == product)&&(identical(other.batch, batch) || other.batch == batch)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.city, city) || other.city == city)&&(identical(other.distributor, distributor) || other.distributor == distributor));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ref,at,way,result,const DeepCollectionEquality().hash(_reasons),official,serial,product,batch,sessionId,city);
+int get hashCode => Object.hash(runtimeType,ref,at,way,result,const DeepCollectionEquality().hash(_reasons),official,serial,product,batch,sessionId,city,distributor);
 
 @override
 String toString() {
-  return 'CheckRecord(ref: $ref, at: $at, way: $way, result: $result, reasons: $reasons, official: $official, serial: $serial, product: $product, batch: $batch, sessionId: $sessionId, city: $city)';
+  return 'CheckRecord(ref: $ref, at: $at, way: $way, result: $result, reasons: $reasons, official: $official, serial: $serial, product: $product, batch: $batch, sessionId: $sessionId, city: $city, distributor: $distributor)';
 }
 
 
@@ -278,7 +284,7 @@ abstract mixin class _$CheckRecordCopyWith<$Res> implements $CheckRecordCopyWith
   factory _$CheckRecordCopyWith(_CheckRecord value, $Res Function(_CheckRecord) _then) = __$CheckRecordCopyWithImpl;
 @override @useResult
 $Res call({
- String ref, DateTime at, CheckWay way, CheckResult result, List<CheckReason> reasons, String official, String? serial, String? product, String? batch, String? sessionId, String? city
+ String ref, DateTime at, CheckWay way, CheckResult result, List<CheckReason> reasons, String official, String? serial, String? product, String? batch, String? sessionId, String? city, String? distributor
 });
 
 
@@ -295,7 +301,7 @@ class __$CheckRecordCopyWithImpl<$Res>
 
 /// Create a copy of CheckRecord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ref = null,Object? at = null,Object? way = null,Object? result = null,Object? reasons = null,Object? official = null,Object? serial = freezed,Object? product = freezed,Object? batch = freezed,Object? sessionId = freezed,Object? city = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ref = null,Object? at = null,Object? way = null,Object? result = null,Object? reasons = null,Object? official = null,Object? serial = freezed,Object? product = freezed,Object? batch = freezed,Object? sessionId = freezed,Object? city = freezed,Object? distributor = freezed,}) {
   return _then(_CheckRecord(
 ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as String,at: null == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
@@ -308,6 +314,7 @@ as String?,product: freezed == product ? _self.product : product // ignore: cast
 as String?,batch: freezed == batch ? _self.batch : batch // ignore: cast_nullable_to_non_nullable
 as String?,sessionId: freezed == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String?,distributor: freezed == distributor ? _self.distributor : distributor // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
