@@ -79,7 +79,7 @@ void main() {
         },
       );
       await logInToCode(app);
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(find.byKey(const Key('verify.camera')), findsOneWidget);
     });
 
     for (final (name, data) in [
@@ -175,7 +175,7 @@ void main() {
         overrides: {'POST auth/verify-phone': always(loggedIn())},
       );
       await logInWithCode(app);
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(find.byKey(const Key('verify.camera')), findsOneWidget);
       expect(find.text(forcedSubtitle), findsNothing);
     });
 
@@ -416,7 +416,7 @@ void main() {
         expect(app.enabled(const Key('login.submit')), isTrue);
       }
       await app.tap(find.byKey(const Key('login.submit')));
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(find.byKey(const Key('verify.camera')), findsOneWidget);
     });
 
     testWidgets('TC-AUTH-037 a blocked official: the same message', (
@@ -454,7 +454,7 @@ void main() {
       await app.tapText('Send the Code Again');
       await app.enter(const Key('verify.code'), '222222');
       await app.tap(find.byKey(const Key('verify.submit')));
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(find.byKey(const Key('verify.camera')), findsOneWidget);
       expect(body(app, 'POST', 'auth/verify-phone')['code'], '222222');
     });
 
@@ -485,12 +485,12 @@ void main() {
       await app.enter(const Key('verify.code'), '111111');
       await app.tap(find.byKey(const Key('verify.submit')));
       expect(find.text(wrongCode), findsOneWidget);
-      expect(find.byKey(const Key('verify.input')), findsNothing);
+      expect(find.byKey(const Key('verify.camera')), findsNothing);
 
       // The new code logs in.
       await app.enter(const Key('verify.code'), '222222');
       await app.tap(find.byKey(const Key('verify.submit')));
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(find.byKey(const Key('verify.camera')), findsOneWidget);
       expect(
         [
           for (final r in app.backend.sent('POST', 'auth/verify-phone'))
@@ -531,7 +531,7 @@ void main() {
       expect(logins, 2);
       await app.enter(const Key('verify.code'), '123456');
       await app.tap(find.byKey(const Key('verify.submit')));
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(find.byKey(const Key('verify.camera')), findsOneWidget);
     });
 
     testWidgets('TC-AUTH-113 a code checked once and the answer lost: the '
@@ -571,7 +571,7 @@ void main() {
       expect(find.textContaining('No connection'), findsOneWidget);
       await tester.tap(find.byKey(const Key('splash.retry')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(find.byKey(const Key('verify.camera')), findsOneWidget);
     });
 
     testWidgets('TC-SESS-022 killed during a renewal: a new access pass and '

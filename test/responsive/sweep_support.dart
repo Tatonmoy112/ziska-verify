@@ -186,10 +186,8 @@ class SceneCtx {
     ),
   );
 
-  Future<void> lookUp(String value) async {
-    await app.enter(const Key('verify.input'), value);
-    await app.tap(find.byKey(const Key('verify.submit')));
-  }
+  /// Scans a product's QR code on the Check tab.
+  Future<void> lookUp() => app.scan();
 
   Future<void> wait([int ms = 600]) async {
     await tester.pump(Duration(milliseconds: ms));
@@ -292,10 +290,12 @@ final List<Scene> scenes = [
     },
   ),
   (
+    // A QR code of the wrong length: refused on the camera.
     name: 'check-refused',
     open: (c) async {
       await c.start();
-      await c.lookUp('12ab');
+      c.app.scanner.scan(qrOf('Q8F2KD'));
+      await c.wait();
     },
   ),
   (name: 'check-trainee', open: (c) => c.start(profile: Roles.trainee)),
@@ -312,7 +312,7 @@ final List<Scene> scenes = [
     name: 'result-genuine',
     open: (c) async {
       await c.start();
-      await c.lookUp('1000001');
+      await c.lookUp();
     },
   ),
   (
@@ -329,7 +329,7 @@ final List<Scene> scenes = [
           ),
         },
       );
-      await c.lookUp('1000001');
+      await c.lookUp();
     },
   ),
   (
@@ -342,7 +342,7 @@ final List<Scene> scenes = [
           ),
         },
       );
-      await c.lookUp('1000001');
+      await c.lookUp();
     },
   ),
   (
@@ -369,18 +369,7 @@ final List<Scene> scenes = [
           ),
         },
       );
-      await c.lookUp('1000001');
-    },
-  ),
-  (
-    name: 'result-not-found-serial',
-    open: (c) async {
-      await c.start(
-        overrides: {
-          'POST lookups': always(ok(lookupBody('200 not_found')['data'])),
-        },
-      );
-      await c.lookUp('1000999');
+      await c.lookUp();
     },
   ),
   (
@@ -399,7 +388,7 @@ final List<Scene> scenes = [
     name: 'result-bottom',
     open: (c) async {
       await c.start();
-      await c.lookUp('1000001');
+      await c.lookUp();
       await c.tester.drag(find.byType(Scrollable).last, const Offset(0, -4000));
       await c.tester.pumpAndSettle();
     },

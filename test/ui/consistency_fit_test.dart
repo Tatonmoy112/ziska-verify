@@ -86,10 +86,8 @@ void main() {
     await app.tap(find.byKey(key));
   }
 
-  Future<void> lookUp(FlowApp app) async {
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
-  }
+  /// Scans a product's QR code on the Check tab.
+  Future<void> lookUp(FlowApp app) => app.scan();
 
   /// A `POST lookups` answer (backend DEC-431) with [item] fields, [city]
   /// and the consumers' [consumerTimes] replaced.
@@ -342,7 +340,6 @@ void main() {
       labels(['change.old', 'change.new', 'change.repeat'], 'Set password');
 
       app = await start(tester, profile: Roles.supervisor);
-      labels(['verify.input'], 'Check');
       await openTile(app, const Key('verify.tool.report'));
       labels(['report.note'], 'Report Incident');
       await tester.binding.handlePopRoute();
@@ -423,8 +420,6 @@ void main() {
         ['change.old', 'change.new', 'change.repeat'],
         'Set password',
       );
-      app = await start(tester, profile: Roles.supervisor);
-      sameBox(tester, ['verify.input'], 'Check');
       app = await start(tester, loggedIn: false);
       await app.tapText(l10n.requestAccessButton);
       sameBox(
@@ -719,8 +714,7 @@ void main() {
 
       // A result: its details and what was entered.
       app = await start(tester);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       expect(cardIn(find.byType(ItemDetailsCard)), findsOneWidget);
 
       // Profile: the counts and the lists.
@@ -750,8 +744,7 @@ void main() {
       // The result's badge and a History row's: the same tinted pill and
       // words (the user's decision: "Genuine" / "Invalid").
       var app = await start(tester);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       final card = find.byType(VerificationResultCard);
       final badge = find.descendant(of: card, matching: find.byType(AppPill));
       expect(badge, findsOneWidget);
@@ -793,8 +786,7 @@ void main() {
 
     uiTest('TC-UI-208 a Genuine card without its sentence', (tester, _) async {
       final app = await start(tester);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       final card = find.byType(VerificationResultCard);
       Finder inCard(Finder f) => find.descendant(of: card, matching: f);
       expect(inCard(find.text(l10n.resultValidTitle)), findsOneWidget);
@@ -825,8 +817,7 @@ void main() {
           tester,
           overrides: {'POST lookups': always(ok(answer))},
         );
-        await app.enter(const Key('verify.input'), '1000999');
-        await app.tap(find.byKey(const Key('verify.submit')));
+        await app.scan();
         expect(find.text(l10n.resultInvalidTitle), findsWidgets);
         expect(
           find.textContaining(invalidSentence),

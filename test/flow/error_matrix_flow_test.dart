@@ -166,8 +166,7 @@ void main() {
           loggedIn: true,
           gated: true,
           trigger: (app) async {
-            await app.enter(const Key('verify.input'), '1000001');
-            await app.tap(find.byKey(const Key('verify.submit')));
+            await app.scan();
           },
           own: {},
         ),

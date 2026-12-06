@@ -95,11 +95,10 @@ void main() {
 
       // A login with a password and an emailed code.
       await logInWithCode(app);
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(find.byKey(const Key('verify.camera')), findsOneWidget);
 
       // A lookup, its result (an `extra` entity), and a report of it.
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       await app.tap(find.byKey(const Key('result.report')));
       expect(find.byKey(const Key('report.note')), findsOneWidget);
 

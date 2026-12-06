@@ -23,7 +23,11 @@ void main() {
     testWidgets('landscape: scrolls away; the serial field is reached', (
       tester,
     ) async {
-      final app = await startApp(tester, profile: Roles.supervisor);
+      final app = await startApp(
+        tester,
+        profile: Roles.supervisor,
+        showSerialForm: true,
+      );
       // A phone on its side (844 × 390).
       tester.view.physicalSize = const Size(2532, 1170);
       await tester.pumpAndSettle();

@@ -116,8 +116,7 @@ void main() {
 
     uiTest('TC-UI-115 report incident with links', (tester, shot) async {
       final app = await start(tester);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       await app.tap(find.byKey(const Key('result.report')));
       await app.tap(find.byKey(const Key('report.retailUser')));
       await app.tapText('Rahim Store');

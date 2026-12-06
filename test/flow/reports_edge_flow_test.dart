@@ -345,8 +345,7 @@ void main() {
           ),
         },
       );
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       await app.tap(find.byKey(const Key('result.report')));
       expect(
         find.textContaining('MA-2026-000888'),

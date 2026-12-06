@@ -43,7 +43,7 @@ void main() {
 
         await back(tester);
         expect(at(tester).path, RoutePaths.home);
-        expect(find.byKey(const Key('verify.input')), findsOneWidget);
+        expect(find.byKey(const Key('verify.camera')), findsOneWidget);
         expect(app.scanner.session!.running, isTrue);
       });
     }
@@ -52,8 +52,7 @@ void main() {
   group('TC-NAV-020 a result opens New report with its check', () {
     testWidgets("the form carries the result's reference", (tester) async {
       final app = await startApp(tester, profile: Roles.supervisor);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       expect(find.text('Genuine Product'), findsOneWidget);
 
       await app.tap(find.byKey(const Key('result.report')));
@@ -75,8 +74,7 @@ void main() {
       final app = await startApp(tester, profile: Roles.auditor);
       expect(find.byKey(const Key('verify.tool.report')), findsNothing);
       expect(find.byKey(const Key('verify.tool.myReports')), findsNothing);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       expect(find.text('Genuine Product'), findsOneWidget);
       expect(find.byKey(const Key('result.report')), findsNothing);
     });
@@ -91,7 +89,7 @@ void main() {
       expect(at(tester).path, RoutePaths.home);
       expect(app.scanner.session!.running, isTrue);
       // A Back on Check leaves the app, not a page left open behind it.
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
+      expect(find.byKey(const Key('verify.camera')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

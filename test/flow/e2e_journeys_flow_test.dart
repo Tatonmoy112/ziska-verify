@@ -8,7 +8,7 @@ import 'harness.dart';
 /// (docs/test-cases/13-e2e-journeys.md).
 void main() {
   const loginTitle = 'Login to Track & Trace';
-  final input = find.byKey(const Key('verify.input'));
+  final camera = find.byKey(const Key('verify.camera'));
 
   /// Never the Login screen in the middle of a journey.
   void stillIn() => expect(find.text(loginTitle), findsNothing);
@@ -43,10 +43,8 @@ void main() {
     expect(find.text(loginTitle), findsOneWidget);
   }
 
-  Future<void> lookUp(FlowApp app, String serial) async {
-    await app.enter(const Key('verify.input'), serial);
-    await app.tap(find.byKey(const Key('verify.submit')));
-  }
+  /// Scans a product's QR code on the Check tab.
+  Future<void> lookUp(FlowApp app) => app.scan();
 
   Future<void> fileReport(FlowApp app, String note) async {
     await app.enter(const Key('report.note'), note);
@@ -75,7 +73,7 @@ void main() {
   testWidgets("TC-E2E-001 a supervisor's day", (tester) async {
     final app = await logIn(tester, Roles.supervisor);
 
-    await lookUp(app, '1000001');
+    await lookUp(app);
     expect(find.text('Genuine Product'), findsOneWidget);
     await app.tap(find.byKey(const Key('result.report')));
     await app.tap(find.byKey(const Key('report.addPhoto')));
@@ -134,7 +132,7 @@ void main() {
 
   testWidgets("TC-E2E-003 a head office auditor's day", (tester) async {
     final app = await logIn(tester, Roles.auditor);
-    await lookUp(app, '1000001');
+    await lookUp(app);
     expect(find.byKey(const Key('result.report')), findsNothing);
     await back(tester);
 
@@ -169,11 +167,10 @@ void main() {
 
   testWidgets("TC-E2E-005 a retail seller's day", (tester) async {
     final app = await logIn(tester, Roles.retailSeller);
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     expect(find.text('Genuine Product'), findsOneWidget);
     await back(tester);
-    expect(app.fieldText(const Key('verify.input')), '1000001');
+    expect(find.byKey(const Key('verify.camera')), findsOneWidget);
 
     await app.tap(tab('History'));
     for (final r in app.backend.sent('GET', 'checks')) {
@@ -185,7 +182,7 @@ void main() {
 
   testWidgets("TC-E2E-006 an incident reporter's day", (tester) async {
     final app = await logIn(tester, Roles.incidentReporter);
-    expect(input, findsNothing);
+    expect(camera, findsNothing);
     await app.tap(find.byKey(const Key('verify.tool.report')));
     await app.tap(find.byKey(const Key('report.retailUser')));
     await app.tapText('Rahim Store');
@@ -215,7 +212,7 @@ void main() {
   testWidgets('TC-E2E-008 a retail seller without history', (tester) async {
     final app = await logIn(tester, Roles.retailSellerNoHistory);
     expect(tab('History'), findsNothing);
-    await lookUp(app, '1000001');
+    await lookUp(app);
     expect(find.text('Genuine Product'), findsOneWidget);
     await back(tester);
     expect(tab('History'), findsNothing);
@@ -273,7 +270,7 @@ void main() {
     await app.enter(const Key('change.repeat'), 'abcd1234');
     await app.tap(find.byKey(const Key('change.submit')));
     expect(find.text('Welcome back,'), findsOneWidget);
-    await lookUp(app, '1000001');
+    await lookUp(app);
     expect(find.text('Genuine Product'), findsOneWidget);
     await back(tester);
     await logOut(app);

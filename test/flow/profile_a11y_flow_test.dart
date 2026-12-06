@@ -79,8 +79,7 @@ void main() {
 
     testWidgets('Lookup result', (tester) async {
       final app = await startApp(tester);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       await expectGuidelines(tester);
     });
 

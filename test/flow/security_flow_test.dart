@@ -36,8 +36,7 @@ void main() {
     await app.enter(const Key('verify.code'), '864213');
     await app.tap(find.byKey(const Key('verify.submit')));
 
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
@@ -217,8 +216,7 @@ void main() {
         ),
       },
     );
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     for (final r in app.backend.requests) {
       expect(
         r.headers.keys.map((k) => k.toLowerCase()),

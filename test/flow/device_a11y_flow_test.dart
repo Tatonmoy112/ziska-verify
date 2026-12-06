@@ -49,8 +49,7 @@ void main() {
     await tester.pumpAndSettle();
     await check('Check');
 
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     await check('Result');
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -203,8 +202,7 @@ void main() {
           ),
         },
       );
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       expect(find.text(title), findsWidgets, reason: result);
       // A round icon and a badge in words in the top card, not only a
       // colour (final.md §13.1).

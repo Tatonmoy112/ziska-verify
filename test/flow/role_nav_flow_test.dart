@@ -14,7 +14,7 @@ void main() {
       await expectRole(
         tester,
         history: true,
-        lookupForm: true,
+        camera: true,
         tileNames: {'scanner', 'report', 'myReports'},
       );
     });
@@ -24,14 +24,14 @@ void main() {
       await expectRole(
         tester,
         history: true,
-        lookupForm: true,
+        camera: true,
         tileNames: {'scanner', 'report', 'myReports'},
       );
     });
 
     testWidgets('TC-ROLE-003 Head office auditor', (tester) async {
       await startApp(tester, profile: Roles.auditor);
-      await expectRole(tester, history: true, lookupForm: true, tileNames: {});
+      await expectRole(tester, history: true, camera: true, tileNames: {});
       expect(find.text('MORE'), findsNothing);
     });
 
@@ -42,7 +42,7 @@ void main() {
       await expectRole(
         tester,
         history: true,
-        lookupForm: true,
+        camera: true,
         tileNames: {'scanner'},
       );
     });
@@ -51,7 +51,7 @@ void main() {
       tester,
     ) async {
       await startApp(tester, profile: Roles.retailSeller);
-      await expectRole(tester, history: true, lookupForm: true, tileNames: {});
+      await expectRole(tester, history: true, camera: true, tileNames: {});
       expect(find.byKey(const Key('verify.camera')), findsOneWidget);
       expect(find.text('MORE'), findsNothing);
     });
@@ -63,7 +63,7 @@ void main() {
       await expectRole(
         tester,
         history: false,
-        lookupForm: true,
+        camera: true,
         tileNames: {},
       );
     });
@@ -75,7 +75,7 @@ void main() {
       await expectRole(
         tester,
         history: false,
-        lookupForm: false,
+        camera: false,
         tileNames: {'report', 'myReports'},
       );
       // Without item:lookup the formats are never asked for.
@@ -87,7 +87,7 @@ void main() {
       await expectRole(
         tester,
         history: false,
-        lookupForm: false,
+        camera: false,
         tileNames: {},
         noFeatures: true,
       );

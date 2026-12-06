@@ -79,8 +79,7 @@ void main() {
       overrides: {'POST lookups': offline()},
     );
     await goOffline(app);
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     expect(app.backend.sent('POST', 'lookups'), hasLength(1));
     expect(
       find.text('Unable to check. Check the connection and try again.'),
@@ -97,8 +96,7 @@ void main() {
       overrides: {'POST lookups': offline()},
     );
     await goOffline(app);
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     final before = app.backend.requests.length;
     await goOnline(app);
     await tester.pump(const Duration(seconds: 30));

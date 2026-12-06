@@ -69,7 +69,7 @@ void main() {
   const actionPages = {
     'result-genuine',
     'result-invalid',
-    'result-not-found-serial',
+    'result-not-found-qr',
     'result-bottom',
     'scanner-summary',
     'scanner-live',
@@ -123,7 +123,7 @@ void main() {
           ),
         },
       );
-      await c.lookUp(longSerial);
+      await c.lookUp();
       const numbers = [
         longSerial,
         longBatch,

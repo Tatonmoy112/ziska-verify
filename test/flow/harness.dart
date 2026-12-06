@@ -571,12 +571,66 @@ class FlowApp {
     await tester.pumpAndSettle();
   }
 
+  /// Shows [raw] to the Check tab's camera and waits for the answer: how
+  /// an item is checked (QR only, the user's decision of 2026-12-06).
+  Future<void> scan([String raw = productQr]) async {
+    scanNow(raw);
+    await tester.pumpAndSettle();
+  }
+
+  /// [scan] without waiting: the request is still out (the loader tests).
+  Future<void> scanNoSettle([String raw = productQr]) async {
+    scanNow(raw);
+    await tester.pump();
+  }
+
+  /// Shows [raw] to the running camera; a test that scans with no camera
+  /// running fails here, not later on a missing result.
+  void scanNow(String raw) {
+    expect(
+      scanner.sessions.any((s) => s.running && s.onCode != null),
+      isTrue,
+      reason: 'no camera is running to read the QR code',
+    );
+    scanner.scan(raw);
+  }
+
+  /// Types [serial] into the Check tab's serial card and presses Verify.
+  /// The card is off in every build (`SHOW_SERIAL_FORM`); a test using it
+  /// starts the app with `showSerialForm: true`, and goes with the card
+  /// (QR only, the user's decision of 2026-12-06).
+  Future<void> typeSerial(String serial) async {
+    await enter(const Key('verify.input'), serial);
+    await tap(find.byKey(const Key('verify.submit')));
+  }
+
+  /// After a failed scan: Scan Again starts the camera again.
+  Future<void> scanAgain() => tap(find.byKey(const Key('scanner.scanAgain')));
+
   /// Waits for a debounce (search) and the answer.
   Future<void> settleAfter(Duration duration) async {
     await tester.pump(duration);
     await tester.pumpAndSettle();
   }
 }
+
+/// The value a product's QR code sends: its 12 characters after `/q/`.
+const productQrValue = 'Q8F2KD91XA7M';
+
+/// The QR code of the item value [value] (12 characters, A–Z and 0–9).
+String qrOf(String value) => 'https://www.ziskaverify.com/q/$value';
+
+/// A product's QR code: how a test checks an item.
+const productQr = 'https://www.ziskaverify.com/q/$productQrValue';
+
+/// Other products' QR codes, for a test that checks twice in a row: the
+/// same code is not read again for a while (`QrReadFilter`).
+const productQrs = <String>[
+  productQr,
+  'https://www.ziskaverify.com/q/R3M7PX45KD2C',
+  'https://www.ziskaverify.com/q/T9W4ZH62LB8N',
+  'https://www.ziskaverify.com/q/V5C8NJ31QE6F',
+];
 
 /// The tests' build: the serial card on, so a flow can type a serial on
 /// the Check tab (every real build has it off: `SHOW_SERIAL_FORM`).
@@ -612,8 +666,9 @@ Future<FlowApp> startApp(
   FakePreferencesService? preferences,
   Map<String, Answer> overrides = const {},
 
-  /// The Check tab's serial card (`SHOW_SERIAL_FORM`); on in the tests.
-  bool showSerialForm = true,
+  /// The Check tab's serial card (`SHOW_SERIAL_FORM`): off, as in every
+  /// build; on only for the card's own tests.
+  bool showSerialForm = false,
 
   /// The distributor card (`AppConfig.showDistributor`); on in the tests,
   /// as in a real backend's build. Off: the mock build (N25).
@@ -777,11 +832,11 @@ const tiles = {
   'myReports': Key('verify.tool.myReports'),
 };
 
-/// Checks the tabs, the lookup form, and the MORE tiles of a role.
+/// Checks the tabs, the camera, and the MORE tiles of a role.
 Future<void> expectRole(
   WidgetTester tester, {
   required bool history,
-  required bool lookupForm,
+  required bool camera,
   required Set<String> tileNames,
   bool noFeatures = false,
 }) async {
@@ -789,8 +844,8 @@ Future<void> expectRole(
   expect(tab('Profile'), findsOneWidget);
   expect(tab('History'), history ? findsOneWidget : findsNothing);
   expect(
-    find.byKey(const Key('verify.input')),
-    lookupForm ? findsOneWidget : findsNothing,
+    find.byKey(const Key('verify.camera')),
+    camera ? findsOneWidget : findsNothing,
   );
   // The MORE tiles are below the fold: scroll to the end first.
   final list = find.byType(Scrollable);

@@ -78,7 +78,7 @@ void main() {
       );
       expect(find.byKey(Key(key)), findsOneWidget, reason: key);
     }
-    expect(find.byKey(const Key('verify.input')), findsOneWidget);
+    expect(find.byKey(const Key('verify.camera')), findsOneWidget);
     // The empty lists, as a new account sees them.
     await app.tap(tab('History'));
     expect(tester.takeException(), isNull);

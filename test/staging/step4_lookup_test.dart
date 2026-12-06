@@ -29,9 +29,12 @@ void main() {
   };
 
   Future<FlowApp> check(WidgetTester tester, String serial) async {
-    final app = await startApp(tester, overrides: server());
-    await app.enter(const Key('verify.input'), serial);
-    await app.tap(find.byKey(const Key('verify.submit')));
+    final app = await startApp(
+      tester,
+      showSerialForm: true,
+      overrides: server(),
+    );
+    await app.typeSerial(serial);
     return app;
   }
 

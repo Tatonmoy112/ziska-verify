@@ -9,7 +9,7 @@ import 'harness.dart';
 /// (docs/test-cases/03-roles-nav.md, TC-ROLE-009 and TC-NAV-008 and later).
 void main() {
   const loginTitle = 'Login to Track & Trace';
-  final lookupForm = find.byKey(const Key('verify.input'));
+  final camera = find.byKey(const Key('verify.camera'));
   final scannerMode = find.byKey(const Key('session.camera'));
 
   Future<void> go(WidgetTester tester, String location) async {
@@ -38,7 +38,7 @@ void main() {
         tester,
         profile: Roles.only(['item:lookup', 'report:everything']),
       );
-      await expectRole(tester, history: false, lookupForm: true, tileNames: {});
+      await expectRole(tester, history: false, camera: true, tileNames: {});
       expect(tester.takeException(), isNull);
     });
 
@@ -57,7 +57,7 @@ void main() {
       await expectRole(
         tester,
         history: false,
-        lookupForm: true,
+        camera: true,
         tileNames: {'scanner'},
       );
     });
@@ -69,7 +69,7 @@ void main() {
       await expectRole(
         tester,
         history: false,
-        lookupForm: false,
+        camera: false,
         tileNames: {},
         noFeatures: true,
       );
@@ -83,7 +83,7 @@ void main() {
         tester,
       ) async {
         await startApp(tester, profile: profile);
-        expect(lookupForm, findsNothing);
+        expect(camera, findsNothing);
         expect(tab('History'), findsNothing);
         for (final key in tiles.values) {
           expect(find.byKey(key), findsNothing);
@@ -97,7 +97,7 @@ void main() {
       await expectRole(
         tester,
         history: false,
-        lookupForm: false,
+        camera: false,
         tileNames: {'scanner'},
       );
       expect(find.byKey(const Key('verify.camera')), findsNothing);
@@ -108,7 +108,7 @@ void main() {
       await expectRole(
         tester,
         history: true,
-        lookupForm: false,
+        camera: false,
         tileNames: {},
         noFeatures: true,
       );
@@ -119,7 +119,7 @@ void main() {
       await expectRole(
         tester,
         history: false,
-        lookupForm: false,
+        camera: false,
         tileNames: {},
         noFeatures: true,
       );
@@ -150,7 +150,7 @@ void main() {
 
       expect(app.backend.sent('GET', 'me').length, mesBefore + 1);
       expect(scannerMode, findsNothing);
-      expect(lookupForm, findsOneWidget);
+      expect(camera, findsOneWidget);
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('verify.tool.bulk')), findsNothing);
@@ -181,7 +181,7 @@ void main() {
     ) async {
       await startApp(tester);
       await go(tester, '/home/result');
-      expect(lookupForm, findsOneWidget);
+      expect(camera, findsOneWidget);
     });
 
     testWidgets('TC-NAV-010 Android back on every nested screen', (
@@ -199,11 +199,10 @@ void main() {
       }
 
       await openAndBack(() async {
-        await app.enter(const Key('verify.input'), '1000001');
-        await app.tap(find.byKey(const Key('verify.submit')));
-      }, lookupForm);
+        await app.scan();
+      }, camera);
       for (final key in tiles.values) {
-        await openAndBack(() => app.tap(find.byKey(key)), lookupForm);
+        await openAndBack(() => app.tap(find.byKey(key)), camera);
       }
       await app.tap(tab('Profile'));
       await openAndBack(
@@ -226,7 +225,7 @@ void main() {
         expect(find.byType(NavigationBar), findsNothing, reason: '$key');
         await back(tester);
         expect(find.byType(NavigationBar), findsOneWidget, reason: '$key');
-        expect(lookupForm, findsOneWidget, reason: '$key');
+        expect(camera, findsOneWidget, reason: '$key');
       }
     });
 
@@ -236,7 +235,7 @@ void main() {
       final app = await startApp(tester);
       await app.tap(tab('Profile'));
       await back(tester);
-      expect(lookupForm, findsOneWidget);
+      expect(camera, findsOneWidget);
     });
 
     testWidgets('TC-NAV-013 pre-login routes after login go Home', (
@@ -250,7 +249,7 @@ void main() {
         '/splash',
       ]) {
         await go(tester, path);
-        expect(lookupForm, findsOneWidget, reason: path);
+        expect(camera, findsOneWidget, reason: path);
       }
     });
 
@@ -268,13 +267,12 @@ void main() {
       tester,
     ) async {
       final app = await startApp(tester);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       await app.tap(find.byKey(const Key('result.report')));
 
       final log = app.logger.lines.join('\n');
       expect(log, isNot(contains('MA-2026')));
-      expect(log, isNot(contains('1000001')));
+      expect(log, isNot(contains(productQrValue)));
       expect(log, isNot(contains('check_ref')));
     });
   });

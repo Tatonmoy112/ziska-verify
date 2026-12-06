@@ -314,8 +314,7 @@ void main() {
     'single-result permission is rechecked even when bulk remains allowed',
     (tester) async {
       final app = await startApp(tester);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       final context = tester.element(find.byType(LookupResultScreen));
       app.backend.profile = Roles.only(['item:bulk_lookup']);
       final refreshing = context.read<ProfileCubit>().refresh();

@@ -35,21 +35,29 @@ void main() {
     'qr': {'length': 12, 'characters': 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'},
   };
 
+  /// Scans a product's QR code, answered by [answer] (not found unless
+  /// given).
   Future<FlowApp> lookUp(
     WidgetTester tester, {
-    String way = 'serial',
-    String value = '1000999',
     Map<String, Object?> answer = notFound,
     Map<String, dynamic>? profile,
     Map<String, Answer> overrides = const {},
+
+    /// The serial card on, and the serial typed instead (its tests go with
+    /// the card: QR only, the user's decision of 2026-12-06).
+    String? typed,
   }) async {
     final app = await startApp(
       tester,
       profile: profile,
+      showSerialForm: typed != null,
       overrides: {'POST lookups': always(ok(answer)), ...overrides},
     );
-    await app.enter(const Key('verify.input'), value);
-    await app.tap(find.byKey(const Key('verify.submit')));
+    if (typed != null) {
+      await app.typeSerial(typed);
+    } else {
+      await app.scan();
+    }
     return app;
   }
 
@@ -71,24 +79,22 @@ void main() {
       expect(find.byType(ProductPictureCard), findsOneWidget, reason: path);
     }
 
-    // Typed.
-    var app = await startApp(tester);
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    // Typed (the serial card).
+    var app = await startApp(tester, showSerialForm: true);
+    await app.typeSerial('1000001');
     await expectGenuineScreen('typed');
 
     // Scanned.
     app = await startApp(tester);
-    app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
-    await tester.pumpAndSettle();
+    await app.scan();
     await expectGenuineScreen('scanned');
   });
 
   testWidgets('TC-LOOK-094 not found: what you entered', (tester) async {
     await lookUp(tester);
     expect(find.text('WHAT YOU ENTERED'), findsOneWidget);
-    expect(row('Serial'), findsOneWidget);
-    expect(find.text('1000999'), findsOneWidget);
+    expect(row('QR Code'), findsOneWidget);
+    expect(find.text(productQrValue), findsOneWidget);
     // The check's time is the top card's (backend DEC-431), not a row here.
     expect(row('Checked at'), findsNothing);
     expect(row('Result'), findsOneWidget);
@@ -119,6 +125,7 @@ void main() {
   testWidgets('TC-LOOK-096 hints from the formats', (tester) async {
     await lookUp(
       tester,
+      typed: '1000999',
       overrides: {
         'GET formats': always(ok(formats(maxDigits: 10, hidden: [16, 12]))),
       },
@@ -145,7 +152,7 @@ void main() {
     tester,
   ) async {
     const qrHint = 'Scan the QR code instead of typing.';
-    await lookUp(tester);
+    await lookUp(tester, typed: '1000999');
     await tester.scrollUntilVisible(
       find.text(qrHint),
       300,
@@ -155,11 +162,11 @@ void main() {
 
     final app = await startApp(
       tester,
+      showSerialForm: true,
       overrides: {'POST lookups': always(ok(notFound))},
     );
-    app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
-    await tester.pumpAndSettle();
-    expect(find.text('Q8F2KD91XA7M'), findsOneWidget);
+    await app.scan();
+    expect(find.text(productQrValue), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('HINTS'),
       300,
@@ -177,19 +184,12 @@ void main() {
   testWidgets('TC-LOOK-098 Try again returns to where it started', (
     tester,
   ) async {
-    final app = await lookUp(
-      tester,
-    );
+    final app = await lookUp(tester, typed: '1000999');
     await app.tap(find.byKey(const Key('result.tryAgain')));
     expect(find.byType(LookupResultScreen), findsNothing);
     expect(app.fieldText(const Key('verify.input')), '1000999');
 
-    final scanned = await startApp(
-      tester,
-      overrides: {'POST lookups': always(ok(notFound))},
-    );
-    scanned.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
-    await tester.pumpAndSettle();
+    final scanned = await lookUp(tester);
     await scanned.tap(find.byKey(const Key('result.tryAgain')));
     expect(find.byKey(const Key('fake.camera')), findsOneWidget);
   });
@@ -200,7 +200,7 @@ void main() {
     final mail = app.launcher.emails.single;
     expect(mail.to, 'help@ziska.example');
     expect(mail.subject, contains('MA-2026-000999'));
-    expect(mail.body, contains('Serial: 1000999'));
+    expect(mail.body, contains('QR Code: $productQrValue'));
     expect(mail.body, isNot(contains('481516234999')));
     // The server's time of the check (03:14 UTC is 9:14 AM in Dhaka).
     expect(mail.body, contains('Checked at: Nov 25, 2026 9:14'));
@@ -259,7 +259,7 @@ void main() {
   group('TC-LOOK-155 Checked By on every result', () {
     final box = find.byKey(const Key('result.checkedBy'));
 
-    testWidgets('normal: a typed serial, the official on top', (
+    testWidgets('normal: a QR not found, the official on top', (
       tester,
     ) async {
       await lookUp(tester);
@@ -281,8 +281,7 @@ void main() {
       tester,
     ) async {
       final app = await startApp(tester, profile: Roles.supervisor);
-      app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
-      await tester.pumpAndSettle();
+      await app.scan();
       expect(find.byType(LookupResultScreen), findsOneWidget);
       expect(find.text('Karim Supervisor'), findsOneWidget);
       expect(find.text('Asha Rao'), findsNothing);
@@ -389,7 +388,7 @@ void main() {
   testWidgets('TC-LOOK-100 Back to Check', (tester) async {
     final app = await lookUp(tester);
     await app.tap(find.byKey(const Key('result.backToVerify')));
-    expect(find.byKey(const Key('verify.input')), findsOneWidget);
+    expect(find.byKey(const Key('verify.camera')), findsOneWidget);
     expect(find.byType(LookupResultScreen), findsNothing);
   });
   testWidgets('TC-LOOK-101 not in a batch and unknown use the same layout', (
@@ -432,7 +431,6 @@ void main() {
     },
   }) => lookUp(
     tester,
-    value: '1000311',
     answer: {
       'ref': 'MA-2026-004103',
       'result': 'valid',
@@ -561,7 +559,6 @@ void main() {
     ) async {
       await lookUp(
         tester,
-        value: '1000001',
         answer: found(at: '2026-10-12T20:30:00Z'),
       );
       // 20:30 UTC is 2:30 AM the next day in Dhaka (UTC+6).
@@ -571,7 +568,7 @@ void main() {
     testWidgets('TC-LOOK-139 the time and the place; consumers: status only', (
       tester,
     ) async {
-      await lookUp(tester, value: '1000001', answer: found());
+      await lookUp(tester, answer: found());
       expect(lineOf(tester), 'Checked Nov 25, 2026 9:14 AM · Dhaka');
       // Whether consumers checked it, and nothing more: no count, no first
       // or last time (the user's decisions of 2026-11-29 and -30, N14).
@@ -583,7 +580,7 @@ void main() {
     testWidgets('TC-LOOK-140 a city not known; a not-found result', (
       tester,
     ) async {
-      await lookUp(tester, value: '1000001', answer: found(city: null));
+      await lookUp(tester, answer: found(city: null));
       expect(lineOf(tester), 'Checked Nov 25, 2026 9:14 AM · Location unknown');
       await lookUp(tester);
       expect(lineOf(tester), 'Checked Nov 25, 2026 9:14 AM · Dhaka');
@@ -592,7 +589,6 @@ void main() {
     testWidgets('TC-LOOK-141 a long city wraps', (tester) async {
       await lookUp(
         tester,
-        value: '1000001',
         answer: found(city: 'C' * 200),
       );
       expect(tester.takeException(), isNull);
@@ -602,7 +598,7 @@ void main() {
     testWidgets('TC-LOOK-142 valid is Genuine; each problem is Invalid', (
       tester,
     ) async {
-      await lookUp(tester, value: '1000001', answer: found());
+      await lookUp(tester, answer: found());
       expect(find.text('Genuine Product'), findsOneWidget);
       expect(find.text('Genuine'), findsOneWidget);
       expect(find.byType(ItemDetailsCard), findsOneWidget);
@@ -610,7 +606,6 @@ void main() {
       for (final reason in ['recalled', 'expired', 'damaged', 'switched_off']) {
         await lookUp(
           tester,
-          value: '1000001',
           answer: found(result: 'warning', reasons: [reason]),
         );
         expectInvalid(tester, reason);
@@ -633,7 +628,6 @@ void main() {
         'Invalid', (tester) async {
       await lookUp(
         tester,
-        value: '1000001',
         answer: found(result: 'warning', reasons: ['checked_before']),
       );
       expect(find.text('Genuine Product'), findsOneWidget);
@@ -641,7 +635,6 @@ void main() {
 
       await lookUp(
         tester,
-        value: '1000001',
         answer: found(
           result: 'warning',
           reasons: ['checked_before', 'expired'],
@@ -657,7 +650,6 @@ void main() {
       // of an Invalid result.
       final app = await lookUp(
         tester,
-        value: '1000001',
         answer: found(result: 'warning', reasons: ['recalled']),
       );
       expectInvalid(tester, 'recalled');
@@ -703,7 +695,7 @@ void main() {
     testWidgets('TC-LOOK-145 above the time and place, on the result and in '
         'Scanner Mode', (tester) async {
       final semantics = tester.ensureSemantics();
-      await lookUp(tester, value: '1000001', answer: found());
+      await lookUp(tester, answer: found());
       expect(lineOf(tester), 'Hidden Code: *****7K2');
       expect(
         tester.getTopLeft(hiddenCode).dy,
@@ -759,14 +751,12 @@ void main() {
     ) async {
       await lookUp(
         tester,
-        value: '1000001',
         answer: found(result: 'warning', reasons: ['checked_before']),
       );
       expect(lineOf(tester), 'Hidden Code: *****7K2');
 
       await lookUp(
         tester,
-        value: '1000001',
         answer: found(code: '*****ABCD'),
       );
       // Never more than the last 3 characters (production audit P-75).
@@ -774,7 +764,6 @@ void main() {
 
       await lookUp(
         tester,
-        value: '1000001',
         answer: found(code: '  '),
       );
       expect(hiddenCode, findsNothing);
@@ -786,7 +775,6 @@ void main() {
     ) async {
       await lookUp(
         tester,
-        value: '1000001',
         answer: found(result: 'warning', reasons: ['recalled']),
       );
       expect(find.text('Invalid Product'), findsWidgets);
@@ -800,7 +788,6 @@ void main() {
       // unmasked (only a longer one is cut, P-75).
       await lookUp(
         tester,
-        value: '1000001',
         answer: found(code: '7K2'),
       );
       expect(lineOf(tester), 'Hidden Code: 7K2');
@@ -827,7 +814,7 @@ void main() {
     final checkedAt = find.byKey(const Key('result.checkedAt'));
 
     testWidgets('TC-LOOK-151 Genuine, with no time line', (tester) async {
-      await lookUp(tester, value: '1000001', answer: today);
+      await lookUp(tester, answer: today);
       expect(find.text('Genuine Product'), findsOneWidget);
       expect(checkedAt, findsNothing);
       expect(find.textContaining('Location unknown'), findsNothing);

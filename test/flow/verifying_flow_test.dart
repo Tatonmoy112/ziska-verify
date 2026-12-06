@@ -18,15 +18,13 @@ void main() {
     '200 valid: genuine',
   );
 
-  /// Types a serial and presses Verify, without waiting for the answer.
+  /// Scans a product's QR code, without waiting for the answer.
   Future<FlowApp> verify(
     WidgetTester tester,
     Answer answer,
   ) async {
     final app = await startApp(tester, overrides: {'POST lookups': answer});
-    await app.enter(const Key('verify.input'), '1000001');
-    await tester.tap(find.byKey(const Key('verify.submit')));
-    await tester.pump();
+    await app.scanNoSettle();
     return app;
   }
 
@@ -108,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LookupResultScreen), findsNothing);
     expect(loader, findsNothing);
-    expect(find.byKey(const Key('verify.input')), findsOneWidget);
+    expect(find.byKey(const Key('verify.camera')), findsOneWidget);
   });
 
   testWidgets('TC-LOOK-105 a failure closes the loader', (tester) async {
@@ -149,7 +147,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pump();
     expect(loader, findsOneWidget);
-    expect(find.byKey(const Key('verify.input')), findsOneWidget);
+    expect(find.byKey(const Key('verify.camera')), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();

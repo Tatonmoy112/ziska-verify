@@ -8,14 +8,9 @@ import 'harness.dart';
 /// Flow tests: LOOK and ERR (docs/test-cases/04-lookup.md,
 /// 10-errors-network.md).
 void main() {
-  Future<void> lookUpSerial(FlowApp app, String serial) async {
-    await app.enter(const Key('verify.input'), serial);
-    await app.tap(find.byKey(const Key('verify.submit')));
-  }
-
   group('LOOK', () {
     testWidgets('TC-LOOK-001 the formats load', (tester) async {
-      final app = await startApp(tester);
+      final app = await startApp(tester, showSerialForm: true);
       expect(find.text('Up to 19 digits'), findsOneWidget);
       expect(app.backend.sent('GET', 'formats'), hasLength(1));
     });
@@ -25,7 +20,7 @@ void main() {
       tester,
     ) async {
       final app = await startApp(tester);
-      await lookUpSerial(app, '1000001');
+      await app.scan();
 
       expect(find.text('Genuine Product'), findsOneWidget);
       expect(find.text('Paracetamol 500'), findsOneWidget);
@@ -33,8 +28,8 @@ void main() {
       expect(find.text('B-1042'), findsOneWidget);
       expect(find.text('MA-2026-000123'), whileReferenceShown(findsOneWidget));
       expect(app.backend.sent('POST', 'lookups').single.data, {
-        'way': 'serial',
-        'value': '1000001',
+        'way': 'qr',
+        'value': productQrValue,
       });
     });
 
@@ -45,7 +40,7 @@ void main() {
       'the reference can be copied',
       (tester) async {
         final app = await startApp(tester);
-        await lookUpSerial(app, '1000001');
+        await app.scan();
         await app.tap(find.byTooltip('Copy Reference Number'));
         expect(find.text('Copied'), findsWidgets);
       },
@@ -64,12 +59,12 @@ void main() {
       );
 
       var app = await startApp(tester, profile: Roles.fieldInspector);
-      await lookUpSerial(app, '1000001');
+      await app.scan();
       await toEnd();
       expect(find.byKey(const Key('result.report')), findsOneWidget);
 
       app = await startApp(tester, profile: Roles.auditor);
-      await lookUpSerial(app, '1000001');
+      await app.scan();
       expect(find.text('Genuine Product'), findsOneWidget);
       await toEnd();
       expect(find.byKey(const Key('result.report')), findsNothing);
@@ -82,7 +77,7 @@ void main() {
         tester,
         overrides: {'POST lookups': offline()},
       );
-      await lookUpSerial(app, '1000001');
+      await app.scan();
       expect(
         find.text('Unable to check. Check the connection and try again.'),
         findsOneWidget,

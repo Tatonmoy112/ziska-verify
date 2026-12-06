@@ -30,7 +30,6 @@ void main() {
     'result-genuine',
     'result-genuine-checked',
     'result-invalid',
-    'result-not-found-serial',
     'result-not-found-qr',
     'result-bottom',
     'scanner',

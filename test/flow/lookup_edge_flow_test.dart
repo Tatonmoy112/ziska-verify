@@ -15,7 +15,9 @@ void main() {
   const lookupLost =
       'The answer was lost. This check may already be recorded; checking '
       'again counts as another check.';
-  final input = find.byKey(const Key('verify.input'));
+  // The formats loaded: no Try Again under the camera.
+  final formatsRetry = find.byKey(const Key('verify.formatsRetry'));
+  final camera = find.byKey(const Key('verify.camera'));
 
   /// A `POST lookups` answer (app API guide §4.2; backend DEC-431).
   ScriptedAnswer lookup({
@@ -65,14 +67,10 @@ void main() {
     'qr': {'length': 12, 'characters': 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'},
   };
 
-  Future<FlowApp> lookUp(
-    WidgetTester tester,
-    Answer answer, {
-    String serial = '1000001',
-  }) async {
+  /// Scans a product's QR code on the Check tab, answered by [answer].
+  Future<FlowApp> lookUp(WidgetTester tester, Answer answer) async {
     final app = await startApp(tester, overrides: {'POST lookups': answer});
-    await app.enter(const Key('verify.input'), serial);
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     return app;
   }
 
@@ -92,10 +90,10 @@ void main() {
       expect(find.textContaining(formatsFailed), findsOneWidget);
       expect(find.textContaining(general), findsOneWidget);
       expect(find.textContaining('req-f'), findsOneWidget);
-      expect(input, findsNothing);
+      expect(formatsRetry, findsOneWidget);
 
       await app.tapText('Try Again');
-      expect(input, findsOneWidget);
+      expect(formatsRetry, findsNothing);
     });
 
     testWidgets('TC-LOOK-021 formats offline', (tester) async {
@@ -110,7 +108,7 @@ void main() {
       expect(find.textContaining('No connection.'), findsOneWidget);
       online = true;
       await app.tapText('Try Again');
-      expect(input, findsOneWidget);
+      expect(formatsRetry, findsNothing);
     });
 
     testWidgets('TC-LOOK-022 formats load once per session', (tester) async {
@@ -118,8 +116,7 @@ void main() {
       await app.tap(tab('History'));
       await app.tap(tab('Check'));
       for (var i = 0; i < 3; i++) {
-        await app.enter(const Key('verify.input'), '1000001');
-        await app.tap(find.byKey(const Key('verify.submit')));
+        await app.scan(productQrs[i]);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
       }
@@ -132,11 +129,11 @@ void main() {
     ) async {
       final app = await startApp(
         tester,
+        showSerialForm: true,
         overrides: {'GET formats': always(ok(formats(maxDigits: 10)))},
       );
       expect(find.text('Up to 10 digits'), findsOneWidget);
-      await app.enter(const Key('verify.input'), '12345678901');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.typeSerial('12345678901');
       expect(
         find.text('A serial has digits only, up to 10 digits.'),
         findsOneWidget,
@@ -148,9 +145,8 @@ void main() {
   group('Input on the screen', () {
     testWidgets('TC-LOOK-030 a serial pasted with a letter is refused, '
         'never changed', (tester) async {
-      final app = await startApp(tester);
-      await app.enter(const Key('verify.input'), '10O0001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      final app = await startApp(tester, showSerialForm: true);
+      await app.typeSerial('10O0001');
 
       for (final r in app.backend.sent('POST', 'lookups')) {
         expect((r.data as Map)['value'], isNot('100001'));
@@ -169,9 +165,8 @@ void main() {
       const refused = 'A serial has digits only, up to 19 digits.';
 
       Future<FlowApp> refuse(WidgetTester tester) async {
-        final app = await startApp(tester);
-        await app.enter(const Key('verify.input'), '10O0001');
-        await app.tap(find.byKey(const Key('verify.submit')));
+        final app = await startApp(tester, showSerialForm: true);
+        await app.typeSerial('10O0001');
         expect(find.text(refused), findsOneWidget);
         return app;
       }
@@ -194,10 +189,10 @@ void main() {
       testWidgets('a lost answer stays when the text changes', (tester) async {
         final app = await startApp(
           tester,
+          showSerialForm: true,
           overrides: {'POST lookups': timedOut()},
         );
-        await app.enter(const Key('verify.input'), '1000001');
-        await app.tap(find.byKey(const Key('verify.submit')));
+        await app.typeSerial('1000001');
         final lost = find.textContaining('may already be recorded');
         expect(lost, findsOneWidget);
         await app.enter(const Key('verify.input'), '1000002');
@@ -208,7 +203,7 @@ void main() {
     testWidgets('TC-LOOK-031 empty input: Verify product disabled', (
       tester,
     ) async {
-      final app = await startApp(tester);
+      final app = await startApp(tester, showSerialForm: true);
       expect(app.enabled(const Key('verify.submit')), isFalse);
     });
   });
@@ -426,7 +421,10 @@ void main() {
 
       await tester.pump(const Duration(seconds: 15));
       await tester.pumpAndSettle();
-      await app.tap(find.byKey(const Key('verify.submit')));
+      // The wait is over: no count stuck at 0 or at 15, Scan again left.
+      expect(find.textContaining('Too many attempts'), findsNothing);
+      await app.scanAgain();
+      await app.scan();
       expect(find.text('Genuine Product'), findsOneWidget);
     });
 
@@ -471,7 +469,7 @@ void main() {
         await lookUp(tester, always(answer));
         expect(find.text('Genuine Product'), findsNothing);
         expect(find.text('Check Result'), findsNothing);
-        expect(input, findsOneWidget);
+        expect(camera, findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -491,9 +489,8 @@ void main() {
             : FakeBackend.example(200, 'Input formats', '200 The formats'),
       },
     );
-    expect(find.byKey(const Key('verify.formatsRetry')), findsOneWidget);
-    expect(find.byKey(const Key('verify.input')), findsNothing);
-    expect(find.byKey(const Key('verify.camera')), findsOneWidget);
+    expect(formatsRetry, findsOneWidget);
+    expect(camera, findsOneWidget);
     await tester.scrollUntilVisible(
       find.byKey(const Key('verify.tool.bulk')),
       200,
@@ -507,7 +504,9 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await app.tap(find.byKey(const Key('verify.formatsRetry')));
-    expect(find.byKey(const Key('verify.input')), findsOneWidget);
+    expect(formatsRetry, findsNothing);
+    await app.scan();
+    expect(app.backend.sent('POST', 'lookups'), hasLength(1));
   });
 
   // Audit (guide §4.6, FR-LKP-02): after a failed lookup the same QR can be

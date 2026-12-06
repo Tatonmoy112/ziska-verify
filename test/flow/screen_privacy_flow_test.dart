@@ -67,8 +67,7 @@ void main() {
       expect(app.privacy.protected, isFalse, reason: 'back on Profile');
 
       await app.tapText('Check');
-      await app.enter(const Key('verify.input'), '1000999');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       expect(find.byType(LookupResultScreen), findsOneWidget);
       expect(app.privacy.protected, isFalse, reason: 'a result');
       expectAlternating(app);

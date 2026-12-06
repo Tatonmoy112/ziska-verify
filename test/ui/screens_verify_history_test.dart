@@ -32,6 +32,7 @@ void main() {
   hideFlavourRibbon();
   final l10n = lookupAppLocalizations(const Locale('en'));
   final input = find.byKey(const Key('verify.input'));
+  final camera = find.byKey(const Key('verify.camera'));
 
   /// The app at 1 ×, before anything slow is asked, so a loading state can
   /// be caught (`atOneX` waits for everything to settle).
@@ -39,8 +40,16 @@ void main() {
     WidgetTester tester, {
     Map<String, dynamic>? profile,
     Map<String, Answer> overrides = const {},
+
+    /// The serial card (off in every build): only for its own tests.
+    bool showSerialForm = false,
   }) async {
-    final app = await startApp(tester, profile: profile, overrides: overrides);
+    final app = await startApp(
+      tester,
+      profile: profile,
+      overrides: overrides,
+      showSerialForm: showSerialForm,
+    );
     await atOneX(tester);
     return app;
   }
@@ -102,25 +111,24 @@ void main() {
     },
   });
 
+  /// Scans a product's QR code, answered by [answer].
   Future<FlowApp> lookUp(
     WidgetTester tester,
     Answer answer, {
     Map<String, dynamic>? profile,
-    String serial = '1000001',
   }) async {
     final app = await start(
       tester,
       profile: profile,
       overrides: {'POST lookups': answer},
     );
-    await app.enter(const Key('verify.input'), serial);
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     return app;
   }
 
   group('Verify tab', () {
     uiTest('TC-UI-087 verify tab, every tile', (tester, shot) async {
-      await start(tester, profile: Roles.supervisor);
+      await start(tester, profile: Roles.supervisor, showSerialForm: true);
       expect(find.text(l10n.welcomeBack), findsOneWidget);
       expect(find.text('Karim Supervisor'), findsOneWidget);
       expect(find.byIcon(LucideIcons.user), findsWidgets);
@@ -156,7 +164,7 @@ void main() {
       await expectRole(
         tester,
         history: true,
-        lookupForm: true,
+        camera: true,
         tileNames: tiles.keys.toSet(),
       );
     });
@@ -166,8 +174,7 @@ void main() {
       expect(find.text(l10n.welcomeBack), findsOneWidget);
       expect(find.byType(AppEmptyState), findsOneWidget);
       expect(find.text(l10n.noFeaturesTitle), findsOneWidget);
-      expect(input, findsNothing);
-      expect(find.byKey(const Key('verify.camera')), findsNothing);
+      expect(camera, findsNothing);
       await shot('screen_verify_none');
     });
 
@@ -193,10 +200,10 @@ void main() {
       final spinner = find.byType(CircularProgressIndicator);
       expect(spinner, findsOneWidget);
       expect(tester.getCenter(spinner).dx, phone.width / 2);
-      expect(input, findsNothing);
       await shot('screen_verify_formats_loading');
       await finish(tester);
-      expect(input, findsOneWidget);
+      expect(spinner, findsNothing);
+      expect(find.byKey(const Key('verify.formatsRetry')), findsNothing);
     });
 
     uiTest('TC-UI-090 verify tab: formats failed', (tester, shot) async {
@@ -215,9 +222,8 @@ void main() {
     });
 
     uiTest('TC-UI-091 verify tab: input refused', (tester, shot) async {
-      final app = await start(tester);
-      await app.enter(const Key('verify.input'), '1' * 20);
-      await app.tap(find.byKey(const Key('verify.submit')));
+      final app = await start(tester, showSerialForm: true);
+      await app.typeSerial('1' * 20);
       const message = 'A serial has digits only, up to 19 digits.';
       expect(find.text(message), findsOneWidget);
       expect(drawnStyle(tester, find.text(message)).color, AppColors.danger);
@@ -236,9 +242,16 @@ void main() {
       );
       expect(find.byType(ErrorBanner), findsOneWidget);
       expect(find.textContaining('Too many attempts'), findsOneWidget);
+      // On the camera, above Scan Again (waiting out the count).
       expect(
-        tester.getRect(find.byType(ErrorBanner)).top,
-        greaterThan(tester.getRect(input).bottom),
+        find.descendant(of: camera, matching: find.byType(ErrorBanner)),
+        findsOneWidget,
+      );
+      expect(
+        tester.getRect(find.byType(ErrorBanner)).bottom,
+        lessThan(
+          tester.getRect(find.byKey(const Key('scanner.scanAgain'))).top,
+        ),
       );
       await shot('screen_verify_limited');
     });
@@ -281,7 +294,7 @@ void main() {
     });
 
     uiTest('TC-UI-095 the Check tab: camera refused', (tester, shot) async {
-      final app = await start(tester);
+      final app = await start(tester, showSerialForm: true);
       app.scanner.problem = ScannerProblem.permissionDenied;
       // The camera is drawn again (another tab and back).
       await app.tap(tab('History'));
@@ -302,7 +315,7 @@ void main() {
       tester,
       _,
     ) async {
-      await start(tester);
+      await start(tester, showSerialForm: true);
       final camera = tester.getRect(find.byKey(const Key('verify.camera')));
       final field = tester.getRect(find.byKey(const Key('verify.input')));
       expect(field.top, greaterThan(camera.bottom));
@@ -393,7 +406,6 @@ void main() {
       await startApp(
         tester,
         profile: Roles.supervisor,
-        showSerialForm: false,
       );
       await atOneX(tester);
       expect(find.byKey(const Key('verify.camera')), findsOneWidget);
@@ -419,14 +431,13 @@ void main() {
         'with it on, the card is back', (tester, _) async {
       await startApp(
         tester,
-        showSerialForm: false,
         overrides: {'GET formats': offline()},
       );
       // Scanning needs the formats: their retry stays.
       expect(find.byKey(const Key('verify.formatsRetry')), findsOneWidget);
       expect(find.byKey(const Key('verify.input')), findsNothing);
 
-      await startApp(tester);
+      await startApp(tester, showSerialForm: true);
       expect(find.byKey(const Key('verify.input')), findsOneWidget);
       expect(find.byKey(const Key('verify.submit')), findsOneWidget);
     });
@@ -437,7 +448,6 @@ void main() {
     ) async {
       final app = await startApp(
         tester,
-        showSerialForm: false,
         overrides: {'POST lookups': always(lookup('not_found'))},
       );
       app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
@@ -527,24 +537,23 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.byType(HintsCard), findsOneWidget);
+      expect(find.byType(HintsCard), findsNothing);
       expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
       expect(find.byKey(const Key('result.contactSupport')), findsOneWidget);
       expect(find.text(l10n.verifyAnother), findsNothing);
     });
 
     // A well-formed QR the backend does not know: the Invalid screen, what
-    // was scanned, the hints (no "scan instead": it was scanned).
+    // was scanned; no hints (nowhere to type, and it was scanned).
     uiTest('TC-UI-194 result: a scanned QR not found', (tester, shot) async {
       final app = await start(
         tester,
         overrides: {'POST lookups': always(lookup('not_found'))},
       );
-      app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
-      await tester.pumpAndSettle();
+      await app.scan();
       expect(app.backend.sent('POST', 'lookups').single.data, {
         'way': 'qr',
-        'value': 'Q8F2KD91XA7M',
+        'value': productQrValue,
       });
       expect(find.text(l10n.resultInvalidTitle), findsNWidgets(2));
       expect(find.text(l10n.wayQr), findsOneWidget);
@@ -556,9 +565,9 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.byType(HintsCard), findsOneWidget);
+      expect(find.byType(HintsCard), findsNothing);
       expect(find.textContaining('Scan the QR code instead'), findsNothing);
-      expect(find.text(l10n.hintTypeSerial), findsOneWidget);
+      expect(find.text(l10n.hintTypeSerial), findsNothing);
       expect(find.textContaining('A serial has digits only'), findsNothing);
       expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
       await shot('screen_result_not_found_qr_actions');
@@ -585,9 +594,7 @@ void main() {
         tester,
         overrides: {'POST lookups': slow(always(lookup('valid')))},
       );
-      await app.enter(const Key('verify.input'), '1000001');
-      await tester.tap(find.byKey(const Key('verify.submit')));
-      await tester.pump();
+      await app.scanNoSettle();
       // The loader appears at 300 ms; then its arc moves for a moment.
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 500));
@@ -650,11 +657,10 @@ void main() {
       );
       tester.view.physicalSize = const Size(320, 568);
       await tester.pumpAndSettle();
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       expectFits('not found at 320 px');
       await shot('narrow_result_not_found');
-      for (final card in [EnteredCard, HintsCard]) {
+      for (final card in [EnteredCard]) {
         await tester.scrollUntilVisible(
           find.byType(card),
           200,

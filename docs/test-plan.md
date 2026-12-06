@@ -9,7 +9,7 @@
 | Spec | `final.md` v2.0, Sections 6–18 |
 | Backend contract | `docs/protectb-api/app-api-guide.md`, `app-build-guide.md`, Postman collection |
 | Version | 2.0 — 2026-11-14; counts of 2026-12-06: 1204 cases in `docs/test-cases/` (positive, negative, boundary, edge, worst case, network, security, device, journeys, charters) |
-| Status | `flutter analyze` clean; 2483 automated tests passing; 1083 of 1208 cases automated (test plan §12) |
+| Status | `flutter analyze` clean; 2479 automated tests passing; 1083 of 1208 cases automated (test plan §12) |
 
 ---
 
@@ -243,7 +243,7 @@ One line per run:
 | Check | Result |
 |---|---|
 | `flutter analyze` | No issues found |
-| `flutter test` | 2483 passed, 0 failed, 139 skipped (184 of them goldens; CI runs the other 2299). The skipped: the 138 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
+| `flutter test` | 2479 passed, 0 failed, 136 skipped (184 of them goldens; CI runs the other 2295). The skipped: the 135 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
 | Covered by automated tests (✅) | 1083 of 1208 (1199 test cases and 9 exploratory charters) |
 | To be automated (⏳) | 0 |
 | Dependency scan (CI, TC-SEC-024) | OSV-Scanner v2.7.0 on `pubspec.lock`: 195 packages, no known vulnerability (2026-11-14) |

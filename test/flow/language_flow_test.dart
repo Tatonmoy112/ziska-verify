@@ -19,11 +19,13 @@ void main() {
     Map<String, dynamic>? profile,
     bool loggedIn = true,
     Map<String, Answer> overrides = const {},
+    bool showSerialForm = false,
   }) => startApp(
     tester,
     profile: profile,
     loggedIn: loggedIn,
     overrides: overrides,
+    showSerialForm: showSerialForm,
     preferences: FakePreferencesService(language: 'bn'),
   );
 
@@ -123,8 +125,7 @@ void main() {
         ),
       },
     );
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     expect(find.text('রেফারেন্স: req-9'), findsOneWidget);
   });
 
@@ -152,8 +153,7 @@ void main() {
         ),
       },
     );
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     expect(
       find.textContaining('অ্যাপটি প্রস্তুত হচ্ছে। পরে আবার চেষ্টা করুন।'),
       findsOneWidget,
@@ -177,8 +177,7 @@ void main() {
         ),
       },
     );
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     expect(find.textContaining('This client is under review.'), findsOneWidget);
     expect(find.text('রেফারেন্স: req-new'), findsOneWidget);
   });
@@ -221,8 +220,7 @@ void main() {
         ),
       },
     );
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     // The batch's expiry, 30 Sep 2027, in Bangla digits.
     final expires = find.textContaining('২০২৭');
     await tester.scrollUntilVisible(
@@ -310,7 +308,7 @@ void main() {
 
   testWidgets('TC-PROF-035 Bangla digits typed into a serial are sent as '
       '0-9', (tester) async {
-    final app = await startInBangla(tester);
+    final app = await startInBangla(tester, showSerialForm: true);
     const input = Key('verify.input');
     await app.enter(input, '');
     // One key at a time, as a Bangla keyboard types.

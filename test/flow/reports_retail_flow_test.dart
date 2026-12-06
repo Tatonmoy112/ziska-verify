@@ -168,8 +168,7 @@ void main() {
       tester,
     ) async {
       final app = await startApp(tester);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       await app.tap(find.byKey(const Key('result.report')));
 
       expect(
@@ -196,8 +195,7 @@ void main() {
     testWidgets('TC-REP-001 on screen: a report from a result carries '
         'check_ref', (tester) async {
       final app = await startApp(tester);
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scan();
       await app.tap(find.byKey(const Key('result.report')));
       await app.enter(const Key('report.note'), 'Fake label');
       await app.tap(find.byKey(const Key('report.submit')));

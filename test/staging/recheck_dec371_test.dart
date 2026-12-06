@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ziska_verify/core/errors/result.dart';
 import 'package:ziska_verify/core/network/api_client.dart';
@@ -23,13 +22,13 @@ void main() {
       "server's item 1 shown", (tester) async {
     final app = await startApp(
       tester,
+      showSerialForm: true,
       overrides: {
         'POST lookups': (_) =>
             stagingScripted('lookup_serial_padded20_200.json'),
       },
     );
-    await app.enter(const Key('verify.input'), padded20);
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.typeSerial(padded20);
     expect(
       (app.backend.sent('POST', 'lookups').single.data as Map)['value'],
       padded20,

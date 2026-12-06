@@ -13,10 +13,10 @@ void main() {
   const general = 'Something went wrong. Try again.';
   const html = '<html><body><h1>Log in to the Wi-Fi</h1></body></html>';
 
+  /// Scans a product's QR code on the Check tab, answered by [answer].
   Future<FlowApp> lookUp(WidgetTester tester, Answer answer) async {
     final app = await startApp(tester, overrides: {'POST lookups': answer});
-    await app.enter(const Key('verify.input'), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
+    await app.scan();
     return app;
   }
 
@@ -326,7 +326,8 @@ void main() {
     ) async {
       final app = await lookUp(tester, always(limited('0')));
       expect(find.textContaining('in 0 s'), findsNothing);
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await app.scanAgain();
+      await app.scan();
       expect(app.backend.sent('POST', 'lookups'), hasLength(2));
     });
 
@@ -339,7 +340,13 @@ void main() {
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
-      await app.tap(find.byKey(const Key('verify.submit')));
+      await tester.tap(
+        find.byKey(const Key('scanner.scanAgain')),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+      app.scanner.scan(productQr);
+      await tester.pumpAndSettle();
       expect(app.backend.sent('POST', 'lookups'), hasLength(1));
     });
 
@@ -350,8 +357,8 @@ void main() {
       await app.tap(tab('History'));
       await tester.pump(const Duration(seconds: 10));
       await app.tap(tab('Check'));
-      await app.enter(const Key('verify.input'), '1000001');
-      await app.tap(find.byKey(const Key('verify.submit')));
+      app.scanner.scan(productQr);
+      await tester.pumpAndSettle();
       final afterReturn = app.backend.sent('POST', 'lookups').length;
       expect(afterReturn, lessThanOrEqualTo(2));
       await tester.pump(const Duration(seconds: 90));
