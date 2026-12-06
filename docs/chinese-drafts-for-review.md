@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 336 texts.
+The app has 343 texts.
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -342,3 +342,10 @@ The app has 336 texts.
 | 334 | `myReportsReportTitle` | Report {id} | 报告 {id} | Added 2026-12-06 (N24) |
 | 335 | `myReportsCheckLinked` | Check Linked | 已关联查验 | Added 2026-12-06 (N24) |
 | 336 | `myReportsPhotosClosed` | Photos cannot be opened in the app. | 照片无法在应用中打开。 | Added 2026-12-06 (N24) |
+| 337 | `distributorContactPerson` | Contact Person | 联系人 | Added 2026-12-06 (N25) |
+| 338 | `distributorPhone` | Phone | 电话 | Added 2026-12-06 (N25) |
+| 339 | `whatsAppLabel` | WhatsApp | WhatsApp | Added 2026-12-06 (N25) |
+| 340 | `callDistributor` | Call Distributor | 致电经销商 | Added 2026-12-06 (N25) |
+| 341 | `emailDistributor` | Email Distributor | 给经销商发邮件 | Added 2026-12-06 (N25) |
+| 342 | `openWhatsApp` | Open WhatsApp Chat | 打开 WhatsApp 聊天 | Added 2026-12-06 (N25) |
+| 343 | `noWhatsApp` | WhatsApp could not open. The number is {number}. | 无法打开 WhatsApp。号码是 {number}。 | Added 2026-12-06 (N25) |

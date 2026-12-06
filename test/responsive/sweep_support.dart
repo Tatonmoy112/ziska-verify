@@ -345,6 +345,33 @@ final List<Scene> scenes = [
     },
   ),
   (
+    // An Invalid result with a distributor (N25): WeChat only, every part
+    // long but real (the longest of all are in TC-UI-225).
+    name: 'result-invalid-distributor',
+    open: (c) async {
+      await c.start(
+        overrides: {
+          'POST lookups': always(
+            ok(
+              lookupBody('200 warning: expired', (d) {
+                d['distributor'] = {
+                  'name': 'Guangzhou Pharmaceutical Ltd',
+                  'phone': '+861380013800012',
+                  'email': 'regional.orders@guangzhou-pharma.example',
+                  'whatsapp': null,
+                  'wechat': 'guangzhou_pharma_01',
+                  'region': 'Guangdong Province',
+                  'contact_person': 'Chen Xiaoming',
+                };
+              })['data'],
+            ),
+          ),
+        },
+      );
+      await c.lookUp('1000001');
+    },
+  ),
+  (
     name: 'result-not-found-serial',
     open: (c) async {
       await c.start(

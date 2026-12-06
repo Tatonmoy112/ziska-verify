@@ -127,7 +127,15 @@ void main() {
         },
       );
       await c.lookUp(longSerial);
-      const numbers = [longSerial, longBatch, '*****7K2', '+86 138 0013 8000'];
+      const numbers = [
+        longSerial,
+        longBatch,
+        '*****7K2',
+        // The distributor's phone and WhatsApp (the same in the example) and
+        // email (N25).
+        '+8801712345678',
+        'orders@dhakapharma.example',
+      ];
       final view = tester.view;
       final ratio = view.devicePixelRatio;
       final problems = <String>{};

@@ -43,7 +43,7 @@ StatefulShellBranch profileBranch(RouteDeps d) {
             onContactSupport: ({email, phone}) {
               final launcher = locator<LauncherService>();
               return email != null
-                  ? launcher.email(to: email, subject: '', body: '')
+                  ? launcher.email(to: email)
                   : launcher.call(phone!);
             },
             onLogout: locator<Logout>().call,

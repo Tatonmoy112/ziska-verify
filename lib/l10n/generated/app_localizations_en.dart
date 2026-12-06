@@ -1131,6 +1131,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyWeChat => 'Copy WeChat Number';
 
   @override
+  String get distributorContactPerson => 'Contact Person';
+
+  @override
+  String get distributorPhone => 'Phone';
+
+  @override
+  String get whatsAppLabel => 'WhatsApp';
+
+  @override
+  String get callDistributor => 'Call Distributor';
+
+  @override
+  String get emailDistributor => 'Email Distributor';
+
+  @override
+  String get openWhatsApp => 'Open WhatsApp Chat';
+
+  @override
+  String noWhatsApp(String number) {
+    return 'WhatsApp could not open. The number is $number.';
+  }
+
+  @override
   String get resultInvalidTitle => 'Invalid Product';
 
   @override

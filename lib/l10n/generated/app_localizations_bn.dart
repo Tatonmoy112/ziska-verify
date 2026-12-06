@@ -1129,6 +1129,29 @@ class AppLocalizationsBn extends AppLocalizations {
   String get copyWeChat => 'WeChat নম্বর কপি করুন';
 
   @override
+  String get distributorContactPerson => 'যোগাযোগের ব্যক্তি';
+
+  @override
+  String get distributorPhone => 'ফোন';
+
+  @override
+  String get whatsAppLabel => 'WhatsApp';
+
+  @override
+  String get callDistributor => 'পরিবেশককে কল করুন';
+
+  @override
+  String get emailDistributor => 'পরিবেশককে ইমেইল করুন';
+
+  @override
+  String get openWhatsApp => 'WhatsApp চ্যাট খুলুন';
+
+  @override
+  String noWhatsApp(String number) {
+    return 'WhatsApp খোলা যায়নি। নম্বরটি $number।';
+  }
+
+  @override
   String get resultInvalidTitle => 'অবৈধ পণ্য';
 
   @override

@@ -667,7 +667,7 @@
   },
   "distributedBy": "Distributed by",
   "@distributedBy": {
-    "description": "The line above the distributor's name on a Genuine result."
+    "description": "The line above the distributor's name on a result."
   },
   "weChatLabel": "WeChat",
   "@weChatLabel": {
@@ -676,6 +676,39 @@
   "copyWeChat": "Copy WeChat Number",
   "@copyWeChat": {
     "description": "The distributor card's copy button, read by screen readers."
+  },
+  "distributorContactPerson": "Contact Person",
+  "@distributorContactPerson": {
+    "description": "The label of the person to ask for at the distributor."
+  },
+  "distributorPhone": "Phone",
+  "@distributorPhone": {
+    "description": "The label of the distributor's phone number."
+  },
+  "whatsAppLabel": "WhatsApp",
+  "@whatsAppLabel": {
+    "description": "The label of the distributor's WhatsApp number (a brand name)."
+  },
+  "callDistributor": "Call Distributor",
+  "@callDistributor": {
+    "description": "The distributor card's call button, read by screen readers."
+  },
+  "emailDistributor": "Email Distributor",
+  "@emailDistributor": {
+    "description": "The distributor card's email button, read by screen readers."
+  },
+  "openWhatsApp": "Open WhatsApp Chat",
+  "@openWhatsApp": {
+    "description": "The distributor card's WhatsApp button, read by screen readers."
+  },
+  "noWhatsApp": "WhatsApp could not open. The number is {number}.",
+  "@noWhatsApp": {
+    "description": "When no app opens the distributor's WhatsApp chat.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   },
   "resultInvalidTitle": "Invalid Product",
   "sessionGenuine": "Genuine",

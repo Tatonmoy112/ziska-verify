@@ -16,7 +16,7 @@ abstract class Distributor with _$Distributor {
     String? phone,
     String? email,
 
-    /// `+` and 8 to 15 digits: it opens a chat ([whatsAppLink]).
+    /// `+` and 8 to 15 digits: it opens a chat.
     String? whatsApp,
 
     /// A WeChat ID or a phone number: WeChat has no link that opens a
@@ -25,13 +25,4 @@ abstract class Distributor with _$Distributor {
     String? region,
     String? contactPerson,
   }) = _Distributor;
-
-  const Distributor._();
-
-  /// The chat with [whatsApp]: `https://wa.me/` and its digits without
-  /// `+` (guide §4.2); `null` with no WhatsApp number.
-  Uri? get whatsAppLink => switch (whatsApp) {
-    final n? => Uri.https('wa.me', '/${n.substring(1)}'),
-    null => null,
-  };
 }

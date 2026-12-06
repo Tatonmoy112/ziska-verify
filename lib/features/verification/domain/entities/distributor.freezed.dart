@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$Distributor {
 
  String get name;/// `+` and 8 to 15 digits, as sent; it can be called.
- String? get phone; String? get email;/// `+` and 8 to 15 digits: it opens a chat ([whatsAppLink]).
+ String? get phone; String? get email;/// `+` and 8 to 15 digits: it opens a chat.
  String? get whatsApp;/// A WeChat ID or a phone number: WeChat has no link that opens a
 /// chat, so it is copied.
  String? get weChat; String? get region; String? get contactPerson;
@@ -215,15 +215,15 @@ return $default(_that.name,_that.phone,_that.email,_that.whatsApp,_that.weChat,_
 /// @nodoc
 
 
-class _Distributor extends Distributor {
-  const _Distributor({required this.name, this.phone, this.email, this.whatsApp, this.weChat, this.region, this.contactPerson}): super._();
+class _Distributor implements Distributor {
+  const _Distributor({required this.name, this.phone, this.email, this.whatsApp, this.weChat, this.region, this.contactPerson});
   
 
 @override final  String name;
 /// `+` and 8 to 15 digits, as sent; it can be called.
 @override final  String? phone;
 @override final  String? email;
-/// `+` and 8 to 15 digits: it opens a chat ([whatsAppLink]).
+/// `+` and 8 to 15 digits: it opens a chat.
 @override final  String? whatsApp;
 /// A WeChat ID or a phone number: WeChat has no link that opens a
 /// chat, so it is copied.

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ziska_verify/core/services/launcher/url_launcher_service.dart';
 import 'package:ziska_verify/core/services/storage/secure_storage_service.dart';
 
 import '../fakes/roles.dart';
@@ -169,7 +170,7 @@ void main() {
     expect(hidden(const Key('access.password')), isTrue);
   });
 
-  test('TC-SEC-015 only mailto: and tel: links can be opened', () {
+  test('TC-SEC-015 only mailto:, tel: and WhatsApp chats can be opened', () {
     final users = <String>[];
     for (final file in Directory('lib').listSync(recursive: true)) {
       if (file is! File || !file.path.endsWith('.dart')) continue;
@@ -187,7 +188,18 @@ void main() {
     final schemes = RegExp(
       r"scheme: '(\w+)'",
     ).allMatches(launcher).map((m) => m.group(1)).toSet();
-    expect(schemes, {'mailto', 'tel'});
+    expect(schemes, {'mailto', 'tel', 'https'});
+    // The one web link: a WhatsApp chat, built here from a number
+    // (final.md §19 N25), never a link from elsewhere.
+    expect(
+      RegExp(r"host: '([\w.]+)'").allMatches(launcher).map((m) => m.group(1)),
+      ['wa.me'],
+    );
+    expect(launcher, isNot(contains('Uri.parse')));
+    expect(
+      UrlLauncherService.whatsAppChat('+8801712345678'),
+      Uri.parse('https://wa.me/8801712345678'),
+    );
   });
 
   testWidgets('TC-SEC-019 a cookie from the server is never sent back', (

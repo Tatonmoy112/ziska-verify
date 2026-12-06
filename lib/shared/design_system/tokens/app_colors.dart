@@ -65,6 +65,9 @@ abstract final class AppColors {
 
   /// WeChat's own green, for its logo only (the distributor's contact).
   static const weChat = Color(0xFF07C160);
+
+  /// WhatsApp's own green, for its logo only (the distributor's contact).
+  static const whatsApp = Color(0xFF25D366);
   static const dangerBackground = Color(0xFFFEF2F2);
 
   /// Behind the camera and over a photo; see-through with an alpha.

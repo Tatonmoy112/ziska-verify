@@ -473,6 +473,18 @@ My Reports' report card (final.md §19 N24, step M1): its title, and a linked ch
 | 2 | `myReportsCheckLinked` | Check Linked | যাচাই যুক্ত | 2026-12-06 | |
 | 3 | `myReportsPhotosClosed` | Photos cannot be opened in the app. | ছবিগুলো অ্যাপে খোলা যায় না। | 2026-12-06 | |
 
+The distributor card from the answer (final.md §19 N25, step D2): its labels, its buttons as screen readers read them, and the message when WhatsApp does not open.
+
+| # | Key | English | Bangla | Drafted | Review |
+|---|---|---|---|---|---|
+| 4 | `distributorContactPerson` | Contact Person | যোগাযোগের ব্যক্তি | 2026-12-06 | |
+| 5 | `distributorPhone` | Phone | ফোন | 2026-12-06 | |
+| 6 | `whatsAppLabel` | WhatsApp | WhatsApp | 2026-12-06 | |
+| 7 | `callDistributor` | Call Distributor | পরিবেশককে কল করুন | 2026-12-06 | |
+| 8 | `emailDistributor` | Email Distributor | পরিবেশককে ইমেইল করুন | 2026-12-06 | |
+| 9 | `openWhatsApp` | Open WhatsApp Chat | WhatsApp চ্যাট খুলুন | 2026-12-06 | |
+| 10 | `noWhatsApp` | WhatsApp could not open. The number is {number}. | WhatsApp খোলা যায়নি। নম্বরটি {number}। | 2026-12-06 | |
+
 ## After the review
 
 Corrections go into `lib/l10n/app_bn.arb`, then `flutter gen-l10n`, then `flutter test test/l10n test/ui/wording_test.dart` (every key present, placeholders kept, no "verify" wording) and the Bangla goldens (`flutter test --tags golden test/ui/consistency_fit_test.dart`).

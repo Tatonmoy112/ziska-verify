@@ -118,11 +118,7 @@ List<RouteBase> authRoutes(RouteDeps d) {
                     final launcher = locator<LauncherService>();
                     final email = config.officeEmail;
                     final ok = email.isNotEmpty
-                        ? await launcher.email(
-                            to: email,
-                            subject: '',
-                            body: '',
-                          )
+                        ? await launcher.email(to: email)
                         : await launcher.call(config.officePhone);
                     if (!ok && context.mounted) {
                       final l = AppLocalizations.of(context);

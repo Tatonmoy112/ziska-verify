@@ -1088,6 +1088,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyWeChat => '复制微信号';
 
   @override
+  String get distributorContactPerson => '联系人';
+
+  @override
+  String get distributorPhone => '电话';
+
+  @override
+  String get whatsAppLabel => 'WhatsApp';
+
+  @override
+  String get callDistributor => '致电经销商';
+
+  @override
+  String get emailDistributor => '给经销商发邮件';
+
+  @override
+  String get openWhatsApp => '打开 WhatsApp 聊天';
+
+  @override
+  String noWhatsApp(String number) {
+    return '无法打开 WhatsApp。号码是 $number。';
+  }
+
+  @override
   String get resultInvalidTitle => '无效产品';
 
   @override

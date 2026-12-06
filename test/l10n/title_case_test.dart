@@ -45,6 +45,8 @@ void main() {
     'openSettings', 'resultTitle', 'resultValidTitle', 'resultInvalidTitle',
     'consumerCheckTitle', 'consumerCheckLabel', 'consumerChecked',
     'consumerNotChecked', 'copyWeChat', 'weChatLabel',
+    'distributorContactPerson', 'distributorPhone', 'whatsAppLabel',
+    'callDistributor', 'emailDistributor', 'openWhatsApp',
     'referenceNumber', 'productLabel', 'genericLabel',
     'shortNameLabel', 'serialLabel', 'codeLabel2', 'batchLabel', 'madeLabel',
     'expiresLabel', 'copyReference', 'verifyAnother', 'pictureTitle',

@@ -117,10 +117,6 @@ class LookupResultScreen extends StatelessWidget {
                       productName: item.product.name,
                       pictures: pictures,
                     ),
-                    // Who distributes it, and their WeChat, under Product Image
-                    // (N15).
-                    const SizedBox(height: AppSpacing.lg),
-                    const DistributorCard(),
                   ] else ...[
                     EnteredCard(view: view),
                     // Typing hints only when nothing matched; an item not in a
@@ -139,6 +135,16 @@ class LookupResultScreen extends StatelessWidget {
                         canType: canTypeSerial,
                       ),
                     ],
+                  ],
+                  // Who the client gave it to, when the answer says: under
+                  // Product Image on a Genuine result, under what was
+                  // entered on an Invalid one (N25).
+                  if (result.distributor case final distributor?) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    DistributorCard(
+                      distributor: distributor,
+                      launcher: launcher,
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.xl),
                   if (canReport) ...[

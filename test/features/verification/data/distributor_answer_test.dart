@@ -59,14 +59,10 @@ void main() {
   );
 
   group('TC-LOOK-157 normal: every lookup kind carries its distributor', () {
-    test('one item: every part, and the WhatsApp chat', () async {
+    test('one item: every part', () async {
       final r = await lookup(example('Look up one item', '200 valid: genuine'));
       expect(r.distributor, dhaka);
       expect(r.distributor!.weChat, isNull);
-      expect(
-        r.distributor!.whatsAppLink,
-        Uri.parse('https://wa.me/8801712345678'),
-      );
     });
 
     test('given to nobody, or nothing found: none', () async {
@@ -132,7 +128,7 @@ void main() {
       'distributor': distributor,
     }).toEntity().distributor;
 
-    test('WeChat only: no WhatsApp chat', () {
+    test('WeChat only: no WhatsApp', () {
       final d = read({
         'name': 'Shenzhen Med Co',
         'phone': '+8613800138000',
@@ -144,7 +140,6 @@ void main() {
       })!;
       expect(d.weChat, '+8613800138000');
       expect(d.whatsApp, isNull);
-      expect(d.whatsAppLink, isNull);
       expect([d.region, d.contactPerson], [null, null]);
     });
 
@@ -225,7 +220,6 @@ void main() {
         }).toEntity().distributor!;
         expect(d.phone, isNull, reason: '$bad');
         expect(d.whatsApp, isNull, reason: '$bad');
-        expect(d.whatsAppLink, isNull, reason: '$bad');
         expect(d.weChat, 'dhakapharma_01', reason: '$bad');
       }
     });

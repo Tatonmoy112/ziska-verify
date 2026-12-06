@@ -19,6 +19,7 @@ import 'package:ziska_verify/features/verification/presentation/widgets/consumer
 import 'package:ziska_verify/features/verification/presentation/widgets/distributor_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/item_details_card.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/product_picture_card.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/result_entry_cards.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/session_scan_row.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/verification_result_card.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -101,6 +102,8 @@ void main() {
     // `#keep`: the block from [consumerTimes]; `#missing`: none at all;
     // anything else is sent as it is.
     Object? consumer = #keep,
+    // `#missing`: no `distributor` at all; anything else sent as it is.
+    Object? distributor = #missing,
   }) => ok({
     'ref': 'MA-2026-000777',
     'result': result,
@@ -116,6 +119,7 @@ void main() {
               'last_at': consumerTimes > 0 ? '2026-11-20T14:05:12Z' : null,
             }
           : consumer,
+    if (distributor != #missing) 'distributor': distributor,
     'item': {
       'serial': '1000001',
       'code': '*****7K2',
@@ -1932,6 +1936,7 @@ void main() {
       List<String> reasons = const [],
       int consumerTimes = 0,
       Object? consumer = #keep,
+      Object? distributor = #missing,
     }) async {
       final app = await start(
         tester,
@@ -1942,6 +1947,7 @@ void main() {
               reasons: reasons,
               consumerTimes: consumerTimes,
               consumer: consumer,
+              distributor: distributor,
             ),
           ),
         },
@@ -2035,10 +2041,31 @@ void main() {
       }
     });
 
-    // TC-UI-224 … -226: a Genuine result names its distributor, with a
-    // WeChat contact, under Product Details (the user's decision of
-    // 2026-11-30, final.md §19 N15).
+    // TC-UI-224 … -226, -264 … -266: the distributor the answer names,
+    // with what it gives (guide §4.2; backend D67, DEC-432), on a Genuine
+    // and an Invalid result alike (the user's decision of 2026-12-06,
+    // final.md §19 N25).
     final distributor = find.byType(DistributorCard);
+    const dhaka = {
+      'name': 'Dhaka Pharma Ltd',
+      'phone': '+8801712345678',
+      'email': 'orders@dhakapharma.example',
+      'whatsapp': '+8801701112233',
+      'wechat': null,
+      'region': 'Dhaka',
+      'contact_person': 'Rahim Uddin',
+    };
+    const shenzhen = {
+      'name': 'Shenzhen Med Co',
+      'phone': '+8613800138000',
+      'email': 'sales@szmed.example',
+      'whatsapp': null,
+      'wechat': 'szmed_01',
+      'region': null,
+      'contact_person': null,
+    };
+    Finder inCard(Finder f) => find.descendant(of: distributor, matching: f);
+    Finder contactRow(String part) => find.byKey(Key('distributor.row.$part'));
 
     /// Scrolls the result page until the distributor card is built.
     Future<void> toDistributor(WidgetTester tester) =>
@@ -2057,40 +2084,49 @@ void main() {
       tester,
       shot,
     ) async {
-      await resultWith(tester);
+      await resultWith(tester, distributor: dhaka);
       await toDistributor(tester);
       expect(distributor, findsOneWidget);
       expect(
         tester.getRect(distributor).top,
-        // Under Product Image (the user's decision of 2026-11-30).
         greaterThan(tester.getRect(find.byType(ProductPictureCard)).bottom),
       );
-      Finder inCard(String text) =>
-          find.descendant(of: distributor, matching: find.text(text));
-      expect(inCard(l10n.distributedBy), findsOneWidget);
-      expect(inCard(Distributor.name), findsOneWidget);
-      expect(inCard(l10n.weChatLabel), findsOneWidget);
-      expect(inCard(Distributor.weChat), findsOneWidget);
+      for (final text in [
+        l10n.distributedBy,
+        'Dhaka Pharma Ltd',
+        'Dhaka',
+        l10n.distributorContactPerson,
+        'Rahim Uddin',
+        l10n.distributorPhone,
+        '+8801712345678',
+        l10n.emailLabel,
+        'orders@dhakapharma.example',
+        l10n.whatsAppLabel,
+        '+8801701112233',
+      ]) {
+        expect(inCard(find.text(text)), findsOneWidget, reason: text);
+      }
+      // No WeChat: the answer has none.
+      expect(inCard(find.text(l10n.weChatLabel)), findsNothing);
       expect(
-        find.descendant(
-          of: distributor,
-          matching: find.byWidgetPredicate(
-            (w) => w is FaIcon && w.icon == FontAwesomeIcons.weixin,
-          ),
-        ),
-        findsOneWidget,
+        tester
+            .widgetList<FaIcon>(inCard(find.byType(FaIcon)))
+            .map(
+              (i) => i.icon,
+            ),
+        [FontAwesomeIcons.whatsapp],
       );
       await tester.ensureVisible(distributor);
       await tester.pumpAndSettle();
       await shot('screen_result_distributor');
     });
 
-    uiTest('TC-UI-225 copy the number; large font; Invalid has none', (
+    uiTest('TC-UI-225 copy WeChat; large font; no distributor, no card', (
       tester,
       _,
     ) async {
       final copied = <Object?>[];
-      var app = await resultWith(tester);
+      var app = await resultWith(tester, distributor: shenzhen);
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
         (call) async {
@@ -2099,15 +2135,34 @@ void main() {
         },
       );
       await toDistributor(tester);
+      expect(
+        inCard(
+          find.byWidgetPredicate(
+            (w) => w is FaIcon && w.icon == FontAwesomeIcons.weixin,
+          ),
+        ),
+        findsOneWidget,
+      );
       await app.tap(find.byKey(const Key('distributor.copy')));
       expect(copied, [
-        {'text': Distributor.weChat},
+        {'text': 'szmed_01'},
       ]);
       expect(find.text(l10n.copied), findsOneWidget);
 
-      // At font 2x and on the smallest phone: nothing over an edge or cut.
-      // The result open, then the phone's font and size changed.
-      app = await resultWith(tester);
+      // At font 2x and on the smallest phone, the longest parts: nothing
+      // over an edge or cut. The result open, then the phone's font and
+      // size changed.
+      app = await resultWith(
+        tester,
+        distributor: {
+          ...dhaka,
+          'name': 'Guangzhou Pharmaceutical Distribution and Logistics Ltd',
+          'email': 'regional.orders.department@guangzhou-pharma.example',
+          'wechat': 'guangzhou_pharma_01',
+          'region': 'Guangdong Province, South China',
+          'contact_person': 'Chen Xiaoming Wang-Lindqvist',
+        },
+      );
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       tester.view.physicalSize = const Size(320, 568);
@@ -2127,35 +2182,168 @@ void main() {
 
       tester.platformDispatcher.clearTextScaleFactorTestValue();
       tester.view.reset();
-      for (final (result, reasons) in [
-        ('warning', ['expired']),
-        ('not_found', <String>[]),
-        ('unassigned', <String>[]),
+      // Given to nobody, or an answer from before (no `distributor`), or
+      // one of the wrong shape: no card, on either look.
+      for (final (result, value) in <(String, Object?)>[
+        ('valid', null),
+        ('valid', #missing),
+        ('valid', 'Dhaka Pharma Ltd'),
+        ('warning', null),
       ]) {
-        await resultWith(tester, result: result, reasons: reasons);
-        expect(find.text(l10n.resultInvalidTitle), findsWidgets);
-        expect(distributor, findsNothing, reason: result);
+        await resultWith(
+          tester,
+          result: result,
+          reasons: result == 'warning' ? ['expired'] : const [],
+          distributor: value,
+        );
+        expect(distributor, findsNothing, reason: '$result $value');
       }
     });
 
-    test('TC-UI-226 the distributor and the brand icon, in one place', () {
+    test('TC-UI-226 the distributor and the brand icons, in one place', () {
       const card =
           'lib/features/verification/presentation/widgets/distributor_card.dart';
       final elsewhere = [
         for (final MapEntry(key: path, value: text) in sources().entries)
-          if (path != card)
-            for (final p in [
-              'China Pharmaceutical',
-              '+86 138',
-              'FontAwesomeIcons',
-              'font_awesome_flutter',
-            ])
-              if (text.contains(p)) '$path: $p',
+          for (final p in [
+            'FontAwesomeIcons',
+            'font_awesome_flutter',
+          ])
+            if (path != card && text.contains(p)) '$path: $p',
+        // The static card of N15 is gone everywhere.
+        for (final MapEntry(key: path, value: text) in sources().entries)
+          for (final p in ['China Pharmaceutical', '+86 138'])
+            if (text.contains(p)) '$path: $p',
       ];
       expect(elsewhere, isEmpty);
       final text = sources()[card]!;
       expect(text, contains('AppColors.weChat'));
+      expect(text, contains('AppColors.whatsApp'));
       expect(text, isNot(contains('Color(0x')));
+    });
+
+    uiTest('TC-UI-264 the distributor: call, email, WhatsApp', (
+      tester,
+      _,
+    ) async {
+      var app = await resultWith(tester, distributor: dhaka);
+      await toDistributor(tester);
+      await app.tap(find.byKey(const Key('distributor.call')));
+      await app.tap(find.byKey(const Key('distributor.email')));
+      await app.tap(find.byKey(const Key('distributor.whatsApp')));
+      expect(app.launcher.calls, ['+8801712345678']);
+      expect(app.launcher.emails.single, (
+        to: 'orders@dhakapharma.example',
+        subject: '',
+        body: '',
+      ));
+      expect(app.launcher.whatsApps, ['+8801701112233']);
+      // Nothing said when the app opened.
+      expect(find.byType(SnackBar), findsNothing);
+
+      // No app for it: the number or the address, to use by hand.
+      for (final (key, set, message)
+          in <(String, void Function(FlowApp), String)>[
+            (
+              'distributor.call',
+              (a) => a.launcher.hasDialler = false,
+              l10n.noPhoneApp('+8801712345678'),
+            ),
+            (
+              'distributor.email',
+              (a) => a.launcher.hasMailApp = false,
+              l10n.noMailApp('orders@dhakapharma.example'),
+            ),
+            (
+              'distributor.whatsApp',
+              (a) => a.launcher.hasWhatsApp = false,
+              l10n.noWhatsApp('+8801701112233'),
+            ),
+          ]) {
+        app = await resultWith(tester, distributor: dhaka);
+        set(app);
+        await toDistributor(tester);
+        await app.tap(find.byKey(Key(key)));
+        expect(find.text(message), findsOneWidget, reason: key);
+      }
+    });
+
+    uiTest('TC-UI-265 an Invalid result names its distributor too', (
+      tester,
+      shot,
+    ) async {
+      await resultWith(
+        tester,
+        result: 'warning',
+        reasons: ['recalled'],
+        distributor: dhaka,
+      );
+      expect(find.text(l10n.resultInvalidTitle), findsWidgets);
+      await toDistributor(tester);
+      expect(distributor, findsOneWidget);
+      expect(inCard(find.text('Dhaka Pharma Ltd')), findsOneWidget);
+      // Under what was entered: an Invalid result shows no item details.
+      expect(find.byType(ProductPictureCard), findsNothing);
+      expect(
+        tester.getRect(distributor).top,
+        greaterThan(tester.getRect(find.byType(EnteredCard)).bottom),
+      );
+      await tester.ensureVisible(distributor);
+      await tester.pumpAndSettle();
+      await shot('screen_result_invalid_distributor');
+    });
+
+    uiTest('TC-UI-266 only the parts it has, in their order', (
+      tester,
+      _,
+    ) async {
+      double top(String part) => tester.getRect(contactRow(part)).top;
+
+      await resultWith(tester, distributor: dhaka);
+      await toDistributor(tester);
+      await tester.ensureVisible(distributor);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('distributor.region')), findsOneWidget);
+      expect(contactRow('weChat'), findsNothing);
+      final whole = ['contactPerson', 'phone', 'email', 'whatsApp'];
+      for (final part in whole) {
+        expect(contactRow(part), findsOneWidget, reason: part);
+      }
+      expect(
+        [for (final p in whole) top(p)],
+        orderedEquals(
+          [for (final p in whole) top(p)]..sort(),
+        ),
+      );
+
+      // WeChat only: no WhatsApp, no region, no contact person.
+      await resultWith(tester, distributor: shenzhen);
+      await toDistributor(tester);
+      await tester.ensureVisible(distributor);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('distributor.region')), findsNothing);
+      for (final part in ['contactPerson', 'whatsApp']) {
+        expect(contactRow(part), findsNothing, reason: part);
+      }
+      final some = ['phone', 'email', 'weChat'];
+      expect(
+        [for (final p in some) top(p)],
+        orderedEquals(
+          [for (final p in some) top(p)]..sort(),
+        ),
+      );
+      // Each part read as one: its label and value.
+      expect(
+        tester
+            .getSemantics(
+              find.descendant(
+                of: contactRow('phone'),
+                matching: find.byType(MergeSemantics),
+              ),
+            )
+            .label,
+        '${l10n.distributorPhone}\n+8613800138000',
+      );
     });
 
     // TC-UI-227 … -228: the result page's Genuine card is pale yellow when

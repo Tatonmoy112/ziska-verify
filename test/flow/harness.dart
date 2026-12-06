@@ -271,16 +271,18 @@ class FakeScreenshots implements ScreenshotService {
 class FakeLauncher implements LauncherService {
   final emails = <({String to, String subject, String body})>[];
   final calls = <String>[];
+  final whatsApps = <String>[];
 
-  /// False: the phone has no mail app / no phone app.
+  /// False: the phone has no mail app / no phone app / no WhatsApp.
   bool hasMailApp = true;
   bool hasDialler = true;
+  bool hasWhatsApp = true;
 
   @override
   Future<bool> email({
     required String to,
-    required String subject,
-    required String body,
+    String subject = '',
+    String body = '',
   }) async {
     emails.add((to: to, subject: subject, body: body));
     return hasMailApp;
@@ -290,6 +292,12 @@ class FakeLauncher implements LauncherService {
   Future<bool> call(String phone) async {
     calls.add(phone);
     return hasDialler;
+  }
+
+  @override
+  Future<bool> whatsApp(String number) async {
+    whatsApps.add(number);
+    return hasWhatsApp;
   }
 }
 
