@@ -344,14 +344,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get wayOther => 'অন্যান্য';
 
   @override
-  String serialHint(int digits) {
-    return 'সর্বোচ্চ $digits অঙ্ক';
-  }
-
-  @override
-  String get verifyButtonLookup => 'যাচাই';
-
-  @override
   String get clear => 'মুছুন';
 
   @override
@@ -359,14 +351,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get scanLooking => 'QR কোড খোঁজা হচ্ছে · স্থির রাখুন';
-
-  @override
-  String get inputEmpty => 'আগে একটি মান দিন';
-
-  @override
-  String inputWrongSerial(int digits) {
-    return 'সিরিয়ালে শুধু অঙ্ক থাকে, সর্বোচ্চ $digitsটি।';
-  }
 
   @override
   String get notProductQr => 'এই QR কোডটি এই কোম্পানির কোনো পণ্যের কোড নয়।';
@@ -399,8 +383,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'ক্যামেরার অনুমতি বন্ধ। QR কোড স্ক্যান করতে সেটিংসে অনুমতি দিন।';
 
   @override
-  String get scannerUnsupported =>
-      'এই ফোনে QR কোড স্ক্যান করা যায় না। এর বদলে সিরিয়াল লিখুন।';
+  String get scannerUnsupported => 'এই ফোনে QR কোড স্ক্যান করা যায় না।';
 
   @override
   String get scannerFailed => 'ক্যামেরা চালু করা যায়নি।';
@@ -790,15 +773,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get resultRowLabel => 'ফলাফল';
 
   @override
-  String get hintsTitle => 'পরামর্শ';
-
-  @override
-  String get hintScanQr => 'লেখার বদলে QR কোড স্ক্যান করুন।';
-
-  @override
-  String get hintTypeSerial => 'এর বদলে প্যাকে ছাপা সিরিয়ালটি লিখুন।';
-
-  @override
   String get tryAgainLookup => 'আবার চেষ্টা করুন';
 
   @override
@@ -1032,9 +1006,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String sessionNotChecked(int count) {
     return 'আরও $countটি স্ক্যান যাচাই হয়নি। আবার স্ক্যান করুন।';
   }
-
-  @override
-  String get typeSerialLabel => 'অথবা সিরিয়াল লিখুন';
 
   @override
   String get scanNotReady => 'কোডের ফরম্যাট লোড হলে স্ক্যান শুরু হবে।';

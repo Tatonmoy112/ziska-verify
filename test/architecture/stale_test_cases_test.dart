@@ -76,7 +76,6 @@ void main() {
   /// still meets it from the backend.
   const allowed = {
     'TC-ROLE-022': {"everyone's checks"}, // history:all grants nothing.
-    'TC-LOOK-096': {'a hidden code'}, // Its formats are sent, not hinted.
     'TC-SEC-014': {'a hidden code'}, // The field is gone.
     'TC-UI-068': {'a hidden code'}, // A check made by one before.
     '15-ui.md `BulkSummaryCard`': {'bulk'}, // Removed with it.
@@ -209,7 +208,7 @@ void main() {
       final all = rows();
       expect(all['TC-E2E-001'], contains('a serial search'));
       expect(all['TC-E2E-005'], contains('serial kept in the field'));
-      expect(all['TC-LOOK-089'], contains('a serial stack row'));
+      expect(all['TC-LOOK-089'], contains('scan one in Scanner Mode'));
       expect(all['TC-LOOK-100'], contains('`not_found` from a typed serial'));
       expect(all['TC-NAV-014'], contains('`/home/serial-stack`'));
       expect(all['TC-NFR-011'], contains('Serial stack with results'));

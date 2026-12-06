@@ -334,14 +334,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wayOther => '其他';
 
   @override
-  String serialHint(int digits) {
-    return '最多 $digits 位数字';
-  }
-
-  @override
-  String get verifyButtonLookup => '查验';
-
-  @override
   String get clear => '清除';
 
   @override
@@ -349,14 +341,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scanLooking => '正在寻找二维码 · 请保持稳定';
-
-  @override
-  String get inputEmpty => '请先输入内容';
-
-  @override
-  String inputWrongSerial(int digits) {
-    return '序列号仅包含数字，最多 $digits 位。';
-  }
 
   @override
   String get notProductQr => '此二维码不是本公司的产品码。';
@@ -386,7 +370,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scannerPermissionDenied => '相机权限已关闭。请在设置中允许，以扫描二维码。';
 
   @override
-  String get scannerUnsupported => '此手机无法扫描二维码。请改为输入序列号。';
+  String get scannerUnsupported => '此手机无法扫描二维码。';
 
   @override
   String get scannerFailed => '相机无法启动。';
@@ -763,15 +747,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resultRowLabel => '结果';
 
   @override
-  String get hintsTitle => '提示';
-
-  @override
-  String get hintScanQr => '请扫描二维码，无需手动输入。';
-
-  @override
-  String get hintTypeSerial => '请改为输入包装上印刷的序列号。';
-
-  @override
   String get tryAgainLookup => '重试';
 
   @override
@@ -993,9 +968,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String sessionNotChecked(int count) {
     return '还有 $count 个扫描未查验。请重新扫描。';
   }
-
-  @override
-  String get typeSerialLabel => '或输入序列号';
 
   @override
   String get scanNotReady => '扫描需等待代码格式加载。';

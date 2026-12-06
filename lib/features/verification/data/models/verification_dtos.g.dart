@@ -6,19 +6,14 @@ part of 'verification_dtos.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-FormatsDto _$FormatsDtoFromJson(Map<String, dynamic> json) => FormatsDto(
-  serial: SerialFormatDto.fromJson(json['serial'] as Map<String, dynamic>),
-  qr: CodeFormatDto.fromJson(json['qr'] as Map<String, dynamic>),
-);
+FormatsDto _$FormatsDtoFromJson(Map<String, dynamic> json) =>
+    FormatsDto(qr: CodeFormatDto.fromJson(json['qr'] as Map<String, dynamic>));
 
 CodeFormatDto _$CodeFormatDtoFromJson(Map<String, dynamic> json) =>
     CodeFormatDto(
       length: (json['length'] as num).toInt(),
       characters: json['characters'] as String,
     );
-
-SerialFormatDto _$SerialFormatDtoFromJson(Map<String, dynamic> json) =>
-    SerialFormatDto(maxDigits: (json['max_digits'] as num).toInt());
 
 LookupResultDto _$LookupResultDtoFromJson(Map<String, dynamic> json) =>
     LookupResultDto(

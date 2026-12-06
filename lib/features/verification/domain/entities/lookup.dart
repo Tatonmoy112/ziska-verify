@@ -4,19 +4,6 @@ import 'package:ziska_verify/features/verification/domain/entities/distributor.d
 
 part 'lookup.freezed.dart';
 
-/// The ways to look an item up: serial or QR (final.md §13.1;
-/// backend D62: never the hidden code).
-enum LookupWay {
-  serial('serial'),
-  qr('qr')
-  ;
-
-  const LookupWay(this.wire);
-
-  /// The value sent as `way`.
-  final String wire;
-}
-
 /// `data.result` (final.md §13.1). [unknown] is any value this app
 /// does not know yet: it is never shown as valid (§13.1).
 enum LookupOutcome implements WireValue {
@@ -62,12 +49,11 @@ abstract class CodeFormat with _$CodeFormat {
       _CodeFormat;
 }
 
+/// The client's formats the app uses: the QR value's (`GET formats`;
+/// items are checked by QR code only, the user's decision of 2026-12-06).
 @freezed
 abstract class InputFormats with _$InputFormats {
-  const factory InputFormats({
-    required int serialMaxDigits,
-    required CodeFormat qr,
-  }) = _InputFormats;
+  const factory InputFormats({required CodeFormat qr}) = _InputFormats;
 }
 
 @freezed

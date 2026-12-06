@@ -7,7 +7,6 @@ import 'package:ziska_verify/features/verification/domain/services/hidden_code_m
 
 extension FormatsMapper on FormatsDto {
   InputFormats toEntity() => InputFormats(
-    serialMaxDigits: serial.maxDigits,
     qr: CodeFormat(length: qr.length, characters: qr.characters),
   );
 }

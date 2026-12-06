@@ -6,7 +6,9 @@ import 'package:ziska_verify/features/verification/domain/entities/scan_session.
 
 abstract interface class VerificationRepository {
   Future<Result<InputFormats>> getFormats();
-  Future<Result<LookupResult>> lookup(LookupWay way, String value);
+
+  /// Checks one scanned QR value (`POST lookups`, `way: qr`).
+  Future<Result<LookupResult>> lookup(String value);
   Future<Result<ScanResult>> scan(String value, String sessionId);
   Future<Result<void>> endSession(String id);
   Future<Result<ScanSessionSummary>> session(String id);

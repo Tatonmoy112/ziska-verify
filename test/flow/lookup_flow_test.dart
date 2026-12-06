@@ -9,9 +9,17 @@ import 'harness.dart';
 /// 10-errors-network.md).
 void main() {
   group('LOOK', () {
-    testWidgets('TC-LOOK-001 the formats load', (tester) async {
-      final app = await startApp(tester, showSerialForm: true);
-      expect(find.text('Up to 19 digits'), findsOneWidget);
+    testWidgets('TC-LOOK-001 the formats load once, and a scan is sent', (
+      tester,
+    ) async {
+      final app = await startApp(tester);
+      expect(find.byKey(const Key('verify.formatsRetry')), findsNothing);
+      expect(app.backend.sent('GET', 'formats'), hasLength(1));
+      await app.scan();
+      expect(app.backend.sent('POST', 'lookups').single.data, {
+        'way': 'qr',
+        'value': productQrValue,
+      });
       expect(app.backend.sent('GET', 'formats'), hasLength(1));
     });
 

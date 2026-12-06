@@ -211,7 +211,6 @@ void main() {
           'lib/features/profile/presentation/screens/profile_screen.dart',
           'IconActionTile(',
         ),
-        ('$v/serial_lookup_form.dart', 'ButtonPair('),
         ('$v/session_bottom_bar.dart', 'ButtonPair('),
         (
           'lib/features/history/presentation/widgets/check_picker_dialog.dart',

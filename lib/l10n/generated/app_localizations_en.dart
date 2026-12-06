@@ -345,14 +345,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wayOther => 'Other';
 
   @override
-  String serialHint(int digits) {
-    return 'Up to $digits digits';
-  }
-
-  @override
-  String get verifyButtonLookup => 'Check';
-
-  @override
   String get clear => 'Clear';
 
   @override
@@ -360,14 +352,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanLooking => 'Looking for a QR code · hold steady';
-
-  @override
-  String get inputEmpty => 'Enter a value first';
-
-  @override
-  String inputWrongSerial(int digits) {
-    return 'A serial has digits only, up to $digits digits.';
-  }
 
   @override
   String get notProductQr =>
@@ -401,8 +385,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Camera access is off. Allow it in Settings to scan QR codes.';
 
   @override
-  String get scannerUnsupported =>
-      'This phone cannot scan QR codes. Type the serial instead.';
+  String get scannerUnsupported => 'This phone cannot scan QR codes.';
 
   @override
   String get scannerFailed => 'The camera could not start.';
@@ -792,15 +775,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultRowLabel => 'Result';
 
   @override
-  String get hintsTitle => 'Hints';
-
-  @override
-  String get hintScanQr => 'Scan the QR code instead of typing.';
-
-  @override
-  String get hintTypeSerial => 'Type the serial printed on the pack instead.';
-
-  @override
   String get tryAgainLookup => 'Try Again';
 
   @override
@@ -1033,9 +1007,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String sessionNotChecked(int count) {
     return '$count more scans were not checked. Scan them again.';
   }
-
-  @override
-  String get typeSerialLabel => 'Or Type the Serial';
 
   @override
   String get scanNotReady => 'Scanning waits for the code formats.';

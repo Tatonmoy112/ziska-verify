@@ -31,7 +31,6 @@ class AppTextField extends StatelessWidget {
     this.maxLines = 1,
     this.textCapitalization = TextCapitalization.none,
     this.counter,
-    this.focusNode,
     super.key,
   });
 
@@ -61,10 +60,6 @@ class AppTextField extends StatelessWidget {
   /// Key of the inner [TextField], for tests.
   final Key? fieldKey;
 
-  /// The field's focus, when the screen owns it (the Check tab's serial
-  /// field).
-  final FocusNode? focusNode;
-
   /// A note over several lines (Report incident).
   final int? minLines;
   final int? maxLines;
@@ -84,7 +79,6 @@ class AppTextField extends StatelessWidget {
         TextField(
           key: fieldKey,
           controller: controller,
-          focusNode: focusNode,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
           autofillHints: autofillHints,

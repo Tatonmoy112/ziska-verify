@@ -2,17 +2,11 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ziska_verify/core/services/picture/network_picture_image_service.dart';
 import 'package:ziska_verify/core/services/picture/picture_image_service.dart';
-import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 
 /// What the result screen shows of the input, and which picture addresses
 /// may be loaded (final.md §12, §13.1; TC-LOOK-112).
 void main() {
-  // TC-MIG-001: formats parses without hidden_code.
-  test('submission ways exclude hidden codes', () {
-    expect(LookupWay.values.map((w) => w.wire), ['serial', 'qr']);
-  });
   // A lookup shows its value as sent: TC-ARCH-089.
-
   group('pictureAddress', () {
     test('an https address with a host is accepted', () {
       expect(

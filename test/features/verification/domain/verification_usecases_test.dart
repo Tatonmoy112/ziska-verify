@@ -24,7 +24,6 @@ void main() {
   setUp(() => repo = _MockRepo());
 
   const formats = InputFormats(
-    serialMaxDigits: 19,
     qr: CodeFormat(
       length: 12,
       characters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',

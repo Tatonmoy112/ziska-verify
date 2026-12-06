@@ -718,18 +718,6 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get wayOther;
 
-  /// No description provided for @serialHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to {digits} digits'**
-  String serialHint(int digits);
-
-  /// No description provided for @verifyButtonLookup.
-  ///
-  /// In en, this message translates to:
-  /// **'Check'**
-  String get verifyButtonLookup;
-
   /// No description provided for @clear.
   ///
   /// In en, this message translates to:
@@ -747,18 +735,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Looking for a QR code · hold steady'**
   String get scanLooking;
-
-  /// No description provided for @inputEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a value first'**
-  String get inputEmpty;
-
-  /// No description provided for @inputWrongSerial.
-  ///
-  /// In en, this message translates to:
-  /// **'A serial has digits only, up to {digits} digits.'**
-  String inputWrongSerial(int digits);
 
   /// No description provided for @notProductQr.
   ///
@@ -817,7 +793,7 @@ abstract class AppLocalizations {
   /// No description provided for @scannerUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'This phone cannot scan QR codes. Type the serial instead.'**
+  /// **'This phone cannot scan QR codes.'**
   String get scannerUnsupported;
 
   /// No description provided for @scannerFailed.
@@ -1486,24 +1462,6 @@ abstract class AppLocalizations {
   /// **'Result'**
   String get resultRowLabel;
 
-  /// No description provided for @hintsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Hints'**
-  String get hintsTitle;
-
-  /// No description provided for @hintScanQr.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan the QR code instead of typing.'**
-  String get hintScanQr;
-
-  /// No description provided for @hintTypeSerial.
-  ///
-  /// In en, this message translates to:
-  /// **'Type the serial printed on the pack instead.'**
-  String get hintTypeSerial;
-
   /// No description provided for @tryAgainLookup.
   ///
   /// In en, this message translates to:
@@ -1911,12 +1869,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} more scans were not checked. Scan them again.'**
   String sessionNotChecked(int count);
-
-  /// No description provided for @typeSerialLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Or Type the Serial'**
-  String get typeSerialLabel;
 
   /// No description provided for @scanNotReady.
   ///

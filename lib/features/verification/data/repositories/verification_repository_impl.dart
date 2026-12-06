@@ -34,9 +34,8 @@ class VerificationRepositoryImpl implements VerificationRepository {
   }
 
   @override
-  Future<Result<LookupResult>> lookup(LookupWay way, String value) => guard(
-    () async => (await _api.lookup(way: way.wire, value: value)).toEntity(),
-  );
+  Future<Result<LookupResult>> lookup(String value) =>
+      guard(() async => (await _api.lookup(value)).toEntity());
 
   @override
   Future<Result<ScanResult>> scan(String value, String sessionId) =>

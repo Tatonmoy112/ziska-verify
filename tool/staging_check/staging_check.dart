@@ -60,6 +60,7 @@ import 'package:ziska_verify/features/retail_users/data/repositories/retail_user
 import 'package:ziska_verify/features/retail_users/data/services/retail_user_api_service.dart';
 import 'package:ziska_verify/features/retail_users/domain/usecases/retail_user_usecases.dart';
 import 'package:ziska_verify/features/verification/data/mappers/verification_mappers.dart';
+import 'package:ziska_verify/features/verification/data/models/verification_dtos.dart';
 import 'package:ziska_verify/features/verification/data/services/verification_api_service.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/prepared_input.dart';
@@ -570,10 +571,13 @@ class StagingCheck {
     await _logOut();
   }
 
-  /// Step 4: single checks. Each input is prepared by the app's own rules
+  /// Step 4: single checks. Each QR is prepared by the app's own rules
   /// (the server's formats), sent, and read by the app's own parser and
-  /// mapper. Every check sent is recorded in the account's history. Two
-  /// requests the app never sends show the server's 400.
+  /// mapper. The app checks by QR only (2026-12-06), and the test server's
+  /// items have no QR codes yet, so a few serials are also sent raw, to read
+  /// a real item's answer; the app never sends them. Every check sent is
+  /// recorded in the account's history. Two requests the app never sends
+  /// show the server's 400.
   Future<void> lookup() async {
     if (!await _logInTrusted()) return;
     final service = DioVerificationApiService(api);
@@ -582,8 +586,7 @@ class StagingCheck {
       formats = (await service.getFormats()).toEntity();
       _pass(
         'GET formats',
-        'serial up to ${formats.serialMaxDigits} digits; QR '
-            '${formats.qr.length} of "${formats.qr.characters}"',
+        'QR ${formats.qr.length} of "${formats.qr.characters}"',
       );
     } on Object catch (e) {
       _fail('GET formats', e);
@@ -591,33 +594,39 @@ class StagingCheck {
       return;
     }
 
-    final tries = <(LookupWay, String)>[
-      for (final serial in [
-        '1000001',
-        '1000002',
-        '1000003',
-        '1000004',
-        '1',
-        '1234567890',
-        '0000000000000000001',
-      ])
-        (LookupWay.serial, serial),
-      (LookupWay.qr, 'https://www.ziskaverify.com/q/Q8F2KD91XA7M'),
-      (LookupWay.qr, 'https://www.ziskaverify.com/q/K7M2PX4Q9AB1'),
-    ];
-    final found = <String, List<String>>{};
-    for (final (way, raw) in tries) {
-      final prepared = const PrepareInput()(way, raw, formats);
-      if (prepared is! ReadyInput) {
-        _fail('prepare ${way.wire} $raw', 'refused by the app');
-        continue;
+    // (way, value): a QR prepared by the app, or a serial sent raw.
+    final tries = <(String, String)>[];
+    for (final raw in [
+      'https://www.ziskaverify.com/q/Q8F2KD91XA7M',
+      'https://www.ziskaverify.com/q/K7M2PX4Q9AB1',
+    ]) {
+      final prepared = const PrepareInput()(raw, formats);
+      if (prepared is ReadyInput) {
+        tries.add(('qr', prepared.value));
+      } else {
+        _fail('prepare qr $raw', 'refused by the app');
       }
-      final what = 'POST lookups ${way.wire} ${prepared.value}';
+    }
+    for (final serial in [
+      '1000001',
+      '1000002',
+      '1000003',
+      '1000004',
+      '1',
+      '1234567890',
+      '0000000000000000001',
+    ]) {
+      tries.add(('serial', serial));
+    }
+    final found = <String, List<String>>{};
+    for (final (way, value) in tries) {
+      final what = way == 'qr'
+          ? 'POST lookups qr $value'
+          : 'POST lookups serial $value (raw, not sent by the app)';
       try {
-        final result = (await service.lookup(
-          way: way.wire,
-          value: prepared.value,
-        )).toEntity();
+        final result = way == 'qr'
+            ? (await service.lookup(value)).toEntity()
+            : (await _rawLookup(way, value)).toEntity();
         final item = result.item;
         final picture = item?.product.pictureUrl;
         final detail = [
@@ -639,7 +648,7 @@ class StagingCheck {
           _fail(what, 'a result the app does not know: $detail');
         } else {
           _pass(what, detail);
-          (found[result.outcome.name] ??= []).add(prepared.value);
+          (found[result.outcome.name] ??= []).add(value);
         }
         if (picture != null) await _picture(picture);
       } on AppException catch (e) {
@@ -655,7 +664,7 @@ class StagingCheck {
       ('hidden_code', 'ABC123', 'the removed hidden-code way'),
     ]) {
       try {
-        await service.lookup(way: way, value: value);
+        await _rawLookup(way, value);
         _fail('POST lookups $why', 'answered 200');
       } on ValidationException catch (e) {
         _pass('POST lookups $why', '400 ${e.code}');
@@ -666,6 +675,16 @@ class StagingCheck {
     stdout.writeln('\nFound by result: $found');
     await _logOut();
   }
+
+  /// A lookup the app does not send (it sends `way: qr` only), read by the
+  /// app's own parser.
+  Future<LookupResultDto> _rawLookup(String way, String value) async =>
+      LookupResultDto.fromJson(
+        ApiData.map(
+          await api.post(ApiRoutes.lookups, body: {'way': way, 'value': value}),
+          ApiAnswer.verification,
+        ),
+      );
 
   /// A product picture as the app loads it: HTTPS, no pass.
   Future<void> _picture(String url) async {
@@ -947,7 +966,7 @@ class StagingCheck {
       String raw,
       String id,
     ) async {
-      final prepared = const PrepareInput()(LookupWay.qr, raw, formats);
+      final prepared = const PrepareInput()(raw, formats);
       if (prepared is! ReadyInput) {
         _fail(what, 'refused by the app');
         return null;
@@ -1636,7 +1655,6 @@ class StagingCheck {
   /// the app would not send all of them. A 200 records a check.
   Future<void> serialProbe() async {
     if (!await _logInTrusted()) return;
-    final service = DioVerificationApiService(api);
     String counts(String v) => '${v.length} characters';
     for (final (what, value) in [
       ('0', '0'),
@@ -1646,10 +1664,7 @@ class StagingCheck {
       ('41 characters for serial 1', '${'0' * 40}1'),
     ]) {
       try {
-        final result = (await service.lookup(
-          way: 'serial',
-          value: value,
-        )).toEntity();
+        final result = (await _rawLookup('serial', value)).toEntity();
         stdout.writeln(
           'INFO  POST lookups serial $what (${counts(value)})  200 '
           '${result.outcome.name}, item ${result.item?.serial ?? '-'}, '

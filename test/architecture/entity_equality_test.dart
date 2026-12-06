@@ -18,7 +18,6 @@ import 'package:ziska_verify/features/verification/domain/entities/checked_input
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/prepared_input.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
-import 'package:ziska_verify/features/verification/domain/services/input_format_validator.dart';
 
 class _History extends Mock implements HistoryRepository {}
 
@@ -92,16 +91,12 @@ void main() {
     'Report': () => Report(id: 1, at: at, note: 'n', photos: 2, checkRef: 'r'),
     'RetailUser': () =>
         RetailUser(id: _v('u'), name: 'Shop', maskedEmail: 'ra***@x.com'),
-    'CheckedInput': () =>
-        CheckedInput(way: _v(LookupWay.serial), shown: '0012'),
+    'CheckedInput': () => CheckedInput(shown: _v('Q8F2KD91XA7M')),
     'InputFormats': () => InputFormats(
-      serialMaxDigits: _v(20),
-      qr: const CodeFormat(length: 12, characters: 'A-Z'),
+      qr: CodeFormat(length: _v(12), characters: 'A-Z'),
     ),
     'LookupResult': () => lookup(reasons: [LookupReason.recalled]),
-    'ReadyInput': () => ReadyInput(_v(LookupWay.qr), 'abc'),
-    'RefusedInput': () =>
-        RefusedInput(_v(LookupWay.serial), InputProblem.empty),
+    'ReadyInput': () => ReadyInput(_v('abc')),
     // Not the shared const: a new value each time.
     'SessionTotals': () => SessionTotals(
       id: totals.id,

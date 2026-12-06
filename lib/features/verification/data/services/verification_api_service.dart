@@ -9,7 +9,7 @@ import 'package:ziska_verify/features/verification/domain/entities/scan_session.
 
 abstract interface class VerificationApiService {
   Future<FormatsDto> getFormats();
-  Future<LookupResultDto> lookup({required String way, required String value});
+  Future<LookupResultDto> lookup(String value);
   Future<ScanResultDto> scan(String value, String sessionId);
   Future<void> endSession(String id);
   Future<SessionsPageDto> sessions(SessionQuery query, PageRequest page);
@@ -23,14 +23,16 @@ class DioVerificationApiService implements VerificationApiService {
   Future<FormatsDto> getFormats() async =>
       FormatsDto.fromJson(_map(await _api.get(ApiRoutes.formats)));
   @override
-  Future<LookupResultDto> lookup({
-    required String way,
-    required String value,
-  }) async => LookupResultDto.fromJson(
-    _map(
-      await _api.post(ApiRoutes.lookups, body: {'way': way, 'value': value}),
-    ),
-  );
+  Future<LookupResultDto> lookup(String value) async =>
+      LookupResultDto.fromJson(
+        _map(
+          await _api.post(
+            ApiRoutes.lookups,
+            // Items are checked by QR code only (2026-12-06).
+            body: {'way': 'qr', 'value': value},
+          ),
+        ),
+      );
   @override
   Future<ScanResultDto> scan(String value, String sessionId) async =>
       ScanResultDto.fromJson(

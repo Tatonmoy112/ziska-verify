@@ -274,7 +274,7 @@ as String,
 /// @nodoc
 mixin _$InputFormats {
 
- int get serialMaxDigits; CodeFormat get qr;
+ CodeFormat get qr;
 /// Create a copy of InputFormats
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -285,16 +285,16 @@ $InputFormatsCopyWith<InputFormats> get copyWith => _$InputFormatsCopyWithImpl<I
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InputFormats&&(identical(other.serialMaxDigits, serialMaxDigits) || other.serialMaxDigits == serialMaxDigits)&&(identical(other.qr, qr) || other.qr == qr));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InputFormats&&(identical(other.qr, qr) || other.qr == qr));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,serialMaxDigits,qr);
+int get hashCode => Object.hash(runtimeType,qr);
 
 @override
 String toString() {
-  return 'InputFormats(serialMaxDigits: $serialMaxDigits, qr: $qr)';
+  return 'InputFormats(qr: $qr)';
 }
 
 
@@ -305,7 +305,7 @@ abstract mixin class $InputFormatsCopyWith<$Res>  {
   factory $InputFormatsCopyWith(InputFormats value, $Res Function(InputFormats) _then) = _$InputFormatsCopyWithImpl;
 @useResult
 $Res call({
- int serialMaxDigits, CodeFormat qr
+ CodeFormat qr
 });
 
 
@@ -322,10 +322,9 @@ class _$InputFormatsCopyWithImpl<$Res>
 
 /// Create a copy of InputFormats
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? serialMaxDigits = null,Object? qr = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? qr = null,}) {
   return _then(_self.copyWith(
-serialMaxDigits: null == serialMaxDigits ? _self.serialMaxDigits : serialMaxDigits // ignore: cast_nullable_to_non_nullable
-as int,qr: null == qr ? _self.qr : qr // ignore: cast_nullable_to_non_nullable
+qr: null == qr ? _self.qr : qr // ignore: cast_nullable_to_non_nullable
 as CodeFormat,
   ));
 }
@@ -420,10 +419,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int serialMaxDigits,  CodeFormat qr)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CodeFormat qr)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InputFormats() when $default != null:
-return $default(_that.serialMaxDigits,_that.qr);case _:
+return $default(_that.qr);case _:
   return orElse();
 
 }
@@ -441,10 +440,10 @@ return $default(_that.serialMaxDigits,_that.qr);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int serialMaxDigits,  CodeFormat qr)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CodeFormat qr)  $default,) {final _that = this;
 switch (_that) {
 case _InputFormats():
-return $default(_that.serialMaxDigits,_that.qr);case _:
+return $default(_that.qr);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -461,10 +460,10 @@ return $default(_that.serialMaxDigits,_that.qr);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int serialMaxDigits,  CodeFormat qr)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CodeFormat qr)?  $default,) {final _that = this;
 switch (_that) {
 case _InputFormats() when $default != null:
-return $default(_that.serialMaxDigits,_that.qr);case _:
+return $default(_that.qr);case _:
   return null;
 
 }
@@ -476,10 +475,9 @@ return $default(_that.serialMaxDigits,_that.qr);case _:
 
 
 class _InputFormats implements InputFormats {
-  const _InputFormats({required this.serialMaxDigits, required this.qr});
+  const _InputFormats({required this.qr});
   
 
-@override final  int serialMaxDigits;
 @override final  CodeFormat qr;
 
 /// Create a copy of InputFormats
@@ -492,16 +490,16 @@ _$InputFormatsCopyWith<_InputFormats> get copyWith => __$InputFormatsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InputFormats&&(identical(other.serialMaxDigits, serialMaxDigits) || other.serialMaxDigits == serialMaxDigits)&&(identical(other.qr, qr) || other.qr == qr));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InputFormats&&(identical(other.qr, qr) || other.qr == qr));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,serialMaxDigits,qr);
+int get hashCode => Object.hash(runtimeType,qr);
 
 @override
 String toString() {
-  return 'InputFormats(serialMaxDigits: $serialMaxDigits, qr: $qr)';
+  return 'InputFormats(qr: $qr)';
 }
 
 
@@ -512,7 +510,7 @@ abstract mixin class _$InputFormatsCopyWith<$Res> implements $InputFormatsCopyWi
   factory _$InputFormatsCopyWith(_InputFormats value, $Res Function(_InputFormats) _then) = __$InputFormatsCopyWithImpl;
 @override @useResult
 $Res call({
- int serialMaxDigits, CodeFormat qr
+ CodeFormat qr
 });
 
 
@@ -529,10 +527,9 @@ class __$InputFormatsCopyWithImpl<$Res>
 
 /// Create a copy of InputFormats
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? serialMaxDigits = null,Object? qr = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? qr = null,}) {
   return _then(_InputFormats(
-serialMaxDigits: null == serialMaxDigits ? _self.serialMaxDigits : serialMaxDigits // ignore: cast_nullable_to_non_nullable
-as int,qr: null == qr ? _self.qr : qr // ignore: cast_nullable_to_non_nullable
+qr: null == qr ? _self.qr : qr // ignore: cast_nullable_to_non_nullable
 as CodeFormat,
   ));
 }

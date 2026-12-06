@@ -47,10 +47,10 @@ The integration runs one step at a time. For each step, the cases come first (no
 
 | ID | Title | Type | Pri | Run on | Auto | Pre-conditions / Data | Steps | Expected | Source |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-STG-019 | Genuine: every field as sent | POS | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real `valid` answer for serial `1` (Napa Extra 500, batch ZT-2509-001, no picture) | Type `1`, Check | `{way: serial, value: 1}` sent; "Genuine Product"; the reference; product, generic and short name, batch, made and expiry dates, masked code; "No picture for this product" | Guide §4.2 |
-| TC-STG-020 | A genuine item checked again is genuine | POS | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real answer to a second check, once `warning` / `checked_before`, edited to backend DEC-431's answer (to re-record when the test server has it) | Type the serial, Check | "Genuine Product"; no check number; never Invalid | Guide §4.2; backend DEC-431 |
-| TC-STG-021 | Not in a batch: no item | EDGE | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real `unassigned` answer (only `ref` and `result`) | Type `1000001`, Check | "Invalid Product"; the reference; no error | Guide §4.2 |
-| TC-STG-022 | Not found | NEG | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real `not_found` answer | Type `1234567890`, Check | "Invalid Product"; the reference; what was entered | Guide §4.2 |
+| TC-STG-019 | Genuine: every field as sent | POS | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real `valid` answer recorded for serial `1` on 2026-11-22, replayed for a scan (the test server has no QR codes yet; an answer's shape does not depend on the way, guide §4.2) (Napa Extra 500, batch ZT-2509-001, no picture) | Scan a QR | `{way: qr, value: <the code>}` sent; "Genuine Product"; the reference; product, generic and short name, batch, made and expiry dates, masked code; "No picture for this product" | Guide §4.2 |
+| TC-STG-020 | A genuine item checked again is genuine | POS | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real answer to a second check, once `warning` / `checked_before`, edited to backend DEC-431's answer (to re-record when the test server has it); replayed for a scan (the test server has no QR codes yet; an answer's shape does not depend on the way, guide §4.2) | Scan a QR | "Genuine Product"; no check number; never Invalid | Guide §4.2; backend DEC-431 |
+| TC-STG-021 | Not in a batch: no item | EDGE | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real `unassigned` answer (only `ref` and `result`), recorded for serial `1000001`, replayed for a scan (the test server has no QR codes yet; an answer's shape does not depend on the way, guide §4.2) | Scan a QR | "Invalid Product"; the reference; no error | Guide §4.2 |
+| TC-STG-022 | Not found | NEG | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real `not_found` answer, recorded for serial `1234567890`, replayed for a scan (the test server has no QR codes yet; an answer's shape does not depend on the way, guide §4.2) | Scan a QR | "Invalid Product"; the reference; what was scanned | Guide §4.2 |
 | TC-STG-023 | A QR from the camera | POS | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real `not_found` answer for a QR | Show the link `https://www.ziskaverify.com/q/Q8F2KD91XA7M` to the camera | `{way: qr, value: Q8F2KD91XA7M}` sent; "Invalid Product" | Guide §4 |
 | TC-STG-024 | What the app never sends | NEG | P3 | AUTO | ✅ `staging/step4_lookup_test` | The real answers: the hidden-code way → 400; letters in a serial → 200 `not_found` | Read them | The 400 is a validation error with its reference; the 200 is read as not found (the app refuses letters before sending) | Guide §4; B5 |
 | TC-STG-025 | One check of each result on a phone | E2E | P1 | DEVICE | ✋ | Staging build, logged in; serials `1`, `1000001`, `1234567890` | Check each | Genuine every time (a repeat too, since backend DEC-431); Invalid for not in a batch and for not found (with hints); each with the server's reference and fields; the loader while it waits | Guide §4.2 |
@@ -120,8 +120,9 @@ Withdrawn: not counted and not run; the IDs are not reused.
 
 | ID | Title | Type | Pri | Run on | Auto | Pre-conditions / Data | Steps | Expected | Source |
 |---|---|---|---|---|---|---|---|---|---|
-| TC-STG-055 | Serial 1 typed with 19 zeros | EDGE | P2 | AUTO | ✅ `staging/recheck_dec371_test` | The server's real answer: item 1 | Type it on Check; check | Sent as typed; the result of item 1 | DEC-371 |
 | TC-STG-056 | Serial `0`, and serial 1 in 41 characters | EDGE | P3 | AUTO | ✅ `staging/recheck_dec371_test` | The real answers | Look them up | `not_found`, never refused | Guide §4.2; DEC-371 |
 | TC-STG-058 | A padded serial on a phone | E2E | P2 | DEVICE | ✋ | Staging build, logged in | Type serial 1 with 19 zeros on Check | Check is on; the result of item 1 | DEC-371 |
 
 **Withdrawn with Serial Stack (2026-12-06):** TC-STG-057 · A stack with `0`, and one with a padded serial.
+
+**Withdrawn with the typed-serial card (2026-12-06: QR only):** TC-STG-055 · Serial 1 typed with 19 zeros.

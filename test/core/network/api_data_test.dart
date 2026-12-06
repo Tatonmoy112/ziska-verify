@@ -184,7 +184,7 @@ void main() {
         ),
         (
           ApiAnswer.verification,
-          (a) => DioVerificationApiService(a).lookup(way: 'qr', value: 'v'),
+          (a) => DioVerificationApiService(a).lookup('v'),
         ),
         (
           ApiAnswer.verification,

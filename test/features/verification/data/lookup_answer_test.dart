@@ -47,7 +47,7 @@ void main() {
 
   Future<LookupResult> lookup(String name) async {
     next = example('Look up one item', name);
-    final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
+    final result = await repository.lookup('Q8F2KD91XA7M');
     return (result as Success<LookupResult>).value;
   }
 
@@ -123,7 +123,7 @@ void main() {
         'message': 'Lookup done.',
         'data': data,
       });
-      final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
+      final result = await repository.lookup('Q8F2KD91XA7M');
       expect(result, isA<Err<LookupResult>>(), reason: '$data');
       final failure = (result as Err<LookupResult>).failure;
       expect(failure.exception, isA<InternalErrorException>());
@@ -162,7 +162,7 @@ void main() {
               'consumer': consumer,
             },
           });
-          final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
+          final result = await repository.lookup('Q8F2KD91XA7M');
           expect(result, isA<Success<LookupResult>>(), reason: '$consumer');
           final value = (result as Success<LookupResult>).value;
           expect(value.consumerChecked, checked, reason: '$consumer');
@@ -234,7 +234,7 @@ void main() {
   group('TC-LOOK-151 normal: the test server answer of today is read', () {
     test('genuine, with no time and no city', () async {
       next = answer(today());
-      final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
+      final result = await repository.lookup('Q8F2KD91XA7M');
       final r = (result as Success<LookupResult>).value;
       expect(r.look, ResultLook.genuine);
       expect(r.at, isNull);

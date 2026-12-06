@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CheckedInput {
 
- LookupWay get way; String get shown;
+ String get shown;
 /// Create a copy of CheckedInput
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $CheckedInputCopyWith<CheckedInput> get copyWith => _$CheckedInputCopyWithImpl<C
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckedInput&&(identical(other.way, way) || other.way == way)&&(identical(other.shown, shown) || other.shown == shown));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckedInput&&(identical(other.shown, shown) || other.shown == shown));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,way,shown);
+int get hashCode => Object.hash(runtimeType,shown);
 
 @override
 String toString() {
-  return 'CheckedInput(way: $way, shown: $shown)';
+  return 'CheckedInput(shown: $shown)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $CheckedInputCopyWith<$Res>  {
   factory $CheckedInputCopyWith(CheckedInput value, $Res Function(CheckedInput) _then) = _$CheckedInputCopyWithImpl;
 @useResult
 $Res call({
- LookupWay way, String shown
+ String shown
 });
 
 
@@ -62,10 +62,9 @@ class _$CheckedInputCopyWithImpl<$Res>
 
 /// Create a copy of CheckedInput
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? way = null,Object? shown = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? shown = null,}) {
   return _then(_self.copyWith(
-way: null == way ? _self.way : way // ignore: cast_nullable_to_non_nullable
-as LookupWay,shown: null == shown ? _self.shown : shown // ignore: cast_nullable_to_non_nullable
+shown: null == shown ? _self.shown : shown // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -151,10 +150,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( LookupWay way,  String shown)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String shown)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CheckedInput() when $default != null:
-return $default(_that.way,_that.shown);case _:
+return $default(_that.shown);case _:
   return orElse();
 
 }
@@ -172,10 +171,10 @@ return $default(_that.way,_that.shown);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( LookupWay way,  String shown)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String shown)  $default,) {final _that = this;
 switch (_that) {
 case _CheckedInput():
-return $default(_that.way,_that.shown);case _:
+return $default(_that.shown);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -192,10 +191,10 @@ return $default(_that.way,_that.shown);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( LookupWay way,  String shown)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String shown)?  $default,) {final _that = this;
 switch (_that) {
 case _CheckedInput() when $default != null:
-return $default(_that.way,_that.shown);case _:
+return $default(_that.shown);case _:
   return null;
 
 }
@@ -207,10 +206,9 @@ return $default(_that.way,_that.shown);case _:
 
 
 class _CheckedInput implements CheckedInput {
-  const _CheckedInput({required this.way, required this.shown});
+  const _CheckedInput({required this.shown});
   
 
-@override final  LookupWay way;
 @override final  String shown;
 
 /// Create a copy of CheckedInput
@@ -223,16 +221,16 @@ _$CheckedInputCopyWith<_CheckedInput> get copyWith => __$CheckedInputCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckedInput&&(identical(other.way, way) || other.way == way)&&(identical(other.shown, shown) || other.shown == shown));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckedInput&&(identical(other.shown, shown) || other.shown == shown));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,way,shown);
+int get hashCode => Object.hash(runtimeType,shown);
 
 @override
 String toString() {
-  return 'CheckedInput(way: $way, shown: $shown)';
+  return 'CheckedInput(shown: $shown)';
 }
 
 
@@ -243,7 +241,7 @@ abstract mixin class _$CheckedInputCopyWith<$Res> implements $CheckedInputCopyWi
   factory _$CheckedInputCopyWith(_CheckedInput value, $Res Function(_CheckedInput) _then) = __$CheckedInputCopyWithImpl;
 @override @useResult
 $Res call({
- LookupWay way, String shown
+ String shown
 });
 
 
@@ -260,10 +258,9 @@ class __$CheckedInputCopyWithImpl<$Res>
 
 /// Create a copy of CheckedInput
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? way = null,Object? shown = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? shown = null,}) {
   return _then(_CheckedInput(
-way: null == way ? _self.way : way // ignore: cast_nullable_to_non_nullable
-as LookupWay,shown: null == shown ? _self.shown : shown // ignore: cast_nullable_to_non_nullable
+shown: null == shown ? _self.shown : shown // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

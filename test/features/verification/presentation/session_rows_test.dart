@@ -20,7 +20,6 @@ import '../../../fakes/fake_session_service.dart';
 class _Verification extends Mock implements VerificationRepository {}
 
 const _formats = InputFormats(
-  serialMaxDigits: 19,
   qr: CodeFormat(
     length: 12,
     characters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',

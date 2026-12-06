@@ -8,16 +8,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/navigation/route_names.dart';
 import 'package:ziska_verify/core/services/scanner/scanner_service.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
-import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/services/qr_read_filter.dart';
 import 'package:ziska_verify/features/verification/presentation/bloc/lookup_bloc.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
 import 'package:ziska_verify/features/verification/presentation/screens/verifying_view.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/check_header.dart';
+import 'package:ziska_verify/features/verification/presentation/widgets/check_tab_body.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/live_qr_camera.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/lookup_messages.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/no_lookup_page.dart';
-import 'package:ziska_verify/features/verification/presentation/widgets/serial_lookup_form.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/tools_section.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
@@ -27,7 +26,8 @@ import 'package:ziska_verify/shared/widgets/tab_visibility.dart';
 
 /// The Check tab (final.md §13.1, §13.7). With `item:lookup` it
 /// opens on the camera: a read QR is the trigger, sent at once as
-/// `POST lookups` with no button. A serial is typed under the camera.
+/// `POST lookups` with no button. Items are checked by QR code only (the
+/// user's decision of 2026-12-06); the tools follow the camera.
 ///
 /// The camera runs only while it can be seen: the tab shown and not
 /// covered (the shell and the navigator turn the tab's tickers off), the
@@ -39,7 +39,6 @@ class VerifyScreen extends StatefulWidget {
     required this.onMyReports,
     required this.scanner,
     required this.onOpenSettings,
-    this.showSerialForm = false,
     super.key,
   });
 
@@ -56,20 +55,13 @@ class VerifyScreen extends StatefulWidget {
   /// Opens the phone's settings, when the camera was refused.
   final Future<bool> Function() onOpenSettings;
 
-  /// The "Or Type the Serial" card: off unless the build turns on
-  /// `SHOW_SERIAL_FORM` (the user's decision of 2026-11-29).
-  final bool showSerialForm;
-
   @override
   State<VerifyScreen> createState() => _VerifyScreenState();
 }
 
 class _VerifyScreenState extends State<VerifyScreen>
     with WidgetsBindingObserver, TabVisibility {
-  final _input = TextEditingController();
-  final _inputFocus = FocusNode();
   final _loader = VerifyingLoader();
-  static const LookupWay _way = LookupWay.serial;
 
   /// Made when the role may check one item; the camera starts with it.
   ScannerSession? _session;
@@ -81,10 +73,6 @@ class _VerifyScreenState extends State<VerifyScreen>
   /// A scan's result is open, a scan failed (Scan again starts it), or a
   /// tool opened from here is on top.
   bool _held = false;
-
-  /// How the last lookup was asked: a scan's messages show on the camera,
-  /// a typed serial's under its field.
-  LookupWay _lastWay = LookupWay.serial;
 
   /// The same code held in front of the camera is read once.
   /// The same code is not read again for 3 seconds while scanning, and
@@ -144,8 +132,6 @@ class _VerifyScreenState extends State<VerifyScreen>
     _loader.stop();
     unawaited(_profiles?.cancel());
     unawaited(_session?.dispose());
-    _input.dispose();
-    _inputFocus.dispose();
     super.dispose();
   }
 
@@ -176,7 +162,7 @@ class _VerifyScreenState extends State<VerifyScreen>
         // The camera reads a code once until it restarts: it waits, and
         // Scan again starts it, so the same QR can be sent again. Never by
         // itself, so nothing is sent again and again while offline.
-        if (_lastWay == LookupWay.qr) _hold(true);
+        _hold(true);
       case _:
         _loader.stop();
     }
@@ -187,9 +173,7 @@ class _VerifyScreenState extends State<VerifyScreen>
     final bloc = context.read<LookupBloc>();
     if (_held || bloc.state.isBusy || bloc.state.formats == null) return;
     if (!_reads.accept(raw)) return;
-    _lastWay = LookupWay.qr;
-    FocusScope.of(context).unfocus();
-    bloc.add(LookupRequested(LookupWay.qr, raw));
+    bloc.add(LookupRequested(raw));
   }
 
   /// After a failed scan: the camera starts again for the same QR.
@@ -197,30 +181,6 @@ class _VerifyScreenState extends State<VerifyScreen>
     _reads.forget();
     context.read<LookupBloc>().add(const LookupCleared());
     _hold(false);
-  }
-
-  void _verify() {
-    FocusScope.of(context).unfocus();
-    _lastWay = LookupWay.serial;
-    context.read<LookupBloc>().add(LookupRequested(_way, _input.text));
-  }
-
-  /// The serial field changed. A refused serial's message is about the text
-  /// that was there, so it goes with it (finding F-1). A failure after
-  /// sending ("may already be recorded") is about the check: it stays.
-  void _onTyped(BuildContext context) {
-    final bloc = context.read<LookupBloc>();
-    if (_lastWay == LookupWay.serial &&
-        bloc.state.status == LookupStatus.refused) {
-      bloc.add(const LookupCleared());
-    }
-    setState(() {});
-  }
-
-  void _clear() {
-    _input.clear();
-    context.read<LookupBloc>().add(const LookupCleared());
-    setState(() {});
   }
 
   /// A tool opened from here: the camera waits until it is closed.
@@ -237,10 +197,7 @@ class _VerifyScreenState extends State<VerifyScreen>
     final view = ResultView(
       result: state.result!,
       input: state.checked!,
-      origin: _lastWay == LookupWay.qr
-          ? ResultOrigin.scanner
-          : ResultOrigin.verify,
-      formats: state.formats,
+      origin: ResultOrigin.scanner,
     );
 
     _hold(true);
@@ -250,18 +207,13 @@ class _VerifyScreenState extends State<VerifyScreen>
     _loader.stop();
     await opening;
     if (!mounted) return;
-    // A scanned code just checked is kept: its window starts now, as the
-    // camera starts again and may still see it. After a typed serial,
-    // nothing is held back.
-    if (view.origin == ResultOrigin.scanner) {
-      _reads.resultClosed();
-    } else {
-      _reads.forget();
-    }
+    // The code just checked is kept: its window starts now, as the camera
+    // starts again and may still see it.
+    _reads.resultClosed();
     _hold(false);
   }
 
-  /// The camera's view of the lookup: only a scan's messages show on it.
+  /// The camera's view of the lookup: its messages show on it.
   LiveQrCamera _camera(
     BuildContext context,
     LookupState state,
@@ -269,21 +221,14 @@ class _VerifyScreenState extends State<VerifyScreen>
   ) {
     final l10n = AppLocalizations.of(context);
     final formats = state.formats;
-    final scan = _lastWay == LookupWay.qr;
-    final failed = scan && state.status == LookupStatus.failed;
+    final failed = state.status == LookupStatus.failed;
     final message = switch (state.status) {
       // The card under the camera has the error and Try again.
       _ when formats == null && state.formatsFailure != null =>
         l10n.scanNotReady,
-      LookupStatus.refused when scan && formats != null => refusedMessage(
-        l10n,
-        state.refused!,
-        formats,
-      ),
-      LookupStatus.failed when scan => lookupFailureMessage(
-        l10n,
-        state.failure!,
-      ),
+      // Not a product code of this client: nothing was sent.
+      LookupStatus.refused => l10n.notProductQr,
+      LookupStatus.failed => lookupFailureMessage(l10n, state.failure!),
       _ => null,
     };
     return LiveQrCamera(
@@ -291,7 +236,7 @@ class _VerifyScreenState extends State<VerifyScreen>
       height: math.max(300, MediaQuery.sizeOf(context).height * 0.42),
       onCode: _onCode,
       onOpenSettings: widget.onOpenSettings,
-      busy: scan && state.isBusy,
+      busy: state.isBusy,
       message: message,
       requestId: failed ? state.failure?.requestId : null,
       retryAt: failed ? state.retryAt : null,
@@ -372,21 +317,13 @@ class _VerifyScreenState extends State<VerifyScreen>
                       // Back waits while the one lookup runs.
                       builder: (context, state) => PopScope(
                         canPop: !state.isBusy,
-                        child: SerialLookupForm(
+                        child: CheckTabBody(
                           state: state,
-                          way: _way,
-                          typed: _lastWay == LookupWay.serial,
                           camera: _camera(context, state, session),
-                          input: _input,
-                          inputFocus: _inputFocus,
-                          onChanged: () => _onTyped(context),
-                          onVerify: _verify,
-                          onClear: _clear,
                           onRetryFormats: () => context.read<LookupBloc>().add(
                             const FormatsRequested(),
                           ),
                           tools: tools,
-                          showSerialForm: widget.showSerialForm,
                           header: scrollingHeader ? header : null,
                         ),
                       ),

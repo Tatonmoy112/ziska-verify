@@ -297,7 +297,10 @@ class FakeScanner implements ScannerService {
   /// one camera runs at a time); a stopped camera reads nothing.
   void scan(String raw) {
     for (final s in sessions.reversed) {
-      if (s.running && s.onCode != null) return s.onCode!(raw);
+      // A camera showing a problem (access refused, say) reads nothing.
+      if (s.running && s.problem == null && s.onCode != null) {
+        return s.onCode!(raw);
+      }
     }
   }
 
@@ -595,15 +598,6 @@ class FlowApp {
     scanner.scan(raw);
   }
 
-  /// Types [serial] into the Check tab's serial card and presses Verify.
-  /// The card is off in every build (`SHOW_SERIAL_FORM`); a test using it
-  /// starts the app with `showSerialForm: true`, and goes with the card
-  /// (QR only, the user's decision of 2026-12-06).
-  Future<void> typeSerial(String serial) async {
-    await enter(const Key('verify.input'), serial);
-    await tap(find.byKey(const Key('verify.submit')));
-  }
-
   /// After a failed scan: Scan Again starts the camera again.
   Future<void> scanAgain() => tap(find.byKey(const Key('scanner.scanAgain')));
 
@@ -632,19 +626,8 @@ const productQrs = <String>[
   'https://www.ziskaverify.com/q/V5C8NJ31QE6F',
 ];
 
-/// The tests' build: the serial card on, so a flow can type a serial on
-/// the Check tab (every real build has it off: `SHOW_SERIAL_FORM`).
+/// The tests' build.
 const testConfig = AppConfig(
-  flavor: AppFlavor.mock,
-  baseUrl: 'https://api.example.test',
-  clientSlug: 'ziska',
-  officeEmail: 'office@example.com',
-  officePhone: '+8800000000000',
-  showSerialForm: true,
-);
-
-/// [testConfig] as every real build has it: no serial card.
-const testConfigNoSerialForm = AppConfig(
   flavor: AppFlavor.mock,
   baseUrl: 'https://api.example.test',
   clientSlug: 'ziska',
@@ -665,10 +648,6 @@ Future<FlowApp> startApp(
   /// The phone's preferences; the same one again is a restart.
   FakePreferencesService? preferences,
   Map<String, Answer> overrides = const {},
-
-  /// The Check tab's serial card (`SHOW_SERIAL_FORM`): off, as in every
-  /// build; on only for the card's own tests.
-  bool showSerialForm = false,
 
   /// The distributor card (`AppConfig.showDistributor`); on in the tests,
   /// as in a real backend's build. Off: the mock build (N25).
@@ -722,7 +701,6 @@ Future<FlowApp> startApp(
       clientSlug: testConfig.clientSlug,
       officeEmail: officeEmail ?? testConfig.officeEmail,
       officePhone: officePhone ?? testConfig.officePhone,
-      showSerialForm: showSerialForm,
       showDistributor: showDistributor,
     ),
     logger: logger,

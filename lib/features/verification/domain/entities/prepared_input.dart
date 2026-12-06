@@ -1,14 +1,12 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
-import 'package:ziska_verify/features/verification/domain/services/input_format_validator.dart';
 
 part 'prepared_input.freezed.dart';
 
-/// The checked input, ready to send, or the reason it was refused.
+/// The QR value, ready to send, or refused: not a product code of this
+/// client.
 @freezed
 sealed class PreparedInput with _$PreparedInput {
-  const factory PreparedInput.ready(LookupWay way, String value) = ReadyInput;
+  const factory PreparedInput.ready(String value) = ReadyInput;
 
-  const factory PreparedInput.refused(LookupWay way, InputProblem problem) =
-      RefusedInput;
+  const factory PreparedInput.refused() = RefusedInput;
 }

@@ -23,7 +23,6 @@ class _History extends Mock implements HistoryRepository {}
 class _Verification extends Mock implements VerificationRepository {}
 
 const _formats = InputFormats(
-  serialMaxDigits: 19,
   qr: CodeFormat(length: 12, characters: 'ABC'),
 );
 

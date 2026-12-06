@@ -45,7 +45,7 @@ void main() {
 
   Future<LookupResult> lookup(ScriptedAnswer answer) async {
     next = answer;
-    final result = await repository.lookup(LookupWay.qr, 'Q8F2KD91XA7M');
+    final result = await repository.lookup('Q8F2KD91XA7M');
     expect(result, isA<Success<LookupResult>>());
     return (result as Success<LookupResult>).value;
   }

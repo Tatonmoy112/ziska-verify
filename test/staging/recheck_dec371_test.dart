@@ -9,33 +9,13 @@ import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import '../fakes/fake_session_service.dart';
 import '../fakes/scripted_adapter.dart';
 import '../fakes/staging_fixtures.dart';
-import '../flow/harness.dart';
 
 /// The recheck against the backend plan `ProtectB-DOCS` at 5d96a91
 /// (docs/staging-integration-2026-11-22.md): DEC-371 says every serial
 /// "accepts leading zeros and is read without them", up to 40 characters.
-/// The server's real answers, replayed offline (TC-STG-055, -056).
+/// The server's real answers, replayed offline (TC-STG-056). The app checks
+/// by QR only (2026-12-06): it sends no serial, and reads any answer.
 void main() {
-  final padded20 = '${'0' * 19}1';
-
-  testWidgets('TC-STG-055 serial 1 typed with 19 zeros: sent as typed, the '
-      "server's item 1 shown", (tester) async {
-    final app = await startApp(
-      tester,
-      showSerialForm: true,
-      overrides: {
-        'POST lookups': (_) =>
-            stagingScripted('lookup_serial_padded20_200.json'),
-      },
-    );
-    await app.typeSerial(padded20);
-    expect(
-      (app.backend.sent('POST', 'lookups').single.data as Map)['value'],
-      padded20,
-    );
-    expect(find.text('MA-2026-000035'), whileReferenceShown(findsWidgets));
-  });
-
   group('the repository on the real answers', () {
     late VerificationRepositoryImpl repository;
     late ScriptedAnswer next;
@@ -58,9 +38,7 @@ void main() {
         ('lookup_serial_padded41_200.json', '${'0' * 40}1'),
       ]) {
         next = stagingScripted(fixture);
-        final result =
-            await repository.lookup(LookupWay.serial, value)
-                as Success<LookupResult>;
+        final result = await repository.lookup(value) as Success<LookupResult>;
         expect(result.value.outcome, LookupOutcome.notFound, reason: fixture);
       }
     });

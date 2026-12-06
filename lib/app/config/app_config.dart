@@ -16,7 +16,6 @@ class AppConfig {
     required this.officeEmail,
     required this.officePhone,
     this.postmanMockRouting = false,
-    this.showSerialForm = false,
     this.showDistributor = true,
     this.crashReporting,
   });
@@ -35,9 +34,6 @@ class AppConfig {
     // the analyzer sees the default.
     // ignore: avoid_redundant_argument_values
     postmanMockRouting: const bool.fromEnvironment('POSTMAN_MOCK_ROUTING'),
-    // Off unless a build sets it (the user's decision of 2026-11-29).
-    // ignore: avoid_redundant_argument_values
-    showSerialForm: const bool.fromEnvironment('SHOW_SERIAL_FORM'),
     firebaseProjectId: const String.fromEnvironment('FIREBASE_PROJECT_ID'),
     firebaseSenderId: const String.fromEnvironment('FIREBASE_SENDER_ID'),
     firebaseAndroidApiKey: const String.fromEnvironment(
@@ -59,7 +55,6 @@ class AppConfig {
     required String officeEmail,
     required String officePhone,
     bool postmanMockRouting = false,
-    bool showSerialForm = false,
     String? firebaseProjectId,
     String? firebaseSenderId,
     String? firebaseAndroidApiKey,
@@ -84,7 +79,6 @@ class AppConfig {
       officeEmail: validateOfficeContact('OFFICE_EMAIL', officeEmail),
       officePhone: validateOfficeContact('OFFICE_PHONE', officePhone),
       postmanMockRouting: postmanMockRouting,
-      showSerialForm: showSerialForm,
       // The mock build's answers are the Postman examples, whose
       // distributor is made up: only a real backend's is shown (N25).
       showDistributor: flavor.single != AppFlavor.mock,
@@ -116,12 +110,6 @@ class AppConfig {
   /// Mock build only: lets the Postman mock tell apart the flows it cannot
   /// by itself (`PostmanMockRouting`, docs/postman-mock-setup.md).
   final bool postmanMockRouting;
-
-  /// The Check tab's "Or Type the Serial" card (`SHOW_SERIAL_FORM`). Off
-  /// unless a build turns it on: the user's decision of 2026-11-29 (final.md
-  /// §19, N9). Its code is kept, so `"SHOW_SERIAL_FORM": true` in
-  /// `config/<flavor>.json` brings it back.
-  final bool showSerialForm;
 
   /// The result page's distributor card: on in the staging and live
   /// builds, off in the mock build, whose answers carry a made-up

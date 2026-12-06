@@ -30,18 +30,19 @@ void main() {
 
   Future<LookupResult> lookup(String name) async {
     next = example(200, 'Look up one item', name);
-    return (await service.lookup(way: 'qr', value: 'Q8F2KD91XA7M')).toEntity();
+    return (await service.lookup('Q8F2KD91XA7M')).toEntity();
   }
 
-  // TC-MIG-001: formats parses without hidden_code.
+  // TC-MIG-001: formats parses without hidden_code; the app reads the QR
+  // format only (QR only, 2026-12-06), the serial's is not needed.
   test('GET formats', () async {
     next = example(200, 'Input formats', '200 The formats');
     final formats = (await service.getFormats()).toEntity();
-    expect(formats.serialMaxDigits, 19);
     expect(formats.qr.length, 12);
+    expect(formats.qr.characters, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
   });
 
-  test('POST lookups sends way and value', () async {
+  test('POST lookups sends the way qr and the value', () async {
     await lookup('200 valid: genuine');
     expect(adapter.requests.single.path, 'lookups');
     expect(adapter.requests.single.data, {
@@ -85,7 +86,7 @@ void main() {
       "503 The client's app is being prepared",
     );
     await expectLater(
-      service.lookup(way: 'serial', value: '1'),
+      service.lookup('Q8F2KD91XA7M'),
       throwsA(isA<AppPreparingException>()),
     );
   });

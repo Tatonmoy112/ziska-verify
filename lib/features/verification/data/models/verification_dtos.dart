@@ -2,18 +2,16 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'verification_dtos.g.dart';
 
-/// `GET formats` → `data` (app API guide §4.1).
+/// `GET formats` → `data` (app API guide §4.1). Only `qr` is read: items
+/// are checked by QR code only (the user's decision of 2026-12-06), so a
+/// server that stops sending `serial` cannot break a check.
 @JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
 class FormatsDto {
-  const FormatsDto({
-    required this.serial,
-    required this.qr,
-  });
+  const FormatsDto({required this.qr});
 
   factory FormatsDto.fromJson(Map<String, dynamic> json) =>
       _$FormatsDtoFromJson(json);
 
-  final SerialFormatDto serial;
   final CodeFormatDto qr;
 }
 
@@ -26,16 +24,6 @@ class CodeFormatDto {
 
   final int length;
   final String characters;
-}
-
-@JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
-class SerialFormatDto {
-  const SerialFormatDto({required this.maxDigits});
-
-  factory SerialFormatDto.fromJson(Map<String, dynamic> json) =>
-      _$SerialFormatDtoFromJson(json);
-
-  final int maxDigits;
 }
 
 /// `POST lookups` → `data` (app API guide §4.2; backend DEC-431). Every

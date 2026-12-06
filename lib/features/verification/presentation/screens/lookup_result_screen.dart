@@ -31,8 +31,8 @@ import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
 /// The lookup result (final.md §13.1, decisions 46, 47, 49),
 /// shown unaltered from the backend. A genuine result: the top card, the
 /// item's details, and its picture. A result without an item (`not_found`,
-/// `unassigned`, unknown): the top card, what was entered, hints for
-/// `not_found`, and Try again, Contact support, and Back to Check.
+/// `unassigned`, unknown): the top card, what was scanned, and Try again,
+/// Contact support, and Back to Check.
 class LookupResultScreen extends StatelessWidget {
   const LookupResultScreen({
     required this.view,
@@ -40,7 +40,6 @@ class LookupResultScreen extends StatelessWidget {
     required this.launcher,
     required this.screenshots,
     required this.onReport,
-    this.canTypeSerial = false,
     this.showsDistributor = false,
     super.key,
   });
@@ -56,10 +55,6 @@ class LookupResultScreen extends StatelessWidget {
   /// Opens New report, a page of the reports feature, for the check
   /// `checkRef`; wired by the router (final.md §9).
   final Future<void> Function(String checkRef) onReport;
-
-  /// The Check tab has the serial card (`SHOW_SERIAL_FORM`): a scanned QR
-  /// not found may be told to type its serial.
-  final bool canTypeSerial;
 
   /// A real backend's build: the distributor the answer names is shown
   /// (`AppConfig.showDistributor`; never in the mock build, N25).
@@ -124,22 +119,6 @@ class LookupResultScreen extends StatelessWidget {
                     ),
                   ] else ...[
                     EnteredCard(view: view),
-                    // Typing hints only when nothing matched; an item not in a
-                    // batch exists, and an unknown answer is not about typing.
-                    if (result.outcome == LookupOutcome.notFound &&
-                        HintsCard.hints(
-                          l10n,
-                          view.input.way,
-                          view.formats,
-                          canType: canTypeSerial,
-                        ).isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.lg),
-                      HintsCard(
-                        way: view.input.way,
-                        formats: view.formats,
-                        canType: canTypeSerial,
-                      ),
-                    ],
                   ],
                   // Who the client gave it to, when a real backend says:
                   // under Product Image on a Genuine result, under what was
@@ -210,8 +189,8 @@ class LookupResultScreen extends StatelessWidget {
     );
   }
 
-  /// Emails the client's support with the reference and what was entered
-  /// (a serial or a QR value), or calls when only a phone is set. With no
+  /// Emails the client's support with the reference and the scanned QR
+  /// value, or calls when only a phone is set. With no
   /// app for either, it says how to reach support (production audit P-82).
   Future<void> _contactSupport(BuildContext context, Profile profile) async {
     final l10n = AppLocalizations.of(context);
@@ -230,7 +209,7 @@ class LookupResultScreen extends StatelessWidget {
       subject: l10n.supportEmailSubject(view.result.ref),
       body: l10n.supportEmailBody(
         view.result.ref,
-        wayName(view.input.way, l10n),
+        l10n.wayQr,
         view.input.shown,
         switch (view.result.at) {
           final at? => DisplayTime.dateTime(at, locale),

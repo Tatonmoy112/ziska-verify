@@ -550,7 +550,7 @@ void main() {
       for (final MapEntry(key: path, value: text) in sources().entries) {
         for (final m in key.allMatches(text)) {
           final name = m.group(1)!;
-          if (name == 'bulkEmpty' || name == 'inputEmpty') continue;
+          if (name == 'bulkEmpty') continue;
           final before = text.substring(
             (m.start - 300).clamp(0, m.start),
             m.start,

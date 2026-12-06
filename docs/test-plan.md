@@ -8,8 +8,8 @@
 | App | Track & Trace (Ziska Pharma), Flutter, Android and iOS |
 | Spec | `final.md` v2.0, Sections 6–18 |
 | Backend contract | `docs/protectb-api/app-api-guide.md`, `app-build-guide.md`, Postman collection |
-| Version | 2.0 — 2026-11-14; counts of 2026-12-06: 1204 cases in `docs/test-cases/` (positive, negative, boundary, edge, worst case, network, security, device, journeys, charters) |
-| Status | `flutter analyze` clean; 2479 automated tests passing; 1083 of 1208 cases automated (test plan §12) |
+| Version | 2.0 — 2026-11-14; counts of 2026-12-06: 1186 cases in `docs/test-cases/` (positive, negative, boundary, edge, worst case, network, security, device, journeys, charters) |
+| Status | `flutter analyze` clean; 2420 automated tests passing; 1061 of 1186 cases automated (test plan §12) |
 
 ---
 
@@ -137,22 +137,22 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | AUTH | [01-auth.md](test-cases/01-auth.md) | 113 | 39 | 52 | 22 | 100 | 0 | 13 | 0 |
 | SESS | [02-session.md](test-cases/02-session.md) | 48 | 21 | 21 | 6 | 43 | 0 | 5 | 0 |
 | ROLE and NAV | [03-roles-nav.md](test-cases/03-roles-nav.md) | 47 | 17 | 23 | 7 | 44 | 0 | 3 | 0 |
-| LOOK | [04-lookup.md](test-cases/04-lookup.md) | 127 | 56 | 54 | 17 | 113 | 0 | 13 | 1 |
+| LOOK | [04-lookup.md](test-cases/04-lookup.md) | 111 | 52 | 47 | 12 | 97 | 0 | 13 | 1 |
 | BULK | [05-bulk.md](test-cases/05-bulk.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | HIST | [06-history.md](test-cases/06-history.md) | 72 | 21 | 38 | 13 | 69 | 0 | 3 | 0 |
 | REP | [07-reports.md](test-cases/07-reports.md) | 83 | 21 | 49 | 13 | 71 | 0 | 12 | 0 |
 | RTL | [08-retail-users.md](test-cases/08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| PROF | [09-profile.md](test-cases/09-profile.md) | 55 | 3 | 33 | 19 | 50 | 0 | 5 | 0 |
+| PROF | [09-profile.md](test-cases/09-profile.md) | 54 | 3 | 32 | 19 | 49 | 0 | 5 | 0 |
 | ERR | [10-errors-network.md](test-cases/10-errors-network.md) | 59 | 11 | 33 | 15 | 54 | 0 | 5 | 0 |
 | SEC | [11-security.md](test-cases/11-security.md) | 53 | 25 | 26 | 2 | 45 | 0 | 8 | 0 |
 | NFR | [12-device-a11y-perf.md](test-cases/12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](test-cases/13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](test-cases/14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
-| UI | [15-ui.md](test-cases/15-ui.md) | 240 | 65 | 127 | 48 | 227 | 0 | 13 | 0 |
-| MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 81 | 42 | 36 | 3 | 80 | 0 | 1 | 0 |
-| STG | [17-test-server.md](test-cases/17-test-server.md) | 52 | 41 | 9 | 2 | 42 | 0 | 10 | 0 |
+| UI | [15-ui.md](test-cases/15-ui.md) | 237 | 65 | 124 | 48 | 224 | 0 | 13 | 0 |
+| MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 80 | 42 | 35 | 3 | 79 | 0 | 1 | 0 |
+| STG | [17-test-server.md](test-cases/17-test-server.md) | 51 | 41 | 8 | 2 | 41 | 0 | 10 | 0 |
 | ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1208** | 372 | 584 | 252 | 1083 | 0 | 124 | 1 |
+| **Total** | | **1186** | 368 | 571 | 247 | 1061 | 0 | 124 | 1 |
 
 ---
 
@@ -165,8 +165,8 @@ The backend team's checklist (`app-build-guide.md` §5) mapped to test cases. **
 | 1. API client and secure store | Phone ID once; typed errors; one renewal; 429 `Retry-After` | SESS-001, -004, -011 … -022, -025, ERR-001, -004, -007 … -030 | 41: 39 ✅, 2 ✋ |
 | 2. Logging in | New phone → code; resend once a minute; forced change → Home; same failed message; forgot password; password rule ticks; weak passwords stopped | AUTH-001 … -021, -023 … -082, -084 | 82: 70 ✅, 12 ✋, 0 ⏳ |
 | 3. Staying logged in | Silent renewal; logout keeps phone ID; `401` → Login; Home shows only permitted features | SESS-002 … -010, -023 … -032, ROLE-001 … -014, -016 … -020, NAV-001 … -015 | 53: 47 ✅, 6 ✋ |
-| 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001 … -003, -006 … -012, -014 … -022, -024 … -032, -038 … -050, -052 … -067, -133 … -138, -157 … -159, SEC-016, -017 | 68: 55 ✅, 12 ✋, 1 ⛔ (LOOK-010 while the reference is hidden, N20) |
-| 4a. Result screen and product picture | One screen for every path; the loader after 300 ms with honest steps; what was entered and hints from the formats; the picture card in each state; HTTPS only, no access pass, memory only | LOOK-089 … -094, -096 … -117, -139 … -153, SEC-027, -028 | 45: 44 ✅, 1 ✋ |
+| 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001, -006 … -012, -014 … -022, -025, -038 … -050, -052 … -067, -133 … -138, -157 … -159, SEC-016, -017 | 58: 45 ✅, 12 ✋, 1 ⛔ (LOOK-010 while the reference is hidden, N20) |
+| 4a. Result screen and product picture | One screen for every path; the loader after 300 ms with honest steps; what was entered; the picture card in each state; HTTPS only, no access pass, memory only | LOOK-089 … -094, -098 … -117, -139 … -147, -151 … -153, SEC-027, -028 | 40: 39 ✅, 1 ✋ |
 | 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; hidden without `item:bulk_lookup` (Serial Stack removed 2026-12-06) | MIG-012 … -019, -026 … -028, -046 … -049, -053 … -055, -092 … -097, -101 … -103 | 27: 26 ✅, 1 ✋ |
 | 6. History | Filters; paging until `null`; totals; own checks only, no `scope` sent | HIST-001 … -008, -010 … -041, -044 … -046, -061 … -069 | 52: 49 ✅, 3 ✋ |
 | 7. Reports and photos | `check_ref` from a result; photos shrunk, raw, retried, never duplicated; never re-filed; My reports | REP-001 … -049 | 49: 37 ✅, 12 ✋ |
@@ -190,7 +190,7 @@ Every acceptance check has test cases. Two need a real phone or the test server 
 | Session | SESS-003, -005, -007, -008, -011, -023, -026 … -030, SESS-035, -039 | 13: 11 ✅, 2 ✋ |
 | Permissions | ROLE-001 … -014, -016 … -020, NAV-001, E2E-001 … -008 | 28: 27 ✅, 1 ✋ |
 | Navigation | NAV-002, -003, -008 … -015, AUTH-013, -061, SEC-004 | 13: 12 ✅, 1 ✋, 0 ⏳ |
-| Lookup | LOOK-006 … -009, -015, -020 … -022, -024 … -032, -038 … -050, -052 … -061 | 40: 37 ✅, 3 ✋ |
+| Lookup | LOOK-006 … -009, -015, -020 … -022, -025, -038 … -050, -052 … -061 | 32: 29 ✅, 3 ✋ |
 | Many items (scanner mode) | MIG-012 … -019, -026 … -028, -031, -101 … -103 | 15: 15 ✅ |
 | History | HIST-002, -003, -014 … -041, -044 … -046 | 33: 32 ✅, 1 ✋ |
 | Pagination | HIST-003 … -006, -029 … -035, REP-042 | 12: 12 ✅ |
@@ -243,8 +243,8 @@ One line per run:
 | Check | Result |
 |---|---|
 | `flutter analyze` | No issues found |
-| `flutter test` | 2479 passed, 0 failed, 136 skipped (184 of them goldens; CI runs the other 2295). The skipped: the 135 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
-| Covered by automated tests (✅) | 1083 of 1208 (1199 test cases and 9 exploratory charters) |
+| `flutter test` | 2420 passed, 0 failed, 136 skipped (181 of them goldens; CI runs the other 2239). The skipped: the 135 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
+| Covered by automated tests (✅) | 1061 of 1186 (1177 test cases and 9 exploratory charters) |
 | To be automated (⏳) | 0 |
 | Dependency scan (CI, TC-SEC-024) | OSV-Scanner v2.7.0 on `pubspec.lock`: 195 packages, no known vulnerability (2026-11-14) |
 | Manual only (✋) | 125: 116 cases and 9 charters, all in `manual-test-checklist.md` (sessions A–D) |

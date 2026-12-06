@@ -183,15 +183,6 @@
   "wayHiddenCode": "Hidden Code",
   "wayQr": "QR Code",
   "wayOther": "Other",
-  "serialHint": "Up to {digits} digits",
-  "@serialHint": {
-    "placeholders": {
-      "digits": {
-        "type": "int"
-      }
-    }
-  },
-  "verifyButtonLookup": "Check",
   "clear": "Clear",
   "scanFrameHint": "Place the QR code inside the frame",
   "@scanFrameHint": {
@@ -200,15 +191,6 @@
   "scanLooking": "Looking for a QR code · hold steady",
   "@scanLooking": {
     "description": "The status under the scanner's frame while the camera looks for a code."
-  },
-  "inputEmpty": "Enter a value first",
-  "inputWrongSerial": "A serial has digits only, up to {digits} digits.",
-  "@inputWrongSerial": {
-    "placeholders": {
-      "digits": {
-        "type": "int"
-      }
-    }
   },
   "notProductQr": "This QR code is not a product code of this company.",
   "formatsFailed": "Could not load the code formats.",
@@ -219,7 +201,7 @@
   "toolReport": "Report Incident",
   "toolMyReports": "My Reports",
   "scannerPermissionDenied": "Camera access is off. Allow it in Settings to scan QR codes.",
-  "scannerUnsupported": "This phone cannot scan QR codes. Type the serial instead.",
+  "scannerUnsupported": "This phone cannot scan QR codes.",
   "scannerFailed": "The camera could not start.",
   "openSettings": "Open Settings",
   "torch": "Torch",
@@ -452,9 +434,6 @@
   "detailsProductTitle": "Product Details",
   "enteredTitle": "What You Entered",
   "resultRowLabel": "Result",
-  "hintsTitle": "Hints",
-  "hintScanQr": "Scan the QR code instead of typing.",
-  "hintTypeSerial": "Type the serial printed on the pack instead.",
   "tryAgainLookup": "Try Again",
   "contactSupport": "Contact Support",
   "backToVerify": "Back to Check",
@@ -589,7 +568,6 @@
       }
     }
   },
-  "typeSerialLabel": "Or Type the Serial",
   "scanNotReady": "Scanning waits for the code formats.",
   "copyrightNotice": "© {year} Ziska Pharmaceuticals Ltd. All rights reserved.",
   "@copyrightNotice": {

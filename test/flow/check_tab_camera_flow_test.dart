@@ -80,19 +80,19 @@ void main() {
     expect(app.backend.sent('POST', 'lookups'), isEmpty);
   });
 
-  testWidgets('TC-LOOK-126 camera refused: Open settings, and a typed serial '
-      'still checks', (tester) async {
-    final app = await startApp(tester, showSerialForm: true);
+  testWidgets('TC-LOOK-126 camera refused: Open Settings, and nothing is '
+      'sent', (tester) async {
+    final app = await startApp(tester);
     app.scanner.problem = ScannerProblem.permissionDenied;
     await app.tap(tab('History'));
     await app.tap(tab('Check'));
     expect(find.byKey(const Key('scanner.openSettings')), findsOneWidget);
+    // QR only (2026-12-06): no field to type a serial in instead.
+    expect(find.byType(TextField), findsNothing);
 
-    await app.typeSerial('1000001');
-    expect(app.backend.sent('POST', 'lookups').single.data, {
-      'way': 'serial',
-      'value': '1000001',
-    });
+    app.scanner.scan(qr);
+    await tester.pumpAndSettle();
+    expect(app.backend.sent('POST', 'lookups'), isEmpty);
   });
 
   testWidgets('TC-LOOK-127 without item:lookup there is no camera', (
@@ -110,11 +110,8 @@ void main() {
   // not checked again by itself. The guide (§4.3): "Do not send the same QR
   // twice in a row while it stays in front of the camera."
   group('TC-LOOK-129 back from a result', () {
-    Future<FlowApp> scanAndComeBack(
-      WidgetTester tester, {
-      bool showSerialForm = false,
-    }) async {
-      final app = await startApp(tester, showSerialForm: showSerialForm);
+    Future<FlowApp> scanAndComeBack(WidgetTester tester) async {
+      final app = await startApp(tester);
       app.scanner.scan(qr);
       await tester.pumpAndSettle();
       expect(find.text('Genuine Product'), findsWidgets);
@@ -160,24 +157,6 @@ void main() {
           'way': 'qr',
           'value': 'Q8F2KD91XA7B',
         });
-      });
-    });
-
-    testWidgets('after a typed serial, a QR read at once is sent', (
-      tester,
-    ) async {
-      var now = DateTime(2026, 11, 23, 10);
-      await withClock(Clock(() => now), () async {
-        final app = await scanAndComeBack(tester, showSerialForm: true);
-        now = now.add(const Duration(seconds: 6));
-        await tester.enterText(find.byKey(const Key('verify.input')), '1');
-        await app.tap(find.byKey(const Key('verify.submit')));
-        await tester.pumpAndSettle();
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
-        app.scanner.scan(qr);
-        await tester.pumpAndSettle();
-        expect(app.backend.sent('POST', 'lookups'), hasLength(3));
       });
     });
   });

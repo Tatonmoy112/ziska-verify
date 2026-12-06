@@ -41,7 +41,7 @@ void main() {
     'accountSection',
     'toolsTitle',
     // Check and its result.
-    'verifyItemTitle', 'wayHiddenCode', 'wayQr', 'typeSerialLabel',
+    'verifyItemTitle', 'wayHiddenCode', 'wayQr',
     'openSettings', 'resultTitle', 'resultValidTitle', 'resultInvalidTitle',
     'consumerCheckTitle', 'consumerCheckLabel', 'consumerChecked',
     'consumerNotChecked', 'copyWeChat', 'weChatLabel',
@@ -49,7 +49,7 @@ void main() {
     'referenceNumber', 'productLabel', 'genericLabel',
     'shortNameLabel', 'serialLabel', 'codeLabel2', 'batchLabel', 'madeLabel',
     'expiresLabel', 'copyReference', 'verifyAnother', 'pictureTitle',
-    'detailsProductTitle', 'enteredTitle', 'resultRowLabel', 'hintsTitle',
+    'detailsProductTitle', 'enteredTitle', 'resultRowLabel',
     'tryAgainLookup', 'contactSupport', 'backToVerify', 'backToList',
     'verifyingTitle', 'stepCodeFormat', 'stepItemRecord',
     // History.
@@ -85,12 +85,10 @@ void main() {
     'welcomeBack',
     'loadingProfile',
     'supportNotSet',
-    'serialHint',
     'scanFrameHint',
     'accessRoleHint',
     'historySearchHint',
     'reportNoteHint',
-    'inputEmpty',
     'clearSearch',
     'pictureNone',
     'pictureFailed',
@@ -119,7 +117,7 @@ void main() {
   group('TC-UI-191 edge: how a text is title-cased', () {
     test('small words lowercase, but first or last', () {
       expect(titleCase('back to the list'), 'Back to the List');
-      expect(titleCase('or type the serial'), 'Or Type the Serial');
+      expect(titleCase('or scan the code'), 'Or Scan the Code');
       expect(titleCase('what did you find?'), 'What Did You Find?');
       expect(titleCase('a thing to look at'), 'A Thing to Look At');
     });

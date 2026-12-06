@@ -60,7 +60,6 @@ List<RouteBase> checkRoutes(RouteDeps d) {
         }
         return LookupResultScreen(
           view: view,
-          canTypeSerial: locator<AppConfig>().showSerialForm,
           showsDistributor: locator<AppConfig>().showDistributor,
           pictures: locator<PictureImageService>(),
           launcher: locator<LauncherService>(),
@@ -104,7 +103,7 @@ List<RouteBase> checkRoutes(RouteDeps d) {
   ];
 }
 
-/// The Check tab: the camera and the serial field (final.md §13.10).
+/// The Check tab: the camera and the tools (final.md §13.10).
 StatefulShellBranch checkBranch(RouteDeps d) {
   final locator = d.locator;
   return StatefulShellBranch(
@@ -122,7 +121,6 @@ StatefulShellBranch checkBranch(RouteDeps d) {
             onMyReports: () => context.pushNamed<void>(RouteNames.myReports),
             scanner: locator<ScannerService>(),
             onOpenSettings: locator<PermissionService>().openSettings,
-            showSerialForm: locator<AppConfig>().showSerialForm,
           ),
         ),
       ),

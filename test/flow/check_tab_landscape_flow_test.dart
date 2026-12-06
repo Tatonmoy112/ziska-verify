@@ -6,7 +6,7 @@ import 'harness.dart';
 
 /// TC-UI-186 (emulator run, finding F-8): in landscape the Check tab's navy
 /// header scrolls away with the page, as at a large font, so the camera and
-/// the serial field get the screen; in portrait it stays fixed.
+/// the tools get the screen; in portrait it stays fixed.
 void main() {
   final welcome = find.text('Welcome back,');
 
@@ -20,30 +20,29 @@ void main() {
   }
 
   group('TC-UI-186 the Check tab header', () {
-    testWidgets('landscape: scrolls away; the serial field is reached', (
+    testWidgets('landscape: scrolls away; the tools are reached', (
       tester,
     ) async {
-      final app = await startApp(
-        tester,
-        profile: Roles.supervisor,
-        showSerialForm: true,
-      );
+      final app = await startApp(tester, profile: Roles.supervisor);
       // A phone on its side (844 × 390).
       tester.view.physicalSize = const Size(2532, 1170);
       await tester.pumpAndSettle();
       expect(await headerMoves(tester), greaterThan(100));
 
+      const last = Key('verify.tool.myReports');
       await tester.scrollUntilVisible(
-        find.byKey(const Key('verify.submit')),
+        find.byKey(last),
         100,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.byKey(last));
+      await tester.pumpAndSettle();
       final screen = tester.getSize(find.byType(Scaffold).first);
-      final field = tester.getRect(find.byKey(const Key('verify.input')));
-      expect(field.top, greaterThanOrEqualTo(0));
-      expect(field.bottom, lessThan(screen.height));
-      await app.enter(const Key('verify.input'), '1000001');
-      expect(app.enabled(const Key('verify.submit')), isTrue);
+      final tool = tester.getRect(find.byKey(last));
+      expect(tool.top, greaterThanOrEqualTo(0));
+      expect(tool.bottom, lessThan(screen.height));
+      await app.tap(find.byKey(last));
+      expect(find.byKey(const Key('verify.camera')), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

@@ -15,24 +15,13 @@ import 'harness.dart';
 
 /// Flow tests: the result screen without an item (final.md
 /// §13.1, decision 49): what was entered, hints, and the actions
-/// (docs/test-cases/04-lookup.md, TC-LOOK-094, -096 … -101).
+/// (docs/test-cases/04-lookup.md, TC-LOOK-094, -098 … -101).
 void main() {
   const notFound = {
     'ref': 'MA-2026-000999',
     'result': 'not_found',
     'at': '2026-11-25T03:14:09Z',
     'city': 'Dhaka',
-  };
-
-  Map<String, Object?> formats({
-    int maxDigits = 19,
-    List<int> hidden = const [12],
-  }) => {
-    'hidden_code': [
-      for (final n in hidden) {'length': n, 'characters': '0123456789'},
-    ],
-    'serial': {'max_digits': maxDigits},
-    'qr': {'length': 12, 'characters': 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'},
   };
 
   /// Scans a product's QR code, answered by [answer] (not found unless
@@ -42,22 +31,13 @@ void main() {
     Map<String, Object?> answer = notFound,
     Map<String, dynamic>? profile,
     Map<String, Answer> overrides = const {},
-
-    /// The serial card on, and the serial typed instead (its tests go with
-    /// the card: QR only, the user's decision of 2026-12-06).
-    String? typed,
   }) async {
     final app = await startApp(
       tester,
       profile: profile,
-      showSerialForm: typed != null,
       overrides: {'POST lookups': always(ok(answer)), ...overrides},
     );
-    if (typed != null) {
-      await app.typeSerial(typed);
-    } else {
-      await app.scan();
-    }
+    await app.scan();
     return app;
   }
 
@@ -66,11 +46,11 @@ void main() {
   testWidgets('TC-LOOK-089 every path opens the same result screen', (
     tester,
   ) async {
-    /// The genuine result screen: the top card, the details, the picture.
-    Future<void> expectGenuineScreen(String path) async {
+    /// The result screen: the top card, the details, the picture.
+    Future<void> expectResultScreen(String path) async {
       expect(find.byType(LookupResultScreen), findsOneWidget, reason: path);
       expect(find.byType(VerificationResultCard), findsOneWidget);
-      expect(find.byType(ItemDetailsCard), findsOneWidget);
+      expect(find.byType(ItemDetailsCard), findsOneWidget, reason: path);
       await tester.scrollUntilVisible(
         find.byType(ProductPictureCard),
         300,
@@ -79,15 +59,39 @@ void main() {
       expect(find.byType(ProductPictureCard), findsOneWidget, reason: path);
     }
 
-    // Typed (the serial card).
-    var app = await startApp(tester, showSerialForm: true);
-    await app.typeSerial('1000001');
-    await expectGenuineScreen('typed');
-
-    // Scanned.
-    app = await startApp(tester);
+    // Scanned on the Check tab.
+    var app = await startApp(tester);
     await app.scan();
-    await expectGenuineScreen('scanned');
+    await expectResultScreen('Check tab');
+
+    // Scanner Mode's last item, answered genuine too.
+    app = await startApp(
+      tester,
+      profile: Roles.supervisor,
+      overrides: {
+        'POST lookups': (request) {
+          final body = postmanExample(
+            request: '1. A scan in the session',
+            example: '200 first scan of an item: warning',
+          );
+          final data = body['data'] as Map<String, dynamic>;
+          data['result'] = 'valid';
+          data['reasons'] = <String>[];
+          (data['session'] as Map)['id'] = (request.data as Map)['session_id'];
+          return ScriptedAnswer(200, body);
+        },
+      },
+    );
+    await app.tap(find.byKey(const Key('verify.tool.bulk')));
+    app.scanner.scan(productQr);
+    await tester.pumpAndSettle();
+    await app.tap(find.byKey(const Key('session.latest.item')));
+    await expectResultScreen('Scanner Mode');
+    // Back out of Scanner Mode: the session ends.
+    for (var i = 0; i < 2; i++) {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('TC-LOOK-094 not found: what you entered', (tester) async {
@@ -122,76 +126,18 @@ void main() {
     expect(find.text('MA-2026-000999'), whileReferenceShown(findsNWidgets(2)));
   });
 
-  testWidgets('TC-LOOK-096 hints from the formats', (tester) async {
-    await lookUp(
-      tester,
-      typed: '1000999',
-      overrides: {
-        'GET formats': always(ok(formats(maxDigits: 10, hidden: [16, 12]))),
-      },
-    );
-    await tester.scrollUntilVisible(
-      find.text('HINTS'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(
-      find.text('A serial has digits only, up to 10 digits.'),
-      findsOneWidget,
-    );
-    expect(find.text('A hidden code has 12 or 16 characters.'), findsNothing);
-    expect(
-      find.text('Scratch the panel off fully before typing the hidden code.'),
-      findsNothing,
-    );
-    // No fixed lengths from the Figma (backend D41).
-    expect(find.textContaining('7 digits'), findsNothing);
-  });
-
-  testWidgets('TC-LOOK-097 the QR hint only when not scanned', (
+  testWidgets('TC-LOOK-098 Try again returns to the running camera', (
     tester,
   ) async {
-    const qrHint = 'Scan the QR code instead of typing.';
-    await lookUp(tester, typed: '1000999');
-    await tester.scrollUntilVisible(
-      find.text(qrHint),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text(qrHint), findsOneWidget);
-
-    final app = await startApp(
-      tester,
-      showSerialForm: true,
-      overrides: {'POST lookups': always(ok(notFound))},
-    );
-    await app.scan();
-    expect(find.text(productQrValue), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('HINTS'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text(qrHint), findsNothing);
-    // A scan is told to type the serial instead (TC-LOOK-148).
-    expect(
-      find.text('Type the serial printed on the pack instead.'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('A serial has digits only'), findsNothing);
-  });
-
-  testWidgets('TC-LOOK-098 Try again returns to where it started', (
-    tester,
-  ) async {
-    final app = await lookUp(tester, typed: '1000999');
+    final app = await lookUp(tester);
     await app.tap(find.byKey(const Key('result.tryAgain')));
     expect(find.byType(LookupResultScreen), findsNothing);
-    expect(app.fieldText(const Key('verify.input')), '1000999');
-
-    final scanned = await lookUp(tester);
-    await scanned.tap(find.byKey(const Key('result.tryAgain')));
     expect(find.byKey(const Key('fake.camera')), findsOneWidget);
+    expect(app.scanner.sessions.last.running, isTrue);
+    // The next pack is read at once.
+    app.scanner.scan(productQrs[1]);
+    await tester.pumpAndSettle();
+    expect(app.backend.sent('POST', 'lookups'), hasLength(2));
   });
 
   testWidgets('TC-LOOK-099 Contact support only when set', (tester) async {

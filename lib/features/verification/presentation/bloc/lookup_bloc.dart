@@ -22,12 +22,11 @@ final class FormatsRequested extends LookupEvent {
   const FormatsRequested();
 }
 
-/// A scanned QR text or a typed serial (final.md §13.1).
+/// A scanned QR text (final.md §13.1; QR only, 2026-12-06).
 final class LookupRequested extends LookupEvent {
-  const LookupRequested(this.way, this.raw);
-  final LookupWay way;
+  const LookupRequested(this.raw);
 
-  /// The raw input is normalized before the request.
+  /// As read by the camera: its value is taken before the request.
   final String raw;
 }
 
@@ -49,7 +48,7 @@ abstract class LookupState with _$LookupState {
     @Default(LookupStatus.idle) LookupStatus status,
     LookupResult? result,
 
-    /// The serial/QR value and response time (final.md §13.1).
+    /// The QR value as sent (final.md §13.1).
     CheckedInput? checked,
     Failure? failure,
     RefusedInput? refused,
@@ -126,7 +125,7 @@ class LookupBloc extends Bloc<LookupEvent, LookupState> {
     final wait = state.retryAt;
     if (waitsUntil(wait, now: _now())) return;
 
-    final prepared = _prepare(event.way, event.raw, formats);
+    final prepared = _prepare(event.raw, formats);
     if (prepared is RefusedInput) {
       emit(
         state.copyWith(
@@ -152,8 +151,8 @@ class LookupBloc extends Bloc<LookupEvent, LookupState> {
       Success(:final value) => state.copyWith(
         status: LookupStatus.completed,
         result: value,
-        // The value as sent, leading zeros included.
-        checked: CheckedInput(way: ready.way, shown: ready.value),
+        // The value as sent.
+        checked: CheckedInput(shown: ready.value),
       ),
       Err(:final failure) => state.copyWith(
         status: LookupStatus.failed,

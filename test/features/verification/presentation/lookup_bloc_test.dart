@@ -21,10 +21,11 @@ final _valid = LookupResult(
   at: DateTime.utc(2026, 11, 25, 3, 14),
 );
 
+const _qrBase = 'https://www.ziskaverify.com/q/';
+const _qr = '${_qrBase}Q8F2KD91XA7M';
+
 void main() {
   late _MockRepo repo;
-
-  setUpAll(() => registerFallbackValue(LookupWay.serial));
 
   setUp(() {
     repo = _MockRepo();
@@ -50,16 +51,16 @@ void main() {
   );
 
   blocTest<LookupBloc, LookupState>(
-    'input that matches no format is refused and never sent',
+    'a QR of the wrong length is refused and never sent',
     build: build,
     act: (bloc) async {
       bloc.add(const FormatsRequested());
       await Future<void>.delayed(Duration.zero);
-      bloc.add(const LookupRequested(LookupWay.serial, '12AB'));
+      bloc.add(const LookupRequested('${_qrBase}Q8F2KD'));
     },
     verify: (bloc) {
       expect(bloc.state.status, LookupStatus.refused);
-      verifyNever(() => repo.lookup(any(), any()));
+      verifyNever(() => repo.lookup(any()));
     },
   );
 
@@ -68,7 +69,7 @@ void main() {
     'a second lookup while one is in flight is dropped',
     setUp: () {
       final gate = Completer<Result<LookupResult>>();
-      when(() => repo.lookup(any(), any())).thenAnswer((_) => gate.future);
+      when(() => repo.lookup(any())).thenAnswer((_) => gate.future);
       Future<void>.delayed(
         const Duration(milliseconds: 20),
         () => gate.complete(Success(_valid)),
@@ -79,54 +80,36 @@ void main() {
       bloc.add(const FormatsRequested());
       await Future<void>.delayed(Duration.zero);
       bloc
-        ..add(const LookupRequested(LookupWay.serial, '1000001'))
-        ..add(const LookupRequested(LookupWay.serial, '1000001'));
+        ..add(const LookupRequested(_qr))
+        ..add(const LookupRequested(_qr));
       await Future<void>.delayed(const Duration(milliseconds: 40));
     },
     verify: (bloc) {
       expect(bloc.state.status, LookupStatus.completed);
       expect(bloc.state.result!.ref, 'MA-1');
-      verify(() => repo.lookup(LookupWay.serial, '1000001')).called(1);
+      verify(() => repo.lookup('Q8F2KD91XA7M')).called(1);
     },
   );
 
   group('what was checked (final.md Section 13.1.4)', () {
     setUp(
       () => when(
-        () => repo.lookup(any(), any()),
+        () => repo.lookup(any()),
       ).thenAnswer((_) async => Success(_valid)),
     );
 
     blocTest<LookupBloc, LookupState>(
-      'a serial is kept as typed, its time left to the answer',
+      'a scanned QR shows the value sent, not the link; its time is the '
+      "answer's",
       build: build,
       act: (bloc) async {
         bloc.add(const FormatsRequested());
         await Future<void>.delayed(Duration.zero);
-        bloc.add(const LookupRequested(LookupWay.serial, '4815 1623-4200'));
-      },
-      verify: (bloc) {
-        final checked = bloc.state.checked!;
-        expect(checked.way, LookupWay.serial);
-        expect(checked.shown, '481516234200');
-      },
-    );
-
-    blocTest<LookupBloc, LookupState>(
-      'a scanned QR shows the value sent, not the link',
-      build: build,
-      act: (bloc) async {
-        bloc.add(const FormatsRequested());
-        await Future<void>.delayed(Duration.zero);
-        bloc.add(
-          const LookupRequested(
-            LookupWay.qr,
-            'https://www.ziskaverify.com/q/Q8F2KD91XA7M',
-          ),
-        );
+        bloc.add(const LookupRequested(_qr));
       },
       verify: (bloc) {
         expect(bloc.state.checked!.shown, 'Q8F2KD91XA7M');
+        expect(bloc.state.result!.at, _valid.at);
       },
     );
 
@@ -136,7 +119,7 @@ void main() {
       act: (bloc) async {
         bloc.add(const FormatsRequested());
         await Future<void>.delayed(Duration.zero);
-        bloc.add(const LookupRequested(LookupWay.serial, '1000001'));
+        bloc.add(const LookupRequested(_qr));
         await Future<void>.delayed(Duration.zero);
         bloc.add(const LookupCleared());
       },
@@ -149,7 +132,7 @@ void main() {
 
   blocTest<LookupBloc, LookupState>(
     '429 keeps when the next lookup may be sent',
-    setUp: () => when(() => repo.lookup(any(), any())).thenAnswer(
+    setUp: () => when(() => repo.lookup(any())).thenAnswer(
       (_) async => const Err(
         Failure(RateLimitedException(retryAfter: Duration(seconds: 30))),
       ),
@@ -158,7 +141,7 @@ void main() {
     act: (bloc) async {
       bloc.add(const FormatsRequested());
       await Future<void>.delayed(Duration.zero);
-      bloc.add(const LookupRequested(LookupWay.serial, '1000001'));
+      bloc.add(const LookupRequested(_qr));
     },
     verify: (bloc) {
       expect(bloc.state.status, LookupStatus.failed);

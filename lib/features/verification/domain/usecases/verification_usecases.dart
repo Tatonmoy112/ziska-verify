@@ -19,7 +19,7 @@ class LookupItem {
 
   /// Sends a value `PrepareInput` accepted.
   Future<Result<LookupResult>> call(ReadyInput input) =>
-      _repository.lookup(input.way, input.value);
+      _repository.lookup(input.value);
 }
 
 /// One session of the official (`GET lookups/sessions/{id}`,

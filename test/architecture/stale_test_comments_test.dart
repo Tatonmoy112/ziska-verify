@@ -61,6 +61,14 @@ void main() {
         'verify.tool.serials',
         "Key('serials.",
         'lookups/serials',
+        // The typed-serial card (removed 2026-12-06: QR only).
+        "Key('verify.input')",
+        'Or Type the Serial',
+        'SHOW_SERIAL_FORM',
+        'showSerialForm',
+        'typeSerial',
+        'LookupWay',
+        'HintsCard',
       ];
       final left = [
         for (final f in Directory('test').listSync(recursive: true))

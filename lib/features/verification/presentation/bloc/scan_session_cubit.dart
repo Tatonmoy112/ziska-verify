@@ -294,7 +294,7 @@ class ScanSessionCubit extends Cubit<ScanSessionState> {
       return Future<void>.value();
     }
     if (_reads.isRepeat(raw)) return Future<void>.value();
-    final prepared = const PrepareInput()(LookupWay.qr, raw, formats);
+    final prepared = const PrepareInput()(raw, formats);
     if (prepared is! ReadyInput) {
       // Not a product code: nothing is sent or counted. The last product's
       // result goes, so it is never read as this QR's.
@@ -429,7 +429,7 @@ class ScanSessionCubit extends Cubit<ScanSessionState> {
           product: value.result.item?.product.name,
         );
         _inFlight = null;
-        final checked = CheckedInput(way: LookupWay.qr, shown: sent);
+        final checked = CheckedInput(shown: sent);
         emit(
           state.copyWith(
             busy: false,

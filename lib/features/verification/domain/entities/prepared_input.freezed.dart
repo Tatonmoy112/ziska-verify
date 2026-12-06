@@ -14,61 +14,30 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PreparedInput {
 
- LookupWay get way;
-/// Create a copy of PreparedInput
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$PreparedInputCopyWith<PreparedInput> get copyWith => _$PreparedInputCopyWithImpl<PreparedInput>(this as PreparedInput, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PreparedInput&&(identical(other.way, way) || other.way == way));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PreparedInput);
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,way);
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'PreparedInput(way: $way)';
+  return 'PreparedInput()';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $PreparedInputCopyWith<$Res>  {
-  factory $PreparedInputCopyWith(PreparedInput value, $Res Function(PreparedInput) _then) = _$PreparedInputCopyWithImpl;
-@useResult
-$Res call({
- LookupWay way
-});
-
-
-
-
-}
-/// @nodoc
-class _$PreparedInputCopyWithImpl<$Res>
-    implements $PreparedInputCopyWith<$Res> {
-  _$PreparedInputCopyWithImpl(this._self, this._then);
-
-  final PreparedInput _self;
-  final $Res Function(PreparedInput) _then;
-
-/// Create a copy of PreparedInput
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? way = null,}) {
-  return _then(_self.copyWith(
-way: null == way ? _self.way : way // ignore: cast_nullable_to_non_nullable
-as LookupWay,
-  ));
-}
-
+class $PreparedInputCopyWith<$Res>  {
+$PreparedInputCopyWith(PreparedInput _, $Res Function(PreparedInput) __);
 }
 
 
@@ -150,11 +119,11 @@ return refused(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( LookupWay way,  String value)?  ready,TResult Function( LookupWay way,  InputProblem problem)?  refused,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String value)?  ready,TResult Function()?  refused,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ReadyInput() when ready != null:
-return ready(_that.way,_that.value);case RefusedInput() when refused != null:
-return refused(_that.way,_that.problem);case _:
+return ready(_that.value);case RefusedInput() when refused != null:
+return refused();case _:
   return orElse();
 
 }
@@ -172,11 +141,11 @@ return refused(_that.way,_that.problem);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( LookupWay way,  String value)  ready,required TResult Function( LookupWay way,  InputProblem problem)  refused,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String value)  ready,required TResult Function()  refused,}) {final _that = this;
 switch (_that) {
 case ReadyInput():
-return ready(_that.way,_that.value);case RefusedInput():
-return refused(_that.way,_that.problem);}
+return ready(_that.value);case RefusedInput():
+return refused();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -190,11 +159,11 @@ return refused(_that.way,_that.problem);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( LookupWay way,  String value)?  ready,TResult? Function( LookupWay way,  InputProblem problem)?  refused,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String value)?  ready,TResult? Function()?  refused,}) {final _that = this;
 switch (_that) {
 case ReadyInput() when ready != null:
-return ready(_that.way,_that.value);case RefusedInput() when refused != null:
-return refused(_that.way,_that.problem);case _:
+return ready(_that.value);case RefusedInput() when refused != null:
+return refused();case _:
   return null;
 
 }
@@ -206,15 +175,14 @@ return refused(_that.way,_that.problem);case _:
 
 
 class ReadyInput implements PreparedInput {
-  const ReadyInput(this.way, this.value);
+  const ReadyInput(this.value);
   
 
-@override final  LookupWay way;
  final  String value;
 
 /// Create a copy of PreparedInput
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $ReadyInputCopyWith<ReadyInput> get copyWith => _$ReadyInputCopyWithImpl<ReadyInput>(this, _$identity);
 
@@ -222,16 +190,16 @@ $ReadyInputCopyWith<ReadyInput> get copyWith => _$ReadyInputCopyWithImpl<ReadyIn
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReadyInput&&(identical(other.way, way) || other.way == way)&&(identical(other.value, value) || other.value == value));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReadyInput&&(identical(other.value, value) || other.value == value));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,way,value);
+int get hashCode => Object.hash(runtimeType,value);
 
 @override
 String toString() {
-  return 'PreparedInput.ready(way: $way, value: $value)';
+  return 'PreparedInput.ready(value: $value)';
 }
 
 
@@ -240,9 +208,9 @@ String toString() {
 /// @nodoc
 abstract mixin class $ReadyInputCopyWith<$Res> implements $PreparedInputCopyWith<$Res> {
   factory $ReadyInputCopyWith(ReadyInput value, $Res Function(ReadyInput) _then) = _$ReadyInputCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
- LookupWay way, String value
+ String value
 });
 
 
@@ -259,10 +227,9 @@ class _$ReadyInputCopyWithImpl<$Res>
 
 /// Create a copy of PreparedInput
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? way = null,Object? value = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? value = null,}) {
   return _then(ReadyInput(
-null == way ? _self.way : way // ignore: cast_nullable_to_non_nullable
-as LookupWay,null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -274,68 +241,32 @@ as String,
 
 
 class RefusedInput implements PreparedInput {
-  const RefusedInput(this.way, this.problem);
+  const RefusedInput();
   
 
-@override final  LookupWay way;
- final  InputProblem problem;
 
-/// Create a copy of PreparedInput
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$RefusedInputCopyWith<RefusedInput> get copyWith => _$RefusedInputCopyWithImpl<RefusedInput>(this, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RefusedInput&&(identical(other.way, way) || other.way == way)&&(identical(other.problem, problem) || other.problem == problem));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RefusedInput);
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,way,problem);
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'PreparedInput.refused(way: $way, problem: $problem)';
+  return 'PreparedInput.refused()';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class $RefusedInputCopyWith<$Res> implements $PreparedInputCopyWith<$Res> {
-  factory $RefusedInputCopyWith(RefusedInput value, $Res Function(RefusedInput) _then) = _$RefusedInputCopyWithImpl;
-@override @useResult
-$Res call({
- LookupWay way, InputProblem problem
-});
 
 
-
-
-}
-/// @nodoc
-class _$RefusedInputCopyWithImpl<$Res>
-    implements $RefusedInputCopyWith<$Res> {
-  _$RefusedInputCopyWithImpl(this._self, this._then);
-
-  final RefusedInput _self;
-  final $Res Function(RefusedInput) _then;
-
-/// Create a copy of PreparedInput
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? way = null,Object? problem = null,}) {
-  return _then(RefusedInput(
-null == way ? _self.way : way // ignore: cast_nullable_to_non_nullable
-as LookupWay,null == problem ? _self.problem : problem // ignore: cast_nullable_to_non_nullable
-as InputProblem,
-  ));
-}
-
-
-}
 
 // dart format on

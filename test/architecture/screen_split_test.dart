@@ -15,7 +15,7 @@ const _split = [
   'session_summary_view.dart',
   'session_bottom_bar.dart',
   'check_header.dart',
-  'serial_lookup_form.dart',
+  'check_tab_body.dart',
   'tools_section.dart',
 ];
 

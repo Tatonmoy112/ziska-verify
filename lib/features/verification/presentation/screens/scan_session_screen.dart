@@ -113,7 +113,6 @@ class _ScanSessionScreenState extends State<ScanSessionScreen>
           result: answer.result,
           input: answer.checked,
           origin: ResultOrigin.manyItems,
-          formats: state.formats,
         ),
       );
     }

@@ -22,7 +22,6 @@ import '../flow/harness.dart' show testConfig;
 class _Verification extends Mock implements VerificationRepository {}
 
 const _formats = InputFormats(
-  serialMaxDigits: 19,
   qr: CodeFormat(length: 12, characters: 'ABC'),
 );
 
@@ -30,16 +29,14 @@ const _formats = InputFormats(
 /// a checked input, crash reporting reached only through the logger, and a
 /// serial's limit kept inside History's search (production audit P-50).
 void main() {
-  setUpAll(() => registerFallbackValue(LookupWay.serial));
-
   group('TC-ARCH-089 normal: a lookup shows its value as sent', () {
-    test('a serial with leading zeros, the way and the time', () async {
+    test('a scanned QR, as sent, and the time of the answer', () async {
       final at = DateTime.utc(2026, 11, 26, 9);
       final repo = _Verification();
       final sent = <String>[];
       when(repo.getFormats).thenAnswer((_) async => const Success(_formats));
-      when(() => repo.lookup(any(), any())).thenAnswer((i) async {
-        sent.add(i.positionalArguments[1] as String);
+      when(() => repo.lookup(any())).thenAnswer((i) async {
+        sent.add(i.positionalArguments[0] as String);
         return Success(
           LookupResult(
             ref: 'R',
@@ -55,13 +52,16 @@ void main() {
         now: () => at,
       )..add(const FormatsRequested());
       await Future<void>.delayed(Duration.zero);
-      bloc.add(const LookupRequested(LookupWay.serial, '0001000001'));
+      bloc.add(
+        const LookupRequested('https://www.ziskaverify.com/q/abcabcabcabc'),
+      );
       await Future<void>.delayed(Duration.zero);
 
       final checked = bloc.state.checked!;
       expect(checked.shown, sent.single);
-      expect(checked.shown, startsWith('000'));
-      expect(checked.way, LookupWay.serial);
+      // As read: lower case is sent as it is (the server reads capitals).
+      expect(checked.shown, 'abcabcabcabc');
+      expect(bloc.state.result!.at, DateTime.utc(2026, 11, 25, 3, 14));
       await bloc.close();
     });
   });

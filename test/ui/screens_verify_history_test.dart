@@ -26,12 +26,11 @@ import 'ui_helpers.dart';
 
 /// Section C, part 2 of docs/test-cases/15-ui.md: Verify, the scanner, the
 /// result, and History in each state, through the flow harness and the
-/// fake backend (TC-UI-087 … -100, -107 … -112).
+/// fake backend (TC-UI-087 … -090, -092 … -100, -107 … -112).
 void main() {
   setUpAll(loadUiFonts);
   hideFlavourRibbon();
   final l10n = lookupAppLocalizations(const Locale('en'));
-  final input = find.byKey(const Key('verify.input'));
   final camera = find.byKey(const Key('verify.camera'));
 
   /// The app at 1 ×, before anything slow is asked, so a loading state can
@@ -40,16 +39,8 @@ void main() {
     WidgetTester tester, {
     Map<String, dynamic>? profile,
     Map<String, Answer> overrides = const {},
-
-    /// The serial card (off in every build): only for its own tests.
-    bool showSerialForm = false,
   }) async {
-    final app = await startApp(
-      tester,
-      profile: profile,
-      overrides: overrides,
-      showSerialForm: showSerialForm,
-    );
+    final app = await startApp(tester, profile: profile, overrides: overrides);
     await atOneX(tester);
     return app;
   }
@@ -128,23 +119,15 @@ void main() {
 
   group('Verify tab', () {
     uiTest('TC-UI-087 verify tab, every tile', (tester, shot) async {
-      await start(tester, profile: Roles.supervisor, showSerialForm: true);
+      await start(tester, profile: Roles.supervisor);
       expect(find.text(l10n.welcomeBack), findsOneWidget);
       expect(find.text('Karim Supervisor'), findsOneWidget);
       expect(find.byIcon(LucideIcons.user), findsWidgets);
       expect(find.text(l10n.verifyItemTitle), findsOneWidget);
       expect(find.byType(SegmentedButton<Object?>), findsNothing);
-      expect(find.text(l10n.typeSerialLabel.toUpperCase()), findsOneWidget);
       expect(find.text(l10n.wayHiddenCode), findsNothing);
-      expect(input, findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('verify.submit')),
-          matching: find.text(l10n.verifyButtonLookup),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text(l10n.clear), findsOneWidget);
+      // QR only (2026-12-06): the camera and the tools, nothing to type in.
+      expect(find.byType(TextField), findsNothing);
       // The camera is the tab's first thing: no card to open it.
       expect(find.byKey(const Key('verify.camera')), findsOneWidget);
       // The Figma's decoration: a faint honeycomb in the header.
@@ -153,13 +136,6 @@ void main() {
       );
       expect(pattern.kind, PatternKind.hexagons);
       expect(pattern.color, AppColors.onPrimaryFaint);
-      // The serial's # (the Figma "Label ID"); a hidden code is never
-      // typed (backend D62).
-      Finder fieldIcon(IconData icon) => find.descendant(
-        of: find.byKey(const Key('verify.input')),
-        matching: find.byIcon(icon),
-      );
-      expect(fieldIcon(LucideIcons.hash), findsOneWidget);
       await shot('screen_verify_all');
       await expectRole(
         tester,
@@ -221,20 +197,6 @@ void main() {
       await shot('screen_verify_formats_failed');
     });
 
-    uiTest('TC-UI-091 verify tab: input refused', (tester, shot) async {
-      final app = await start(tester, showSerialForm: true);
-      await app.typeSerial('1' * 20);
-      const message = 'A serial has digits only, up to 19 digits.';
-      expect(find.text(message), findsOneWidget);
-      expect(drawnStyle(tester, find.text(message)).color, AppColors.danger);
-      expect(
-        tester.getRect(find.text(message)).top,
-        greaterThan(tester.getRect(input).top),
-      );
-      expect(app.backend.sent('POST', 'lookups'), isEmpty);
-      await shot('screen_verify_refused');
-    });
-
     uiTest('TC-UI-092 verify tab: rate limited', (tester, shot) async {
       await lookUp(
         tester,
@@ -273,7 +235,7 @@ void main() {
       final camera = tester.getRect(find.byKey(const Key('verify.camera')));
       final title = tester.getRect(find.byKey(const Key('verify.cameraTitle')));
       // Title and hint above the frame, the status below it, inside the
-      // camera; the serial field under the camera.
+      // camera.
       final hint = tester.getRect(find.byKey(const Key('scanner.hint')));
       final frame = tester.getRect(find.byKey(const Key('scanner.frame')));
       final status = tester.getRect(find.byKey(const Key('scanner.status')));
@@ -294,7 +256,7 @@ void main() {
     });
 
     uiTest('TC-UI-095 the Check tab: camera refused', (tester, shot) async {
-      final app = await start(tester, showSerialForm: true);
+      final app = await start(tester);
       app.scanner.problem = ScannerProblem.permissionDenied;
       // The camera is drawn again (another tab and back).
       await app.tap(tab('History'));
@@ -306,20 +268,7 @@ void main() {
       expect(find.byKey(const Key('scanner.frame')), findsNothing);
       expect(find.byKey(const Key('scanner.status')), findsNothing);
       expect(find.byKey(const Key('scanner.torch')), findsNothing);
-      // Typing a serial still works, right under it.
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
       await shot('screen_check_camera_denied');
-    });
-
-    uiTest('TC-UI-172 the serial field is under the camera', (
-      tester,
-      _,
-    ) async {
-      await start(tester, showSerialForm: true);
-      final camera = tester.getRect(find.byKey(const Key('verify.camera')));
-      final field = tester.getRect(find.byKey(const Key('verify.input')));
-      expect(field.top, greaterThan(camera.bottom));
-      expect(find.text(l10n.typeSerialLabel.toUpperCase()), findsOneWidget);
     });
 
     uiTest('TC-UI-173 the camera: the torch', (tester, _) async {
@@ -390,16 +339,15 @@ void main() {
       await shot('screen_check_not_product_qr');
     });
 
-    // The serial card is off unless the build turns on SHOW_SERIAL_FORM
-    // (the user's decision of 2026-11-29); its code is kept.
+    // QR only (the user's decision of 2026-12-06): the serial card and
+    // its code are gone; nothing on the tab takes typing.
     final noCard = [
-      find.byKey(const Key('verify.input')),
+      find.byType(TextField),
       find.byKey(const Key('verify.submit')),
-      find.text(l10n.typeSerialLabel.toUpperCase()),
       find.text(l10n.clear),
     ];
 
-    uiTest('TC-UI-196 the Check tab without the serial card', (
+    uiTest('TC-UI-196 the Check tab has no text field', (
       tester,
       shot,
     ) async {
@@ -427,36 +375,11 @@ void main() {
       await shot('screen_check_no_serial');
     });
 
-    uiTest('TC-UI-197 without the card: failed formats still offer a retry; '
-        'with it on, the card is back', (tester, _) async {
-      await startApp(
-        tester,
-        overrides: {'GET formats': offline()},
-      );
+    uiTest('TC-UI-197 failed formats still offer a retry', (tester, _) async {
+      await startApp(tester, overrides: {'GET formats': offline()});
       // Scanning needs the formats: their retry stays.
       expect(find.byKey(const Key('verify.formatsRetry')), findsOneWidget);
-      expect(find.byKey(const Key('verify.input')), findsNothing);
-
-      await startApp(tester, showSerialForm: true);
-      expect(find.byKey(const Key('verify.input')), findsOneWidget);
-      expect(find.byKey(const Key('verify.submit')), findsOneWidget);
-    });
-
-    uiTest('TC-UI-198 without the card: no hint to type a serial', (
-      tester,
-      _,
-    ) async {
-      final app = await startApp(
-        tester,
-        overrides: {'POST lookups': always(lookup('not_found'))},
-      );
-      app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.resultInvalidTitle), findsWidgets);
-      // Nowhere to type it: no hint, so no Hints card.
-      expect(find.text(l10n.hintTypeSerial), findsNothing);
-      expect(find.byType(HintsCard), findsNothing);
-      expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
     });
   });
 
@@ -537,7 +460,7 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.byType(HintsCard), findsNothing);
+      expect(find.text('HINTS'), findsNothing);
       expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
       expect(find.byKey(const Key('result.contactSupport')), findsOneWidget);
       expect(find.text(l10n.verifyAnother), findsNothing);
@@ -565,9 +488,8 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.byType(HintsCard), findsNothing);
+      expect(find.text('HINTS'), findsNothing);
       expect(find.textContaining('Scan the QR code instead'), findsNothing);
-      expect(find.text(l10n.hintTypeSerial), findsNothing);
       expect(find.textContaining('A serial has digits only'), findsNothing);
       expect(find.byKey(const Key('result.tryAgain')), findsOneWidget);
       await shot('screen_result_not_found_qr_actions');
@@ -585,8 +507,8 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      // The item exists: no typing hints.
-      expect(find.byType(HintsCard), findsNothing);
+      // No hints: there is nothing to type.
+      expect(find.text('HINTS'), findsNothing);
     });
 
     uiTest('TC-UI-165 the verification loader', (tester, shot) async {

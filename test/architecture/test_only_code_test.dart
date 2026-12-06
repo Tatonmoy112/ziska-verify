@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ziska_verify/app/router/route_paths.dart';
@@ -7,47 +6,18 @@ import 'package:ziska_verify/app/router/route_permissions.dart';
 import 'package:ziska_verify/core/services/monitoring/crash_reporting_service.dart';
 import 'package:ziska_verify/core/services/monitoring/firebase_crash_reporting_service.dart';
 import 'package:ziska_verify/features/profile/domain/entities/profile.dart';
-import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
-import 'package:ziska_verify/features/verification/domain/entities/prepared_input.dart';
-import 'package:ziska_verify/features/verification/domain/services/input_format_validator.dart';
-import 'package:ziska_verify/features/verification/presentation/widgets/lookup_messages.dart';
-import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 
 /// TC-ARCH-083 … -085 (docs/test-cases/18-architecture.md): what only tests
 /// used is gone, and the tests read what the app reads (production audit
 /// P-48).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final l10n = lookupAppLocalizations(const Locale('en'));
-  const formats = InputFormats(
-    serialMaxDigits: 19,
-    qr: CodeFormat(length: 12, characters: 'ABC'),
-  );
 
   group('TC-ARCH-083 normal: what the app reads', () {
     test('History is allowed by the history:own permission', () {
       final allowed = routePermissions[RoutePaths.history]!;
       expect(allowed({Permission.ownHistory}), isTrue);
       expect(allowed({Permission.lookup, Permission.report}), isFalse);
-    });
-
-    test('a refused QR is told as "not a product QR"', () {
-      expect(
-        refusedMessage(
-          l10n,
-          const RefusedInput(LookupWay.qr, InputProblem.wrongFormat),
-          formats,
-        ),
-        l10n.notProductQr,
-      );
-      expect(
-        refusedMessage(
-          l10n,
-          const RefusedInput(LookupWay.serial, InputProblem.wrongFormat),
-          formats,
-        ),
-        isNot(l10n.notProductQr),
-      );
     });
   });
 

@@ -42,7 +42,7 @@ class QrReadFilter {
     return true;
   }
 
-  /// The next read of any code is new (Scan again, a typed serial).
+  /// The next read of any code is new (Scan again).
   void forget() {
     _last = null;
     _closedResult = false;

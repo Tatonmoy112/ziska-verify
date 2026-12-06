@@ -19,9 +19,10 @@ import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 
-/// The official's own sessions, scanner sessions and serial stacks alike,
-/// newest first (app API guide §4.5, SRS FR-SCN-16). Shown in the History
-/// tab's **Sessions** view; a row opens that session's checks.
+/// The official's own scanner sessions, newest first (app API guide §4.5,
+/// SRS FR-SCN-16); old serial stacks are not listed (QR only, 2026-12-06).
+/// Shown in the History tab's **Sessions** view; a row opens that
+/// session's checks.
 class SessionsView extends StatelessWidget {
   const SessionsView({required this.onOpenChecks, super.key});
 

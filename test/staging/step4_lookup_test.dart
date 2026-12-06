@@ -12,13 +12,20 @@ import '../flow/harness.dart';
 /// Step 4 of the test-server integration (docs/staging-integration-
 /// 2026-11-22.md): one check, on the server's real answers replayed
 /// offline through the whole app (TC-STG-019 … -024).
+///
+/// The test server's items have no QR codes yet, so its answers of
+/// 2026-11-22 to typed serials are replayed here to a scan: an answer's
+/// shape does not depend on the way it was asked (app API guide §4.2), and
+/// the app checks by QR only (2026-12-06).
 void main() {
-  /// The server's answers by the value sent, as found on 2026-11-22.
+  /// The server's answers by the QR value sent; all but the last were
+  /// recorded for a typed serial on 2026-11-22 (1, 0…01, 1000001 and
+  /// 1234567890).
   const byValue = {
-    '1': 'lookup_serial_valid_200.json',
-    '0000000000000000001': 'lookup_serial_checked_before_200.json',
-    '1000001': 'lookup_serial_unassigned_200.json',
-    '1234567890': 'lookup_serial_not_found_200.json',
+    'GENUINE00001': 'lookup_serial_valid_200.json',
+    'GENUINE00002': 'lookup_serial_checked_before_200.json',
+    'UNASSIGNED01': 'lookup_serial_unassigned_200.json',
+    'NOTFOUND0001': 'lookup_serial_not_found_200.json',
     'Q8F2KD91XA7M': 'lookup_qr_not_found_200.json',
   };
 
@@ -28,23 +35,19 @@ void main() {
     'POST lookups': (r) => stagingScripted(byValue[(r.data as Map)['value']]!),
   };
 
-  Future<FlowApp> check(WidgetTester tester, String serial) async {
-    final app = await startApp(
-      tester,
-      showSerialForm: true,
-      overrides: server(),
-    );
-    await app.typeSerial(serial);
+  Future<FlowApp> check(WidgetTester tester, String value) async {
+    final app = await startApp(tester, overrides: server());
+    await app.scan(qrOf(value));
     return app;
   }
 
   testWidgets('TC-STG-019 genuine: every field of the item as sent', (
     tester,
   ) async {
-    final app = await check(tester, '1');
+    final app = await check(tester, 'GENUINE00001');
     expect(app.backend.sent('POST', 'lookups').single.data, {
-      'way': 'serial',
-      'value': '1',
+      'way': 'qr',
+      'value': 'GENUINE00001',
     });
     expect(find.text('Genuine Product'), findsOneWidget);
     expect(find.text('MA-2026-000005'), whileReferenceShown(findsOneWidget));
@@ -78,7 +81,7 @@ void main() {
       'DEC-431)', (tester) async {
     // The recording (a second check, once `checked_before`) is edited to
     // DEC-431's answer; it is to be re-recorded when the test server has it.
-    await check(tester, '0000000000000000001');
+    await check(tester, 'GENUINE00002');
     expect(find.text('Genuine Product'), findsOneWidget);
     expect(find.textContaining('check number'), findsNothing);
     expect(find.textContaining('needs attention'), findsNothing);
@@ -87,7 +90,7 @@ void main() {
   testWidgets('TC-STG-021 not in a batch: no item in the answer', (
     tester,
   ) async {
-    await check(tester, '1000001');
+    await check(tester, 'UNASSIGNED01');
     expect(find.text('Invalid Product'), findsWidgets);
     expect(find.text('MA-2026-000001'), whileReferenceShown(findsWidgets));
     expect(tester.takeException(), isNull);
@@ -96,10 +99,10 @@ void main() {
   testWidgets('TC-STG-022 not found: the reference and what was entered', (
     tester,
   ) async {
-    await check(tester, '1234567890');
+    await check(tester, 'NOTFOUND0001');
     expect(find.text('Invalid Product'), findsWidgets);
     expect(find.text('MA-2026-000006'), whileReferenceShown(findsWidgets));
-    expect(find.text('1234567890'), findsWidgets);
+    expect(find.text('NOTFOUND0001'), findsWidgets);
   });
 
   testWidgets('TC-STG-023 a QR from the camera: only its 12 characters '
@@ -128,7 +131,7 @@ void main() {
     });
 
     test('letters in a serial: the server records it as not found (the '
-        'app refuses it before sending)', () {
+        'app sends no serial)', () {
       final answer = stagingAnswer('lookup_serial_letters_200.json');
       final data =
           (answer['body'] as Map<String, dynamic>)['data']

@@ -50,7 +50,6 @@
 | TC-PROF-032 | TalkBack in Bangla | A11Y | P3 | DEVICE | ✋ | Real phone; app in Bangla; TalkBack on | Swipe through Login, Check, a result | Every item read in Bangla | §14, §16 |
 | TC-PROF-033 | Password rules in Bangla | I18N | P3 | AUTO | ✅ `flow/language_flow_test` | App in Bangla | Set a new password; type `পাসওয়ার্ড১` | The three rules in Bangla, all ticked; Save enabled | §6, §16 |
 | TC-PROF-034 | A Bangla reader checks the texts | UI | P2 | DEVICE | ✋ | Real phone; app in Bangla; a Bangla reader | Visit every screen and every error | Every text correct and natural; none in English except server fallbacks | §16 |
-| TC-PROF-035 | Bangla digits typed into a serial | EDGE | P2 | AUTO | ✅ `flow/language_flow_test`, `verification/presentation/serial_input_formatter_test` | App in Bangla; a Bangla keyboard | Type `১০০০০০১` as a serial | The field shows `1000001` and `1000001` is sent: Bangla digits are read as 0–9 (the app's answer to open question 19) | §13.1, §16 |
 | TC-PROF-036 | The check counts | POS | P2 | AUTO | ✅ `ui/screens_reports_profile_test`, `features/history/check_totals_cubit_test`, `flow/profile_totals_flow_test` | Fake backend; R2 (field inspector, `history:own`); totals 120 / 104 / 6 / 9 / 1 (the Postman example since `c754f5c`) | Open Profile | **Checks** 120, **Genuine** 104 (green), **Invalid** 16 (red: warnings, not found and not in a batch); one `GET checks` with `limit=1` and no filters | §13.7 |
 | TC-PROF-037 | No counts without History | ROLE | P2 | AUTO | ✅ `ui/screens_reports_profile_test`, `flow/profile_totals_flow_test` | Fake backend; a retail seller without `history:own` | Open Profile | No count cards and no failure line; no `GET checks` sent | §13.7, §7 |
 | TC-PROF-038 | Counts that cannot load | NEG | P2 | AUTO | ✅ `ui/screens_reports_profile_test`, `features/history/check_totals_cubit_test` | Fake backend; `GET checks` answers 500 once, then the first page | Open Profile; tap **Try Again** | "Your counts couldn't load." with **Try Again**; then the counts; a first page without `totals` counts as not loaded; the last counts stay while asked again | §13.7 |
@@ -75,3 +74,11 @@
 ## Spec gaps in this file
 
 See [README §7](README.md#7-open-questions-spec-gaps): 2 (the language switch, built 2026-11-19; the Bangla texts wait for the client's review), 18 (the language at the first start: English, the app's answer), 19 (Bangla digits typed into a serial: read as 0–9, the app's answer).
+
+## Withdrawn (the user's decision of 2026-12-06)
+
+Not counted and not run: kept so the IDs stay traceable. IDs are not reused.
+
+**The typed-serial card: removed (the user's decision of 2026-12-06: the app checks products by QR code only). The Check tab has no field to type a serial in; its tests and golden images are deleted.**
+
+- TC-PROF-035 · Bangla digits typed into a serial

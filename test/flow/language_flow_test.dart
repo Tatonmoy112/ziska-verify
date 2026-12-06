@@ -7,7 +7,7 @@ import '../fakes/roles.dart';
 import 'harness.dart';
 
 /// The language switch, English and Bangla (final.md §13.7, §16;
-/// docs/test-cases/09-profile.md TC-PROF-006, -019 … -031, -033, -035;
+/// docs/test-cases/09-profile.md TC-PROF-006, -019 … -031, -033;
 /// TC-HIST-044;
 /// TC-ERR-046).
 void main() {
@@ -19,13 +19,11 @@ void main() {
     Map<String, dynamic>? profile,
     bool loggedIn = true,
     Map<String, Answer> overrides = const {},
-    bool showSerialForm = false,
   }) => startApp(
     tester,
     profile: profile,
     loggedIn: loggedIn,
     overrides: overrides,
-    showSerialForm: showSerialForm,
     preferences: FakePreferencesService(language: 'bn'),
   );
 
@@ -304,29 +302,6 @@ void main() {
     await app.enter(const Key('change.new'), 'পাসওয়ার্ড১');
     await app.enter(const Key('change.repeat'), 'পাসওয়ার্ড১');
     expect(app.enabled(const Key('change.submit')), isTrue);
-  });
-
-  testWidgets('TC-PROF-035 Bangla digits typed into a serial are sent as '
-      '0-9', (tester) async {
-    final app = await startInBangla(tester, showSerialForm: true);
-    const input = Key('verify.input');
-    await app.enter(input, '');
-    // One key at a time, as a Bangla keyboard types.
-    for (final digit in '১০০০০০১'.split('')) {
-      tester.testTextInput.updateEditingValue(
-        TextEditingValue(
-          text: '${app.fieldText(input)}$digit',
-          selection: TextSelection.collapsed(
-            offset: app.fieldText(input).length + 1,
-          ),
-        ),
-      );
-      await tester.pump();
-    }
-    expect(app.fieldText(input), '1000001');
-    await app.tap(find.byKey(const Key('verify.submit')));
-    final body = app.backend.sent('POST', 'lookups').single.data as Map;
-    expect(body.values, contains('1000001'));
   });
 
   testWidgets('TC-ERR-046 the offline banner in Bangla', (tester) async {
