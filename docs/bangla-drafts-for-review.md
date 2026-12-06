@@ -30,6 +30,8 @@
 
 > **Update 2026-11-29 (Title Case):** the English titles, buttons and labels are now in Title Case (the user's decision; final.md §16): 105 rows' English column changed, for example "Check result" to "Check Result". The Bangla texts are unchanged; Bangla has no letter case.
 
+> **Update 2026-12-06:** the app has **342 texts**, and every one has a row below: the seven named only in the notes above now have rows under "Added 2026-11-30". A row marked **Removed** is no longer in the app and needs no review.
+
 The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the language switch could ship; the other 101 were written earlier, with the screens they belong to, and are listed at the end. Both lists are part of the review; every text is in `lib/l10n/app_bn.arb`.
 
 ## How to review
@@ -412,6 +414,20 @@ Asking before a lost stack is sent again (audit 6.2), a lost check answer (audit
 | 9 | `historySearchRefusedBody` | Type a whole serial (digits only) or a whole reference number, such as MA-2026-000123. | পুরো সিরিয়াল (শুধু অঙ্ক) বা পুরো রেফারেন্স নম্বর লিখুন, যেমন MA-2026-000123। | 2026-11-23 | |
 | 10 | `reportDiscardTitle` | Leave This Report? | এই রিপোর্ট ছেড়ে যাবেন? | 2026-11-23 | |
 | 11 | `reportDiscardBody` | What you entered here is not kept: the note, photos, and choices. | এখানে যা দিয়েছেন তা রাখা হবে না: লেখা, ছবি ও বেছে নেওয়া তথ্য। | 2026-11-23 | |
+
+## Added 2026-11-30 (7)
+
+The Consumer Check card on a Genuine result (final.md §19 N14) and the distributor card (N25). Until 2026-12-06 these were named only in the update notes at the top.
+
+| # | Key | English | Bangla | Drafted | Review |
+|---|---|---|---|---|---|
+| 1 | `consumerCheckTitle` | Consumer Check | ভোক্তা যাচাই | 2026-11-30 | |
+| 2 | `consumerCheckLabel` | Hidden Code Check | গোপন কোড যাচাই | 2026-11-30 | |
+| 3 | `consumerChecked` | Checked | যাচাই হয়েছে | 2026-11-30 | |
+| 4 | `consumerNotChecked` | Not Checked | যাচাই হয়নি | 2026-11-30 | |
+| 5 | `distributedBy` | Distributed by | পরিবেশক | 2026-11-30 | |
+| 6 | `weChatLabel` | WeChat | WeChat | 2026-11-30 | |
+| 7 | `copyWeChat` | Copy WeChat Number | WeChat নম্বর কপি করুন | 2026-11-30 | |
 
 ## Added 2026-12-02 (6)
 
