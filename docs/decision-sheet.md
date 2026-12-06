@@ -10,7 +10,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.1 — 2026-11-19 (statuses brought up to date) |
+| Version | 1.2 — 2026-12-06 (Q3, Q4B, Q6 and Q19B answered by the backend guide; Q11 decided) |
 | Questions | 20 (the same numbers as [test-cases README §7](test-cases/README.md#7-open-questions-spec-gaps)) |
 | Plan | [remaining-work-test-plan.md §5](remaining-work-test-plan.md#5-item-3--open-questions) |
 
@@ -18,11 +18,11 @@
 
 | # | Question | Decided by | Status |
 |---|---|---|---|
-| 3 | Which time zone defines a History day | Backend | Open |
-| 4B | Are emails matched without case | Backend | Open |
-| 6 | May a new password equal the current one | Backend | Open |
+| 3 | Which time zone defines a History day | Backend | **Answered (guide §4.5, §5, e163a52):** whole UTC days; the app shows the phone's local day from the UTC days it overlaps (TC-HIST-051 … -054) |
+| 4B | Are emails matched without case | Backend | **Answered (guide §3.1, e163a52): A**, matched in any case |
+| 6 | May a new password equal the current one | Backend | **Answered (guide §3.6, §3.7, e163a52): B**, allowed |
 | 12B | Is `Retry-After` always whole seconds | Backend | **Answered by the app 2026-11-18:** seconds, or an HTTP date still to come, both read (TC-ERR-048) |
-| 19B | Does the server accept only Latin digits | Backend | Open |
+| 19B | Does the server accept only Latin digits | Backend | **Answered (guide §4, e163a52): A**, only 0–9 count; Bangla digits answer `not_found` |
 | 1 | Certificate: when | Client | **Withdrawn** (removed by the backend, SRS v1.2) |
 | 2 | Language switch: when, and the Bangla texts | Client | **Built 2026-11-19;** every text drafted in Bangla, waiting for the client's Bangla reader ([bangla-drafts-for-review.md](bangla-drafts-for-review.md)) |
 | 14 | Hide sensitive screens from screenshots | Client | **Decided 2026-12-01:** the password and code screens only (production audit P-66) |
@@ -34,12 +34,12 @@
 | 8 | Secure storage that cannot be read | App owner | **Decided 2026-11-16** (logged out, never stuck; TC-SESS-034) |
 | 9 | A profile without a permissions list | App owner | Open |
 | 10 | A bulk send cut off | App owner | **Withdrawn** (bulk removed; stacks are one request, guide §4.7) |
-| 11 | Camera or gallery access denied for a photo | App owner | Open |
+| 11 | Camera or gallery access denied for a photo | App owner | **Decided 2026-12-06: A**, with Open Settings (TC-REP-081 … -083) |
 | 12A | A `429` without a usable `Retry-After` | App owner | **Decided 2026-11-17: B** (guide §1: never a number in the app) |
 | 13 | Offline banner: when | App owner | **Built 2026-11-19** |
 | 16 | A certificate that cannot be made | App owner | **Withdrawn** (no certificate) |
 | 18 | The language at the first start | App owner, client | **App answer 2026-11-19: B** (English until chosen); the client may change it |
-| 19A | Bangla digits typed into a serial | App owner | **App answer 2026-11-19: B** (read as 0–9); Q19B still open |
+| 19A | Bangla digits typed into a serial | App owner | **App answer 2026-11-19: B** (read as 0–9); kept by the user 2026-11-23 after Q19B, so the server only ever receives 0–9 |
 | 20 | The §14.1 component list against what is built | App owner | Open |
 | 21 | The colour of a chosen segment or chip | App owner | **Decided 2026-11-15:** navy fill, white text |
 
@@ -48,6 +48,8 @@
 ## Part 1 — Backend Team
 
 ### Q3. Which time zone defines a day in History filters?
+**Answered by the backend (guide §4.5, §5, e163a52):** `from` and `to` are whole UTC days. Neither option as written: the app asks for the UTC days a local day overlaps and keeps the checks inside it, so the official sees the day in the phone's own time zone (TC-HIST-051 … -054).
+
 The app's date picker shows Bangladesh dates and sends `from=2026-10-28&to=2026-10-28` (both included). The portal reads such a date as a UTC day (06:00 to 06:00 Bangladesh time). **Cases:** HIST-010 (and HIST-016 … -018).
 
 | | Option | What the official sees |
@@ -55,27 +57,31 @@ The app's date picker shows Bangladesh dates and sends `from=2026-10-28&to=2026-
 | [ ] | A. A Bangladesh day: 00:00 to 24:00 `+06:00` | A check at 02:00 Bangladesh time is in that day's list |
 | [ ] | B. A UTC day, as the portal | A check at 02:00 Bangladesh time is in the previous day's list; the app adds a note under the date filter |
 
-Other: ______________________ Decided by: __________ Date: ________
+Other: UTC days on the server; the local day kept by the app. Decided by: the backend guide (e163a52) Date: 2026-11-23
 
 ### Q4B. Are emails matched without case?
+**Answered by the backend (guide §3.1, e163a52): A.** The email is matched whatever its capitals, and spaces at either end are ignored.
+
 An official may type `Rahim.Store@Gmail.com` for `rahim.store@gmail.com`, at login or when a retail user is added. **Cases:** AUTH-028, RTL-015.
 
 | | Option | Effect |
 |---|---|---|
-| [ ] | A. The backend matches without case | Login works in any case; adding the same address in other capitals answers `409` |
+| [x] | A. The backend matches without case | Login works in any case; adding the same address in other capitals answers `409` |
 | [ ] | B. The backend matches exactly | The app lowercases every email before sending |
 
-Other: ______________________ Decided by: __________ Date: ________
+Other: ______________________ Decided by: the backend guide (e163a52) Date: 2026-11-23
 
 ### Q6. May a new password be the same as the current one?
+**Answered by the backend (guide §3.6, §3.7, e163a52): B.** A new password may equal the current one; if that changes, the answer will be 403 `policy_denied`, which the app shows with the rules.
+
 **Cases:** AUTH-063.
 
 | | Option | Effect |
 |---|---|---|
 | [ ] | A. Refused by the backend with `403 policy_denied` | The app also refuses it before sending: "Choose a password different from the current one." |
-| [ ] | B. Accepted | No change |
+| [x] | B. Accepted | No change |
 
-Other: ______________________ Decided by: __________ Date: ________
+Other: ______________________ Decided by: the backend guide (e163a52) Date: 2026-11-23
 
 ### Q12B. Is `Retry-After` always a whole number of seconds?
 **Cases:** ERR-025, ERR-027.
@@ -88,14 +94,16 @@ Other: ______________________ Decided by: __________ Date: ________
 Other: ______________________ Decided by: __________ Date: ________
 
 ### Q19B. Does the server accept only Latin digits (0–9) in a serial or hidden code?
+**Answered by the backend (guide §4, e163a52): A.** Only the digits 0–9 count; a value with Bangla digits answers `not_found`. The app keeps reading them as 0–9 (Q19A).
+
 **Cases:** PROF-035, LOOK-026 … -036.
 
 | | Option | Effect |
 |---|---|---|
-| [ ] | A. Latin digits only | Q19A decides what the app does with Bangla digits |
+| [x] | A. Latin digits only | Q19A decides what the app does with Bangla digits |
 | [ ] | B. Bangla digits accepted too | The app sends them as typed |
 
-Other: ______________________ Decided by: __________ Date: ________
+Other: ______________________ Decided by: the backend guide (e163a52) Date: 2026-11-23
 
 ---
 
@@ -226,10 +234,10 @@ Other: ______________________ Decided by: __________ Date: ________
 
 | | Option | Effect |
 |---|---|---|
-| [ ] | A. "Camera access is off. Allow it in Settings to add photos." (and the same for photos), with **Open settings** | Like the scanner |
+| [x] | A. "Camera access is off. Allow it in Settings to add photos." (and the same for photos), with **Open settings** | Like the scanner |
 | [ ] | B. Nothing shown; the photo is not added | No change |
 
-Other: ______________________ Decided by: __________ Date: ________
+Other: ______________________ Decided by: the project owner Date: 2026-12-06
 
 ### Q12A. A `429` without a usable `Retry-After`
 **Decided 2026-11-17: B.** The backend's guide says to go by `Retry-After` and "never by a number written into the app": without a usable value the screen says "Try again later" and a retry is allowed at once; nothing is retried by itself. **Cases:** ERR-025, -027.
