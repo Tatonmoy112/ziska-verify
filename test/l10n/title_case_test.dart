@@ -60,7 +60,8 @@ void main() {
     'reportRetailUserLabel', 'reportChooseRetailUser', 'reportChooseCheck',
     'pickCheck', 'reportNoteLabel', 'reportCheckLabel', 'reportPhotosLabel',
     'reportAddPhoto', 'reportCamera', 'reportGallery', 'reportFile',
-    'reportLeaveTitle', 'reportDiscardTitle',
+    'reportLeaveTitle', 'reportDiscardTitle', 'myReportsReportTitle',
+    'myReportsCheckLinked',
     // Scanner mode and the serial stack.
     'scannerModeTitle', 'serialStackTitle', 'serialStackRetry',
     'serialStackResendTitle', 'serialStackResendConfirm',

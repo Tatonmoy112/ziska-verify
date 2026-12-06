@@ -694,6 +694,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get myReportsEmptyBody => '您提交的报告将显示在这里。使用“新建报告”提交报告。';
 
   @override
+  String myReportsReportTitle(int id) {
+    return '报告 $id';
+  }
+
+  @override
+  String get myReportsCheckLinked => '已关联查验';
+
+  @override
   String myReportsPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

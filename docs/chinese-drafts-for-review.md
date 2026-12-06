@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 333 texts.
+The app has 335 texts.
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -339,3 +339,5 @@ The app has 333 texts.
 | 331 | `reportPhotoSentLine` | Sent as photo {n} of the report. | 已作为报告的第 {n} 张照片发送。 | Added 2026-12-03 (N24) |
 | 332 | `reportSendAgain` | Send Again | 重新发送 | Added 2026-12-03 (N24) |
 | 333 | `reportPhotoCount` | {count} of {max} | {count}/{max} | Added 2026-12-03 (N24) |
+| 334 | `myReportsReportTitle` | Report {id} | 报告 {id} | Added 2026-12-06 (N24) |
+| 335 | `myReportsCheckLinked` | Check Linked | 已关联查验 | Added 2026-12-06 (N24) |

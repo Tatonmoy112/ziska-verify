@@ -213,6 +213,8 @@
   "myReportsTitle": "আমার রিপোর্ট",
   "myReportsEmpty": "আপনি এখনো কোনো রিপোর্ট জমা দেননি।",
   "myReportsEmptyBody": "আপনার পাঠানো রিপোর্ট এখানে দেখা যাবে। পাঠাতে নতুন রিপোর্ট ব্যবহার করুন।",
+  "myReportsReportTitle": "রিপোর্ট {id}",
+  "myReportsCheckLinked": "যাচাই যুক্ত",
   "myReportsPhotos": "{count, plural, =0{কোনো ছবি নেই} =1{১টি ছবি} other{{count}টি ছবি}}",
   "newReport": "নতুন রিপোর্ট",
   "reportFromResult": "ঘটনা রিপোর্ট করুন",

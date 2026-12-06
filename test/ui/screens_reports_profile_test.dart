@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/utils/reference_display.dart';
+import 'package:ziska_verify/features/incidents/presentation/widgets/photo_slots.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
@@ -410,6 +411,74 @@ void main() {
       expect(find.text('Reference: req-mine'), findsOneWidget);
       expect(find.text(l10n.retry), findsOneWidget);
       await shot('screen_my_reports_error');
+    });
+
+    // TC-UI-262: a report's card: "Report 1042" and the date, the note, a
+    // line, then three photo slots with the count and what it links; no
+    // photo is loaded, the app has none (the user's decision of
+    // 2026-12-03, final.md §19 N24, step M1).
+    uiTest('TC-UI-262 my reports: a report card', (tester, _) async {
+      await openMyReports(
+        tester,
+        always(
+          reports([
+            report(1042),
+            report(1041),
+            {...report(1040), 'photos': 3},
+          ]),
+        ),
+      );
+      Finder inCard(int id, Finder f) => find.descendant(
+        of: find.byKey(Key('reports.row.$id')),
+        matching: f,
+      );
+      final title = inCard(1042, find.text(l10n.myReportsReportTitle(1042)));
+      final note = inCard(1042, find.text('Seal is cut on box 1042'));
+      final line = inCard(1042, find.byType(Divider));
+      final slots = inCard(1042, find.byType(PhotoSlots));
+      expect(title, findsOneWidget);
+      expect(find.text('#1042'), findsNothing);
+      expect(line, findsOneWidget);
+      // In order: the title, the note, the line, the slots.
+      expect(tester.getRect(title).bottom, lessThan(tester.getRect(note).top));
+      expect(tester.getRect(note).bottom, lessThan(tester.getRect(line).top));
+      expect(tester.getRect(line).bottom, lessThan(tester.getRect(slots).top));
+
+      // Three slots, one filled for each photo, the count beside them.
+      // The fixture gives a report id % 3 photos: 1042 has 1, 1041 none.
+      for (final (id, count) in [(1042, 1), (1041, 0), (1040, 3)]) {
+        final filled = inCard(id, find.byKey(const Key('photoSlots.filled')));
+        final empty = inCard(id, find.byKey(const Key('photoSlots.empty')));
+        expect(filled, findsNWidgets(count), reason: '$id');
+        expect(empty, findsNWidgets(3 - count), reason: '$id');
+        expect(
+          tester.getSize((count == 0 ? empty : filled).first),
+          const Size.square(PhotoSlots.small),
+        );
+        expect(
+          inCard(id, find.text(l10n.myReportsPhotos(count))),
+          findsOneWidget,
+        );
+        // Never a picture: the app cannot download one (FR-INC-06).
+        expect(inCard(id, find.byType(Image)), findsNothing);
+      }
+
+      // What it links: the check (its reference, or "Check Linked" while
+      // it is hidden, N20) and the retail user; nothing for 1041.
+      expect(
+        inCard(
+          1042,
+          find.text(
+            ReferenceDisplay.shown
+                ? 'MA-2026-0001042'
+                : l10n.myReportsCheckLinked,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(inCard(1042, find.text('Rahim Store')), findsOneWidget);
+      expect(inCard(1041, find.text('Rahim Store')), findsNothing);
+      expect(inCard(1041, find.text(l10n.myReportsCheckLinked)), findsNothing);
     });
   });
 

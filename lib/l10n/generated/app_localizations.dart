@@ -1378,6 +1378,18 @@ abstract class AppLocalizations {
   /// **'Reports you file appear here. Use New report to file one.'**
   String get myReportsEmptyBody;
 
+  /// No description provided for @myReportsReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report {id}'**
+  String myReportsReportTitle(int id);
+
+  /// No description provided for @myReportsCheckLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Linked'**
+  String get myReportsCheckLinked;
+
   /// No description provided for @myReportsPhotos.
   ///
   /// In en, this message translates to:

@@ -721,6 +721,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reports you file appear here. Use New report to file one.';
 
   @override
+  String myReportsReportTitle(int id) {
+    return 'Report $id';
+  }
+
+  @override
+  String get myReportsCheckLinked => 'Check Linked';
+
+  @override
   String myReportsPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

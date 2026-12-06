@@ -463,6 +463,15 @@ Report Incident's photos card (final.md §19 N24): the places taken.
 |---|---|---|---|---|---|
 | 1 | `reportPhotoCount` | {count} of {max} | {max}টির মধ্যে {count}টি | 2026-12-03 | |
 
+## Added 2026-12-06
+
+My Reports' report card (final.md §19 N24, step M1): its title, and a linked check while the reference is hidden.
+
+| # | Key | English | Bangla | Drafted | Review |
+|---|---|---|---|---|---|
+| 1 | `myReportsReportTitle` | Report {id} | রিপোর্ট {id} | 2026-12-06 | |
+| 2 | `myReportsCheckLinked` | Check Linked | যাচাই যুক্ত | 2026-12-06 | |
+
 ## After the review
 
 Corrections go into `lib/l10n/app_bn.arb`, then `flutter gen-l10n`, then `flutter test test/l10n test/ui/wording_test.dart` (every key present, placeholders kept, no "verify" wording) and the Bangla goldens (`flutter test --tags golden test/ui/consistency_fit_test.dart`).

@@ -11,6 +11,7 @@ import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/incidents/domain/entities/report.dart';
 import 'package:ziska_verify/features/incidents/presentation/bloc/my_reports_bloc.dart';
 import 'package:ziska_verify/features/incidents/presentation/screens/report_incident_screen.dart';
+import 'package:ziska_verify/features/incidents/presentation/widgets/photo_slots.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
@@ -87,6 +88,7 @@ class _ReportTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -103,18 +105,17 @@ class _ReportTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Text('#${report.id}', style: AppTypography.bodyStrong),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: OneLineText(
-                    DisplayTime.dateTime(report.at, locale),
-                    style: AppTypography.caption,
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
+            // The title, and its date under it: side by side, a long date
+            // would not fit a small phone at a large font (N24, step M1).
+            OneLineText(
+              l10n.myReportsReportTitle(report.id),
+              style: AppTypography.bodyStrong,
+            ),
+            OneLineText(
+              DisplayTime.dateTime(report.at, locale),
+              style: AppTypography.caption.copyWith(
+                color: AppColors.textMuted,
+              ),
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(
@@ -123,7 +124,11 @@ class _ReportTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTypography.body,
             ),
-            const SizedBox(height: AppSpacing.xs),
+            // The note above the line; its photos and links under it (N24,
+            // step M1).
+            const SizedBox(height: AppSpacing.sm),
+            const Divider(height: 1, color: AppColors.border),
+            const SizedBox(height: AppSpacing.sm),
             _ReportMeta(report: report, runSpacing: AppSpacing.xxs),
           ],
         ),
@@ -135,13 +140,14 @@ class _ReportTile extends StatelessWidget {
 /// One report in full: the whole note, its time, photos, check, and retail
 /// user (SRS UC-09). Photos are not downloadable in the app (FR-INC-06).
 Future<void> _showReport(BuildContext context, Report report) {
+  final l10n = AppLocalizations.of(context);
   final locale = Localizations.localeOf(context).toLanguageTag();
   return AppBottomSheet.show<void>(
     context,
     // Across the screen whatever the note's length (F-6): the sheet's.
     builder: (_) => AppBottomSheet(
       key: const Key('reports.detail'),
-      title: '#${report.id}',
+      title: l10n.myReportsReportTitle(report.id),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -175,18 +181,41 @@ class _ReportMeta extends StatelessWidget {
       spacing: AppSpacing.md,
       runSpacing: runSpacing,
       children: [
-        _Meta(
-          icon: LucideIcons.image,
-          text: l10n.myReportsPhotos(report.photos),
-        ),
-        // Hidden while the reference is (N20).
-        if (report.checkRef case final ref? when ReferenceDisplay.shown)
-          _Meta(icon: LucideIcons.fileCheck, text: ref),
+        // Three slots, one filled for each photo, and the count (N24).
+        _PhotoMeta(count: report.photos),
+        // The reference, or "Check Linked" while it is hidden (N20).
+        if (report.checkRef case final ref?)
+          _Meta(
+            icon: LucideIcons.fileCheck,
+            text: ReferenceDisplay.shown ? ref : l10n.myReportsCheckLinked,
+          ),
         if (report.retailUserName case final name?)
           _Meta(icon: LucideIcons.store, text: name),
       ],
     );
   }
+}
+
+/// A report's photos: [PhotoSlots] and the count's text beside them.
+class _PhotoMeta extends StatelessWidget {
+  const _PhotoMeta({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      PhotoSlots(count: count),
+      const SizedBox(width: AppSpacing.xs),
+      Flexible(
+        child: OneLineText(
+          AppLocalizations.of(context).myReportsPhotos(count),
+          style: AppTypography.caption,
+        ),
+      ),
+    ],
+  );
 }
 
 class _Meta extends StatelessWidget {

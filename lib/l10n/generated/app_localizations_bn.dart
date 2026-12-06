@@ -719,6 +719,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপনার পাঠানো রিপোর্ট এখানে দেখা যাবে। পাঠাতে নতুন রিপোর্ট ব্যবহার করুন।';
 
   @override
+  String myReportsReportTitle(int id) {
+    return 'রিপোর্ট $id';
+  }
+
+  @override
+  String get myReportsCheckLinked => 'যাচাই যুক্ত';
+
+  @override
   String myReportsPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

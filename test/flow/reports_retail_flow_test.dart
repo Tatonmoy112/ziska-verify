@@ -207,7 +207,7 @@ void main() {
       final app = await startApp(tester);
       await openTile(app, const Key('verify.tool.myReports'));
 
-      expect(find.text('#1042'), findsOneWidget);
+      expect(find.text('Report 1042'), findsOneWidget);
       expect(find.text('2 photos'), findsOneWidget);
       expect(find.text('Rahim Store'), findsOneWidget);
       final before = app.backend.sent('GET', 'incidents').length;
@@ -217,7 +217,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
-      expect(find.text('#1042'), findsOneWidget);
+      expect(find.text('Report 1042'), findsOneWidget);
       expect(
         app.backend.sent('GET', 'incidents').length,
         greaterThan(before),

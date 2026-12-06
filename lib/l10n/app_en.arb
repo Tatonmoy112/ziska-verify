@@ -399,6 +399,15 @@
   "myReportsTitle": "My Reports",
   "myReportsEmpty": "You have not filed any report yet.",
   "myReportsEmptyBody": "Reports you file appear here. Use New report to file one.",
+  "myReportsReportTitle": "Report {id}",
+  "@myReportsReportTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "myReportsCheckLinked": "Check Linked",
   "myReportsPhotos": "{count, plural, =0{No photos} =1{1 photo} other{{count} photos}}",
   "@myReportsPhotos": {
     "placeholders": {
