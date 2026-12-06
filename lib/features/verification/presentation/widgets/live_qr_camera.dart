@@ -218,18 +218,24 @@ class _LiveQrCameraState extends State<LiveQrCamera> {
                     ? AppSpacing.md +
                           (widget.failed ? _buttonHeight + AppSpacing.sm : 0)
                     : null,
-                // A 429 counts down from its Retry-After (guide §1).
+                // A 429 counts down from its Retry-After (guide §1); at 0
+                // its text goes and Scan again is left, as FailureBanner
+                // (TC-ERR-026: never "Try again in 0 s.").
                 child: RetryCountdown(
                   until: widget.retryAt,
-                  builder: (context, seconds) => Center(
-                    child: _Status(
-                      busy: widget.busy,
-                      message: seconds > 0
-                          ? l10n.errorRateLimited(seconds)
-                          : widget.message,
-                      requestId: widget.requestId,
+                  builder: (context, seconds) => switch (seconds) {
+                    0 when widget.retryAt != null && widget.failed =>
+                      const SizedBox.shrink(),
+                    _ => Center(
+                      child: _Status(
+                        busy: widget.busy,
+                        message: seconds > 0
+                            ? l10n.errorRateLimited(seconds)
+                            : widget.message,
+                        requestId: widget.requestId,
+                      ),
                     ),
-                  ),
+                  },
                 ),
               ),
             // Scan again: after a failed scan only.
