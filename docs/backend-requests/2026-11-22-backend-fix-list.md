@@ -3,6 +3,8 @@
 **From:** the mobile app team. **To:** the ProtectB backend team.
 **Server:** `https://testapp.protecb.com`, client `ziska-test`. **Your docs checked:** `ProtectB-DOCS` at commit 5d96a91.
 
+> **Status 2026-12-06:** your guide has answered six of the seven items since this list was sent (`app-api-guide.md` at e163a52 and later; the app's copy is `docs/protectb-api/`). Item 1 (test data) is still open, and item 2 is written down but was not yet on the test server when we last checked (2026-11-23). Each item's **Status** below says where it stands.
+
 ## What this is
 
 We connected the Track & Trace app to your test server and checked every route the app uses, step by step. The details are in `docs/staging-integration-2026-11-22.md`.
@@ -24,12 +26,12 @@ Every problem on the app's side is fixed (see "Already settled" at the end). The
 | # | Problem | Kind | Priority | Status |
 |---|---|---|---|---|
 | 1 | The test server is missing test data | Data, no code | **High** | Open |
-| 2 | Letters are counted two different ways | Code, small | **High** | Open |
-| 3 | "Not now" (postpone the forced password change) has no route | Code, feature | **High** | Open (confirmed by the client) |
-| 4 | The app's date filter may use UTC days, not Bangladesh days | Code or decision | Medium | Open: please confirm |
-| 5 | Rules the server follows but the app guide does not state | Docs | Medium | Open |
-| 6 | A new password may equal the current one | Decision, docs | Low | Open: please confirm |
-| 7 | A bodiless request sent as JSON with an empty body is refused | Code, small | Low | Open |
+| 2 | Letters are counted two different ways | Code, small | **High** | Answered (guide §1: code points); not on the test server on 2026-11-23 |
+| 3 | "Not now" (postpone the forced password change) has no route | Code, feature | **High** | Withdrawn by the backend (D65) |
+| 4 | The app's date filter may use UTC days, not Bangladesh days | Code or decision | Medium | Answered: whole UTC days (guide §4.5, §5) |
+| 5 | Rules the server follows but the app guide does not state | Docs | Medium | Written down (guide §3.1, §3.4, §4, §4.1) |
+| 6 | A new password may equal the current one | Decision, docs | Low | Answered: allowed (guide §3.6, §3.7) |
+| 7 | A bodiless request sent as JSON with an empty body is refused | Code, small | Low | Answered: option (b) (guide §1) |
 
 ---
 
@@ -77,7 +79,7 @@ Because of this, these checks could not be run against the server:
 - **What we look at:** a QR scan in Scanner mode, each warning reason on the result screen, the product picture, the retail-user picker, and the forced change with "Not now" (after item 3).
 - **The case IDs:** TC-STG-025, -040 and -046, then TC-AUTH-055 to -063, -080 and -095.
 
-**Status:** Open.
+**Status:** Open. Still the case on 2026-12-06: `ziska-test` has no QR value, product picture, warning item or retail user. Your build guide (§6) now offers a test client, `demo-pharma`, with a test sheet; the app is set up for `ziska-test` (2026-11-22), so we still need the data there, or the test sheet for `demo-pharma`.
 
 ---
 
@@ -110,7 +112,7 @@ Because of this, these checks could not be run against the server:
 
 **How we will check it:** our checker's `lengths` and `signup-probe` steps (no real sign-up is sent), and the cases TC-MIG-065 and TC-REP-063.
 
-**Status:** Open.
+**Status:** Answered. Guide §1: "a character is one Unicode code point, so an emoji counts as one" (DEC-429). On 2026-11-23 the test server still counted an emoji as two in a sign-up name. The app's change to code points is ready on branch `hold/code-point-lengths`; we merge it when your server accepts 99 letters and an emoji.
 
 ---
 
@@ -142,7 +144,7 @@ Because of this, these checks could not be run against the server:
 
 **How we will check it:** a first-password login on the test server (from item 1), "Not now", check an item, log out, log in again, then change the password. The case is TC-AUTH-095.
 
-**Status:** Open.
+**Status:** Withdrawn by you (D65, guide e163a52): there is no "Not now". A forced change cannot be postponed; a password the office replaces may come with `must_change_password: false` (§3.2). The app removed "Not now", its route, fields and Profile reminder on 2026-11-23.
 
 ---
 
@@ -165,7 +167,7 @@ Because of this, these checks could not be run against the server:
 
 **How we will check it:** one check after 00:00 Dhaka, then History filtered by that day.
 
-**Status:** Open: please confirm.
+**Status:** Answered: **whole UTC days** (guide §4.5, §5). The app shows a day in the phone's own time zone by asking for the UTC days it overlaps and keeping the checks inside it (TC-HIST-051 … -054).
 
 ---
 
@@ -184,7 +186,7 @@ Each of these was seen on the test server or is in your other docs. Please copy 
 
 **What the app does:** it already follows each rule. It reads leading zeros away, turns Bangla digits into 0–9 before sending, sends QR values as read, and handles both refresh answers.
 
-**Status:** Open.
+**Status:** Written down (guide, "Written down 2026-11-22"): email in any case (§3.1), a renewal during a forced change answers 200 with `must_change_password: true` (§3.4), and how a QR value and a serial are read (§4, §4.1). The app already followed each rule.
 
 ---
 
@@ -200,7 +202,7 @@ Each of these was seen on the test server or is in your other docs. Please copy 
 
 **What the app does:** it sends the password and shows the server's answer, so it works either way.
 
-**Status:** Open: please confirm.
+**Status:** Answered: allowed (guide §3.6, §3.7); a later refusal would answer 403 `policy_denied`, which the app shows with the password rules.
 
 ---
 
@@ -226,7 +228,7 @@ Each of these was seen on the test server or is in your other docs. Please copy 
 
 **What the app does:** it sends these requests bare, so it is not affected.
 
-**Status:** Open.
+**Status:** Answered: option (b). Guide §1: a route with no body takes no body and no `Content-Type: application/json` header. The app already sends these requests bare.
 
 ---
 
