@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:ziska_verify/core/utils/wire_value.dart';
+import 'package:ziska_verify/features/verification/domain/entities/distributor.dart';
 
 part 'lookup.freezed.dart';
 
@@ -148,6 +149,11 @@ abstract class LookupResult with _$LookupResult {
     /// Whether consumers checked this code on the client's website; `null`
     /// when the answer does not say (final.md §19 N14).
     bool? consumerChecked,
+
+    /// Who the client gave the item to; `null` when nobody, when the
+    /// answer does not say (an older server, a result with no item), or
+    /// when what it says is not of the documented shape (final.md §19 N25).
+    Distributor? distributor,
   }) = _LookupResult;
 
   const LookupResult._();

@@ -10,7 +10,14 @@ on it, step by step, is `app-build-guide.md`._
 > holds up to 50 serials, 500 a minute per official. Build against our test
 > server (`app-build-guide.md` §6), this guide and the Postman collection.
 >
-> **Changed 2026-11-26 (DEC-431): the lookup answer.** A genuine item is
+> **New 2026-12-02, being built: the distributor.** A found item
+> (`valid` or `warning`) adds `distributor`: who the client gave this item to,
+> with their name, phone, email, WhatsApp, WeChat, region and contact person, or
+> `null` when the item was given to nobody. The history adds the distributor's
+> name. Nothing else changes, and an app that ignores the field keeps working.
+> §4.2, §4.3, §4.7, §5.
+>
+> **Changed 2026-11-26: the lookup answer.** A genuine item is
 > `valid` on every check, the first or the tenth: `checked_before` is no longer
 > a reason, and `count` is no longer sent (we still count every check). Every
 > lookup answer adds `at` (the check's time, UTC) and `city` (where it was made,
@@ -22,7 +29,7 @@ on it, step by step, is `app-build-guide.md`._
 > **Changed 2026-11-22** (from the app team's test-server report): every length
 > counts characters, an emoji as one (§1; until now a name and a search counted it
 > as two); a password the client's office replaces may come with
-> `must_change_password: false` (§3.2, DEC-429). There is no "Not now".
+> `must_change_password: false` (§3.2). There is no "Not now".
 >
 > **Written down 2026-11-22** (nothing changed on the server; from the app team's
 > test-server report): a route with no body takes no JSON header (§1); the email
@@ -532,15 +539,18 @@ What a valid input looks like, so the app can check it before sending:
             "item": { "serial": "1000001", "code": "*****7K2",
                       "product": { "name": "Paracetamol 500", "generic_name": "Paracetamol",
                                    "short_name": "PCM500", "picture_url": "https://…" },
-                      "batch": { "number": "B-1042", "made": "2026-01-10", "expires": "2027-09-30" } } } }
+                      "batch": { "number": "B-1042", "made": "2026-01-10", "expires": "2027-09-30" } },
+            "distributor": { "name": "Dhaka Pharma Ltd", "phone": "+8801712345678",
+                             "email": "orders@dhakapharma.example", "whatsapp": "+8801712345678",
+                             "wechat": null, "region": "Dhaka", "contact_person": "Rahim Uddin" } } }
 ```
 
 **`result`** is one of:
 
 | `result` | Meaning | What comes with it |
 |---|---|---|
-| `valid` | The item is genuine and nothing is wrong with it, on every check: the first or a later one | `item`, `consumer` |
-| `warning` | The item is genuine but needs attention: see `reasons` | `item`, `consumer`, `reasons` |
+| `valid` | The item is genuine and nothing is wrong with it, on every check: the first or a later one | `item`, `consumer`, `distributor` |
+| `warning` | The item is genuine but needs attention: see `reasons` | `item`, `consumer`, `distributor`, `reasons` |
 | `not_found` | No item of this client has this serial or QR value | nothing else |
 | `unassigned` | The item exists but has not been given to a batch yet | nothing else |
 
@@ -562,7 +572,7 @@ and be checked again.
   the check fast in the history (§5) and in the client's portal. Every answer
   has one, `not_found` and `unassigned` included.
 - **A later check of a genuine item is `valid`, like its first** (since
-  2026-11-26, DEC-431). We still count and number every check on our side; the
+  2026-11-26). We still count and number every check on our side; the
   number is not sent, and who made earlier checks is never sent. Checks made
   before that date are brought to the same rule when it is installed: an old
   repeat shows as `valid` in the history (§5), and `checked_before` is never
@@ -585,6 +595,16 @@ and be checked again.
   recalled code, or one past the client's limit) does not. When our staff reset a code's
   count, it starts again from 0. Officials' checks never count here, and a check
   in the app never uses up a consumer's attempts.
+- `distributor` (with `valid` and `warning`; new 2026-12-02) is who
+  the client gave this item to, by its serial: `null` when it was given to
+  nobody. `name`, `phone` and `email` are always there; `whatsapp`, `wechat`,
+  `region` and `contact_person` may be `null`, but at least one of `whatsapp`
+  and `wechat` is set. `phone` and `whatsapp` are `+` and 8 to 15 digits: a
+  WhatsApp number can open a chat (`https://wa.me/` and the digits without
+  `+`). `wechat` is a WeChat ID (`dhakapharma_01`) or a phone number: WeChat
+  has no link that opens a chat, so show it with a "copy" button. The details
+  are the distributor's as they are now; the distributor is the one who held the
+  item when the check was made.
 - `item.code` is the hidden code masked: `*****` and its last 3 characters,
   whatever its length. The full hidden code is never sent.
 - `item.product.picture_url`, `short_name` and the batch's `made` and
@@ -630,6 +650,7 @@ session.
                       "product": { "name": "Paracetamol 500", "generic_name": "Paracetamol",
                                    "short_name": "PCM500", "picture_url": "https://…" },
                       "batch": { "number": "B-2291", "made": "2026-01-10", "expires": "2026-09-30" } },
+            "distributor": null,
             "repeat": false,
             "session": { "id": "7f3c2a10-5b1e-4c8e-9d4a-2e6f0b9c1d33",
                          "scanned": 41, "valid": 38, "warning": 2, "not_found": 1, "unassigned": 0,
@@ -641,8 +662,8 @@ session.
 - **`way` must be `qr`** in a session. Typed serials stay on the one-item
   screen, or go as a stack (§4.7).
 - **`repeat: true`**: this QR was already scanned in this session. The answer is
-  the **first** scan's (the same `ref`, result, `at` and `city`; `consumer` as it
-  is now); it is not counted again and
+  the **first** scan's (the same `ref`, result, `at`, `city` and distributor;
+  `consumer` and the distributor's details as they are now); it is not counted again and
   adds no check, so `session` does not change. Show "already scanned". The
   same item scanned in another session, or outside one, counts as usual.
 - **`session`**: `scanned` is the different items scanned in this session so
@@ -745,9 +766,9 @@ scanner mode.
                          "scanned": 3, "valid": 1, "warning": 1, "not_found": 1, "unassigned": 0 },
             "items": [
               { "serial": "1000001", "ref": "MA-2026-004200", "result": "valid",
-                "at": "…", "city": "Dhaka", "consumer": { … }, "item": { … } },
+                "at": "…", "city": "Dhaka", "consumer": { … }, "item": { … }, "distributor": { … } },
               { "serial": "1000002", "ref": "MA-2026-004201", "result": "warning", "reasons": ["recalled"],
-                "at": "…", "city": "Dhaka", "consumer": { … }, "item": { … } },
+                "at": "…", "city": "Dhaka", "consumer": { … }, "item": { … }, "distributor": null },
               { "serial": "1000003", "ref": "MA-2026-004202", "result": "not_found", "at": "…", "city": "Dhaka" } ] } }
 ```
 
@@ -755,7 +776,7 @@ scanner mode.
   `way: "serial"`. One that is no serial of this client answers `not_found`.
 - **A serial sent twice** is checked once and answered once. `items` follows the
   order sent, without the repeats; each entry is the answer of §4.2 for that
-  serial (`ref`, `result`, `at`, `city`, and `reasons`, `consumer` and `item` as there), with the
+  serial (`ref`, `result`, `at`, `city`, and `reasons`, `consumer`, `item` and `distributor` as there), with the
   `serial` as sent.
 - **Every serial is one check:** its own reference number, its own row in the
   history (§5), counted as any check, and telling the client's office of a
@@ -802,7 +823,8 @@ GET checks?limit=50&result=warning&way=qr&from=2026-10-01&to=2026-10-28&search=1
   "data": { "checks": [ { "ref": "MA-2026-000123", "at": "2026-10-28T10:02:11Z", "way": "qr",
                           "result": "valid", "reasons": [],
                           "serial": "1000001", "product": "Paracetamol 500", "batch": "B-1042",
-                          "city": "Dhaka", "official": "Asha Rao", "session_id": null } ],
+                          "city": "Dhaka", "official": "Asha Rao", "session_id": null,
+                          "distributor": "Dhaka Pharma Ltd" } ],
             "totals": { "total": 120, "valid": 104, "warning": 6, "not_found": 9, "unassigned": 1 },
             "next_cursor": "3255" } }
 ```
@@ -823,6 +845,11 @@ GET checks?limit=50&result=warning&way=qr&from=2026-10-01&to=2026-10-28&search=1
   `valid`, and one that also had a real problem keeps that reason only.
 - `session_id` is the scanner session the check belongs to, `null` for a check
   outside one.
+- `distributor` (new 2026-12-02) is the name of the distributor who held
+  the item when the check was made (it stays when the client later gives the item
+  to another distributor); `null` when nobody did, for `not_found` and
+  `unassigned`, and on checks made before 2026-12-02. For the contact details,
+  look the item up again (§4.2).
 - `reasons` is an empty list unless the result is `warning`.
 - `next_cursor` is `null` when the page is not full. A full page always gives a
   cursor, so the page after it may be empty. Pass it back as it is.

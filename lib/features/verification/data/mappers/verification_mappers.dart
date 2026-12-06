@@ -1,5 +1,6 @@
 import 'package:ziska_verify/core/network/api_dates.dart';
 import 'package:ziska_verify/features/verification/data/models/verification_dtos.dart';
+import 'package:ziska_verify/features/verification/domain/entities/distributor.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
 import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
@@ -21,6 +22,7 @@ extension LookupResultMapper on LookupResultDto {
     at: at == null ? null : ApiDates.instant(at!),
     city: city,
     consumerChecked: consumerChecked,
+    distributor: distributor?.toEntity(),
     item: item == null
         ? null
         : ItemDetails(
@@ -38,6 +40,18 @@ extension LookupResultMapper on LookupResultDto {
               expires: _date(item!.batch.expires),
             ),
           ),
+  );
+}
+
+extension DistributorMapper on DistributorDto {
+  Distributor toEntity() => Distributor(
+    name: name,
+    phone: phone,
+    email: email,
+    whatsApp: whatsapp,
+    weChat: wechat,
+    region: region,
+    contactPerson: contactPerson,
   );
 }
 

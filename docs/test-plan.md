@@ -137,7 +137,7 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | AUTH | [01-auth.md](test-cases/01-auth.md) | 113 | 39 | 52 | 22 | 97 | 3 | 13 | 0 |
 | SESS | [02-session.md](test-cases/02-session.md) | 48 | 21 | 21 | 6 | 43 | 0 | 5 | 0 |
 | ROLE and NAV | [03-roles-nav.md](test-cases/03-roles-nav.md) | 47 | 17 | 23 | 7 | 44 | 0 | 3 | 0 |
-| LOOK | [04-lookup.md](test-cases/04-lookup.md) | 124 | 54 | 53 | 17 | 111 | 0 | 13 | 0 |
+| LOOK | [04-lookup.md](test-cases/04-lookup.md) | 127 | 56 | 54 | 17 | 114 | 0 | 13 | 0 |
 | BULK | [05-bulk.md](test-cases/05-bulk.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | HIST | [06-history.md](test-cases/06-history.md) | 67 | 21 | 35 | 11 | 64 | 0 | 3 | 0 |
 | REP | [07-reports.md](test-cases/07-reports.md) | 80 | 21 | 46 | 13 | 68 | 0 | 12 | 0 |
@@ -152,7 +152,7 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
 | STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1217** | 382 | 581 | 254 | 1088 | 4 | 125 | 0 |
+| **Total** | | **1220** | 384 | 582 | 254 | 1091 | 4 | 125 | 0 |
 
 ---
 
@@ -165,7 +165,7 @@ The backend team's checklist (`app-build-guide.md` §5) mapped to test cases. **
 | 1. API client and secure store | Phone ID once; typed errors; one renewal; 429 `Retry-After` | SESS-001, -004, -011 … -022, -025, ERR-001, -004, -007 … -030 | 41: 39 ✅, 2 ✋ |
 | 2. Logging in | New phone → code; resend once a minute; forced change → Home; same failed message; forgot password; password rule ticks; weak passwords stopped | AUTH-001 … -021, -023 … -082, -084 | 82: 67 ✅, 12 ✋, 3 ⏳ |
 | 3. Staying logged in | Silent renewal; logout keeps phone ID; `401` → Login; Home shows only permitted features | SESS-002 … -010, -023 … -032, ROLE-001 … -014, -016 … -020, NAV-001 … -015 | 53: 47 ✅, 6 ✋ |
-| 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001 … -003, -006 … -012, -014 … -022, -024 … -032, -038 … -050, -052 … -067, -133 … -138, SEC-016, -017 | 65: 53 ✅, 12 ✋ |
+| 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001 … -003, -006 … -012, -014 … -022, -024 … -032, -038 … -050, -052 … -067, -133 … -138, -157 … -159, SEC-016, -017 | 68: 56 ✅, 12 ✋ |
 | 4a. Result screen and product picture | One screen for every path; the loader after 300 ms with honest steps; what was entered and hints from the formats; the picture card in each state; HTTPS only, no access pass, memory only | LOOK-089 … -094, -096 … -117, -139 … -153, SEC-027, -028 | 45: 44 ✅, 1 ✋ |
 | 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; serial stacks of 1 to 50, all or nothing, a `503` sent again once; hidden without `item:bulk_lookup` | MIG-012 … -028, -046 … -049, -053 … -056, -092 … -097 | 31: 30 ✅, 1 ✋ |
 | 6. History | Filters; paging until `null`; totals; own checks only, no `scope` sent | HIST-001 … -008, -010 … -041, -044 … -046, -061 … -069 | 52: 49 ✅, 3 ✋ |
