@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/authentication/presentation/widgets/password_rules.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
@@ -475,12 +476,21 @@ void main() {
       expect(heightOf(tester, 'sessions.dates'), moreOrLessEquals(field));
       expect(find.text(l10n.historyDates.toUpperCase()), findsOneWidget);
 
-      // A picker's search: 24 from the side, and a clear button once typed.
+      // A picker's search: 24 from the dialog's side (TC-UI-261), and a
+      // clear button once typed.
       app = await start(tester, profile: Roles.supervisor);
       await openTile(app, const Key('verify.tool.report'));
       await app.tap(find.byKey(const Key('report.check')));
       final search = find.byKey(const Key('checkPicker.search'));
-      expect(tester.getRect(search).left, AppSpacing.screen);
+      final dialog = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(AppDialog),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(tester.getRect(search).left, dialog.left + AppSpacing.screen);
       expect(heightOf(tester, 'checkPicker.search'), moreOrLessEquals(field));
       await app.enter(const Key('checkPicker.search'), '1000');
       expect(
@@ -1113,19 +1123,8 @@ void main() {
             .first,
       );
       await expectSheet(tester, 'A report');
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-
-      await openTile(app, const Key('verify.tool.report'));
-      for (final (key, where) in [
-        ('report.check', 'Check picker'),
-        ('report.retailUser', 'Retail user picker'),
-        // The photo source is a dialog (TC-UI-258).
-      ]) {
-        await scrollTo(tester, Key(key));
-        await app.tap(find.byKey(Key(key)));
-        await expectSheet(tester, where);
-      }
+      // Report Incident has none left: the photo source (TC-UI-258) and
+      // the two pickers (TC-UI-261) are dialogs.
     });
 
     // TC-UI-252: History's filters and the language open as a dialog, not
@@ -1283,6 +1282,123 @@ void main() {
       expect(camera.bottom, lessThanOrEqualTo(gallery.top));
       expect(camera.width, gallery.width);
       expect(tester.takeException(), isNull);
+    });
+
+    // TC-UI-261: the check and retail user pickers open as dialogs as tall
+    // as the screen, the search under the title and the list scrolling in
+    // it, above the keyboard (the user's decision of 2026-12-03, final.md
+    // §19 N24, step R5).
+    uiTest('TC-UI-261 the pickers open as dialogs', (tester, _) async {
+      final app = await start(tester, profile: Roles.supervisor);
+      await openTile(app, const Key('verify.tool.report'));
+      final height =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      // The dialog's own surface, not the screen it is laid out on.
+      Rect panel() => tester.getRect(
+        find
+            .descendant(
+              of: find.byType(AppDialog),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+
+      for (final (link, title, search, row) in [
+        (
+          'report.check',
+          l10n.pickCheck,
+          'checkPicker.search',
+          find.byKey(const Key('check.MA-2026-000123')),
+        ),
+        (
+          'report.retailUser',
+          l10n.pickRetailUser,
+          'picker.search',
+          find.text('Rahim Store'),
+        ),
+      ]) {
+        Future<void> open() async {
+          await scrollTo(tester, Key(link));
+          await app.tap(find.byKey(Key(link)));
+          expectDialog(title, title);
+        }
+
+        await open();
+        // As tall as the screen, less its 24 at the top and the bottom.
+        expect(panel().top, moreOrLessEquals(AppSpacing.xl), reason: title);
+        expect(
+          panel().bottom,
+          moreOrLessEquals(height - AppSpacing.xl),
+          reason: title,
+        );
+        // The search under the title, 24 from the dialog's side; the list
+        // under it, scrolling inside the dialog.
+        final field = find.byKey(Key(search));
+        expect(
+          find.descendant(of: find.byType(AppDialog), matching: field),
+          findsOneWidget,
+        );
+        expect(
+          tester.getRect(field).left,
+          panel().left + AppSpacing.screen,
+          reason: title,
+        );
+        expect(
+          tester.getRect(field).bottom,
+          lessThan(tester.getRect(row.first).top),
+          reason: title,
+        );
+        expect(
+          find.ancestor(
+            of: row.first,
+            matching: find.descendant(
+              of: find.byType(AppDialog),
+              matching: find.byType(Scrollable),
+            ),
+          ),
+          findsWidgets,
+          reason: title,
+        );
+        // With the keyboard up, the dialog sits above it, the search seen.
+        tester.view.viewInsets = FakeViewPadding(
+          bottom: 300 * tester.view.devicePixelRatio,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          panel().bottom,
+          lessThanOrEqualTo(height - 300),
+          reason: title,
+        );
+        expect(tester.getRect(field).bottom, lessThan(height - 300));
+        tester.view.resetViewInsets();
+        await tester.pumpAndSettle();
+
+        // Its X, a tap outside and back close it; nothing is linked.
+        await app.tap(find.byKey(const Key('dialog.close')));
+        expect(find.byType(AppDialog), findsNothing);
+        await open();
+        await tester.tapAt(const Offset(4, 4));
+        await tester.pumpAndSettle();
+        expect(find.byType(AppDialog), findsNothing);
+        await open();
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(AppDialog), findsNothing);
+        expect(find.byKey(Key(link)), findsOneWidget, reason: title);
+
+        // A row closes it and links what it is.
+        await open();
+        await app.tap(row.first);
+        expect(find.byType(AppDialog), findsNothing);
+        expect(find.byKey(Key(link)), findsNothing, reason: title);
+      }
+      expect(
+        find.text(
+          ReferenceDisplay.shown ? 'MA-2026-000123' : l10n.reportCheckLinked,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Rahim Store'), findsOneWidget);
     });
 
     uiTest('TC-UI-253 the filter button: a navy icon on white', (

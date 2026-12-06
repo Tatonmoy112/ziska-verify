@@ -8,25 +8,25 @@ import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_search_field.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
-import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
+import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
-import 'package:ziska_verify/shared/widgets/picker_sheet_frame.dart';
+import 'package:ziska_verify/shared/widgets/picker_dialog_frame.dart';
 
 /// Opens the retail user picker (final.md §13.6) and returns the
 /// chosen one, or `null`.
 Future<({String id, String name})?> showRetailUserPicker(
   BuildContext context, {
   required SearchRetailUsers search,
-}) => AppBottomSheet.show<({String id, String name})>(
+}) => showAppDialog<({String id, String name})>(
   context,
   builder: (_) => BlocProvider(
     create: (_) => RetailUserPickerBloc(search)..add(const PickerStarted()),
-    child: const _PickerSheet(),
+    child: const _RetailUserPickerDialog(),
   ),
 );
 
-class _PickerSheet extends StatelessWidget {
-  const _PickerSheet();
+class _RetailUserPickerDialog extends StatelessWidget {
+  const _RetailUserPickerDialog();
 
   static const _placeholder = RetailUser(
     id: '',
@@ -38,7 +38,7 @@ class _PickerSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<RetailUserPickerBloc>();
-    return PickerSheetFrame(
+    return PickerDialogFrame(
       title: l10n.pickRetailUser,
       search: AppSearchField(
         fieldKey: const Key('picker.search'),

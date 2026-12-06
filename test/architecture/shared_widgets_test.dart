@@ -6,9 +6,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/services/scanner/scanner_service.dart';
 import 'package:ziska_verify/features/verification/presentation/widgets/camera_problem_view.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
+import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/button_pair.dart';
 import 'package:ziska_verify/shared/widgets/icon_action_tile.dart';
-import 'package:ziska_verify/shared/widgets/picker_sheet_frame.dart';
+import 'package:ziska_verify/shared/widgets/picker_dialog_frame.dart';
 import 'package:ziska_verify/shared/widgets/tab_visibility.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child, {double scale = 1}) =>
@@ -139,29 +140,41 @@ void main() {
     });
 
     testWidgets('a picker stays above the keyboard', (tester) async {
-      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      tester.view.viewInsets = FakeViewPadding(
+        bottom: 300 * tester.view.devicePixelRatio,
+      );
       addTearDown(tester.view.reset);
-      // As in a bottom sheet: no Scaffold making room for the keyboard.
+      // Opened as the app opens it: a dialog over the page.
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Material(
-            child: PickerSheetFrame(
-              title: 'Pick a check',
-              search: SizedBox(key: Key('search')),
-              list: SizedBox(key: Key('list')),
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showAppDialog<void>(
+                context,
+                builder: (_) => const PickerDialogFrame(
+                  title: 'Pick a check',
+                  search: SizedBox(key: Key('search'), height: 48),
+                  list: SizedBox(key: Key('list')),
+                ),
+              ),
+              child: const Text('open'),
             ),
           ),
         ),
       );
-      final padding = tester.widget<Padding>(
-        find
-            .descendant(
-              of: find.byKey(const Key('picker.frame')),
-              matching: find.byType(Padding),
-            )
-            .first,
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final height =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      expect(
+        tester.getRect(find.byKey(const Key('list'))).bottom,
+        lessThanOrEqualTo(height - 300),
       );
-      expect((padding.padding as EdgeInsets).bottom, greaterThan(0));
+      expect(
+        tester.getRect(find.byKey(const Key('search'))).bottom,
+        lessThan(height - 300),
+      );
       expect(find.text('Pick a check'), findsOneWidget);
     });
   });
@@ -201,12 +214,12 @@ void main() {
         ('$v/serial_lookup_form.dart', 'ButtonPair('),
         ('$v/session_bottom_bar.dart', 'ButtonPair('),
         (
-          'lib/features/history/presentation/widgets/check_picker_sheet.dart',
-          'PickerSheetFrame(',
+          'lib/features/history/presentation/widgets/check_picker_dialog.dart',
+          'PickerDialogFrame(',
         ),
         (
-          'lib/features/retail_users/presentation/widgets/retail_user_picker_sheet.dart',
-          'PickerSheetFrame(',
+          'lib/features/retail_users/presentation/widgets/retail_user_picker_dialog.dart',
+          'PickerDialogFrame(',
         ),
       ]) {
         expect(read(path), contains(uses), reason: path);

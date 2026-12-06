@@ -8,9 +8,9 @@ import 'package:ziska_verify/features/history/presentation/bloc/history_bloc.dar
 import 'package:ziska_verify/features/history/presentation/widgets/check_tile.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/components/inputs/app_search_field.dart';
-import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
+import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
-import 'package:ziska_verify/shared/widgets/picker_sheet_frame.dart';
+import 'package:ziska_verify/shared/widgets/picker_dialog_frame.dart';
 
 /// Picks one of the official's own checks for a report (SRS UC-08: the
 /// official "optionally picks one of own checks"; app API guide §5 and
@@ -18,17 +18,17 @@ import 'package:ziska_verify/shared/widgets/picker_sheet_frame.dart';
 Future<String?> showCheckPicker(
   BuildContext context, {
   required GetChecks getChecks,
-}) => AppBottomSheet.show<String>(
+}) => showAppDialog<String>(
   context,
   builder: (_) => BlocProvider(
     create: (_) =>
         HistoryBloc(getChecks)..add(const HistoryQueryChanged(CheckQuery())),
-    child: const _CheckPickerSheet(),
+    child: const _CheckPickerDialog(),
   ),
 );
 
-class _CheckPickerSheet extends StatelessWidget {
-  const _CheckPickerSheet();
+class _CheckPickerDialog extends StatelessWidget {
+  const _CheckPickerDialog();
 
   static final _placeholder = CheckRecord(
     ref: 'MA-2026-000000',
@@ -46,7 +46,7 @@ class _CheckPickerSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<HistoryBloc>();
-    return PickerSheetFrame(
+    return PickerDialogFrame(
       title: l10n.pickCheck,
       search: AppSearchField(
         fieldKey: const Key('checkPicker.search'),
