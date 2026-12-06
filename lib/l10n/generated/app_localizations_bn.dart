@@ -700,6 +700,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই ছবিটি পড়া যায়নি। অন্য একটি চেষ্টা করুন।';
 
   @override
+  String get reportCameraDenied =>
+      'ক্যামেরার অনুমতি বন্ধ। ছবি তুলতে সেটিংসে অনুমতি দিন।';
+
+  @override
+  String get reportGalleryDenied =>
+      'ছবির অনুমতি বন্ধ। ছবি যোগ করতে সেটিংসে অনুমতি দিন।';
+
+  @override
   String get reportPhotoWindowOver =>
       'রিপোর্ট জমার এক ঘণ্টার মধ্যেই শুধু ছবি যোগ করা যায়।';
 

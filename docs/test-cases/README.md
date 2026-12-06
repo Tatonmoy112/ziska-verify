@@ -25,7 +25,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | LOOK | [04-lookup.md](04-lookup.md) | 127 | 56 | 54 | 17 | 114 | 0 | 13 | 0 |
 | BULK | [05-bulk.md](05-bulk.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | HIST | [06-history.md](06-history.md) | 70 | 21 | 38 | 11 | 67 | 0 | 3 | 0 |
-| REP | [07-reports.md](07-reports.md) | 80 | 21 | 46 | 13 | 68 | 0 | 12 | 0 |
+| REP | [07-reports.md](07-reports.md) | 83 | 21 | 49 | 13 | 71 | 0 | 12 | 0 |
 | RTL | [08-retail-users.md](08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | PROF | [09-profile.md](09-profile.md) | 55 | 3 | 33 | 19 | 50 | 0 | 5 | 0 |
 | ERR | [10-errors-network.md](10-errors-network.md) | 59 | 11 | 33 | 15 | 54 | 0 | 5 | 0 |
@@ -33,11 +33,11 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | NFR | [12-device-a11y-perf.md](12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
-| UI | [15-ui.md](15-ui.md) | 240 | 66 | 126 | 48 | 227 | 0 | 13 | 0 |
+| UI | [15-ui.md](15-ui.md) | 241 | 66 | 127 | 48 | 228 | 0 | 13 | 0 |
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1227** | 387 | 586 | 254 | 1098 | 4 | 125 | 0 |
+| **Total** | | **1231** | 387 | 590 | 254 | 1102 | 4 | 125 | 0 |
 
 ## 3. Case Format
 
@@ -122,7 +122,7 @@ Each spec rule, the cases that cover it today, and what is missing. The step is 
 | Item tracking and search | §13.4 | HIST-007, -008, -024 … -028 | — | 4 ✓ |
 | History rows and data | §13.4, §16, §10 | HIST-012, -039, -040, -044, -045, -046, -071 … -073 | — | 4 ✓ |
 | Filing a report | §13.5 | REP-001 … -004, -015, -018 … -028, -041, -048 | — | 4 ✓ |
-| Photos | §13.5 | REP-005 … -012, -029 … -040, -049 | — | 4 ✓ |
+| Photos | §13.5 | REP-005 … -012, -029 … -040, -049, -081 … -083 | — | 4 ✓ |
 | My reports | §13.5 | REP-016, -017, -042 … -047 | — | 4 ✓ |
 | The retail user picker | §13.6 | REP-013 | — | 4 ✓ |
 | Profile | §13.7 | PROF-001 … -019 | — | 4 ✓ |
@@ -150,7 +150,7 @@ To settle them, fill in the [decision sheet](../decision-sheet.md): each questio
 | 8 | Secure storage that cannot be read at start: the screen is not defined (§6 only says the phone ID is never regenerated on an error). **Fixed 2026-11-16 (decision 56): the app opens on Login; the phone ID is not replaced and is read again at the next try (SESS-034).** | SESS-025, -034 | App |
 | 9 | `GET me` without `permissions`, or with `permissions: null`: no defined display (the API guide always sends a list). App today (after the ROLE-012 fix): read as no permission, "No Features Yet". | ROLE-012 | App |
 | 10 | A bulk send cut off by a lost connection. **Withdrawn:** the 500-item bulk lookup is removed; a stack of serials is one request (guide §4.7; TC-MIG cases). | — | — |
-| 11 | Camera or gallery access denied while adding a report photo has no defined message (the scanner has "Camera access is off…"). | REP-040 | App |
+| 11 | Camera or gallery access denied while adding a report photo has no defined message (the scanner has "Camera access is off…"). **Decided 2026-12-06 (the user): option A.** "Camera access is off. Allow it in Settings to take a photo." (and "Photo access is off… to add a photo.") in the usual message, with **Open Settings**; any other failure of the picker is a photo that cannot be read (REP-081 … -083, UI-268). | REP-040 | — |
 | 12 | `429` without `Retry-After`, or with a date. **Decided 2026-11-17/18:** a `Retry-After` in seconds, or an HTTP date still to come, counts down; otherwise "Try again later." and a manual retry at once; no wait is made up (guide §1: "never by a number written into the app"). | ERR-025, -027, -048 | — |
 | 13 | The offline banner (`NetworkStatusBanner`, `ConnectivityService`, §14.2). **Built 2026-11-19** (`NetworkStatusShell`). | ERR-036 … -046 | — |
 | 14 | Screens showing a first password or a result are not hidden from the app switcher or screenshots; §12 does not ask for it. **Decided 2026-12-01 and built (production audit P-66): the password and code screens only; a result stays shareable (SEC-045, -046).** | SEC-012, -045, -046 | — |

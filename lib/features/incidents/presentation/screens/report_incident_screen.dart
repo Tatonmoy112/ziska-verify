@@ -41,8 +41,13 @@ class ReportIncidentScreen extends StatefulWidget {
     required this.pickRetailUser,
     this.pickCheck,
     this.fromMyReports = false,
+    this.onOpenSettings,
     super.key,
   });
+
+  /// Opens the phone's settings after the camera or the photos were
+  /// refused (spec gap 11); wired by the router, as the scanner's is.
+  final Future<bool> Function()? onOpenSettings;
 
   /// Opened from My Reports' New Report: Check My Reports goes back to that
   /// list, never a second one on top (production audit P-88).
@@ -220,13 +225,31 @@ class _ReportIncidentScreenState extends State<ReportIncidentScreen> {
         listener: (context, state) {
           final previous = _shownSame;
           _shownSame = state.samePhotoCount;
+          if (state.samePhotoCount != previous) {
+            showAppMessage(context, l10n.reportPhotoSame);
+            return;
+          }
+          final problem = state.photoProblem;
+          // A refused camera or photos says so, with Open Settings (spec
+          // gap 11; the user's decision of 2026-12-06).
+          final openSettings = widget.onOpenSettings;
+          final denied =
+              problem == PhotoProblem.cameraDenied ||
+              problem == PhotoProblem.galleryDenied;
           showAppMessage(
             context,
-            state.samePhotoCount != previous
-                ? l10n.reportPhotoSame
-                : state.photoProblem == PhotoProblem.tooLarge
-                ? l10n.reportPhotoTooLarge
-                : l10n.reportPhotoUnreadable,
+            switch (problem) {
+              PhotoProblem.tooLarge => l10n.reportPhotoTooLarge,
+              PhotoProblem.cameraDenied => l10n.reportCameraDenied,
+              PhotoProblem.galleryDenied => l10n.reportGalleryDenied,
+              PhotoProblem.unreadable || null => l10n.reportPhotoUnreadable,
+            },
+            action: denied && openSettings != null
+                ? (
+                    label: l10n.openSettings,
+                    onPressed: () => unawaited(openSettings()),
+                  )
+                : null,
           );
         },
         builder: (context, state) {

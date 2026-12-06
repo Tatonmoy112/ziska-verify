@@ -5,6 +5,7 @@ import 'package:ziska_verify/app/router/route_paths.dart';
 import 'package:ziska_verify/app/router/routes/route_deps.dart';
 import 'package:ziska_verify/core/navigation/route_names.dart';
 import 'package:ziska_verify/core/services/media/photo_service.dart';
+import 'package:ziska_verify/core/services/permission/permission_service.dart';
 import 'package:ziska_verify/features/history/domain/usecases/check_usecases.dart';
 import 'package:ziska_verify/features/history/presentation/widgets/check_picker_dialog.dart';
 import 'package:ziska_verify/features/incidents/domain/usecases/incident_usecases.dart';
@@ -42,6 +43,7 @@ List<RouteBase> reportRoutes(RouteDeps d) {
           checkRef: state.uri.queryParameters['check_ref'],
         ),
         child: ReportIncidentScreen(
+          onOpenSettings: locator<PermissionService>().openSettings,
           fromMyReports:
               state.uri.queryParameters[ReportIncidentScreen.from] ==
               ReportIncidentScreen.fromMyReportsValue,

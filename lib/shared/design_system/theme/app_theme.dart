@@ -110,4 +110,11 @@ abstract final class AppTheme {
       ),
     );
   }
+
+  /// The one button a message can carry (Open Settings): the link style,
+  /// in the colour of a message's own action, over the dark message.
+  static ButtonStyle messageAction(BuildContext context) =>
+      TextButton.styleFrom(
+        foregroundColor: Theme.of(context).colorScheme.inversePrimary,
+      );
 }

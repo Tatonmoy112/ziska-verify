@@ -702,6 +702,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This photo could not be read. Try another.';
 
   @override
+  String get reportCameraDenied =>
+      'Camera access is off. Allow it in Settings to take a photo.';
+
+  @override
+  String get reportGalleryDenied =>
+      'Photo access is off. Allow it in Settings to add a photo.';
+
+  @override
   String get reportPhotoWindowOver =>
       'Photos can be added only within an hour of the report.';
 

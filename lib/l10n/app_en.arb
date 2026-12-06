@@ -401,6 +401,14 @@
   "reportSendAgain": "Send Again",
   "reportPhotoTooLarge": "This photo is too large even after shrinking.",
   "reportPhotoUnreadable": "This photo could not be read. Try another.",
+  "reportCameraDenied": "Camera access is off. Allow it in Settings to take a photo.",
+  "@reportCameraDenied": {
+    "description": "Adding a report photo when the phone refused the app the camera (spec gap 11); shown with Open Settings."
+  },
+  "reportGalleryDenied": "Photo access is off. Allow it in Settings to add a photo.",
+  "@reportGalleryDenied": {
+    "description": "Adding a report photo when the phone refused the app the photos (spec gap 11); shown with Open Settings."
+  },
   "reportPhotoWindowOver": "Photos can be added only within an hour of the report.",
   "reportDone": "Done",
   "reportUnconfirmed": "The connection dropped. The report may have been filed: check My reports before filing it again.",

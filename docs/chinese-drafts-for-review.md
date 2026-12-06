@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 340 texts.
+The app has 342 texts.
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -346,3 +346,5 @@ The app has 340 texts.
 | 338 | `openWhatsApp` | Open WhatsApp Chat | 打开 WhatsApp 聊天 | Added 2026-12-06 (N25) |
 | 339 | `noWhatsApp` | WhatsApp could not open. The number is {number}. | 无法打开 WhatsApp。号码是 {number}。 | Added 2026-12-06 (N25) |
 | 340 | `historyDistributedBy` | Distributed by {name} | 经销商：{name} | Added 2026-12-06 (N25, History) |
+| 341 | `reportCameraDenied` | Camera access is off. Allow it in Settings to take a photo. | 相机权限已关闭。请在设置中允许，以拍摄照片。 | Added 2026-12-06 (spec gap 11) |
+| 342 | `reportGalleryDenied` | Photo access is off. Allow it in Settings to add a photo. | 照片权限已关闭。请在设置中允许，以添加照片。 | Added 2026-12-06 (spec gap 11) |

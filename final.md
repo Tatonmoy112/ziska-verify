@@ -219,7 +219,7 @@ The History tab has a **Checks | Sessions** switch under its title (a segmented 
 
 ### 13.5 Incident reports and photos
 
-Keep note, optional own-check reference, optional retail user, and up to three photos. Filing returns the report ID. Upload each photo sequentially as raw image bytes with content type and length, after resizing to 2048 px/JPEG quality 85 and enforcing 1 MB. Reuse identical bytes when retrying; never re-file the report to retry a photo. Only the author may add photos within an hour. My reports shows own reports/photo counts; the app cannot download report photos. A photo picked on Report Incident opens large in a preview dialog with its state, Remove and Send Again (§19 N24).
+Keep note, optional own-check reference, optional retail user, and up to three photos. Filing returns the report ID. Upload each photo sequentially as raw image bytes with content type and length, after resizing to 2048 px/JPEG quality 85 and enforcing 1 MB. Reuse identical bytes when retrying; never re-file the report to retry a photo. Only the author may add photos within an hour. My reports shows own reports/photo counts; the app cannot download report photos. A photo picked on Report Incident opens large in a preview dialog with its state, Remove and Send Again (§19 N24). When the phone refuses the camera or the photos, the usual message says so, "Camera access is off. Allow it in Settings to take a photo." (or "Photo access is off. … to add a photo."), with **Open Settings**; no photo is added and the report can still be filed; any other failure of the picker is "This photo could not be read." (spec gap 11, the user's decision of 2026-12-06; TC-REP-081 … -083, TC-UI-268).
 
 ### 13.6 Retail picker
 

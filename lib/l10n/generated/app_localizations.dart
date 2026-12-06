@@ -1342,6 +1342,18 @@ abstract class AppLocalizations {
   /// **'This photo could not be read. Try another.'**
   String get reportPhotoUnreadable;
 
+  /// Adding a report photo when the phone refused the app the camera (spec gap 11); shown with Open Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off. Allow it in Settings to take a photo.'**
+  String get reportCameraDenied;
+
+  /// Adding a report photo when the phone refused the app the photos (spec gap 11); shown with Open Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access is off. Allow it in Settings to add a photo.'**
+  String get reportGalleryDenied;
+
   /// No description provided for @reportPhotoWindowOver.
   ///
   /// In en, this message translates to:

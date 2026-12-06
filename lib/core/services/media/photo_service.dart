@@ -9,6 +9,14 @@ enum PhotoProblem {
 
   /// The file could not be read or converted.
   unreadable,
+
+  /// The phone refused the app the camera (spec gap 11): Settings can
+  /// allow it.
+  cameraDenied,
+
+  /// The phone refused the app the photos (spec gap 11): Settings can
+  /// allow it.
+  galleryDenied,
 }
 
 class PhotoException implements Exception {

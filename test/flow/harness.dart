@@ -475,9 +475,15 @@ class _FakeAppInfo implements AppInfoService {
       (version: '0.1.0', build: '1');
 }
 
-class _FakePermission implements PermissionService {
+/// The phone's settings: counts each time the app opens them.
+class FakePermission implements PermissionService {
+  int opened = 0;
+
   @override
-  Future<bool> openSettings() async => true;
+  Future<bool> openSettings() async {
+    opened++;
+    return true;
+  }
 }
 
 /// A running app under test.
@@ -495,6 +501,7 @@ class FlowApp {
     required this.preferences,
     required this.privacy,
     required this.screenshots,
+    required this.permission,
   });
 
   final WidgetTester tester;
@@ -513,6 +520,9 @@ class FlowApp {
 
   /// The pictures saved to the gallery (N18).
   final FakeScreenshots screenshots;
+
+  /// The phone's settings, opened after a refused permission.
+  final FakePermission permission;
 
   /// Whether the [FilledButton] inside [key] can be pressed.
   bool enabled(Key key) =>
@@ -669,6 +679,7 @@ Future<FlowApp> startApp(
   final launcher = FakeLauncher();
   final scanner = FakeScanner();
   final photos = FakePhotos();
+  final permission = FakePermission();
   final connectivity = FakeConnectivityService();
   final pictures = FakePictureImageService();
   final logger = FakeLoggerService();
@@ -702,7 +713,7 @@ Future<FlowApp> startApp(
       connectivity: connectivity,
       preferences: prefs,
       privacy: privacy,
-      permission: _FakePermission(),
+      permission: permission,
       screenshots: screenshots,
     ),
     httpAdapter: ScriptedAdapter(backend.answer),
@@ -742,6 +753,7 @@ Future<FlowApp> startApp(
     preferences: prefs,
     privacy: privacy,
     screenshots: screenshots,
+    permission: permission,
   );
 }
 

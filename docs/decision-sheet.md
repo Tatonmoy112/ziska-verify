@@ -222,7 +222,7 @@ The items may already have been checked and recorded. Today: nothing is sent aga
 Other: ______________________ Decided by: __________ Date: ________
 
 ### Q11. Camera or gallery access denied while adding a report photo
-**Cases:** REP-040.
+**Decided 2026-12-06 (the user): A**, worded "to take a photo" and "to add a photo"; built (TC-REP-081 … -083, TC-UI-268). **Cases:** REP-040.
 
 | | Option | Effect |
 |---|---|---|

@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:ziska_verify/core/services/logging/logger_service.dart';
@@ -34,12 +34,24 @@ class ImagePickerPhotoService implements PhotoService {
 
   @override
   Future<PreparedPhoto?> pick(PhotoSource source) async {
-    final file = await _picker.pickImage(
-      source: source == PhotoSource.camera
-          ? ImageSource.camera
-          : ImageSource.gallery,
-      requestFullMetadata: false,
-    );
+    final XFile? file;
+    try {
+      file = await _picker.pickImage(
+        source: source == PhotoSource.camera
+            ? ImageSource.camera
+            : ImageSource.gallery,
+        requestFullMetadata: false,
+      );
+    } on PlatformException catch (e) {
+      // The phone refused the camera or the photos (spec gap 11); any
+      // other failure of the picker is a photo that cannot be read.
+      _logger.warning('photo not picked: ${e.code}');
+      throw PhotoException(switch (e.code) {
+        'camera_access_denied' => PhotoProblem.cameraDenied,
+        'photo_access_denied' => PhotoProblem.galleryDenied,
+        _ => PhotoProblem.unreadable,
+      });
+    }
     if (file == null) return null;
     // The file is the plugin's copy in the app's cache (`cacheDir` on
     // Android, `tmp` on iOS), never the gallery's own photo, and it keeps

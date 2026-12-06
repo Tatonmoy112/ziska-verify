@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ziska_verify/core/services/media/photo_service.dart';
 import 'package:ziska_verify/core/utils/reference_display.dart';
 import 'package:ziska_verify/features/incidents/presentation/widgets/photo_slots.dart';
 import 'package:ziska_verify/l10n/generated/app_localizations.dart';
@@ -93,6 +94,24 @@ void main() {
       await shot('screen_report');
       await toEnd(tester, reportList(tester));
       expect(app.enabled(const Key('report.submit')), isFalse);
+    });
+
+    // Spec gap 11 (the user's decision of 2026-12-06): a refused camera is
+    // said in the usual message, with Open Settings.
+    uiTest('TC-UI-268 report: the camera refused', (tester, shot) async {
+      final app = await openReport(tester);
+      app.photos.problem = PhotoProblem.cameraDenied;
+      await app.tap(find.byKey(const Key('report.addPhoto')));
+      await app.tap(find.byKey(const Key('photo.source.camera')));
+      expect(find.text(l10n.reportCameraDenied), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text(l10n.openSettings),
+        ),
+        findsOneWidget,
+      );
+      await shot('screen_report_camera_denied');
     });
 
     uiTest('TC-UI-115 report incident with links', (tester, shot) async {

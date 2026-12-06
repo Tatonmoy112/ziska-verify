@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/app/router/route_paths.dart';
+import 'package:ziska_verify/core/services/media/photo_service.dart';
 
 import '../fakes/fake_preferences_service.dart';
 import '../fakes/postman_examples.dart';
@@ -477,6 +478,17 @@ final List<Scene> scenes = [
       await c.start();
       await c.tool('verify.tool.report');
       await c.app.tap(find.byKey(const Key('report.addPhoto')));
+    },
+  ),
+  (
+    // The camera refused (spec gap 11): the message and Open Settings.
+    name: 'report-camera-denied',
+    open: (c) async {
+      await c.start();
+      await c.tool('verify.tool.report');
+      c.app.photos.problem = PhotoProblem.cameraDenied;
+      await c.app.tap(find.byKey(const Key('report.addPhoto')));
+      await c.app.tap(find.byIcon(LucideIcons.camera).last);
     },
   ),
   (

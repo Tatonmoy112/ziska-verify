@@ -207,6 +207,8 @@
   "reportSendAgain": "重新发送",
   "reportPhotoTooLarge": "此照片即使压缩后仍然过大。",
   "reportPhotoUnreadable": "无法读取此照片。请换一张。",
+  "reportCameraDenied": "相机权限已关闭。请在设置中允许，以拍摄照片。",
+  "reportGalleryDenied": "照片权限已关闭。请在设置中允许，以添加照片。",
   "reportPhotoWindowOver": "只能在报告提交后一小时内添加照片。",
   "reportDone": "完成",
   "reportUnconfirmed": "连接中断。报告可能已提交：请先查看“我的报告”，再重新提交。",

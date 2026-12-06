@@ -678,6 +678,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportPhotoUnreadable => '无法读取此照片。请换一张。';
 
   @override
+  String get reportCameraDenied => '相机权限已关闭。请在设置中允许，以拍摄照片。';
+
+  @override
+  String get reportGalleryDenied => '照片权限已关闭。请在设置中允许，以添加照片。';
+
+  @override
   String get reportPhotoWindowOver => '只能在报告提交后一小时内添加照片。';
 
   @override

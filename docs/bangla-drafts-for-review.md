@@ -487,6 +487,13 @@ History's rows name the distributor who held the item (final.md §19 N25, step G
 |---|---|---|---|---|---|
 | 7 | `historyDistributedBy` | Distributed by {name} | পরিবেশক: {name} | 2026-12-06 | |
 
+A refused camera or photos on Report Incident (spec gap 11, step G2), shown with Open Settings.
+
+| # | Key | English | Bangla | Drafted | Review |
+|---|---|---|---|---|---|
+| 8 | `reportCameraDenied` | Camera access is off. Allow it in Settings to take a photo. | ক্যামেরার অনুমতি বন্ধ। ছবি তুলতে সেটিংসে অনুমতি দিন। | 2026-12-06 | |
+| 9 | `reportGalleryDenied` | Photo access is off. Allow it in Settings to add a photo. | ছবির অনুমতি বন্ধ। ছবি যোগ করতে সেটিংসে অনুমতি দিন। | 2026-12-06 | |
+
 ## After the review
 
 Corrections go into `lib/l10n/app_bn.arb`, then `flutter gen-l10n`, then `flutter test test/l10n test/ui/wording_test.dart` (every key present, placeholders kept, no "verify" wording) and the Bangla goldens (`flutter test --tags golden test/ui/consistency_fit_test.dart`).
