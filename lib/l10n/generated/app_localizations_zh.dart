@@ -869,9 +869,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scannerModeTitle => '扫描模式';
 
   @override
-  String get serialStackTitle => '序列号批量查验';
-
-  @override
   String get sessionScanned => '已扫描';
 
   @override

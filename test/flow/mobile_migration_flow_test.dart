@@ -143,7 +143,7 @@ void main() {
       }
     },
   );
-  // TC-MIG-026: Both session kinds browse with status/date filters.
+  // TC-MIG-026: Scanner sessions browse with status/date filters.
   testWidgets(
     'session browsing sends own-only session-filtered history, '
     'retaining legacy way filters',

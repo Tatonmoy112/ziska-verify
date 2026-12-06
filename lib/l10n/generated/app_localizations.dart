@@ -1690,12 +1690,6 @@ abstract class AppLocalizations {
   /// **'Scanner Mode'**
   String get scannerModeTitle;
 
-  /// No description provided for @serialStackTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Serial Stack'**
-  String get serialStackTitle;
-
   /// No description provided for @sessionScanned.
   ///
   /// In en, this message translates to:

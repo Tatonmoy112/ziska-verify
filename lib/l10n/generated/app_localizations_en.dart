@@ -903,9 +903,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scannerModeTitle => 'Scanner Mode';
 
   @override
-  String get serialStackTitle => 'Serial Stack';
-
-  @override
   String get sessionScanned => 'Scanned';
 
   @override

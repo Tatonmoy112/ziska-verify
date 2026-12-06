@@ -65,16 +65,15 @@ class VerificationRepositoryImpl implements VerificationRepository {
     SessionQuery query,
     PageRequest page,
   ) => guard(() async {
-    if (query.from == null && query.to == null) {
-      final dto = await _api.sessions(query, page);
-      return CursorPage(
-        items: [for (final session in dto.sessions) session.toEntity()],
-        nextCursor: dto.nextCursor,
-      );
-    }
+    // Scanner sessions only: an old serial stack (`kind: serial`) is not
+    // listed, as the app checks by QR code only (the user's decision of
+    // 2026-12-06); its checks stay in History. A page that keeps nothing
+    // is read through, with or without dates.
+    //
     // The phone's days on the backend's UTC days (guide §4.5): the sessions
     // that started inside them. The list is newest first by the last scan:
     // a session last scanned before the first day also started before it.
+    // Without dates every session is inside.
     return readLocalDayPages<ScanSessionSummary>(
       from: query.from,
       to: query.to,
@@ -85,7 +84,12 @@ class VerificationRepositoryImpl implements VerificationRepository {
           page,
         );
         return CursorPage(
-          items: [for (final s in dto.sessions) s.toEntity()],
+          items: [
+            for (final s in dto.sessions)
+              if (s.toEntity() case final session
+                  when session.kind != SessionKind.serial)
+                session,
+          ],
           nextCursor: dto.nextCursor,
         );
       },

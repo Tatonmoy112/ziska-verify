@@ -73,8 +73,10 @@ class _Summary extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final (icon, kind) = switch (session.kind) {
-      SessionKind.serial => (LucideIcons.listOrdered, l.serialStackTitle),
       SessionKind.qr => (LucideIcons.layers, l.scannerModeTitle),
+      // Only a direct link reaches an old serial stack (QR only,
+      // 2026-12-06): no name of its own.
+      SessionKind.serial ||
       SessionKind.unknown => (LucideIcons.layers, l.sessionsTitle),
     };
     final status = switch (session.status) {

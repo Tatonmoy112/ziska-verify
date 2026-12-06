@@ -63,8 +63,8 @@ void main() {
     'reportAddPhoto', 'reportCamera', 'reportGallery', 'reportFile',
     'reportLeaveTitle', 'reportDiscardTitle', 'myReportsReportTitle',
     'myReportsCheckLinked',
-    // Scanner mode and the serial stack.
-    'scannerModeTitle', 'serialStackTitle',
+    // Scanner mode.
+    'scannerModeTitle',
     'sessionScanAgain', 'sessionsTitle', 'sessionsMore', 'sessionsDates',
     'sessionsLastScan', 'sessionChecksTitle', 'sessionSummaryTitle',
     'sessionScanMore',

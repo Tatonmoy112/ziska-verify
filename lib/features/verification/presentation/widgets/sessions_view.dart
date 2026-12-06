@@ -160,8 +160,9 @@ class _SessionCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final (icon, kind) = switch (session.kind) {
-      SessionKind.serial => (LucideIcons.listOrdered, l.serialStackTitle),
       SessionKind.qr => (LucideIcons.layers, l.scannerModeTitle),
+      // An old serial stack is not listed (QR only, 2026-12-06).
+      SessionKind.serial ||
       SessionKind.unknown => (LucideIcons.layers, l.sessionsTitle),
     };
     final status = switch (session.status) {
@@ -198,13 +199,11 @@ class _SessionCard extends StatelessWidget {
             '${DisplayTime.dateTime(session.startedAt, locale)}',
             style: AppTypography.caption,
           ),
-          // A stack starts and ends with its one request: one time.
-          if (session.kind != SessionKind.serial)
-            OneLineText(
-              '${l.sessionsLastScan}: '
-              '${DisplayTime.dateTime(session.lastScanAt, locale)}',
-              style: AppTypography.caption,
-            ),
+          OneLineText(
+            '${l.sessionsLastScan}: '
+            '${DisplayTime.dateTime(session.lastScanAt, locale)}',
+            style: AppTypography.caption,
+          ),
           const SizedBox(height: AppSpacing.sm),
           SessionCounters(totals: session.totals),
         ],

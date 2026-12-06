@@ -209,12 +209,14 @@ class CheckTile extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xxs),
                   Flexible(
                     child: Text(
+                      // An old serial stack's session is not listed
+                      // (QR only, 2026-12-06): its way alone.
                       switch (check.sessionId) {
-                        final id? => [
+                        final id? when check.way != CheckWay.serial => [
                           wayLabel,
                           l10n.historySession(shortSessionId(id)),
                         ].join(' · '),
-                        null => wayLabel,
+                        _ => wayLabel,
                       },
                       key: const Key('checkTile.way'),
                       style: AppTypography.caption,

@@ -431,6 +431,26 @@ void main() {
       await shot('check_tile_session');
     });
 
+    // TC-HIST-075: an old check of a serial stack keeps its way, never its
+    // session: stacks are no longer listed in Sessions (the user's decision
+    // of 2026-12-06: QR only).
+    uiTest("TC-HIST-075 an old stack's check: Serial, no session", (
+      tester,
+      _,
+    ) async {
+      const id = '7f3c2a10-5b1e-4c8e-9d4a-2e6f0b9c1d33';
+      await tiles(tester, [
+        _check(CheckResult.valid, way: CheckWay.serial, sessionId: id),
+      ], height: 260);
+      expect(find.text(l10n.waySerial), findsOneWidget);
+      expect(find.textContaining('Session'), findsNothing);
+
+      await tiles(tester, [
+        _check(CheckResult.valid, sessionId: id),
+      ], height: 260);
+      expect(find.text('${l10n.wayQr} · Session 7F3C2A10'), findsOneWidget);
+    });
+
     uiTest('TC-UI-068 history row: the way', (tester, shot) async {
       await tiles(tester, [
         for (final w in CheckWay.values) _check(CheckResult.valid, way: w),

@@ -901,9 +901,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get scannerModeTitle => 'স্ক্যানার মোড';
 
   @override
-  String get serialStackTitle => 'সিরিয়ালের তালিকা';
-
-  @override
   String get sessionScanned => 'যাচাই হয়েছে';
 
   @override

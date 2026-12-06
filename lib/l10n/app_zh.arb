@@ -265,7 +265,6 @@
   "accessCodeSent": "代码已发送至该地址。",
   "accessSubmit": "注册",
   "scannerModeTitle": "扫描模式",
-  "serialStackTitle": "序列号批量查验",
   "sessionScanned": "已扫描",
   "sessionLeft": "剩余",
   "sessionScanAgain": "重新扫描",
