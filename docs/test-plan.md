@@ -8,8 +8,8 @@
 | App | Track & Trace (Ziska Pharma), Flutter, Android and iOS |
 | Spec | `final.md` v2.0, Sections 6–18 |
 | Backend contract | `docs/protectb-api/app-api-guide.md`, `app-build-guide.md`, Postman collection |
-| Version | 2.0 — 2026-11-14: 543 cases in `docs/test-cases/` (positive, negative, boundary, edge, worst case, network, security, device, journeys, charters) |
-| Status | `flutter analyze` clean; 1336 automated tests passing; 767 of 895 cases automated (test plan §12) |
+| Version | 2.0 — 2026-11-14; counts of 2026-12-06: 1232 cases in `docs/test-cases/` (positive, negative, boundary, edge, worst case, network, security, device, journeys, charters) |
+| Status | `flutter analyze` clean; 2565 automated tests passing; 1106 of 1232 cases automated (test plan §12) |
 
 ---
 
@@ -238,17 +238,17 @@ One line per run:
 - No open crash or wrong-data bug.
 - Every row of test plan §10 has a passed test case.
 
-## 12. Status (2026-11-22)
+## 12. Status (2026-12-06)
 
 | Check | Result |
 |---|---|
 | `flutter analyze` | No issues found |
-| `flutter test` | 1336 passed, 0 failed (133 of them goldens; CI runs the other 1203) |
-| Covered by automated tests (✅) | 767 of 895 (886 test cases and 9 exploratory charters) |
+| `flutter test` | 2565 passed, 0 failed, 145 skipped (186 of them goldens; CI runs the other 2379). The skipped: the 144 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
+| Covered by automated tests (✅) | 1106 of 1232 (1223 test cases and 9 exploratory charters) |
 | To be automated (⏳) | 0 |
 | Dependency scan (CI, TC-SEC-024) | OSV-Scanner v2.7.0 on `pubspec.lock`: 195 packages, no known vulnerability (2026-11-14) |
-| Manual only (✋) | 128: 119 cases (12 of them Figma comparisons) and 9 charters, all in `manual-test-checklist.md` (sessions A–D) |
-| Blocked (⛔) | 0. TC-AUTH-095 is now the backend's two cases, automated ("Not now" withdrawn, D65, 2026-11-23). The offline banner and the language switch are built (2026-11-19); their cases are automated or in the checklist. Certificates are withdrawn by the backend (SRS v1.2), not blocked |
+| Manual only (✋) | 125: 116 cases and 9 charters, all in `manual-test-checklist.md` (sessions A–D) |
+| Blocked (⛔) | 1: TC-LOOK-010, copying the reference, while N20 hides the reference (final.md §19). TC-AUTH-095 is now the backend's two cases, automated ("Not now" withdrawn, D65, 2026-11-23). The offline banner and the language switch are built (2026-11-19); their cases are automated or in the checklist. Certificates are withdrawn by the backend (SRS v1.2), not blocked |
 
 Remaining work (the dependency scan, the blocked features, the open questions, the manual runs): [`remaining-work-test-plan.md`](remaining-work-test-plan.md).
 
