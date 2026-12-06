@@ -81,8 +81,8 @@ class AppConfig {
       flavor: flavor.single,
       baseUrl: validateBaseUrl(baseUrl),
       clientSlug: validateClientSlug(clientSlug),
-      officeEmail: officeEmail,
-      officePhone: officePhone,
+      officeEmail: validateOfficeContact('OFFICE_EMAIL', officeEmail),
+      officePhone: validateOfficeContact('OFFICE_PHONE', officePhone),
       postmanMockRouting: postmanMockRouting,
       showSerialForm: showSerialForm,
       // The mock build's answers are the Postman examples, whose
@@ -271,6 +271,18 @@ class AppConfig {
   }
 
   static final _slug = RegExp(r'^[a-z0-9][a-z0-9-]*$');
+
+  /// Returns the office's email or phone ([key]) without surrounding
+  /// spaces; empty is allowed (Request Access then offers no contact).
+  /// Throws when it is still a placeholder, so a build that forgot it
+  /// stops at start instead of showing it (docs/run.md, "The live build").
+  static String validateOfficeContact(String key, String value) {
+    final trimmed = value.trim();
+    if (_isPlaceholder(trimmed)) {
+      throw StateError('$key is still a placeholder.');
+    }
+    return trimmed;
+  }
 
   static bool _isPlaceholder(String value) => value.contains('replace-with');
 }
