@@ -10,6 +10,7 @@ import 'harness.dart';
 void main() {
   const loginTitle = 'Login to Track & Trace';
   final lookupForm = find.byKey(const Key('verify.input'));
+  final scannerMode = find.byKey(const Key('session.camera'));
 
   Future<void> go(WidgetTester tester, String location) async {
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go(location);
@@ -21,11 +22,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> addAndSend(FlowApp app) async {
-    for (final serial in ['1000001', '1000002', '1000003']) {
-      await app.enter(const Key('serials.input'), serial);
-    }
-    await app.tap(find.byKey(const Key('serials.submit')));
+  // Scanner Mode, one QR read: a scan is `POST lookups` with the session.
+  Future<void> openScannerAndScan(FlowApp app) async {
+    await app.tap(find.byKey(const Key('verify.tool.bulk')));
+    expect(scannerMode, findsOneWidget);
+    app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
+    await app.tester.pumpAndSettle();
   }
 
   group('ROLE', () {
@@ -56,7 +58,7 @@ void main() {
         tester,
         history: false,
         lookupForm: true,
-        tileNames: {'scanner', 'serials'},
+        tileNames: {'scanner'},
       );
     });
 
@@ -96,7 +98,7 @@ void main() {
         tester,
         history: false,
         lookupForm: false,
-        tileNames: {'scanner', 'serials'},
+        tileNames: {'scanner'},
       );
       expect(find.byKey(const Key('verify.camera')), findsNothing);
     });
@@ -136,40 +138,40 @@ void main() {
         'official Home', (tester) async {
       final app = await startApp(
         tester,
-        overrides: {'POST lookups/serials': always(apiError(403, 'forbidden'))},
+        overrides: {'POST lookups': always(apiError(403, 'forbidden'))},
       );
       final mesBefore = app.backend.sent('GET', 'me').length;
-      await app.tap(find.byKey(const Key('verify.tool.serials')));
       app.backend.profile = Roles.only([
         'history:own',
         'incident:report',
         'item:lookup',
       ]);
-      await addAndSend(app);
+      await openScannerAndScan(app);
 
       expect(app.backend.sent('GET', 'me').length, mesBefore + 1);
-      expect(find.byKey(const Key('serials.input')), findsNothing);
+      expect(scannerMode, findsNothing);
       expect(lookupForm, findsOneWidget);
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -3000));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('verify.tool.serials')), findsNothing);
+      expect(find.byKey(const Key('verify.tool.bulk')), findsNothing);
     });
 
     testWidgets('TC-ROLE-020 a 403 while the profile still lists the '
         'permission: one reload, no loop', (tester) async {
       final app = await startApp(
         tester,
-        overrides: {'POST lookups/serials': always(apiError(403, 'forbidden'))},
+        overrides: {'POST lookups': always(apiError(403, 'forbidden'))},
       );
       final mesBefore = app.backend.sent('GET', 'me').length;
-      await app.tap(find.byKey(const Key('verify.tool.serials')));
-      await addAndSend(app);
+      await openScannerAndScan(app);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
 
       expect(app.backend.sent('GET', 'me').length, mesBefore + 1);
-      expect(app.backend.sent('POST', 'lookups/serials'), hasLength(1));
-      expect(find.textContaining('Reference'), findsWidgets);
+      expect(app.backend.sent('POST', 'lookups'), hasLength(1));
+      expect(scannerMode, findsOneWidget, reason: 'still allowed: stays');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
     });
   });
 
@@ -256,7 +258,7 @@ void main() {
       tester,
     ) async {
       await startApp(tester, loggedIn: false);
-      for (final path in ['/home/serial-stack', '/history']) {
+      for (final path in ['/home/scanner-mode', '/history']) {
         await go(tester, path);
         expect(find.text(loginTitle), findsOneWidget, reason: path);
       }

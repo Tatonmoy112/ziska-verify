@@ -53,19 +53,6 @@ void main() {
       expect(scan.session.scanned, greaterThan(0));
       expect(scan.result.result, 'warning');
     });
-
-    test('a serial stack: each row with its lookup', () async {
-      next = example('A stack of serials', '200 Three serials, one sent twice');
-      final stack = await DioVerificationApiService(
-        api,
-      ).serials(['1000001', '1000002', '1000003']);
-      expect(stack.items.map((i) => i.serial), [
-        '1000001',
-        '1000002',
-        '1000003',
-      ]);
-      expect(stack.items.every((i) => i.result.result.isNotEmpty), isTrue);
-    });
   });
 
   group('TC-ARCH-039 edge: optional parts', () {

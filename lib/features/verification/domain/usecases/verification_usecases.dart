@@ -1,14 +1,10 @@
-import 'package:ziska_verify/core/errors/app_exception.dart';
 import 'package:ziska_verify/core/errors/result.dart';
 import 'package:ziska_verify/core/pagination/cursor_page.dart';
 import 'package:ziska_verify/core/pagination/page_request.dart';
-import 'package:ziska_verify/features/verification/domain/entities/failure_reasons.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/prepared_input.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
-import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
 import 'package:ziska_verify/features/verification/domain/repositories/verification_repository.dart';
-import 'package:ziska_verify/features/verification/domain/services/serial_key.dart';
 
 class GetFormats {
   const GetFormats(this._repository);
@@ -43,31 +39,6 @@ class ScanItem {
 
   Future<Result<ScanResult>> call(String value, {required String sessionId}) =>
       _repository.scan(value, sessionId);
-}
-
-/// A serial stack, sent as one request (`POST lookups/serials`, app API
-/// guide §4.7). Its rule is here, in one place (production audit P-29):
-/// 1 to [serialStackLimit] items, each counted once by the serial key.
-class CheckSerials {
-  const CheckSerials(this._repository);
-  final VerificationRepository _repository;
-
-  /// Why [serials] cannot be sent as one stack, or `null`. A screen may ask
-  /// first, to say so without a request.
-  static ValidationException? refusal(List<String> serials) {
-    final items = distinctSerials(serials).length;
-    return items == 0 || items > serialStackLimit
-        ? const ValidationException(reason: VerificationReason.serialStackSize)
-        : null;
-  }
-
-  /// Sends each item once, the first typed of each kept, in the order
-  /// typed; a stack that does not fit is never sent.
-  Future<Result<SerialStackResult>> call(List<String> serials) async {
-    final refused = refusal(serials);
-    if (refused != null) return Err(Failure(refused));
-    return _repository.serials(List.unmodifiable(distinctSerials(serials)));
-  }
 }
 
 /// Ends a scanner session (`POST lookups/sessions/{id}/end`,

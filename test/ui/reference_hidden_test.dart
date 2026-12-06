@@ -35,7 +35,6 @@ void main() {
     'result-bottom',
     'scanner',
     'scanner-summary',
-    'stack-results',
     'check-picker',
     'my-reports',
     'my-reports-detail',

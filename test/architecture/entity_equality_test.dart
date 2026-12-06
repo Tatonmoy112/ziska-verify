@@ -18,7 +18,6 @@ import 'package:ziska_verify/features/verification/domain/entities/checked_input
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/prepared_input.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
-import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
 import 'package:ziska_verify/features/verification/domain/services/input_format_validator.dart';
 
 class _History extends Mock implements HistoryRepository {}
@@ -126,12 +125,6 @@ void main() {
       outcome: LookupOutcome.valid,
       serial: '1',
     ),
-    'SerialStackRow': () => SerialStackRow(serial: '1', result: lookup()),
-    'SerialStackResult': () => SerialStackResult(
-      session: totals,
-      items: [SerialStackRow(serial: '1', result: lookup())],
-    ),
-    'ParsedStack': () => ParsedStack(serials: _v(['1', '2']), typed: 3),
   };
 
   group('TC-ARCH-071 normal: equal by value', () {
@@ -181,25 +174,14 @@ void main() {
       // Lists made at run time, as a mapper makes them (a const list is
       // fixed anyway).
       final ints = [1];
-      final rows = <SerialStackRow>[];
-      final serials = ['1'];
       expect(
         () => CursorPage(items: ints).items.add(2),
-        throwsUnsupportedError,
-      );
-      expect(
-        () => SerialStackResult(session: totals, items: rows).items.clear(),
-        throwsUnsupportedError,
-      );
-      expect(
-        () => ParsedStack(serials: serials, typed: 1).serials.add('2'),
         throwsUnsupportedError,
       );
     });
 
     test('what the entities work out stays', () {
       expect(const CursorPage(items: <int>[], nextCursor: 'c').hasMore, isTrue);
-      expect(const ParsedStack(serials: ['1'], typed: 3).repeats, 2);
       expect(AccessRequest.nameMaxLength, 100);
     });
   });

@@ -3,7 +3,7 @@
 > **2026-11-16 contract migration:** final.md v2.0 and [the migration acceptance cases](test-cases/16-mobile-migration.md) supersede conflicting requirements below. Hidden-code submission, the 500-item bulk endpoint, everyone scope, retail administration and certificates are retired. Old counts/status tables are historical, not current completion evidence. Use [the release backlog](release-backlog.md) for unrelated unfinished work.
 
 
-The 118 test cases of [`docs/test-cases/`](test-cases/README.md) that a person runs (116 marked ✋, and TC-PROF-002 and TC-AUTH-095, automated but for the part only a phone or the test server shows) and 9 exploratory charters. No case is blocked. Everything else is automated (`flutter test`). Tick one box per case and write a note for anything that is not a Pass. Report each failure with the bug template in `test-plan.md` §11.2.
+The 117 test cases of [`docs/test-cases/`](test-cases/README.md) that a person runs (115 marked ✋, and TC-PROF-002 and TC-AUTH-095, automated but for the part only a phone or the test server shows) and 9 exploratory charters. No case is blocked. Everything else is automated (`flutter test`). Tick one box per case and write a note for anything that is not a Pass. Report each failure with the bug template in `test-plan.md` §11.2.
 
 Since 2026-11-29 the Check tab's serial card is off in every build (final.md §19, N9). An entry that types a serial on the Check tab needs a build with `"SHOW_SERIAL_FORM": true` in its `config/<flavor>.json` (`docs/run.md`).
 
@@ -11,7 +11,7 @@ Since 2026-11-29 the Check tab's serial card is off in every build (final.md §1
 |---|---|---|
 | A. Phone + mock build | Now | 69 |
 | B. Release build | Before a release | 5 |
-| C. Test server | Now: the test server (`ziska-test`) is up since 2026-11-22 | 45 |
+| C. Test server | Now: the test server (`ziska-test`) is up since 2026-11-22 | 44 |
 | D. Exploratory charters | After A, and again after C | 9 |
 
 Tester: ______________ Date: ____________ Build: ____________ Phone / Android: ______________________
@@ -884,14 +884,6 @@ Expected: `1` is "Genuine Product" at every check, the first and later ones (bac
 Expected: the server's checks newest first, with the counts on the chips, the time in the phone's zone and "Checked by …"; Genuine shows only the genuine checks, Invalid the rest; Sessions shows the sessions of the last 7 days ("No sessions found." before any).
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): All 13, Valid 1, Warning 2; the newest "Today · 12:36 PM"; Valid showed the one genuine check (serial 1, 12:30 PM); no sessions yet.
-
-#### TC-STG-035 · A stack on a phone · P1
-1. Check → **Serial Stack**; type `1, 1000001, 1234567890`; send.
-2. **New stack**; type `001, 1`; look at the count; send.
-
-Expected: a row for each serial, Genuine or Invalid (`1` Genuine; `1000001` and `1234567890` Invalid), "Scanned: 3", "Genuine: 1", "Invalid: 2"; for `001, 1`: "1 of 50 serials · 1 repeated, sent once", one row `001`, never "cannot be shown".
-
-- [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): `001 1` counted "1 of 50 serials · 1 repeated, sent once"; one row `001`, checked before, Scanned 1. `1, 1000001, 1234567890`: checked before, not in a batch, not found; Scanned 3.
 
 #### TC-STG-040 · Scanner mode on a phone · P1
 1. Check → **Scanner Mode**; look; then Back.

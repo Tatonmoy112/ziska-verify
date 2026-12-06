@@ -14,7 +14,7 @@ FULL_SHOTS_DIR=D:/Project/ziska-verify-screenshots/<date> \
 - **Frozen moment:** no time passes while it grows, so a loader stays a loader.
 - **Overlays:** an open sheet, dialog or menu is taken as it is.
 - **Pictures:** drawn from the app's layer at 3x.
-- **What is saved:** only whole pages (`screen_…`, `scanner_…`, `serial_stack_…`, `page_…`). Components and the translation, large-font and small-phone variants are left out.
+- **What is saved:** only whole pages (`screen_…`, `scanner_…`, `page_…`). Components and the translation, large-font and small-phone variants are left out.
 - **Folders:** each page goes into a folder by area (`fullShotFolder`).
 - **`extra_pages_test.dart`:** takes the pages the screen tests have no shot of: Sign Up with no roles, the language sheets, the pickers, a report's detail, a session's checks, the page not available, and the offline banner.
 - **The pictures are not kept in the repo.**

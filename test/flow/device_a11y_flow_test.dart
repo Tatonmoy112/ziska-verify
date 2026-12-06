@@ -69,13 +69,6 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await openTile('verify.tool.serials');
-    await app.enter(const Key('serials.input'), '1000001,1000002,1000003');
-    await check('Serial stack list');
-    await app.tap(find.byKey(const Key('serials.submit')));
-    await check('Serial stack results');
-    await back();
-
     await openTile('verify.tool.report');
     await check('Report Incident');
     await back();

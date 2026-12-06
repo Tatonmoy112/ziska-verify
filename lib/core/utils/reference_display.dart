@@ -2,7 +2,7 @@
 ///
 /// Off by the user's decision of 2026-12-03 (final.md §19 N20): no screen
 /// shows it, on the result card, the "What You Entered" card, History's
-/// and the check picker's rows, the Serial Stack's rows, My Reports, or
+/// and the check picker's rows, Scanner Mode's rows, My Reports, or
 /// Report's linked check. Set [shown] to `true` to bring every place back.
 ///
 /// The reference itself is still read, kept and sent: the support email

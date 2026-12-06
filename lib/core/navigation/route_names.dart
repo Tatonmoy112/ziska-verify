@@ -13,7 +13,6 @@ abstract final class RouteNames {
   static const profile = 'profile';
   static const lookupResult = 'lookupResult';
   static const scannerMode = 'scannerMode';
-  static const serialStack = 'serialStack';
   static const sessionChecks = 'sessionChecks';
   static const myReports = 'myReports';
   static const reportIncident = 'reportIncident';

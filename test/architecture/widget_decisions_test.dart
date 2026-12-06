@@ -168,10 +168,6 @@ void main() {
       // The chip and the filters are the query's (production audit P-90).
       expect(history, isNot(contains('query.invalid')));
       expect(history, isNot(contains('CheckQuery(')));
-      expect(
-        read('$p/verification/presentation/screens/serial_stack_screen.dart'),
-        isNot(contains('ParseStack')),
-      );
       final access = read(
         '$p/authentication/presentation/screens/request_access_screen.dart',
       );

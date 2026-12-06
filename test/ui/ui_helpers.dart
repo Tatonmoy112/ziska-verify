@@ -206,7 +206,6 @@ String? fullShotFolder(String name) {
   final page =
       name.startsWith('screen_') ||
       name.startsWith('scanner_') ||
-      name.startsWith('serial_stack_') ||
       name.startsWith('page_');
   if (!page) return null;
   final n = name.replaceFirst(RegExp('^(screen|page)_'), '');
@@ -229,9 +228,7 @@ String? fullShotFolder(String name) {
   if (any(['check', 'verify', 'verifying', 'result'])) {
     return '02-check-and-results';
   }
-  if (any(['scanner', 'serial_stack', 'stack'])) {
-    return '03-scanner-and-serial-stack';
-  }
+  if (any(['scanner'])) return '03-scanner';
   if (any(['history', 'sessions', 'session'])) {
     return '04-history-and-sessions';
   }

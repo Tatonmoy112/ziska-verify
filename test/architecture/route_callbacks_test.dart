@@ -143,28 +143,26 @@ void main() {
               '  Future<void> openMany(BuildContext c, Object r) async {\n'
               '    await c.pushNamed(RouteNames.lookupResult, extra: r);\n'
               '  }\n'
-              '  void openStack() => push(RouteNames.serialStack);\n'
+              '  void openScanner() => push(RouteNames.scannerMode);\n'
               '  return [\n'
               '    StackScreen(onOpenResult: (r) => openMany(context, r)),\n'
-              '    VerifyScreen(onStack: openStack),\n'
+              '    VerifyScreen(onScanner: openScanner),\n'
               '  ];\n'
               '}',
         }),
         [
           'StackScreen -> RouteNames.lookupResult',
-          'VerifyScreen -> RouteNames.serialStack',
+          'VerifyScreen -> RouteNames.scannerMode',
         ],
       );
     });
 
-    test('the scanner session and the stack open the result themselves', () {
+    test('the scanner session opens the result itself', () {
       final lib = readLib('lib');
-      for (final file in [
-        'features/verification/presentation/screens/scan_session_screen.dart',
-        'features/verification/presentation/screens/serial_stack_screen.dart',
-      ]) {
-        expect(lib[file], isNot(contains('onOpenResult')), reason: file);
-      }
+      const file =
+          'features/verification/presentation/screens/scan_session_screen.dart';
+      expect(lib[file], isNotNull, reason: file);
+      expect(lib[file], isNot(contains('onOpenResult')), reason: file);
       expect(lib.values.join(), isNot(contains('OpenLookupResult')));
     });
   });

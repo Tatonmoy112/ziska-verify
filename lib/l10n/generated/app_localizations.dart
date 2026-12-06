@@ -1696,96 +1696,6 @@ abstract class AppLocalizations {
   /// **'Serial Stack'**
   String get serialStackTitle;
 
-  /// No description provided for @serialStackHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Type or paste up to 50 serials, separated by spaces, commas, or new lines. Repeated serials are checked once.'**
-  String get serialStackHint;
-
-  /// No description provided for @serialStackLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter 1 to 50 different serials. Submit another stack for additional items.'**
-  String get serialStackLimit;
-
-  /// No description provided for @serialStackUncertain.
-  ///
-  /// In en, this message translates to:
-  /// **'The answer was lost. These checks may already be recorded. Retrying may record them again.'**
-  String get serialStackUncertain;
-
-  /// No description provided for @serialStackNotSent.
-  ///
-  /// In en, this message translates to:
-  /// **'No connection. Nothing was sent; send the stack again when you are online.'**
-  String get serialStackNotSent;
-
-  /// No description provided for @serialStackBadSerial.
-  ///
-  /// In en, this message translates to:
-  /// **'Serial {position} ({value}) is not a serial: digits only, up to {digits} digits.'**
-  String serialStackBadSerial(int position, String value, int digits);
-
-  /// No description provided for @serialStackCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of 50 serials'**
-  String serialStackCount(int count);
-
-  /// No description provided for @serialStackCountRepeats.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of 50 serials · {repeats} repeated, sent once'**
-  String serialStackCountRepeats(int count, int repeats);
-
-  /// No description provided for @serialStackRecorded.
-  ///
-  /// In en, this message translates to:
-  /// **'These checks were recorded, but their answer could not be shown. See them in History → Sessions. Do not send the same stack again.'**
-  String get serialStackRecorded;
-
-  /// No description provided for @serialStackRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Send the Same Stack Again'**
-  String get serialStackRetry;
-
-  /// No description provided for @serialStackResendTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Send the Stack Again?'**
-  String get serialStackResendTitle;
-
-  /// No description provided for @serialStackResendBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The answer was lost, so these serials may already be recorded. Sending them again checks each one again. To look first, open History, then Sessions: a recorded stack shows there with its count.'**
-  String get serialStackResendBody;
-
-  /// No description provided for @serialStackResendConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Send Again'**
-  String get serialStackResendConfirm;
-
-  /// No description provided for @serialStackSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Check Serials'**
-  String get serialStackSubmit;
-
-  /// No description provided for @serialStackNew.
-  ///
-  /// In en, this message translates to:
-  /// **'Start Another Stack'**
-  String get serialStackNew;
-
-  /// No description provided for @serialStackHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'View This Session\'s Checks'**
-  String get serialStackHistory;
-
   /// No description provided for @sessionScanned.
   ///
   /// In en, this message translates to:
@@ -2139,12 +2049,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your full name'**
   String get accessNameHint;
-
-  /// No description provided for @serialStackFieldHint.
-  ///
-  /// In en, this message translates to:
-  /// **'1000001, 1000002, 1000003'**
-  String get serialStackFieldHint;
 
   /// Try Again while a 429 wait counts down.
   ///

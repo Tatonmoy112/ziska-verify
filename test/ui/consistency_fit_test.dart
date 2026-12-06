@@ -215,10 +215,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      sides(find.byKey(const Key('verify.tool.serials')), 'Check');
-      await openTile(app, const Key('verify.tool.serials'));
-      sides(find.byKey(const Key('serials.input')), 'Serial Stack');
-      await back();
+      sides(find.byKey(const Key('verify.tool.report')), 'Check');
       await openTile(app, const Key('verify.tool.report'));
       // The form is in cards (N24, step R4): the card meets the sides.
       sides(find.byKey(const Key('report.card.note')), 'Report Incident');
@@ -346,10 +343,6 @@ void main() {
 
       app = await start(tester, profile: Roles.supervisor);
       labels(['verify.input'], 'Check');
-      await openTile(app, const Key('verify.tool.serials'));
-      labels(['serials.input'], 'Serial Stack');
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
       await openTile(app, const Key('verify.tool.report'));
       labels(['report.note'], 'Report Incident');
       await tester.binding.handlePopRoute();
@@ -554,8 +547,7 @@ void main() {
     test('TC-UI-139 one empty state look', () {
       // Every "nothing here" text is the title or body of an empty state
       // (AppEmptyState, or AppPaginatedList's emptyTitle and emptyBody,
-      // which builds one). The serial stack's empty-list text is the
-      // form's instruction under the field, not a list.
+      // which builds one).
       final key = RegExp(
         r'l10n\.([a-zA-Z]*(Empty[A-Za-z]*|NoAttention|noFeatures[A-Za-z]*|NoRoles))',
       );
@@ -1747,14 +1739,6 @@ void main() {
         ),
         findsOneWidget,
       );
-
-      // Serial Stack is grey like every other pushed screen.
-      app = await start(tester, profile: Roles.supervisor);
-      await openTile(app, const Key('verify.tool.serials'));
-      expect(
-        tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
-        AppColors.surfaceMuted,
-      );
     });
 
     test('TC-UI-217 no sheet, spinner, message or header by hand', () {
@@ -2553,7 +2537,6 @@ void main() {
       );
       // Every display asks the rule.
       for (final path in [
-        '${widgets}serial_stack_results.dart',
         '${widgets}session_rows_sliver.dart',
         '${widgets}session_summary_view.dart',
         '${widgets}verification_result_card.dart',
@@ -2567,7 +2550,7 @@ void main() {
       );
     });
 
-    // TC-UI-232 … -234: the rows and the camera banner keep their colours
+    // TC-UI-232, -234: the rows and the camera banner keep their colours
     // and show a checked hidden code by a gold border (the user's
     // decisions of 2026-12-01, final.md §19 N16).
     ListTile row(WidgetTester tester, Key key) => tester.widget<ListTile>(
@@ -2659,80 +2642,6 @@ void main() {
       expect(rowBorder(tester, plain), AppColors.success);
       await shot('scanner_summary_checked');
       await app.tap(find.byKey(const Key('session.done')));
-    });
-
-    uiTest('TC-UI-233 Serial Stack: only a checked Genuine row is bordered', (
-      tester,
-      shot,
-    ) async {
-      Map<String, Object?> item(
-        String serial,
-        String result, {
-        required bool checked,
-      }) => {
-        'serial': serial,
-        'ref': 'MA-$serial',
-        'result': result,
-        'reasons': result == 'warning' ? ['recalled'] : <String>[],
-        'at': '2026-11-25T03:14:09Z',
-        'city': 'Dhaka',
-        'consumer': {
-          'checked': checked,
-          'times': checked ? 1 : 0,
-          'first_at': null,
-          'last_at': null,
-        },
-        'item': {
-          'serial': serial,
-          'code': '*****7K2',
-          'product': {
-            'name': 'Paracetamol 500',
-            'generic_name': null,
-            'short_name': null,
-            'picture_url': null,
-          },
-          'batch': {'number': 'B-1042', 'made': null, 'expires': null},
-        },
-      };
-      final app = await start(
-        tester,
-        profile: Roles.supervisor,
-        overrides: {
-          'POST lookups/serials': always(
-            ok({
-              'session': {
-                'id': '7f3c2a10-5b1e-4c8e-9d4a-2e6f0b9c1d33',
-                'scanned': 3,
-                'valid': 2,
-                'warning': 1,
-                'not_found': 0,
-                'unassigned': 0,
-                'left': 4997,
-              },
-              'items': [
-                item('1', 'valid', checked: true),
-                item('2', 'valid', checked: false),
-                item('3', 'warning', checked: true),
-              ],
-            }),
-          ),
-        },
-      );
-      await openTile(app, const Key('verify.tool.serials'));
-      await app.enter(const Key('serials.input'), '1, 2, 3');
-      await app.tap(find.byKey(const Key('serials.submit')));
-      for (final (n, colour, border) in [
-        ('1', AppColors.success, AppColors.checkedBorder),
-        ('2', AppColors.success, AppColors.success),
-        // Invalid: a red frame, never gold, checked or not.
-        ('3', AppColors.danger, AppColors.danger),
-      ]) {
-        final key = Key('serials.row.$n');
-        expect(row(tester, key).tileColor, isNull, reason: n);
-        expect(statusColor(tester, key), colour, reason: n);
-        expect(rowBorder(tester, key), border, reason: n);
-      }
-      await shot('serial_stack_checked');
     });
 
     uiTest('TC-UI-234 Invalid, odd or unknown: never gold', (tester, _) async {
@@ -3176,17 +3085,6 @@ void main() {
       await lookUp(app);
       expectFits(tester);
       await shot('big_result');
-
-      app = await start(tester);
-      await openTile(app, const Key('verify.tool.serials'));
-      await app.enter(
-        const Key('serials.input'),
-        List.generate(50, (i) => '${i + 1}').join(','),
-      );
-      await app.tap(find.byKey(const Key('serials.submit')));
-      expectFits(tester);
-      expect(find.bySemanticsLabel('Scanned: 50'), findsOneWidget);
-      await shot('big_serial_stack');
     });
 
     uiTest('TC-UI-146 the smallest width', (tester, shot) async {

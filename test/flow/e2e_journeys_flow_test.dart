@@ -112,11 +112,12 @@ void main() {
     expect(find.text('Genuine Product'), findsOneWidget);
     await back(tester);
 
-    await app.tap(find.byKey(const Key('verify.tool.serials')));
-    await app.enter(const Key('serials.input'), '1000001,1000002,1000003');
-    await app.tap(find.byKey(const Key('serials.submit')));
-    expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
-    await app.tap(find.text('1000001').first);
+    // Scanner Mode: one QR, and its result opened from the list.
+    await app.tap(find.byKey(const Key('verify.tool.bulk')));
+    app.scanner.scan('https://www.ziskaverify.com/q/K7M2PX4Q9AB1');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('session.latest.item')), findsOneWidget);
+    await app.tap(find.byKey(const Key('session.latest.item')));
     await app.tap(find.byKey(const Key('result.report')));
     await fileReport(app, 'Label print is blurred');
     expect(find.text('Report 1042 filed.'), findsOneWidget);
@@ -154,10 +155,10 @@ void main() {
     final app = await logIn(tester, Roles.seniorSeller);
     expect(find.byKey(const Key('verify.tool.report')), findsNothing);
     expect(find.byKey(const Key('verify.tool.retailUsers')), findsNothing);
-    await app.tap(find.byKey(const Key('verify.tool.serials')));
-    await app.enter(const Key('serials.input'), '1000001,1000002,1000003');
-    await app.tap(find.byKey(const Key('serials.submit')));
-    expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
+    await app.tap(find.byKey(const Key('verify.tool.bulk')));
+    app.scanner.scan('https://www.ziskaverify.com/q/K7M2PX4Q9AB1');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('session.latest.item')), findsOneWidget);
     await back(tester);
     await app.tap(tab('History'));
     expect(find.text('1000001'), findsOneWidget);

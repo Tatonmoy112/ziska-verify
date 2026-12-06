@@ -93,7 +93,6 @@ void main() {
         RoutePaths.history,
         RoutePaths.lookupResult,
         RoutePaths.scannerMode,
-        RoutePaths.serialStack,
         RoutePaths.sessions,
         RoutePaths.myReports,
         RoutePaths.reportIncident,

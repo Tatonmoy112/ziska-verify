@@ -101,26 +101,6 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  uiTest('MIG serial stack composer', (tester, shot) async {
-    final app = await startApp(
-      tester,
-      profile: Roles.only(['item:bulk_lookup']),
-    );
-    await atOneX(tester);
-    await app.tap(find.byKey(const Key('verify.tool.serials')));
-    expect(find.byKey(const Key('serials.input')), findsOneWidget);
-    await shot('screen_serial_stack');
-  });
-  uiTest('MIG serial stack results', (tester, shot) async {
-    final app = await startApp(tester);
-    await atOneX(tester);
-    await app.tap(find.byKey(const Key('verify.tool.serials')));
-    await app.enter(const Key('serials.input'), '1000001,1000002,1000003');
-    await app.tap(find.byKey(const Key('serials.submit')));
-    expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await shot('screen_serial_stack_results');
-  });
   uiTest('MIG own sessions list', (tester, shot) async {
     final app = await startApp(tester);
     await atOneX(tester);

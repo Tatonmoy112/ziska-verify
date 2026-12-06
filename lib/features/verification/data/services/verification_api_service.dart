@@ -11,7 +11,6 @@ abstract interface class VerificationApiService {
   Future<FormatsDto> getFormats();
   Future<LookupResultDto> lookup({required String way, required String value});
   Future<ScanResultDto> scan(String value, String sessionId);
-  Future<SerialStackDto> serials(List<String> values);
   Future<void> endSession(String id);
   Future<SessionsPageDto> sessions(SessionQuery query, PageRequest page);
   Future<SessionSummaryDto> session(String id);
@@ -43,11 +42,6 @@ class DioVerificationApiService implements VerificationApiService {
         ),
       );
   @override
-  Future<SerialStackDto> serials(List<String> values) async =>
-      SerialStackDto.fromJson(
-        _map(await _api.post(ApiRoutes.serials, body: {'serials': values})),
-      );
-  @override
   Future<void> endSession(String id) => _api.post(ApiRoutes.endSession(id));
   @override
   Future<SessionSummaryDto> session(String id) async =>
@@ -73,8 +67,7 @@ class DioVerificationApiService implements VerificationApiService {
     ),
   );
 
-  /// Every answer here is an object; the repository acts on this name
-  /// (a serial stack recorded with an unreadable answer).
+  /// Every answer here is an object.
   static Map<String, dynamic> _map(Object? data) =>
       ApiData.map(data, ApiAnswer.verification);
 }

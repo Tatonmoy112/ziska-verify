@@ -54,7 +54,6 @@ void main() {
         RouteNames.changePassword: RoutePaths.changePassword,
         RouteNames.lookupResult: RoutePaths.lookupResult,
         RouteNames.scannerMode: RoutePaths.scannerMode,
-        RouteNames.serialStack: RoutePaths.serialStack,
         RouteNames.sessionChecks: RoutePaths.sessionChecks,
         RouteNames.myReports: RoutePaths.myReports,
         RouteNames.reportIncident: RoutePaths.reportIncident,
@@ -82,7 +81,6 @@ void main() {
           '/change-password',
           '/home/result',
           '/home/scanner-mode',
-          '/home/serial-stack',
           '/history/sessions/:id',
           '/home/reports',
           '/home/reports/new',
@@ -137,7 +135,6 @@ void main() {
   group('TC-NAV-018 worst: links the role cannot open, or that are none', () {
     for (final (role, profile, location) in [
       ('auditor', Roles.auditor, RoutePaths.scannerMode),
-      ('auditor', Roles.auditor, RoutePaths.serialStack),
       ('auditor', Roles.auditor, RoutePaths.reportIncident),
       ('auditor', Roles.auditor, RoutePaths.myReports),
       ('no history', Roles.retailSellerNoHistory, RoutePaths.history),
@@ -191,7 +188,6 @@ void main() {
         RoutePaths.sessions,
         RoutePaths.lookupResult,
         RoutePaths.scannerMode,
-        RoutePaths.serialStack,
         RoutePaths.myReports,
         RoutePaths.reportIncident,
       });

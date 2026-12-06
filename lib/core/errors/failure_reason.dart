@@ -19,8 +19,8 @@ enum CoreReason implements FailureReason {
 }
 
 /// An answer whose `data` is not of the shape its route documents
-/// (`ApiData`, P-19). Two are acted on: [incidentId] (a report filed but
-/// unreadable) and [verification] (a serial stack recorded but unreadable).
+/// (`ApiData`, P-19). One is acted on: [incidentId] (a report filed but
+/// unreadable).
 enum ApiAnswer implements FailureReason {
   auth,
   accessRoles,

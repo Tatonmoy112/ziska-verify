@@ -172,19 +172,6 @@ void main() {
           own: {},
         ),
         (
-          name: 'serial stack',
-          route: 'POST lookups/serials',
-          loggedIn: true,
-          gated: true,
-          trigger: (app) async {
-            await tile(app, 'verify.tool.serials');
-            await app.enter(const Key('serials.input'), '1000001');
-
-            await app.tap(find.byKey(const Key('serials.submit')));
-          },
-          own: {},
-        ),
-        (
           name: 'history',
           route: 'GET checks',
           loggedIn: true,

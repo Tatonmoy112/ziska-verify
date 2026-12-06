@@ -75,13 +75,13 @@ D:\flutter\bin\dart run tool/staging_check/staging_check.dart <step> --out <fold
 | `login`, then `verify <code>` | a login on a new phone, then its emailed code |
 | `session` | renewal, logout, a used refresh pass |
 | `profile` | `me` and a route per permission |
-| `lookup`, `history`, `stack`, `scan`, `report` | one check; History; a stack of serials; a scanner session; a report with photos |
+| `lookup`, `history`, `scan`, `report` | one check; History; a scanner session; a report with photos |
 | `lengths` | how the server counts characters |
 | `signup-probe`, `signup-code`, `signup <code>` | sign-up checks with an `example.com` address; a real sign-up (`STAGING_SIGNUP_EMAIL`) |
 | `password-probe` | what the server refuses without changing the password |
 
 - **Where to keep things:** the state file (the phone ID, and the passes while logged in) and the answers belong outside the repo.
-- **Writes:** `lookup`, `stack`, `scan` and `report` record checks and reports on the server; `signup` files a sign-up request.
+- **Writes:** `lookup`, `scan` and `report` record checks and reports on the server; `signup` files a sign-up request.
 - **Fixtures:** answers kept as fixtures go to `test/fixtures/staging/` with the passes, emails, names and request IDs removed.
 - **Codes after a reset:** a password reset forgets every trusted phone, the checker's too. Its next login asks for a code (`login`, then `verify <code>`).
 - **Limits:** a sign-up allows 10 requests an hour from one network address; an address gets at most 5 emailed codes in 15 minutes.

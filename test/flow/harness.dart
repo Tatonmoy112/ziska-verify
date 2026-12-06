@@ -65,37 +65,6 @@ class FakeBackend {
     headers: headers,
   );
 
-  ScriptedAnswer _serials(RequestOptions request) {
-    final body = postmanExample(
-      request: 'A stack of serials',
-      example: '200 Three serials, one sent twice',
-    );
-    final data = body['data'] as Map<String, dynamic>;
-    final samples = (data['items'] as List).cast<Map<String, dynamic>>();
-    final serials = ((request.data as Map)['serials'] as List)
-        .cast<String>()
-        .toSet();
-    final items = [
-      for (final serial in serials)
-        samples.where((item) => item['serial'] == serial).firstOrNull ??
-            {
-              'serial': serial,
-              'ref': 'MA-2026-$serial',
-              'result': 'not_found',
-              'at': '2026-11-25T03:14:09Z',
-              'city': 'Dhaka',
-            },
-    ];
-    data['items'] = items;
-    data['session'] = {
-      ...data['session'] as Map<String, dynamic>,
-      'scanned': items.length,
-      for (final outcome in ['valid', 'warning', 'not_found', 'unassigned'])
-        outcome: items.where((i) => i['result'] == outcome).length,
-    };
-    return ScriptedAnswer(200, body);
-  }
-
   ScriptedAnswer _scan(RequestOptions request) {
     final body = postmanExample(
       request: '1. A scan in the session',
@@ -177,7 +146,6 @@ class FakeBackend {
         '3. Send the request',
         '200 Sent: waiting for the office',
       ),
-      'POST lookups/serials' => _serials(r),
       'GET lookups/sessions' => example(200, '3. My sessions', '200 Sessions'),
       'GET checks' =>
         r.queryParameters['cursor'] == null
@@ -805,7 +773,6 @@ Finder tab(String label) => find.descendant(
 
 const tiles = {
   'scanner': Key('verify.tool.bulk'),
-  'serials': Key('verify.tool.serials'),
   'report': Key('verify.tool.report'),
   'myReports': Key('verify.tool.myReports'),
 };

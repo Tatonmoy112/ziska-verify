@@ -3,7 +3,6 @@ import 'package:ziska_verify/features/verification/data/models/verification_dtos
 import 'package:ziska_verify/features/verification/domain/entities/distributor.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
-import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
 import 'package:ziska_verify/features/verification/domain/services/hidden_code_mask.dart';
 
 extension FormatsMapper on FormatsDto {
@@ -49,16 +48,6 @@ extension DistributorMapper on DistributorDto {
 }
 
 DateTime? _date(String? value) => value == null ? null : ApiDates.day(value);
-
-extension SerialStackMapper on SerialStackDto {
-  SerialStackResult toEntity() => SerialStackResult(
-    session: session.toEntity(),
-    items: [
-      for (final item in items)
-        SerialStackRow(serial: item.serial, result: item.result.toEntity()),
-    ],
-  );
-}
 
 extension SessionTotalsMapper on SessionTotalsDto {
   SessionTotals toEntity() => SessionTotals(

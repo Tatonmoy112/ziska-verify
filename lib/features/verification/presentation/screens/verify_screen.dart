@@ -314,13 +314,6 @@ class _VerifyScreenState extends State<VerifyScreen>
           title: l10n.scannerModeTitle,
           onTap: () => unawaited(_open(() => _push(RouteNames.scannerMode))),
         ),
-      if (profile?.canBulkLookup ?? false)
-        ToolTile(
-          key: const Key('verify.tool.serials'),
-          icon: LucideIcons.listOrdered,
-          title: l10n.serialStackTitle,
-          onTap: () => unawaited(_open(() => _push(RouteNames.serialStack))),
-        ),
       if (profile?.canReport ?? false) ...[
         ToolTile(
           key: const Key('verify.tool.report'),

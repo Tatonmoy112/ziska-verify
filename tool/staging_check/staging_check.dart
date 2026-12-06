@@ -6,7 +6,7 @@
 //       --out <dir> [--state <file>]
 //
 // Steps: connect; login; verify <code>; session; profile; lookup; history;
-// stack; scan; report; lengths; signup-probe; signup-code; signup <code>;
+// scan; report; lengths; signup-probe; signup-code; signup <code>;
 // password-probe; serial-probe; backend-probe; history-days.
 //
 // The address comes from config/staging.json. Every answer is saved in
@@ -60,17 +60,15 @@ import 'package:ziska_verify/features/retail_users/data/repositories/retail_user
 import 'package:ziska_verify/features/retail_users/data/services/retail_user_api_service.dart';
 import 'package:ziska_verify/features/retail_users/domain/usecases/retail_user_usecases.dart';
 import 'package:ziska_verify/features/verification/data/mappers/verification_mappers.dart';
-import 'package:ziska_verify/features/verification/data/models/verification_dtos.dart';
 import 'package:ziska_verify/features/verification/data/services/verification_api_service.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/prepared_input.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
 import 'package:ziska_verify/features/verification/domain/services/prepare_input.dart';
-import 'package:ziska_verify/features/verification/domain/services/serial_key.dart';
 
 const _steps =
     'connect, login, verify <code>, session, profile, lookup, history, '
-    'stack, scan, report, lengths, signup-probe, signup-code, '
+    'scan, report, lengths, signup-probe, signup-code, '
     'signup <code>, password-probe, serial-probe, backend-probe, '
     'history-days';
 
@@ -109,8 +107,6 @@ Future<void> main(List<String> args) async {
       await check.lookup();
     case 'history':
       await check.history();
-    case 'stack':
-      await check.stack();
     case 'scan':
       await check.scan();
     case 'report':
@@ -930,137 +926,6 @@ class StagingCheck {
     await _logOut();
   }
 
-  /// Step 6: serial stacks. Each stack goes as the app sends it and is
-  /// read as its repository reads it: rows in the order sent, each with the
-  /// serial as sent. Every serial is a recorded check.
-  Future<void> stack() async {
-    if (!await _logInTrusted()) return;
-    final service = DioVerificationApiService(api);
-
-    /// Sends [serials]; checks the rows against what was sent, as the
-    /// app's repository does; returns the stack's session ID.
-    Future<String?> send(String what, List<String> serials) async {
-      try {
-        // As the app's repository sends them: each item once (B5).
-        final expected = distinctSerials(serials);
-        // Read raw here, the tool's own diagnostic: the session's `kind`
-        // is not in the app's model.
-        final data = ApiData.map(
-          await api.post(ApiRoutes.serials, body: {'serials': expected}),
-          ApiAnswer.verification,
-        );
-        final dto = SerialStackDto.fromJson(data);
-        final sent = dto.items.map((i) => i.serial).toList();
-        final rows = [
-          for (final item in dto.items)
-            '${item.serial}: ${item.result.toEntity().outcome.name}',
-        ].join(', ');
-        final matches =
-            sent.length == expected.length &&
-            dto.session.scanned == expected.length &&
-            [
-              for (var i = 0; i < sent.length; i++) sent[i] == expected[i],
-            ].every((x) => x);
-        (matches ? _pass : _fail)(
-          what,
-          'session ${dto.session.id.substring(0, 8)}… kind '
-          '${data['session'] is Map ? (data['session'] as Map)['kind'] : '?'}, '
-          'scanned ${dto.session.scanned}; $rows'
-          '${matches ? '' : ' (the rows do not match what was sent: '
-                    'the app would show "recorded, cannot be shown")'}',
-        );
-        return dto.session.id;
-      } on AppException catch (e) {
-        _fail(what, '${e.statusCode} ${e.code} ${e.requestId}');
-      } on Object catch (e) {
-        _fail(what, e);
-      }
-      return null;
-    }
-
-    final id = await send('POST lookups/serials [1, 1000001, 1234567890]', [
-      '1',
-      '1000001',
-      '1234567890',
-    ]);
-    await send(
-      'POST lookups/serials [001, 1] (leading zeros; the app sends 001 once)',
-      ['001', '1'],
-    );
-
-    // What the app never sends: a repeat, 51 serials, letters.
-    try {
-      final stack = await service.serials(['1000002', '1000002']);
-      final items = stack.items;
-      (items.length == 1 ? _pass : _fail)(
-        'POST lookups/serials a repeat (sent raw)',
-        '${items.length} row(s): a repeat is checked once',
-      );
-    } on Object catch (e) {
-      _fail('POST lookups/serials a repeat (sent raw)', e);
-    }
-    for (final (what, serials) in [
-      ('51 serials', [for (var i = 1; i <= 51; i++) '${2000000 + i}']),
-      ('a serial with letters', ['12AB']),
-    ]) {
-      try {
-        final stack = await service.serials(serials);
-        _fail(
-          'POST lookups/serials $what (sent raw)',
-          '200 (${stack.items.length} rows): the guide says 400',
-        );
-      } on ValidationException catch (e) {
-        _pass('POST lookups/serials $what (sent raw)', '400 ${e.code}');
-      } on Object catch (e) {
-        _fail('POST lookups/serials $what (sent raw)', e);
-      }
-    }
-
-    // The stack as the app reads it back: a session, and its checks.
-    if (id != null) {
-      try {
-        final summary = (await service.session(id)).toEntity();
-        _pass(
-          'GET lookups/sessions/{stack}',
-          'kind ${summary.kind.name}, ${summary.status.name}, scanned '
-              '${summary.totals.scanned}',
-        );
-      } on Object catch (e) {
-        _fail('GET lookups/sessions/{stack}', e);
-      }
-      try {
-        final checks = (await DioHistoryApiService(api).getChecks(
-          CheckQuery(sessionId: id),
-          const PageRequest(),
-        )).toEntity();
-        final inSession = checks.page.items.every((c) => c.sessionId == id);
-        (checks.page.items.length == 3 && inSession ? _pass : _fail)(
-          'GET checks?session_id={stack}',
-          '${checks.page.items.length} checks'
-              '${inSession ? ', all of this stack' : ', some of another'}',
-        );
-      } on Object catch (e) {
-        _fail('GET checks?session_id={stack}', e);
-      }
-    }
-    try {
-      final sessions = await service.sessions(
-        const SessionQuery(),
-        const PageRequest(),
-      );
-      final list = sessions.sessions
-          .map((x) => '${x.kind}/${x.status}/${x.scanned}')
-          .join(', ');
-      _pass(
-        'GET lookups/sessions',
-        '${sessions.sessions.length} sessions: $list',
-      );
-    } on Object catch (e) {
-      _fail('GET lookups/sessions', e);
-    }
-    await _logOut();
-  }
-
   /// Step 7: a scanner session. Each scan goes as the app's scanner sends
   /// it (`way: qr` with the session's UUID) and is read as its repository
   /// reads it: the answer's session must be the one sent.
@@ -1767,7 +1632,7 @@ class StagingCheck {
 
   /// The recheck against ProtectB-DOCS (DEC-371): every serial "accepts
   /// leading zeros and is read without them", at most 40 characters, and
-  /// `0` is refused. What does a lookup and a stack answer? Sent raw, as
+  /// `0` is refused. What does a lookup answer? Sent raw, as
   /// the app would not send all of them. A 200 records a check.
   Future<void> serialProbe() async {
     if (!await _logInTrusted()) return;
@@ -1794,24 +1659,6 @@ class StagingCheck {
         stdout.writeln(
           'INFO  POST lookups serial $what (${counts(value)})  '
           '${e.statusCode} ${e.code}: "${e.message}"',
-        );
-      }
-    }
-    for (final (what, serials) in [
-      ('1000001 and 0', ['1000001', '0']),
-      ('serial 1 in 20 characters', ['${'0' * 19}1']),
-    ]) {
-      try {
-        final stack = await service.serials(serials);
-        final rows = [
-          for (final item in stack.items)
-            '${item.serial}: ${item.result.result}',
-        ].join(', ');
-        stdout.writeln('INFO  POST lookups/serials $what  200 $rows');
-      } on AppException catch (e) {
-        stdout.writeln(
-          'INFO  POST lookups/serials $what  ${e.statusCode} ${e.code}: '
-          '"${e.message}"',
         );
       }
     }

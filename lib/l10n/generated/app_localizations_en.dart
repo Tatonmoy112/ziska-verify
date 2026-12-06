@@ -906,63 +906,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serialStackTitle => 'Serial Stack';
 
   @override
-  String get serialStackHint =>
-      'Type or paste up to 50 serials, separated by spaces, commas, or new lines. Repeated serials are checked once.';
-
-  @override
-  String get serialStackLimit =>
-      'Enter 1 to 50 different serials. Submit another stack for additional items.';
-
-  @override
-  String get serialStackUncertain =>
-      'The answer was lost. These checks may already be recorded. Retrying may record them again.';
-
-  @override
-  String get serialStackNotSent =>
-      'No connection. Nothing was sent; send the stack again when you are online.';
-
-  @override
-  String serialStackBadSerial(int position, String value, int digits) {
-    return 'Serial $position ($value) is not a serial: digits only, up to $digits digits.';
-  }
-
-  @override
-  String serialStackCount(int count) {
-    return '$count of 50 serials';
-  }
-
-  @override
-  String serialStackCountRepeats(int count, int repeats) {
-    return '$count of 50 serials · $repeats repeated, sent once';
-  }
-
-  @override
-  String get serialStackRecorded =>
-      'These checks were recorded, but their answer could not be shown. See them in History → Sessions. Do not send the same stack again.';
-
-  @override
-  String get serialStackRetry => 'Send the Same Stack Again';
-
-  @override
-  String get serialStackResendTitle => 'Send the Stack Again?';
-
-  @override
-  String get serialStackResendBody =>
-      'The answer was lost, so these serials may already be recorded. Sending them again checks each one again. To look first, open History, then Sessions: a recorded stack shows there with its count.';
-
-  @override
-  String get serialStackResendConfirm => 'Send Again';
-
-  @override
-  String get serialStackSubmit => 'Check Serials';
-
-  @override
-  String get serialStackNew => 'Start Another Stack';
-
-  @override
-  String get serialStackHistory => 'View This Session\'s Checks';
-
-  @override
   String get sessionScanned => 'Scanned';
 
   @override
@@ -1170,9 +1113,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessNameHint => 'Your full name';
-
-  @override
-  String get serialStackFieldHint => '1000001, 1000002, 1000003';
 
   @override
   String retryIn(int seconds) {

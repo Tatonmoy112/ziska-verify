@@ -5,7 +5,7 @@ import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 
 part 'scan_session.freezed.dart';
 
-/// Authoritative counters returned with a scan or serial stack.
+/// Authoritative counters returned with a scan.
 @freezed
 abstract class SessionTotals with _$SessionTotals {
   const factory SessionTotals({

@@ -64,9 +64,7 @@ void main() {
     'reportLeaveTitle', 'reportDiscardTitle', 'myReportsReportTitle',
     'myReportsCheckLinked',
     // Scanner mode and the serial stack.
-    'scannerModeTitle', 'serialStackTitle', 'serialStackRetry',
-    'serialStackResendTitle', 'serialStackResendConfirm',
-    'serialStackSubmit', 'serialStackNew', 'serialStackHistory',
+    'scannerModeTitle', 'serialStackTitle',
     'sessionScanAgain', 'sessionsTitle', 'sessionsMore', 'sessionsDates',
     'sessionsLastScan', 'sessionChecksTitle', 'sessionSummaryTitle',
     'sessionScanMore',

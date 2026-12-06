@@ -440,30 +440,6 @@ final List<Scene> scenes = [
       await c.app.tap(find.byKey(const Key('session.finish')));
     },
   ),
-  // Serial Stack.
-  (
-    name: 'stack-form',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.serials');
-      await c.app.enter(
-        const Key('serials.input'),
-        '1000001 1000002 1000003 1000002',
-      );
-    },
-  ),
-  (
-    name: 'stack-results',
-    open: (c) async {
-      await c.start();
-      await c.tool('verify.tool.serials');
-      await c.app.enter(
-        const Key('serials.input'),
-        '1000001 1000002 1000003',
-      );
-      await c.app.tap(find.byKey(const Key('serials.submit')));
-    },
-  ),
   // Reports.
   (
     name: 'report',

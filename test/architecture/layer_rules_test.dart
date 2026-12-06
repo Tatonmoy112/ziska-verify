@@ -589,7 +589,6 @@ const routeOwners = <String, String>{
   'home': 'verification',
   'lookupResult': 'verification',
   'scannerMode': 'verification',
-  'serialStack': 'verification',
   'history': 'history',
   'sessionChecks': 'history',
   'myReports': 'incidents',

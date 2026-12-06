@@ -67,7 +67,6 @@ class PostmanMockRouting extends Interceptor {
     'POST auth/access/code': '200 Always the same answer',
     'POST auth/access': '200 Sent: waiting for the office',
     'GET formats': '200 The formats',
-    'POST lookups/serials': '200 Three serials, one sent twice',
     'GET lookups/sessions': '200 Sessions',
     'POST incidents': '201 Filed',
     'GET incidents': '200 The reports',
@@ -148,11 +147,6 @@ class PostmanMockRouting extends Interceptor {
         // Each check is made now (backend DEC-431: its own time); the
         // examples carry one fixed time.
         data['at'] = _now();
-      } else if (options.path == ApiRoutes.serials.path &&
-          data['items'] is List) {
-        for (final item in data['items'] as List) {
-          if (item is Map<String, dynamic>) item['at'] = _now();
-        }
       }
       final realId = options.extra[_realId];
       if (realId is String && data['id'] is String) {

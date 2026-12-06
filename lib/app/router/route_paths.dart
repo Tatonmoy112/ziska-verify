@@ -15,7 +15,6 @@ abstract final class RoutePaths {
   // Full-screen flows above the bottom bar (final.md §9).
   static const lookupResult = '/home/result';
   static const scannerMode = '/home/scanner-mode';
-  static const serialStack = '/home/serial-stack';
 
   /// The prefix of one session's checks; the guard checks it for every
   /// session ID.

@@ -101,21 +101,3 @@ SessionsPageDto _$SessionsPageDtoFromJson(Map<String, dynamic> json) =>
           .toList(),
       nextCursor: json['next_cursor'] as String?,
     );
-
-SerialStackDto _$SerialStackDtoFromJson(Map<String, dynamic> json) =>
-    SerialStackDto(
-      session: SessionTotalsDto.fromJson(
-        json['session'] as Map<String, dynamic>,
-      ),
-      items: (json['items'] as List<dynamic>)
-          .map((e) => SerialStackItemDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
-
-SerialStackItemDto _$SerialStackItemDtoFromJson(Map<String, dynamic> json) =>
-    SerialStackItemDto(
-      serial: json['serial'] as String,
-      result: LookupResultDto.fromJson(
-        _whole(json, 'result') as Map<String, dynamic>,
-      ),
-    );

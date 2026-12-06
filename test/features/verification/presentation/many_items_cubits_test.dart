@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ziska_verify/core/errors/app_exception.dart';
@@ -8,15 +7,11 @@ import 'package:ziska_verify/core/errors/result.dart';
 import 'package:ziska_verify/core/pagination/cursor_page.dart';
 import 'package:ziska_verify/core/services/scanner/active_scan_store.dart';
 import 'package:ziska_verify/core/services/session/session_state.dart';
-import 'package:ziska_verify/features/verification/domain/entities/failure_reasons.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
-import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
 import 'package:ziska_verify/features/verification/domain/repositories/verification_repository.dart';
-import 'package:ziska_verify/features/verification/domain/services/parse_stack.dart';
 import 'package:ziska_verify/features/verification/domain/usecases/verification_usecases.dart';
 import 'package:ziska_verify/features/verification/presentation/bloc/scan_session_cubit.dart';
-import 'package:ziska_verify/features/verification/presentation/bloc/serial_stack_cubit.dart';
 
 import '../../../fakes/fake_secure_storage_service.dart';
 import '../../../fakes/fake_session_service.dart';
@@ -80,15 +75,6 @@ void main() {
       store: store,
       authStates: auth.states,
       loadChecks: checks,
-    );
-    addTearDown(cubit.close);
-    return cubit;
-  }
-
-  SerialStackCubit stack() {
-    final cubit = SerialStackCubit(
-      getFormats: GetFormats(repo),
-      checkSerials: CheckSerials(repo),
     );
     addTearDown(cubit.close);
     return cubit;
@@ -621,210 +607,6 @@ void main() {
       expect(cubit.state.pending, 0);
     },
   );
-  // TC-MIG-020: Serial parser accepts 1-50 distinct serials.
-  test(
-    'stack parser preserves zeros and order and rejects overflow atomically',
-    () async {
-      final cubit = stack();
-      await cubit.load();
-      expect(cubit.compose('001, 2\n001 3'), isTrue);
-      expect(cubit.state.serials, ['001', '2', '3']);
-      expect(cubit.compose(List.generate(51, (i) => '$i').join(',')), isFalse);
-      expect(cubit.state.serials, ['001', '2', '3']);
-      expect(cubit.compose('bad'), isFalse);
-      expect(cubit.compose(''), isFalse);
-      expect(cubit.compose(List.generate(50, (i) => '$i').join(',')), isTrue);
-    },
-  );
-  // TC-MIG-061 (test-server integration, step 6): the server takes 001
-  // and 1 for one serial (one row, "001" as sent first). The app does the
-  // same, so the stack's answer matches and is shown.
-  test('TC-MIG-061 serials that differ only by leading zeros are one serial, '
-      'kept as typed first', () async {
-    final cubit = stack();
-    await cubit.load();
-    expect(cubit.compose('001, 1, 0001\n2, 02 0'), isTrue);
-    expect(cubit.state.serials, ['001', '2', '0']);
-    final parsed = const ParseStack()('001, 1, 2', formats);
-    expect(parsed.serials, ['001', '2']);
-    expect(parsed.typed, 3);
-    expect(parsed.repeats, 1);
-    // A serial of zeros only is the serial 0.
-    expect(const ParseStack()('0, 000', formats).serials, ['0']);
-  });
-  // TC-MIG-068 (recheck against ProtectB-DOCS, DEC-371): a serial padded
-  // with zeros past 19 characters is still the serial; up to 40.
-  test('TC-MIG-068 a stack takes serials padded with zeros, up to 40 '
-      'characters', () {
-    final padded20 = '${'0' * 19}1';
-    final padded40 = '${'0' * 38}12';
-    final parsed = const ParseStack()(
-      '$padded20, 1, $padded40, 1000001, 0',
-      formats,
-    );
-    expect(parsed.serials, [padded20, padded40, '1000001', '0']);
-    expect(parsed.repeats, 1, reason: '1 is serial 1 again');
-    final over = const ParseStack()('${'0' * 40}1, 1000001', formats);
-    expect(over.serials, isNot(contains('${'0' * 40}1')));
-  });
-  // TC-MIG-023: Confirmed 503 retries once after one second with unchanged
-  // payload.
-  test('503 retries once with the identical stack', () async {
-    final sent = <List<String>>[];
-    when(() => repo.serials(any())).thenAnswer((i) async {
-      sent.add(i.positionalArguments[0] as List<String>);
-      return const Err(Failure(ServiceUnavailableException()));
-    });
-    final cubit = stack();
-    await cubit.load();
-    cubit.compose('001,2');
-    await cubit.submit();
-    // Up to 5 s for the retry due after 1 s: a busy machine is never a
-    // failure, a retry that never comes still is.
-    await _until(() => sent.length >= 2);
-    expect(sent, [
-      ['001', '2'],
-      ['001', '2'],
-    ]);
-    expect(() => sent.first.add('3'), throwsUnsupportedError);
-    expect(cubit.compose('3'), isFalse);
-    await cubit.close();
-  });
-  // TC-MIG-023 (the first CI run on Linux, 2026-12-01): the retry timer
-  // runs on the monotonic clock, the wait on the wall clock. A timer that
-  // fired just before `retryAt` was refused by the wait and the retry was
-  // lost. A clock running a little slow makes that happen on any machine.
-  test('503: a retry timer that fires before the wait ends still '
-      'retries', () async {
-    final sent = <List<String>>[];
-    when(() => repo.serials(any())).thenAnswer((i) async {
-      sent.add(i.positionalArguments[0] as List<String>);
-      return const Err(Failure(ServiceUnavailableException()));
-    });
-    final start = DateTime.now();
-    final slow = Clock(
-      () => start.add(DateTime.now().difference(start) * 0.98),
-    );
-    await withClock(slow, () async {
-      final cubit = stack();
-      await cubit.load();
-      cubit.compose('001,2');
-      await cubit.submit();
-      await _until(() => sent.length >= 2);
-      expect(sent, [
-        ['001', '2'],
-        ['001', '2'],
-      ]);
-      await cubit.close();
-    });
-  });
-  // TC-MIG-024: Lost stack response stays uncertain and is never replayed
-  // automaticall.
-  test('transport loss never automatically replays a stack', () async {
-    when(
-      () => repo.serials(any()),
-    ).thenAnswer((_) async => const Err(Failure(NetworkException())));
-    final cubit = stack();
-    await cubit.load();
-    cubit.compose('1');
-    await cubit.submit();
-    expect(cubit.state.uncertain, isTrue);
-    expect(cubit.compose('2'), isFalse);
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
-    verify(() => repo.serials(any())).called(1);
-    await cubit.submit();
-    verify(() => repo.serials(['1'])).called(1);
-    await cubit.close();
-  });
-  // TC-MIG-025: Backgrounding cancels scheduled retries.
-  test('backgrounding cancels a scheduled stack replay', () async {
-    when(() => repo.serials(any())).thenAnswer(
-      (_) async => const Err(Failure(ServiceUnavailableException())),
-    );
-    final cubit = stack();
-    await cubit.load();
-    cubit.compose('1');
-    await cubit.submit();
-    cubit.pause();
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
-    cubit.resume();
-    verify(() => repo.serials(any())).called(1);
-    await cubit.close();
-  });
-  test('a completed stack clears the draft and cannot be resent', () async {
-    when(() => repo.serials(any())).thenAnswer(
-      (_) async =>
-          Success(SerialStackResult(session: totals('stack'), items: const [])),
-    );
-    final cubit = stack();
-    await cubit.load();
-    cubit.compose('1');
-    await cubit.submit();
-    await cubit.submit();
-    expect(cubit.state.serials, isEmpty);
-    expect(cubit.state.result, isNotNull);
-    verify(() => repo.serials(any())).called(1);
-  });
-
-  // Audit H1: a 200 whose answer does not match what was sent was still
-  // recorded (app API guide §4.7: all or nothing applies to non-200 only),
-  // so sending the same stack again would record every serial twice.
-  test('TC-MIG-032 a recorded stack with an unreadable answer is never '
-      'sent again', () async {
-    when(() => repo.serials(any())).thenAnswer(
-      (_) async => const Err(
-        Failure(
-          InternalErrorException(
-            reason: VerificationReason.serialStackMismatch,
-          ),
-        ),
-      ),
-    );
-    final cubit = stack();
-    await cubit.load();
-    cubit.compose('1');
-    await cubit.submit();
-    expect(cubit.state.recorded, isTrue);
-    expect(cubit.state.busy, isFalse);
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
-    await cubit.submit();
-    expect(cubit.compose('2'), isFalse);
-    verify(() => repo.serials(any())).called(1);
-    // A new stack starts clean.
-    cubit.reset();
-    expect(cubit.state.recorded, isFalse);
-    await cubit.close();
-  });
-
-  // TC-MIG-036 (audit): no connection means nothing was sent, so the stack
-  // is not "uncertain"; a lost answer stays uncertain (guide §4.7).
-  test(
-    'TC-MIG-036 a stack that never left the phone is not uncertain',
-    () async {
-      when(() => repo.serials(any())).thenAnswer(
-        (_) async => const Err(
-          Failure(NetworkException(wasNotSent: true)),
-        ),
-      );
-      final cubit = stack();
-      await cubit.load();
-      cubit.compose('1');
-      await cubit.submit();
-      expect(cubit.state.uncertain, isFalse);
-      expect(cubit.state.failure, isNotNull);
-    },
-  );
-
-  // TC-MIG-037 (audit): one bad value among 50 is named by its place.
-  test('TC-MIG-037 a bad serial is named by its place and value', () async {
-    final cubit = stack();
-    await cubit.load();
-    expect(cubit.compose('1000001, 12a45, 1000003'), isFalse);
-    expect(cubit.state.badSerial, (position: 2, value: '12a45'));
-    expect(cubit.compose('1000001 1000002'), isTrue);
-    expect(cubit.state.badSerial, isNull);
-  });
-
   // TC-MIG-041 (data-flow audit A3, guide 4.6): a resumed session whose scans
   // failed to load gets them on Try again; scanning is not blocked.
   test('TC-MIG-041 a resumed session reloads its scans on Try again', () async {
@@ -1097,15 +879,4 @@ void main() {
       expect(cubit.state.renewed, isFalse);
     });
   });
-}
-
-/// Waits in real time until [done], at most [limit]; checked every 50 ms.
-Future<void> _until(
-  bool Function() done, {
-  Duration limit = const Duration(seconds: 5),
-}) async {
-  final end = DateTime.now().add(limit);
-  while (!done() && DateTime.now().isBefore(end)) {
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-  }
 }

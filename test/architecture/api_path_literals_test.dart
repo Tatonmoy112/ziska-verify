@@ -75,7 +75,7 @@ final note = 'checks are kept';
       final described = {
         for (final s in header.split(';')) s.trim().split(' ').first,
       };
-      expect(run, hasLength(18));
+      expect(run, hasLength(17));
       expect(listed, run, reason: 'the usage text');
       expect(described, run, reason: 'the header');
     });

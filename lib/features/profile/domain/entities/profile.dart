@@ -8,7 +8,7 @@ enum Permission {
   /// One item, by serial or QR.
   lookup('item:lookup'),
 
-  /// Scanner mode and serial stacks.
+  /// Scanner mode.
   bulkLookup('item:bulk_lookup'),
 
   /// Own checks, own sessions, the Profile counts.

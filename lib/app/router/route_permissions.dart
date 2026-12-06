@@ -12,7 +12,6 @@ final Map<String, PermissionCheck> routePermissions = Map.unmodifiable(
     RoutePaths.history: _history,
     RoutePaths.lookupResult: (p) => _lookup(p) || _bulkLookup(p),
     RoutePaths.scannerMode: _bulkLookup,
-    RoutePaths.serialStack: _bulkLookup,
     RoutePaths.sessions: _history,
     RoutePaths.myReports: _report,
     RoutePaths.reportIncident: _report,

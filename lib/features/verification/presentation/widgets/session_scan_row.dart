@@ -44,10 +44,10 @@ class SessionScanRow extends StatelessWidget {
   );
 }
 
-/// One result in a list of many (Scanner Mode, the serial stack), the
-/// same row everywhere (final.md §19 N12): the result's icon and colour,
-/// the serial, Genuine or Invalid with the product, and [reference] when
-/// given; a chevron when it opens the result.
+/// One result in a list of many (Scanner Mode), the same row everywhere
+/// (final.md §19 N12): the result's icon and colour, the serial, Genuine or
+/// Invalid with the product, and [reference] when given; a chevron when it
+/// opens the result.
 class ScanResultRow extends StatelessWidget {
   const ScanResultRow({
     required this.look,

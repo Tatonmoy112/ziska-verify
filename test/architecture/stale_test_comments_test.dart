@@ -31,11 +31,15 @@ void main() {
   });
 
   group('TC-ARCH-111 edge: a label names the screen as it is now', () {
-    test('the serial stack, not bulk lookup', () {
-      expect(read('flow/device_a11y_flow_test.dart'), contains('Serial stack'));
+    // Serial Stack was removed (the user's decision of 2026-12-06: QR
+    // only); Scanner Mode is the one screen for many items.
+    test('Scanner Mode, not bulk lookup or a serial stack', () {
+      final a11y = read('flow/device_a11y_flow_test.dart');
+      expect(a11y, contains("check('Scanner Mode')"));
+      expect(a11y, isNot(contains('Serial stack')));
       expect(
         read('ui/consistency_fit_test.dart'),
-        contains("labels(['serials.input'], 'Serial Stack')"),
+        isNot(contains("'Serial Stack'")),
       );
     });
   });
@@ -53,6 +57,10 @@ void main() {
         "'Bulk lookup')",
         "Bulk lookup's empty-list",
         'The 7 role profiles',
+        // Serial Stack (removed 2026-12-06).
+        'verify.tool.serials',
+        "Key('serials.",
+        'lookups/serials',
       ];
       final left = [
         for (final f in Directory('test').listSync(recursive: true))

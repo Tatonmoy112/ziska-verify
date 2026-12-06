@@ -10,7 +10,6 @@ import 'package:ziska_verify/features/verification/data/repositories/verificatio
 import 'package:ziska_verify/features/verification/data/services/verification_api_service.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
-import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
 
 import '../../../fakes/fake_session_service.dart';
 import '../../../fakes/postman_examples.dart';
@@ -80,21 +79,12 @@ void main() {
       }
     });
 
-    test('a scan and each serial of a stack carry the same', () async {
+    test('a scan carries the same', () async {
       next = example('1. A scan in the session', '200 not_found');
       final scan = await repository.scan('Q8F2KD91XA7M', sessionId);
       final scanned = (scan as Success<ScanResult>).value.result;
       expect(scanned.at, at);
       expect(scanned.city, 'Dhaka');
-
-      next = example('A stack of serials', '200 Three serials, one sent twice');
-      final stack = await repository.serials([
-        '1000001',
-        '1000002',
-        '1000003',
-      ]);
-      final rows = (stack as Success<SerialStackResult>).value.items;
-      expect(rows.map((r) => r.result.at), everyElement(isNotNull));
     });
   });
 
@@ -276,7 +266,7 @@ void main() {
     });
   });
 
-  group('TC-LOOK-153 worst: a scan and a stack of today', () {
+  group('TC-LOOK-153 worst: a scan of today', () {
     test('a scan without a time is answered and counted', () async {
       next = answer({
         ...today(),
@@ -295,32 +285,6 @@ void main() {
       final scanned = (scan as Success<ScanResult>).value;
       expect(scanned.result.at, isNull);
       expect(scanned.result.look, ResultLook.genuine);
-    });
-
-    test('each serial of a stack without a time', () async {
-      next = answer({
-        'session': {
-          'id': sessionId,
-          'scanned': 2,
-          'valid': 1,
-          'warning': 0,
-          'not_found': 1,
-          'unassigned': 0,
-        },
-        'items': [
-          {'serial': '1000001', ...today()},
-          {
-            'serial': '1000002',
-            'ref': 'MA-2026-000124',
-            'result': 'not_found',
-          },
-        ],
-      });
-      final stack = await repository.serials(['1000001', '1000002']);
-      final rows = (stack as Success<SerialStackResult>).value.items;
-      expect(rows.map((r) => r.result.at), everyElement(isNull));
-      expect(rows.first.result.look, ResultLook.genuine);
-      expect(rows.last.result.look, ResultLook.invalid);
     });
   });
 }

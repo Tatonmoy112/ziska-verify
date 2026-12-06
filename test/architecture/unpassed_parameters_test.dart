@@ -121,9 +121,6 @@ void main() {
           'this.normalizer',
           'this.validator',
         ],
-        'lib/features/verification/domain/services/parse_stack.dart': [
-          '[this._prepare',
-        ],
         'lib/features/verification/presentation/bloc/lookup_bloc.dart': [
           'prepareInput',
         ],

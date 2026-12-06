@@ -100,22 +100,22 @@ void main() {
     });
 
     test(
-      "a stack's 500 reading 'verification_shape' is not a recorded stack",
+      "a scan's 500 reading 'sessionMismatch' is not another session",
       () async {
         final api = _Api();
-        when(() => api.serials(any())).thenThrow(
+        when(() => api.scan(any(), any())).thenThrow(
           const InternalErrorException(
             statusCode: 500,
             code: 'internal_error',
-            message: 'verification_shape',
+            message: 'sessionMismatch',
           ),
         );
         final repo = VerificationRepositoryImpl(api, FakeSessionService());
         addTearDown(repo.dispose);
-        final result = await repo.serials(['12345678']);
+        final result = await repo.scan('Q8F2KD91XA7M', 'S-1');
         final e = (result as Err).failure.exception;
         expect(e.statusCode, 500, reason: 'the server error as it came');
-        expect(e.reason, isNot(VerificationReason.serialStackMismatch));
+        expect(e.reason, isNot(VerificationReason.sessionMismatch));
       },
     );
   });

@@ -904,63 +904,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get serialStackTitle => 'সিরিয়ালের তালিকা';
 
   @override
-  String get serialStackHint =>
-      'সর্বোচ্চ ৫০টি সিরিয়াল লিখুন বা পেস্ট করুন। স্পেস, কমা বা নতুন লাইন দিয়ে আলাদা করুন। একই সিরিয়াল একবারই যাচাই হবে।';
-
-  @override
-  String get serialStackLimit =>
-      '১ থেকে ৫০টি ভিন্ন সিরিয়াল দিন। আরও পণ্যের জন্য নতুন তালিকা পাঠান।';
-
-  @override
-  String get serialStackUncertain =>
-      'উত্তর পাওয়া যায়নি। যাচাইগুলো ইতিমধ্যে সংরক্ষিত হতে পারে। আবার পাঠালে পুনরায় সংরক্ষিত হতে পারে।';
-
-  @override
-  String get serialStackNotSent =>
-      'সংযোগ নেই। কিছুই পাঠানো হয়নি; অনলাইনে এলে তালিকাটি আবার পাঠান।';
-
-  @override
-  String serialStackBadSerial(int position, String value, int digits) {
-    return '$position নম্বর ($value) সিরিয়াল নয়: শুধু সংখ্যা, সর্বোচ্চ $digits অঙ্ক।';
-  }
-
-  @override
-  String serialStackCount(int count) {
-    return '৫০টির মধ্যে $countটি সিরিয়াল';
-  }
-
-  @override
-  String serialStackCountRepeats(int count, int repeats) {
-    return '৫০টির মধ্যে $countটি সিরিয়াল · $repeatsটি পুনরাবৃত্ত, একবার পাঠানো হবে';
-  }
-
-  @override
-  String get serialStackRecorded =>
-      'যাচাইগুলো রেকর্ড হয়েছে, কিন্তু উত্তর দেখানো যায়নি। ইতিহাস → সেশনে দেখুন। একই তালিকা আবার পাঠাবেন না।';
-
-  @override
-  String get serialStackRetry => 'একই তালিকা আবার পাঠান';
-
-  @override
-  String get serialStackResendTitle => 'তালিকাটি আবার পাঠাবেন?';
-
-  @override
-  String get serialStackResendBody =>
-      'উত্তর হারিয়ে গেছে, তাই এই সিরিয়ালগুলো হয়তো আগেই রেকর্ড হয়েছে। আবার পাঠালে প্রতিটি আবার যাচাই হবে। আগে দেখতে চাইলে ইতিহাস, তারপর সেশন খুলুন: রেকর্ড হওয়া তালিকা সেখানে সংখ্যাসহ দেখা যায়।';
-
-  @override
-  String get serialStackResendConfirm => 'আবার পাঠান';
-
-  @override
-  String get serialStackSubmit => 'সিরিয়াল যাচাই করুন';
-
-  @override
-  String get serialStackNew => 'নতুন তালিকা শুরু করুন';
-
-  @override
-  String get serialStackHistory => 'এই সেশনের যাচাই দেখুন';
-
-  @override
   String get sessionScanned => 'যাচাই হয়েছে';
 
   @override
@@ -1168,9 +1111,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get accessNameHint => 'আপনার পুরো নাম';
-
-  @override
-  String get serialStackFieldHint => '1000001, 1000002, 1000003';
 
   @override
   String retryIn(int seconds) {

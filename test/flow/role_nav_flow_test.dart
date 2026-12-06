@@ -15,7 +15,7 @@ void main() {
         tester,
         history: true,
         lookupForm: true,
-        tileNames: {'scanner', 'serials', 'report', 'myReports'},
+        tileNames: {'scanner', 'report', 'myReports'},
       );
     });
 
@@ -25,7 +25,7 @@ void main() {
         tester,
         history: true,
         lookupForm: true,
-        tileNames: {'scanner', 'serials', 'report', 'myReports'},
+        tileNames: {'scanner', 'report', 'myReports'},
       );
     });
 
@@ -43,7 +43,7 @@ void main() {
         tester,
         history: true,
         lookupForm: true,
-        tileNames: {'scanner', 'serials'},
+        tileNames: {'scanner'},
       );
     });
 

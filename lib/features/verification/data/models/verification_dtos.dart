@@ -250,29 +250,6 @@ class SessionsPageDto {
   final String? nextCursor;
 }
 
-@JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
-class SerialStackDto {
-  const SerialStackDto({required this.session, required this.items});
-  factory SerialStackDto.fromJson(Map<String, dynamic> json) =>
-      _$SerialStackDtoFromJson(json);
-  final SessionTotalsDto session;
-  final List<SerialStackItemDto> items;
-}
-
-/// One row of a serial stack (app API guide §4.7): the serial as sent
-/// and, in the same object, its lookup.
-@JsonSerializable(fieldRename: FieldRename.snake, createToJson: false)
-class SerialStackItemDto {
-  const SerialStackItemDto({required this.serial, required this.result});
-  factory SerialStackItemDto.fromJson(Map<String, dynamic> json) =>
-      _$SerialStackItemDtoFromJson(json);
-  final String serial;
-
-  /// The lookup, read from the whole row (production audit P-31).
-  @JsonKey(readValue: _whole)
-  final LookupResultDto result;
-}
-
 /// A field read from the whole object it sits in, not from one key.
 Object? _whole(Map<dynamic, dynamic> json, String _) => json;
 

@@ -192,10 +192,6 @@ void main() {
         ),
         (
           ApiAnswer.verification,
-          (a) => DioVerificationApiService(a).serials(['v']),
-        ),
-        (
-          ApiAnswer.verification,
           (a) => DioVerificationApiService(a).session('s'),
         ),
         (

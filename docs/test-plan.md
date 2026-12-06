@@ -8,8 +8,8 @@
 | App | Track & Trace (Ziska Pharma), Flutter, Android and iOS |
 | Spec | `final.md` v2.0, Sections 6–18 |
 | Backend contract | `docs/protectb-api/app-api-guide.md`, `app-build-guide.md`, Postman collection |
-| Version | 2.0 — 2026-11-14; counts of 2026-12-06: 1233 cases in `docs/test-cases/` (positive, negative, boundary, edge, worst case, network, security, device, journeys, charters) |
-| Status | `flutter analyze` clean; 2568 automated tests passing; 1107 of 1233 cases automated (test plan §12) |
+| Version | 2.0 — 2026-11-14; counts of 2026-12-06: 1204 cases in `docs/test-cases/` (positive, negative, boundary, edge, worst case, network, security, device, journeys, charters) |
+| Status | `flutter analyze` clean; 2477 automated tests passing; 1079 of 1204 cases automated (test plan §12) |
 
 ---
 
@@ -148,11 +148,11 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | NFR | [12-device-a11y-perf.md](test-cases/12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](test-cases/13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](test-cases/14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
-| UI | [15-ui.md](test-cases/15-ui.md) | 241 | 66 | 127 | 48 | 228 | 0 | 13 | 0 |
-| MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
-| STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
+| UI | [15-ui.md](test-cases/15-ui.md) | 240 | 65 | 127 | 48 | 227 | 0 | 13 | 0 |
+| MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 78 | 41 | 34 | 3 | 77 | 0 | 1 | 0 |
+| STG | [17-test-server.md](test-cases/17-test-server.md) | 52 | 41 | 9 | 2 | 42 | 0 | 10 | 0 |
 | ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1233** | 387 | 591 | 255 | 1107 | 0 | 125 | 1 |
+| **Total** | | **1204** | 371 | 582 | 251 | 1079 | 0 | 124 | 1 |
 
 ---
 
@@ -167,7 +167,7 @@ The backend team's checklist (`app-build-guide.md` §5) mapped to test cases. **
 | 3. Staying logged in | Silent renewal; logout keeps phone ID; `401` → Login; Home shows only permitted features | SESS-002 … -010, -023 … -032, ROLE-001 … -014, -016 … -020, NAV-001 … -015 | 53: 47 ✅, 6 ✋ |
 | 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001 … -003, -006 … -012, -014 … -022, -024 … -032, -038 … -050, -052 … -067, -133 … -138, -157 … -159, SEC-016, -017 | 68: 55 ✅, 12 ✋, 1 ⛔ (LOOK-010 while the reference is hidden, N20) |
 | 4a. Result screen and product picture | One screen for every path; the loader after 300 ms with honest steps; what was entered and hints from the formats; the picture card in each state; HTTPS only, no access pass, memory only | LOOK-089 … -094, -096 … -117, -139 … -153, SEC-027, -028 | 45: 44 ✅, 1 ✋ |
-| 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; serial stacks of 1 to 50, all or nothing, a `503` sent again once; hidden without `item:bulk_lookup` | MIG-012 … -028, -046 … -049, -053 … -056, -092 … -097 | 31: 30 ✅, 1 ✋ |
+| 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; hidden without `item:bulk_lookup` (Serial Stack removed 2026-12-06) | MIG-012 … -019, -026 … -028, -046 … -049, -053 … -055, -092 … -097 | 24: 23 ✅, 1 ✋ |
 | 6. History | Filters; paging until `null`; totals; own checks only, no `scope` sent | HIST-001 … -008, -010 … -041, -044 … -046, -061 … -069 | 52: 49 ✅, 3 ✋ |
 | 7. Reports and photos | `check_ref` from a result; photos shrunk, raw, retried, never duplicated; never re-filed; My reports | REP-001 … -049 | 49: 37 ✅, 12 ✋ |
 | 8. The retail user picker | Picker only: search by name or whole email, masked emails, cursor paging; hidden without `incident:report`; adding withdrawn (404) | REP-013, MIG-002, -030 | 3: 3 ✅ |
@@ -191,7 +191,7 @@ Every acceptance check has test cases. Two need a real phone or the test server 
 | Permissions | ROLE-001 … -014, -016 … -020, NAV-001, E2E-001 … -008 | 28: 27 ✅, 1 ✋ |
 | Navigation | NAV-002, -003, -008 … -015, AUTH-013, -061, SEC-004 | 13: 12 ✅, 1 ✋, 0 ⏳ |
 | Lookup | LOOK-006 … -009, -015, -020 … -022, -024 … -032, -038 … -050, -052 … -061 | 40: 37 ✅, 3 ✋ |
-| Many items (scanner mode, serial stacks) | MIG-012 … -028, -031 | 18: 18 ✅ |
+| Many items (scanner mode) | MIG-012 … -019, -026 … -028, -031 | 12: 12 ✅ |
 | History | HIST-002, -003, -014 … -041, -044 … -046 | 33: 32 ✅, 1 ✋ |
 | Pagination | HIST-003 … -006, -029 … -035, REP-042 | 12: 12 ✅ |
 | Reports | REP-001, -004 … -006, -018 … -049 | 36: 28 ✅, 8 ✋ |
@@ -243,8 +243,8 @@ One line per run:
 | Check | Result |
 |---|---|
 | `flutter analyze` | No issues found |
-| `flutter test` | 2568 passed, 0 failed, 145 skipped (186 of them goldens; CI runs the other 2382). The skipped: the 144 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
-| Covered by automated tests (✅) | 1107 of 1233 (1224 test cases and 9 exploratory charters) |
+| `flutter test` | 2477 passed, 0 failed, 139 skipped (183 of them goldens; CI runs the other 2294). The skipped: the 138 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
+| Covered by automated tests (✅) | 1079 of 1204 (1195 test cases and 9 exploratory charters) |
 | To be automated (⏳) | 0 |
 | Dependency scan (CI, TC-SEC-024) | OSV-Scanner v2.7.0 on `pubspec.lock`: 195 packages, no known vulnerability (2026-11-14) |
 | Manual only (✋) | 125: 116 cases and 9 charters, all in `manual-test-checklist.md` (sessions A–D) |

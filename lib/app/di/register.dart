@@ -191,7 +191,6 @@ void registerFeatures() {
     ..registerFactory(() => LookupItem(locator()))
     ..registerFactory(() => GetSession(locator()))
     ..registerFactory(() => ScanItem(locator()))
-    ..registerFactory(() => CheckSerials(locator()))
     ..registerFactory(() => EndSession(locator()))
     ..registerFactory(() => GetSessions(locator()))
     // History

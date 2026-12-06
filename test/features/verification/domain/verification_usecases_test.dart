@@ -6,20 +6,18 @@ import 'package:ziska_verify/core/pagination/cursor_page.dart';
 import 'package:ziska_verify/core/pagination/page_request.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
-import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
 import 'package:ziska_verify/features/verification/domain/repositories/verification_repository.dart';
 import 'package:ziska_verify/features/verification/domain/usecases/verification_usecases.dart';
 
 class _MockRepo extends Mock implements VerificationRepository {}
 
 /// TC-ARCH-012 … -014 (docs/test-cases/18-architecture.md): the use cases
-/// through which scanner mode, the serial stack and the sessions list reach
-/// the server (production audit P-3). Each one calls its repository method
-/// once, with the arguments unchanged, and returns its answer untouched.
+/// through which scanner mode and the sessions list reach the server
+/// (production audit P-3). Each one calls its repository method once, with
+/// the arguments unchanged, and returns its answer untouched.
 void main() {
   late _MockRepo repo;
   setUpAll(() {
-    registerFallbackValue(<String>[]);
     registerFallbackValue(const SessionQuery());
     registerFallbackValue(const PageRequest());
   });
@@ -54,10 +52,6 @@ void main() {
     status: ScanStatus.open,
     startedAt: DateTime.utc(2026, 11, 24, 4),
     lastScanAt: DateTime.utc(2026, 11, 24, 5),
-  );
-  final stack = SerialStackResult(
-    session: totals,
-    items: [SerialStackRow(serial: '0001000001', result: lookup)],
   );
 
   /// Each use case, called the way the cubits call it, with the one
@@ -97,11 +91,6 @@ void main() {
       run: () => ScanItem(repo)('Q8F2KD91XA7M', sessionId: 'S-1'),
       call: () => repo.scan('Q8F2KD91XA7M', 'S-1'),
       answer: scan,
-    ),
-    'CheckSerials': useCase(
-      run: () => CheckSerials(repo)(const ['1000001', '1000002']),
-      call: () => repo.serials(const ['1000001', '1000002']),
-      answer: stack,
     ),
     'EndSession': useCase<void>(
       run: () => EndSession(repo)('S-1'),
@@ -145,22 +134,6 @@ void main() {
       await ScanItem(repo)(read, sessionId: id);
       verify(() => repo.scan(read, id)).called(1);
     });
-
-    // Each item once, the first typed kept, as typed (P-29: the stack's
-    // rule is the use case's, TC-MIG-080 … -082).
-    test(
-      'CheckSerials: order and leading zeros kept, each item once',
-      () async {
-        final serials = ['0001', '1', '0001', '9' * 19];
-        when(
-          () => repo.serials(any()),
-        ).thenAnswer((_) async => Success(stack));
-        await CheckSerials(repo)(serials);
-        final sent = verify(() => repo.serials(captureAny())).captured.single;
-        expect(sent, ['0001', '9' * 19]);
-        expect(serials, ['0001', '1', '0001', '9' * 19], reason: 'not changed');
-      },
-    );
 
     test(
       'GetSessions: the same query and page objects, no cursor made up',

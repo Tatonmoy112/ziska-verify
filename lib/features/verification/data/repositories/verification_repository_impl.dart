@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:ziska_verify/core/errors/app_exception.dart';
-import 'package:ziska_verify/core/errors/failure_reason.dart';
 import 'package:ziska_verify/core/errors/result.dart';
 import 'package:ziska_verify/core/pagination/cursor_page.dart';
 import 'package:ziska_verify/core/pagination/local_day_pages.dart';
@@ -9,12 +8,10 @@ import 'package:ziska_verify/core/pagination/page_request.dart';
 import 'package:ziska_verify/core/services/session/session_service.dart';
 import 'package:ziska_verify/core/services/session/session_state.dart';
 import 'package:ziska_verify/features/verification/data/mappers/verification_mappers.dart';
-import 'package:ziska_verify/features/verification/data/models/verification_dtos.dart';
 import 'package:ziska_verify/features/verification/data/services/verification_api_service.dart';
 import 'package:ziska_verify/features/verification/domain/entities/failure_reasons.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
-import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
 import 'package:ziska_verify/features/verification/domain/repositories/verification_repository.dart';
 
 class VerificationRepositoryImpl implements VerificationRepository {
@@ -56,48 +53,6 @@ class VerificationRepositoryImpl implements VerificationRepository {
           session: scan.session.toEntity(),
         );
       });
-
-  @override
-  Future<Result<SerialStackResult>> serials(List<String> values) =>
-      guard(() async {
-        // `CheckSerials` sends each item once and only a stack that fits
-        // (P-29); here, the answer must match what was sent.
-        final expected = List<String>.unmodifiable(values);
-        const recorded = InternalErrorException(
-          reason: VerificationReason.serialStackMismatch,
-        );
-        final SerialStackDto dto;
-        try {
-          dto = await _api.serials(expected);
-        } on InternalErrorException catch (e) {
-          // A 200 that is not the documented answer: the stack was
-          // recorded all the same (guide section 4.7, "when the answer is
-          // not 200, nothing was recorded").
-          if (e.reason == ApiAnswer.verification || _success(e.statusCode)) {
-            throw recorded;
-          }
-          rethrow;
-          // A 200 whose fields cannot be read is recorded too, never sent
-          // again (final.md §13.3): the service's parsers report a wrong
-          // field this way, and only an answer that arrived is parsed.
-          // ignore: avoid_catching_errors
-        } on TypeError {
-          throw recorded;
-        } on FormatException {
-          throw recorded;
-        }
-        if (dto.items.length != expected.length ||
-            dto.session.scanned != expected.length ||
-            dto.items.indexed.any(
-              (entry) => entry.$2.serial != expected[entry.$1],
-            )) {
-          throw recorded;
-        }
-        return dto.toEntity();
-      });
-
-  static bool _success(int? status) =>
-      status != null && status >= 200 && status < 300;
 
   @override
   Future<Result<void>> endSession(String id) =>

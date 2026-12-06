@@ -510,51 +510,6 @@
   "accessSubmit": "Sign Up",
   "scannerModeTitle": "Scanner Mode",
   "serialStackTitle": "Serial Stack",
-  "serialStackHint": "Type or paste up to 50 serials, separated by spaces, commas, or new lines. Repeated serials are checked once.",
-  "serialStackLimit": "Enter 1 to 50 different serials. Submit another stack for additional items.",
-  "serialStackUncertain": "The answer was lost. These checks may already be recorded. Retrying may record them again.",
-  "serialStackNotSent": "No connection. Nothing was sent; send the stack again when you are online.",
-  "serialStackBadSerial": "Serial {position} ({value}) is not a serial: digits only, up to {digits} digits.",
-  "serialStackCount": "{count} of 50 serials",
-  "@serialStackCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "serialStackCountRepeats": "{count} of 50 serials · {repeats} repeated, sent once",
-  "@serialStackCountRepeats": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "repeats": {
-        "type": "int"
-      }
-    }
-  },
-  "@serialStackBadSerial": {
-    "placeholders": {
-      "position": {
-        "type": "int"
-      },
-      "value": {
-        "type": "String"
-      },
-      "digits": {
-        "type": "int"
-      }
-    }
-  },
-  "serialStackRecorded": "These checks were recorded, but their answer could not be shown. See them in History → Sessions. Do not send the same stack again.",
-  "serialStackRetry": "Send the Same Stack Again",
-  "serialStackResendTitle": "Send the Stack Again?",
-  "serialStackResendBody": "The answer was lost, so these serials may already be recorded. Sending them again checks each one again. To look first, open History, then Sessions: a recorded stack shows there with its count.",
-  "serialStackResendConfirm": "Send Again",
-  "serialStackSubmit": "Check Serials",
-  "serialStackNew": "Start Another Stack",
-  "serialStackHistory": "View This Session's Checks",
   "sessionScanned": "Scanned",
   "sessionLeft": "Remaining",
   "sessionScanAgain": "Scan Again",
@@ -727,7 +682,6 @@
     }
   },
   "accessNameHint": "Your full name",
-  "serialStackFieldHint": "1000001, 1000002, 1000003",
   "retryIn": "Try Again in {seconds} s",
   "@retryIn": {
     "description": "Try Again while a 429 wait counts down.",

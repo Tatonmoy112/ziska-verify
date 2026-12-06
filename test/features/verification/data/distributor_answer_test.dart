@@ -12,7 +12,6 @@ import 'package:ziska_verify/features/verification/data/services/verification_ap
 import 'package:ziska_verify/features/verification/domain/entities/distributor.dart';
 import 'package:ziska_verify/features/verification/domain/entities/lookup.dart';
 import 'package:ziska_verify/features/verification/domain/entities/scan_session.dart';
-import 'package:ziska_verify/features/verification/domain/entities/serial_stack.dart';
 
 import '../../../fakes/fake_session_service.dart';
 import '../../../fakes/postman_examples.dart';
@@ -73,7 +72,7 @@ void main() {
       }
     });
 
-    test('a scan, its repeat, and each serial of a stack', () async {
+    test('a scan and its repeat', () async {
       for (final name in [
         '200 first scan of an item: warning',
         '200 the same QR again in the session (repeat)',
@@ -86,11 +85,6 @@ void main() {
           reason: name,
         );
       }
-
-      next = example('A stack of serials', '200 Three serials, one sent twice');
-      final stack = await repository.serials(['1000001', '1000002', '1000003']);
-      final rows = (stack as Success<SerialStackResult>).value.items;
-      expect(rows.map((r) => r.result.distributor), [dhaka, null, null]);
     });
 
     test('a scan of a given item has it too', () async {

@@ -33,11 +33,11 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | NFR | [12-device-a11y-perf.md](12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
-| UI | [15-ui.md](15-ui.md) | 241 | 66 | 127 | 48 | 228 | 0 | 13 | 0 |
-| MIG | [16-mobile-migration.md](16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
-| STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
+| UI | [15-ui.md](15-ui.md) | 240 | 65 | 127 | 48 | 227 | 0 | 13 | 0 |
+| MIG | [16-mobile-migration.md](16-mobile-migration.md) | 78 | 41 | 34 | 3 | 77 | 0 | 1 | 0 |
+| STG | [17-test-server.md](17-test-server.md) | 52 | 41 | 9 | 2 | 42 | 0 | 10 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1233** | 387 | 591 | 255 | 1107 | 0 | 125 | 1 |
+| **Total** | | **1204** | 371 | 582 | 251 | 1079 | 0 | 124 | 1 |
 
 ## 3. Case Format
 
@@ -116,7 +116,7 @@ Each spec rule, the cases that cover it today, and what is missing. The step is 
 | Result screen, loader, product picture | §12, §13.1 | LOOK-089 … -094, -096 … -117, SEC-027, -028, UI-160 … -165, -167, -193 … -198 | — | 12 ✓ |
 | Lookup errors | §13.1 | LOOK-014, -056 … -061, ERR-003 | — | 3 ✓ |
 | Camera | §13.1 | LOOK-015, -017 … -019, -062 … -067 | — | 3 ✓ |
-| Many items (scanner mode, serial stacks) | §13.2, §13.3 | MIG-012 … -028, -031 | — | 14 ✓ |
+| Many items (scanner mode) | §13.2 | MIG-012 … -019, -026 … -028, -031 | — | 14 ✓ |
 | History filters | §13.4 | HIST-005, -010, -011, -014 … -023 | — | 4 ✓ |
 | Paging | §10 | HIST-002 … -006, -013, -029 … -038, -041 | — | 4 ✓ |
 | Item tracking and search | §13.4 | HIST-007, -008, -024 … -028 | — | 4 ✓ |
@@ -130,7 +130,7 @@ Each spec rule, the cases that cover it today, and what is missing. The step is 
 | Rate limits | §15 | ERR-004, -013, -025 … -030, AUTH-007 | — | 5 ✓ |
 | Security | §6, §9, §12, §17 | SEC-001 … -024, -053, LOOK-016, NAV-009, -015 | — | 5 ✓ |
 | Device and accessibility | §14 | NFR-001 … -027 | — | 6 ✓ |
-| UI: tokens, components, screens, look | §14, §9, §13, §16 | UI-001 … -027, -029 … -068, -072 … -100, -107 … -112, -114 … -120, -130 … -153, -155 … -159, -199 … -237 (15-ui.md) | — | UI ✓ |
+| UI: tokens, components, screens, look | §14, §9, §13, §16 | UI-001 … -027, -029 … -068, -072 … -100, -107 … -112, -114 … -120, -130 … -153, -155 … -159, -199 … -232, -234 … -237 (15-ui.md) | — | UI ✓ |
 | Language | §16 | AUTH-017, HIST-012, -018, -044, PROF-006, -008, -018 … -035, ERR-019, UI-190 … -192, CH-09 | — | 6 ✓ |
 | Journeys and exploration | — | E2E-001 … -010, -012 … -016, CH-01 … -09 | — | 6 ✓ |
 

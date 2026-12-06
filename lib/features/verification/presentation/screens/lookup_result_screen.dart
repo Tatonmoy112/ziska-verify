@@ -170,8 +170,8 @@ class LookupResultScreen extends StatelessWidget {
                       onPressed: () => context.pop(),
                     )
                   else ...[
-                    // Back to where the lookup started: the Check form, the
-                    // scanner, or the scanner-mode or stack list.
+                    // Back to where the lookup started: the Check tab's
+                    // scanner or the scanner-mode list.
                     AppButton(
                       key: const Key('result.tryAgain'),
                       label: fromList ? l10n.backToList : l10n.tryAgainLookup,
@@ -189,9 +189,8 @@ class LookupResultScreen extends StatelessWidget {
                             unawaited(_contactSupport(context, profile!)),
                       ),
                     ],
-                    // From scanner mode or a stack, Home would end the
-                    // session or drop the stack's results: back to the list
-                    // only.
+                    // From scanner mode, Home would end the session: back to
+                    // the list only.
                     if (!fromList) ...[
                       const SizedBox(height: AppSpacing.sm),
                       AppButton(

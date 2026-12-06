@@ -6,16 +6,6 @@ enum VerificationReason implements FailureReason {
   /// A scan answered for another session than the one it was sent in.
   sessionMismatch,
 
-  /// A typed serial that is not one (the serial is named on screen).
-  serialInput,
-
-  /// A stack of no serial, or more than `serialStackLimit`.
-  serialStackSize,
-
-  /// A stack was recorded, but its answer could not be read or does not
-  /// match what was sent: never sent again (final.md §13.3).
-  serialStackMismatch,
-
   /// A scanned QR that is not a code the app reads.
   scanInput,
 

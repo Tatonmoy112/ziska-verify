@@ -67,13 +67,15 @@ The integration runs one step at a time. For each step, the cases come first (no
 
 ## Step 6. Serial stacks
 
-| ID | Title | Type | Pri | Run on | Auto | Pre-conditions / Data | Steps | Expected | Source |
-|---|---|---|---|---|---|---|---|---|---|
-| TC-STG-031 | The real stack of three | POS | P1 | AUTO | ✅ `staging/step6_stack_test` | The real answer for `1, 1000001, 1234567890` | Send the stack | Sent as typed; a row for each serial as sent; "Scanned: 3" | Guide §4.7 |
-| TC-STG-032 | `001` and `1` on the real server | EDGE | P1 | AUTO | ✅ `staging/step6_stack_test` | The real answer: one row, `001` (the server takes them for one serial) | Type `001, 1`; send | "1 of 50 serials · 1 repeated, sent once"; `001` sent once; its row shown, never "cannot be shown" | Test server; B5 |
-| TC-STG-033 | 51 serials | NEG | P2 | AUTO | ✅ `staging/step6_stack_test` | The real 400 for 51 serials | Read it | A validation error (the app refuses 51 before sending) | Guide §4.7 |
-| TC-STG-034 | The stack in History | POS | P2 | AUTO | ✅ `staging/step6_stack_test` | The real stack and its session's checks | Send; View this session's checks | The checks by `session_id`; "Session Checks" with the stack's serials | Guide §4.5, §4.7 |
-| TC-STG-035 | A stack on a phone | E2E | P1 | DEVICE | ✋ | Staging build, logged in | Serial stack: `1, 1000001, 1234567890`; then `001, 1` | Each row's result; "Scanned: 3"; `001, 1` counted as one and its row shown | Guide §4.7 |
+Withdrawn: not counted and not run; the IDs are not reused.
+
+**Serial Stack: removed (the user's decision of 2026-12-06: the app checks products by QR code only). The app no longer sends `POST lookups/serials` (app API guide §4.7). Its tests, fixtures and golden images are deleted.**
+
+- TC-STG-031 · The real stack of three
+- TC-STG-032 · `001` and `1` on the real server
+- TC-STG-033 · 51 serials
+- TC-STG-034 · The stack in History
+- TC-STG-035 · A stack on a phone
 
 ## Step 7. Scanner sessions
 
@@ -120,5 +122,6 @@ The integration runs one step at a time. For each step, the cases come first (no
 |---|---|---|---|---|---|---|---|---|---|
 | TC-STG-055 | Serial 1 typed with 19 zeros | EDGE | P2 | AUTO | ✅ `staging/recheck_dec371_test` | The server's real answer: item 1 | Type it on Check; check | Sent as typed; the result of item 1 | DEC-371 |
 | TC-STG-056 | Serial `0`, and serial 1 in 41 characters | EDGE | P3 | AUTO | ✅ `staging/recheck_dec371_test` | The real answers | Look them up | `not_found`, never refused | Guide §4.2; DEC-371 |
-| TC-STG-057 | A stack with `0`, and one with a padded serial | EDGE | P3 | AUTO | ✅ `staging/recheck_dec371_test` | The real answers | Send the stacks | Every row shown, each with its serial as sent | Guide §4.7; DEC-371 |
 | TC-STG-058 | A padded serial on a phone | E2E | P2 | DEVICE | ✋ | Staging build, logged in | Type serial 1 with 19 zeros on Check | Check is on; the result of item 1 | DEC-371 |
+
+**Withdrawn with Serial Stack (2026-12-06):** TC-STG-057 · A stack with `0`, and one with a padded serial.

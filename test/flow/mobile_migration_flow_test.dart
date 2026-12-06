@@ -5,8 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ziska_verify/core/services/scanner/active_scan_store.dart';
 import 'package:ziska_verify/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:ziska_verify/features/verification/presentation/screens/lookup_result_screen.dart';
-import 'package:ziska_verify/shared/design_system/components/buttons/app_button.dart';
-import 'package:ziska_verify/shared/widgets/retry_countdown.dart';
 
 import '../fakes/postman_examples.dart';
 import '../fakes/roles.dart';
@@ -120,27 +118,29 @@ void main() {
   );
   // TC-MIG-002: No old bulk/retail-admin requests or hidden-code entry appear.
   testWidgets(
-    'serial stacks deduplicate and show details without single permission; '
+    'scanner mode shows details without single permission; '
     'legacy endpoints are never called',
     (tester) async {
       final app = await startApp(
         tester,
         profile: Roles.only(['item:bulk_lookup']),
       );
-      await app.tap(find.byKey(const Key('verify.tool.serials')));
-      await app.enter(
-        const Key('serials.input'),
-        '1000001,1000002\n1000001 1000003',
+      await app.tap(find.byKey(const Key('verify.tool.bulk')));
+      app.scanner.scan('https://example.test/q/Q8F2KD91XA7M');
+      await tester.pumpAndSettle();
+      expect(
+        (app.backend.sent('POST', 'lookups').single.data as Map)['way'],
+        'qr',
       );
-      await app.tap(find.byKey(const Key('serials.submit')));
-      expect(app.backend.sent('POST', 'lookups/serials').single.data, {
-        'serials': ['1000001', '1000002', '1000003'],
-      });
-      expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
-      await app.tap(find.text('1000001').first);
+      await app.tap(find.byKey(const Key('session.latest.item')));
       expect(find.byType(LookupResultScreen), findsOneWidget);
       expect(app.backend.sent('POST', 'lookups/bulk'), isEmpty);
       expect(app.backend.sent('GET', 'checks'), isEmpty);
+      // Leaving ends the session (and its timers).
+      for (var i = 0; i < 2; i++) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
     },
   );
   // TC-MIG-026: Both session kinds browse with status/date filters.
@@ -308,7 +308,7 @@ void main() {
     expect(find.byKey(const Key('verify.tool.retailUsers')), findsNothing);
     expect(app.backend.sent('GET', 'retail-roles'), isEmpty);
   });
-  // TC-MIG-027: Current scanner/stack results open without requiring
+  // TC-MIG-027: Current scanner results open without requiring
   // single-lookup per.
   testWidgets(
     'single-result permission is rechecked even when bulk remains allowed',
@@ -420,73 +420,6 @@ void main() {
     expect(app.backend.sent('GET', 'roles/requestable'), hasLength(2));
   });
 
-  // TC-MIG-038 (audit): a result opened from a stack goes back to the list;
-  // Home would drop the stack's results.
-  testWidgets('TC-MIG-038 a stack row result goes back to the list, never '
-      'Home', (tester) async {
-    final app = await startApp(tester, profile: Roles.supervisor);
-    await app.tap(find.byKey(const Key('verify.tool.serials')));
-    await app.enter(const Key('serials.input'), '1000001 1000002 1000003');
-    await app.tap(find.byKey(const Key('serials.submit')));
-    await app.tap(find.text('1000003').first);
-    expect(find.byType(LookupResultScreen), findsOneWidget);
-    expect(find.byKey(const Key('result.backToVerify')), findsNothing);
-    await app.tap(find.text('Back to the List'));
-    expect(find.byType(LookupResultScreen), findsNothing);
-    expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
-  });
-
-  // TC-MIG-039 (SRS FR-STK-01): the count before sending, repeats sent once.
-  testWidgets('TC-MIG-039 the stack shows how many serials go', (
-    tester,
-  ) async {
-    final app = await startApp(tester, profile: Roles.supervisor);
-    await app.tap(find.byKey(const Key('verify.tool.serials')));
-    await app.enter(const Key('serials.input'), '1000001 1000002 1000001');
-    expect(
-      find.text('2 of 50 serials · 1 repeated, sent once'),
-      findsOneWidget,
-    );
-    await app.enter(const Key('serials.input'), '1000001');
-    expect(find.text('1 of 50 serials'), findsOneWidget);
-  });
-
-  // TC-MIG-073 (emulator run, finding F-3): Clear takes the count away
-  // with the serials, whether or not an error was showing.
-  group('TC-MIG-073 Clear empties the stack and its count', () {
-    String box() => find
-        .byKey(const Key('serials.input'))
-        .evaluate()
-        .map((e) => (e.widget as TextField).controller!.text)
-        .single;
-
-    testWidgets('with no error showing', (tester) async {
-      final app = await startApp(tester, profile: Roles.supervisor);
-      await app.tap(find.byKey(const Key('verify.tool.serials')));
-      await app.enter(const Key('serials.input'), '1000001 1000002 1000003');
-      expect(find.text('3 of 50 serials'), findsOneWidget);
-
-      await app.tapText('Clear');
-      expect(box(), isEmpty);
-      expect(find.byKey(const Key('serials.count')), findsNothing);
-      expect(app.backend.sent('POST', 'lookups/serials'), isEmpty);
-    });
-
-    testWidgets('after an error', (tester) async {
-      final app = await startApp(tester, profile: Roles.supervisor);
-      await app.tap(find.byKey(const Key('verify.tool.serials')));
-      await app.enter(const Key('serials.input'), '1000001 12AB 1000003');
-      await app.tap(find.byKey(const Key('serials.submit')));
-      expect(find.textContaining('(12AB) is not a serial'), findsOneWidget);
-
-      await app.tapText('Clear');
-      expect(box(), isEmpty);
-      expect(find.byKey(const Key('serials.count')), findsNothing);
-      expect(find.textContaining('is not a serial'), findsNothing);
-      expect(app.backend.sent('POST', 'lookups/serials'), isEmpty);
-    });
-  });
-
   // TC-MIG-098 (production audit P-83): Scanner Mode's torch is there while
   // the camera scans, and gone on the summary, where there is no camera.
   testWidgets('TC-MIG-098 the torch only while scanning', (tester) async {
@@ -501,51 +434,6 @@ void main() {
     await app.tap(find.byKey(const Key('session.finish')));
     expect(find.byKey(const Key('session.summary')), findsOneWidget);
     expect(find.byTooltip('Torch'), findsNothing);
-  });
-
-  // TC-MIG-100 (production audit P-85): while a stack waits out a 429, only
-  // what counts down is rebuilt each second: the Send button and the
-  // banner, never the box.
-  testWidgets('TC-MIG-100 a stack waiting out a 429 counts down on the '
-      'button only', (tester) async {
-    var calls = 0;
-    final app = await startApp(
-      tester,
-      profile: Roles.supervisor,
-      overrides: {
-        'POST lookups/serials': (r) async => calls++ == 0
-            ? apiError(429, 'rate_limited', retryAfter: 30)
-            : FakeBackend.example(
-                200,
-                'A stack of serials',
-                '200 Three serials, one sent twice',
-              ),
-      },
-    );
-    await app.tap(find.byKey(const Key('verify.tool.serials')));
-    await app.enter(const Key('serials.input'), '1000001 1000002 1000003');
-    await app.tap(find.byKey(const Key('serials.submit')));
-    expect(calls, 1);
-    final send = find.byKey(const Key('serials.submit'));
-    expect(tester.widget<AppButton>(send).onPressed, isNull);
-    expect(find.textContaining('30 s'), findsWidgets);
-    expect(
-      find.ancestor(
-        of: find.byKey(const Key('serials.input')),
-        matching: find.byType(RetryCountdown),
-      ),
-      findsNothing,
-    );
-    expect(
-      find.ancestor(of: send, matching: find.byType(RetryCountdown)),
-      findsOneWidget,
-    );
-
-    // After the wait the stack goes once by itself, as before.
-    await tester.pump(const Duration(seconds: 31));
-    await tester.pumpAndSettle();
-    expect(calls, 2);
-    expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
   });
 
   // TC-MIG-040 (SRS 7.1): scanner mode has the scanner's camera layout,
@@ -1085,17 +973,6 @@ void main() {
       // Leaving ends the session, as a phone's Back does.
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-
-      // The serial stack: its counts and rows the same way.
-      final stack = await startApp(tester, profile: Roles.supervisor);
-      await stack.tap(find.byKey(const Key('verify.tool.serials')));
-      await stack.enter(const Key('serials.input'), '1000001,1000002,1000003');
-      await stack.tap(find.byKey(const Key('serials.submit')));
-      expect(find.bySemanticsLabel('Scanned: 3'), findsOneWidget);
-      expect(find.bySemanticsLabel('Genuine: 1'), findsOneWidget);
-      expect(find.bySemanticsLabel('Invalid: 2'), findsOneWidget);
-      expect(find.textContaining('Invalid Product'), findsNWidgets(2));
-      expect(find.textContaining('Batch recalled'), findsNothing);
     });
   });
 

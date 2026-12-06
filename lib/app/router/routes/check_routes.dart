@@ -20,15 +20,13 @@ import 'package:ziska_verify/features/profile/domain/entities/profile.dart';
 import 'package:ziska_verify/features/verification/domain/usecases/verification_usecases.dart';
 import 'package:ziska_verify/features/verification/presentation/bloc/lookup_bloc.dart';
 import 'package:ziska_verify/features/verification/presentation/bloc/scan_session_cubit.dart';
-import 'package:ziska_verify/features/verification/presentation/bloc/serial_stack_cubit.dart';
 import 'package:ziska_verify/features/verification/presentation/models/result_view.dart';
 import 'package:ziska_verify/features/verification/presentation/screens/lookup_result_screen.dart';
 import 'package:ziska_verify/features/verification/presentation/screens/scan_session_screen.dart';
-import 'package:ziska_verify/features/verification/presentation/screens/serial_stack_screen.dart';
 import 'package:ziska_verify/features/verification/presentation/screens/verify_screen.dart';
 
-/// The result page, scanner mode and the serial stack: lookup flows that
-/// open above the bottom bar (final.md §9).
+/// The result page and scanner mode: lookup flows that open above the
+/// bottom bar (final.md §9).
 List<RouteBase> checkRoutes(RouteDeps d) {
   final locator = d.locator;
   final profileCubit = d.profileCubit;
@@ -103,30 +101,6 @@ List<RouteBase> checkRoutes(RouteDeps d) {
         ),
       ),
     ),
-    GoRoute(
-      name: RouteNames.serialStack,
-      path: RoutePaths.serialStack,
-      builder: (context, _) => BlocProvider(
-        create: (_) {
-          final cubit = SerialStackCubit(
-            getFormats: locator(),
-            checkSerials: locator(),
-          );
-          unawaited(cubit.load());
-          return cubit;
-        },
-        child: SerialStackScreen(
-          // History's route: another feature's, so handed in (final.md §9).
-          onOpenSession:
-              profileCubit.state.permissions.contains(Permission.ownHistory)
-              ? (id) => context.pushNamed(
-                  RouteNames.sessionChecks,
-                  pathParameters: {'id': id},
-                )
-              : null,
-        ),
-      ),
-    ),
   ];
 }
 
@@ -182,8 +156,8 @@ class _GoHomeState extends State<_GoHome> {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
-/// Whether [permissions] allow [view]: a result of scanner mode or a
-/// stack needs `item:bulk_lookup`, one item `item:lookup`.
+/// Whether [permissions] allow [view]: a result of scanner mode needs
+/// `item:bulk_lookup`, one item `item:lookup`.
 bool allowsResult(ResultView view, Set<Permission> permissions) =>
     permissions.contains(
       view.origin == ResultOrigin.manyItems

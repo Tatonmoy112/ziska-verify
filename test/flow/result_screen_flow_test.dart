@@ -82,14 +82,6 @@ void main() {
     app.scanner.scan('https://www.ziskaverify.com/q/Q8F2KD91XA7M');
     await tester.pumpAndSettle();
     await expectGenuineScreen('scanned');
-
-    // A serial-stack row uses the same full result screen.
-    app = await startApp(tester);
-    await app.tap(find.byKey(const Key('verify.tool.serials')));
-    await app.enter(const Key('serials.input'), '1000001,1000002,1000003');
-    await app.tap(find.byKey(const Key('serials.submit')));
-    await app.tap(find.text('1000001').first);
-    await expectGenuineScreen('serial-stack row');
   });
 
   testWidgets('TC-LOOK-094 not found: what you entered', (tester) async {

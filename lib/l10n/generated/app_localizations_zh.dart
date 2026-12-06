@@ -872,59 +872,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get serialStackTitle => '序列号批量查验';
 
   @override
-  String get serialStackHint => '输入或粘贴最多50个序列号，用空格、逗号或换行分隔。重复的序列号只查验一次。';
-
-  @override
-  String get serialStackLimit => '请输入1至50个不同的序列号。其他产品请另提交一批。';
-
-  @override
-  String get serialStackUncertain => '结果丢失。这些查验可能已被记录。重试可能会再次记录。';
-
-  @override
-  String get serialStackNotSent => '无网络连接。未发送任何内容；联网后请重新发送这批序列号。';
-
-  @override
-  String serialStackBadSerial(int position, String value, int digits) {
-    return '第 $position 个（$value）不是序列号：仅限数字，最多 $digits 位。';
-  }
-
-  @override
-  String serialStackCount(int count) {
-    return '$count / 50 个序列号';
-  }
-
-  @override
-  String serialStackCountRepeats(int count, int repeats) {
-    return '$count / 50 个序列号 · $repeats 个重复，仅发送一次';
-  }
-
-  @override
-  String get serialStackRecorded =>
-      '这些查验已被记录，但无法显示结果。请在 历史 → 会话 中查看。请勿再次发送同一批序列号。';
-
-  @override
-  String get serialStackRetry => '重新发送同一批';
-
-  @override
-  String get serialStackResendTitle => '重新发送这批序列号？';
-
-  @override
-  String get serialStackResendBody =>
-      '结果丢失，这些序列号可能已被记录。再次发送将重新查验每一个。如需先查看，请打开 历史，再打开 会话：已记录的批次会显示其数量。';
-
-  @override
-  String get serialStackResendConfirm => '重新发送';
-
-  @override
-  String get serialStackSubmit => '查验序列号';
-
-  @override
-  String get serialStackNew => '开始新的一批';
-
-  @override
-  String get serialStackHistory => '查看本次会话的查验';
-
-  @override
   String get sessionScanned => '已扫描';
 
   @override
@@ -1125,9 +1072,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accessNameHint => '您的全名';
-
-  @override
-  String get serialStackFieldHint => '1000001, 1000002, 1000003';
 
   @override
   String retryIn(int seconds) {

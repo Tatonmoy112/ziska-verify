@@ -68,7 +68,6 @@ void main() {
     }
     for (final key in [
       'verify.tool.bulk',
-      'verify.tool.serials',
       'verify.tool.report',
       'verify.tool.myReports',
     ]) {
