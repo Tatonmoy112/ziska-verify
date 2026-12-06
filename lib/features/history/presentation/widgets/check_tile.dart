@@ -40,7 +40,7 @@ import 'package:ziska_verify/shared/widgets/one_line_text.dart';
 /// FR-HIS-04: "the official, and the session if any"). The official is
 /// always the one logged in (backend D61). Under the city, who held the
 /// item when it was checked, when the answer names them and the build
-/// shows it (final.md N25).
+/// shows it: the name beside a building icon (final.md N25).
 class CheckTile extends StatelessWidget {
   const CheckTile({
     required this.check,
@@ -148,12 +148,28 @@ class CheckTile extends StatelessWidget {
               key: const Key('checkTile.city'),
               style: AppTypography.caption,
             ),
-            // Who held it then (guide §5; backend DEC-432; N25).
+            // Who held it then (guide §5; backend DEC-432; N25): the name
+            // beside the result card's building icon, so a long name keeps
+            // one line on a small phone; a screen reader says "Distributed
+            // by" and the name (the user's choice of 2026-12-06).
             if (check.distributor case final name? when showsDistributor)
-              OneLineText(
-                l10n.historyDistributedBy(name),
+              Semantics(
                 key: const Key('checkTile.distributor'),
-                style: AppTypography.caption,
+                label: l10n.historyDistributedBy(name),
+                excludeSemantics: true,
+                child: Row(
+                  children: [
+                    const Icon(
+                      LucideIcons.building2,
+                      size: AppIconSize.xs,
+                      color: AppColors.textMuted,
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Expanded(
+                      child: OneLineText(name, style: AppTypography.caption),
+                    ),
+                  ],
+                ),
               ),
             const SizedBox(height: AppSpacing.sm),
             DecoratedBox(

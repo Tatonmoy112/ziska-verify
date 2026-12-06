@@ -8,8 +8,8 @@
 | App | Track & Trace (Ziska Pharma), Flutter, Android and iOS |
 | Spec | `final.md` v2.0, Sections 6–18 |
 | Backend contract | `docs/protectb-api/app-api-guide.md`, `app-build-guide.md`, Postman collection |
-| Version | 2.0 — 2026-11-14; counts of 2026-12-06: 1232 cases in `docs/test-cases/` (positive, negative, boundary, edge, worst case, network, security, device, journeys, charters) |
-| Status | `flutter analyze` clean; 2565 automated tests passing; 1106 of 1232 cases automated (test plan §12) |
+| Version | 2.0 — 2026-11-14; counts of 2026-12-06: 1233 cases in `docs/test-cases/` (positive, negative, boundary, edge, worst case, network, security, device, journeys, charters) |
+| Status | `flutter analyze` clean; 2568 automated tests passing; 1107 of 1233 cases automated (test plan §12) |
 
 ---
 
@@ -139,7 +139,7 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | ROLE and NAV | [03-roles-nav.md](test-cases/03-roles-nav.md) | 47 | 17 | 23 | 7 | 44 | 0 | 3 | 0 |
 | LOOK | [04-lookup.md](test-cases/04-lookup.md) | 127 | 56 | 54 | 17 | 113 | 0 | 13 | 1 |
 | BULK | [05-bulk.md](test-cases/05-bulk.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| HIST | [06-history.md](test-cases/06-history.md) | 70 | 21 | 38 | 11 | 67 | 0 | 3 | 0 |
+| HIST | [06-history.md](test-cases/06-history.md) | 71 | 21 | 38 | 12 | 68 | 0 | 3 | 0 |
 | REP | [07-reports.md](test-cases/07-reports.md) | 83 | 21 | 49 | 13 | 71 | 0 | 12 | 0 |
 | RTL | [08-retail-users.md](test-cases/08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | PROF | [09-profile.md](test-cases/09-profile.md) | 55 | 3 | 33 | 19 | 50 | 0 | 5 | 0 |
@@ -152,7 +152,7 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
 | STG | [17-test-server.md](test-cases/17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1232** | 387 | 591 | 254 | 1106 | 0 | 125 | 1 |
+| **Total** | | **1233** | 387 | 591 | 255 | 1107 | 0 | 125 | 1 |
 
 ---
 
@@ -243,8 +243,8 @@ One line per run:
 | Check | Result |
 |---|---|
 | `flutter analyze` | No issues found |
-| `flutter test` | 2565 passed, 0 failed, 145 skipped (186 of them goldens; CI runs the other 2379). The skipped: the 144 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
-| Covered by automated tests (✅) | 1106 of 1232 (1223 test cases and 9 exploratory charters) |
+| `flutter test` | 2568 passed, 0 failed, 145 skipped (186 of them goldens; CI runs the other 2382). The skipped: the 144 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
+| Covered by automated tests (✅) | 1107 of 1233 (1224 test cases and 9 exploratory charters) |
 | To be automated (⏳) | 0 |
 | Dependency scan (CI, TC-SEC-024) | OSV-Scanner v2.7.0 on `pubspec.lock`: 195 packages, no known vulnerability (2026-11-14) |
 | Manual only (✋) | 125: 116 cases and 9 charters, all in `manual-test-checklist.md` (sessions A–D) |

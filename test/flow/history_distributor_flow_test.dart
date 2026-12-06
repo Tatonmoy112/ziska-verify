@@ -4,13 +4,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'harness.dart';
 
 /// TC-HIST-072, -073 (docs/test-cases/06-history.md): a History row says
-/// who held the item when it was checked, "Distributed by" and the name
-/// (app API guide §5; backend D67, DEC-432; final.md §19 N25), in History
-/// and in the report's check picker; never in the mock build, whose names
-/// are the Postman examples' (the user's decision of 2026-12-06).
+/// who held the item when it was checked: the name beside a building icon,
+/// which a screen reader reads as "Distributed by" and the name (app API
+/// guide §5; backend D67, DEC-432; final.md §19 N25), in History and in
+/// the report's check picker; never in the mock build, whose names are the
+/// Postman examples' (the user's decisions of 2026-12-06).
 void main() {
-  const line = 'Distributed by Dhaka Pharma Ltd';
+  const name = 'Dhaka Pharma Ltd';
   final distributor = find.byKey(const Key('checkTile.distributor'));
+
+  /// The row's distributor: the name and the icon, no "Distributed by" on
+  /// screen; a screen reader hears it with the name.
+  void expectNamed(WidgetTester tester) {
+    expect(
+      find.descendant(of: distributor, matching: find.text(name)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: distributor, matching: find.byType(Icon)),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Distributed by'), findsNothing);
+    // The card is read as one item; its distributor is one of its lines.
+    expect(
+      find.bySemanticsLabel(RegExp('(^|\n)Distributed by $name(\n|\$)')),
+      findsOneWidget,
+    );
+  }
 
   // The Report Incident tile sits at the end of the Check tab.
   Future<void> openTile(FlowApp app, Key key) async {
@@ -37,17 +57,19 @@ void main() {
 
   group('TC-HIST-072 the distributor on a History row', () {
     testWidgets('History: the name under the city', (tester) async {
+      final semantics = tester.ensureSemantics();
       final app = await startApp(tester);
       await app.tap(tab('History'));
 
-      expect(find.text(line), findsOneWidget);
       expect(distributor, findsOneWidget);
+      expectNamed(tester);
       // Under where it was checked.
       final city = find.byKey(const Key('checkTile.city'));
       expect(
         tester.getTopLeft(distributor).dy,
         greaterThan(tester.getTopLeft(city.first).dy),
       );
+      semantics.dispose();
     });
 
     testWidgets('no line for a check nobody held', (tester) async {
@@ -68,16 +90,18 @@ void main() {
 
       expect(find.byKey(const Key('checkTile.city')), findsNWidgets(2));
       expect(distributor, findsOneWidget);
-      expect(find.text(line), findsOneWidget);
+      expect(find.text(name), findsOneWidget);
     });
 
     testWidgets("the report's check picker shows it too", (tester) async {
+      final semantics = tester.ensureSemantics();
       final app = await startApp(tester);
       await openTile(app, const Key('verify.tool.report'));
       await app.tap(find.byKey(const Key('report.check')));
       expect(find.text('Choose a Check'), findsOneWidget);
 
-      expect(find.text(line), findsOneWidget);
+      expectNamed(tester);
+      semantics.dispose();
     });
   });
 

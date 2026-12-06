@@ -24,7 +24,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | ROLE and NAV | [03-roles-nav.md](03-roles-nav.md) | 47 | 17 | 23 | 7 | 44 | 0 | 3 | 0 |
 | LOOK | [04-lookup.md](04-lookup.md) | 127 | 56 | 54 | 17 | 113 | 0 | 13 | 1 |
 | BULK | [05-bulk.md](05-bulk.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| HIST | [06-history.md](06-history.md) | 70 | 21 | 38 | 11 | 67 | 0 | 3 | 0 |
+| HIST | [06-history.md](06-history.md) | 71 | 21 | 38 | 12 | 68 | 0 | 3 | 0 |
 | REP | [07-reports.md](07-reports.md) | 83 | 21 | 49 | 13 | 71 | 0 | 12 | 0 |
 | RTL | [08-retail-users.md](08-retail-users.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | PROF | [09-profile.md](09-profile.md) | 55 | 3 | 33 | 19 | 50 | 0 | 5 | 0 |
@@ -37,7 +37,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 100 | 53 | 41 | 6 | 99 | 0 | 1 | 0 |
 | STG | [17-test-server.md](17-test-server.md) | 58 | 44 | 11 | 3 | 47 | 0 | 11 | 0 |
 | ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1232** | 387 | 591 | 254 | 1106 | 0 | 125 | 1 |
+| **Total** | | **1233** | 387 | 591 | 255 | 1107 | 0 | 125 | 1 |
 
 ## 3. Case Format
 
@@ -120,7 +120,7 @@ Each spec rule, the cases that cover it today, and what is missing. The step is 
 | History filters | §13.4 | HIST-005, -010, -011, -014 … -023 | — | 4 ✓ |
 | Paging | §10 | HIST-002 … -006, -013, -029 … -038, -041 | — | 4 ✓ |
 | Item tracking and search | §13.4 | HIST-007, -008, -024 … -028 | — | 4 ✓ |
-| History rows and data | §13.4, §16, §10 | HIST-012, -039, -040, -044, -045, -046, -071 … -073 | — | 4 ✓ |
+| History rows and data | §13.4, §16, §10 | HIST-012, -039, -040, -044, -045, -046, -071 … -074 | — | 4 ✓ |
 | Filing a report | §13.5 | REP-001 … -004, -015, -018 … -028, -041, -048 | — | 4 ✓ |
 | Photos | §13.5 | REP-005 … -012, -029 … -040, -049, -081 … -083 | — | 4 ✓ |
 | My reports | §13.5 | REP-016, -017, -042 … -047 | — | 4 ✓ |
