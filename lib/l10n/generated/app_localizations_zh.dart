@@ -702,6 +702,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get myReportsCheckLinked => '已关联查验';
 
   @override
+  String get myReportsPhotosClosed => '照片无法在应用中打开。';
+
+  @override
   String myReportsPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

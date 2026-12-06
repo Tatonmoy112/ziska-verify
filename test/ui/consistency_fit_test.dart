@@ -29,7 +29,6 @@ import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_radius.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
-import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
 import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/app_empty_state.dart';
@@ -1063,40 +1062,6 @@ void main() {
     // TC-UI-214 … -217: one sheet, one spinner, one empty state, and every
     // logged-out screen on Login's page (final.md §19 N12 step 4, N13).
 
-    /// The open sheet: one `AppBottomSheet`, its handle, its title in
-    /// `headline` as a header at the 24 px side; then closes it.
-    Future<void> expectSheet(WidgetTester tester, String where) async {
-      expect(find.byType(AppBottomSheet), findsOneWidget, reason: where);
-      expect(
-        tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle,
-        isTrue,
-        reason: where,
-      );
-      final sheet = tester.widget<AppBottomSheet>(find.byType(AppBottomSheet));
-      final title = find.descendant(
-        of: find.byType(AppBottomSheet),
-        matching: find.text(sheet.title!),
-      );
-      expect(
-        drawnStyle(tester, title).fontSize,
-        AppTypography.headline.fontSize,
-        reason: where,
-      );
-      expect(tester.getRect(title).left, AppSpacing.screen, reason: where);
-      expect(
-        find.ancestor(
-          of: title,
-          matching: find.byWidgetPredicate(
-            (w) => w is Semantics && (w.properties.header ?? false),
-          ),
-        ),
-        findsWidgets,
-        reason: '$where: the title is a header',
-      );
-      Navigator.of(tester.element(find.byType(AppBottomSheet))).pop();
-      await tester.pumpAndSettle();
-    }
-
     Future<void> scrollTo(WidgetTester tester, Key key) =>
         tester.scrollUntilVisible(
           find.byKey(key),
@@ -1104,11 +1069,11 @@ void main() {
           scrollable: find.byType(Scrollable).first,
         );
 
-    uiTest('TC-UI-214 every bottom sheet is one AppBottomSheet', (
-      tester,
-      _,
-    ) async {
-      // History's filters and the language open as a dialog (TC-UI-252).
+    // TC-UI-214: no bottom sheet is left; the last, a report in My
+    // Reports, opens as a dialog (final.md §19 N24, step M2). The others
+    // went before: History's filters and the language (TC-UI-252), Add
+    // Photo (TC-UI-258), the pickers (TC-UI-261).
+    uiTest('TC-UI-214 no bottom sheet is left', (tester, _) async {
       final app = await start(tester, profile: Roles.supervisor);
       await openTile(app, const Key('verify.tool.myReports'));
       await app.tap(
@@ -1122,9 +1087,15 @@ void main() {
             )
             .first,
       );
-      await expectSheet(tester, 'A report');
-      // Report Incident has none left: the photo source (TC-UI-258) and
-      // the two pickers (TC-UI-261) are dialogs.
+      expect(find.byType(AppDialog), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      // Nor anywhere in the code, shared or not.
+      final sheets = [
+        for (final MapEntry(key: path, value: text) in sources().entries)
+          if (RegExp(r'showModalBottomSheet\b|\bBottomSheet\(').hasMatch(text))
+            path,
+      ];
+      expect(sheets, isEmpty);
     });
 
     // TC-UI-252: History's filters and the language open as a dialog, not

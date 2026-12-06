@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/features/incidents/domain/entities/report.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 
 /// A report's photos at a glance: three places, one filled for each photo
@@ -20,11 +22,14 @@ class PhotoSlots extends StatelessWidget {
   /// A place on a report's card.
   static const double small = 16;
 
+  /// A place in a report opened in full, with an image in a filled one.
+  static const double large = 56;
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: AppSpacing.xxs,
+      spacing: size >= large ? AppSpacing.xs : AppSpacing.xxs,
       children: [
         for (var i = 0; i < ReportRules.maxPhotos; i++)
           _Slot(filled: i < count, size: size),
@@ -50,6 +55,14 @@ class _Slot extends StatelessWidget {
         borderRadius: BorderRadius.circular(size / 4),
         border: filled ? null : Border.all(color: AppColors.border),
       ),
+      // A large filled place says what it holds; a small one is a dot.
+      child: filled && size >= PhotoSlots.large
+          ? const Icon(
+              LucideIcons.image,
+              size: AppIconSize.lg,
+              color: AppColors.onPrimary,
+            )
+          : null,
     ),
   );
 }

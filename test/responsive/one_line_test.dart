@@ -515,7 +515,6 @@ const _components = {
 
 const _titled = {
   'AuthPage',
-  'AppBottomSheet',
   'AlertDialog',
   'AppDialog',
   'AppEmptyState',

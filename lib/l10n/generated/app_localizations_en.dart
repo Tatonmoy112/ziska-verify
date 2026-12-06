@@ -729,6 +729,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myReportsCheckLinked => 'Check Linked';
 
   @override
+  String get myReportsPhotosClosed => 'Photos cannot be opened in the app.';
+
+  @override
   String myReportsPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

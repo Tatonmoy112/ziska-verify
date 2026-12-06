@@ -408,6 +408,7 @@
     }
   },
   "myReportsCheckLinked": "Check Linked",
+  "myReportsPhotosClosed": "Photos cannot be opened in the app.",
   "myReportsPhotos": "{count, plural, =0{No photos} =1{1 photo} other{{count} photos}}",
   "@myReportsPhotos": {
     "placeholders": {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ziska_verify/core/utils/reference_display.dart';
+import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 
 import 'harness.dart';
 
@@ -86,7 +87,8 @@ void main() {
     });
 
     // TC-REP-068 (emulator run, finding F-6): a report with a short note
-    // opens in a sheet as wide as the screen, not only as wide as its text.
+    // opens as wide as its dialog may be (the screen less its 24 px sides,
+    // N24), not only as wide as its text.
     testWidgets('TC-REP-068 a short report opens across the screen', (
       tester,
     ) async {
@@ -110,10 +112,13 @@ void main() {
       );
       await openTile(app, const Key('verify.tool.myReports'));
       await app.tap(find.byKey(const ValueKey('reports.row.4')));
-      final sheet = find.byKey(const Key('reports.detail'));
-      expect(sheet, findsOneWidget);
+      final detail = find.byKey(const Key('reports.detail'));
+      expect(detail, findsOneWidget);
       final screen = tester.getSize(find.byType(Scaffold).first).width;
-      expect(tester.getSize(sheet).width, screen);
+      final panel = find
+          .descendant(of: detail, matching: find.byType(Material))
+          .first;
+      expect(tester.getSize(panel).width, screen - 2 * AppSpacing.screen);
     });
 
     // TC-REP-053 (SRS UC-09): a report opens in full.

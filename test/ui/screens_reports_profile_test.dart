@@ -9,6 +9,7 @@ import 'package:ziska_verify/l10n/generated/app_localizations.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/app_pill.dart';
 import 'package:ziska_verify/shared/widgets/error_banner.dart';
 
@@ -479,6 +480,81 @@ void main() {
       expect(inCard(1042, find.text('Rahim Store')), findsOneWidget);
       expect(inCard(1041, find.text('Rahim Store')), findsNothing);
       expect(inCard(1041, find.text(l10n.myReportsCheckLinked)), findsNothing);
+    });
+
+    // TC-UI-263: a report opens in full in a dialog, not a bottom sheet:
+    // its title, time, the whole note, its photos as 56 px slots with the
+    // count and why they do not open, then what it links (the user's
+    // decision of 2026-12-03, final.md §19 N24, step M2).
+    uiTest('TC-UI-263 my reports: a report opens in a dialog', (
+      tester,
+      shot,
+    ) async {
+      const long =
+          'The seal is cut and the label is blurred on every box of the '
+          'batch; the shop says the boxes came this way from the supplier.';
+      final app = await openMyReports(
+        tester,
+        always(
+          reports([
+            {...report(1042), 'note': long},
+            report(1041),
+          ]),
+        ),
+      );
+      final detail = find.byKey(const Key('reports.detail'));
+      Finder inDetail(Finder f) => find.descendant(of: detail, matching: f);
+
+      await app.tap(find.byKey(const Key('reports.row.1042')));
+      expect(tester.widget(detail), isA<AppDialog>());
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(
+        inDetail(find.text(l10n.myReportsReportTitle(1042))),
+        findsOneWidget,
+      );
+      // The whole note, never cut.
+      final note = tester.widget<SelectableText>(
+        inDetail(find.byType(SelectableText)),
+      );
+      expect(note.data, long);
+      expect(note.maxLines, isNull);
+      // Its photos: three 56 px slots, one filled, the count, and why they
+      // do not open (FR-INC-06); never a picture.
+      final filled = inDetail(find.byKey(const Key('photoSlots.filled')));
+      expect(filled, findsOneWidget);
+      expect(
+        inDetail(find.byKey(const Key('photoSlots.empty'))),
+        findsNWidgets(2),
+      );
+      expect(tester.getSize(filled), const Size.square(PhotoSlots.large));
+      expect(inDetail(find.text(l10n.myReportsPhotos(1))), findsOneWidget);
+      expect(inDetail(find.text(l10n.myReportsPhotosClosed)), findsOneWidget);
+      expect(inDetail(find.byType(Image)), findsNothing);
+      // What it links.
+      expect(
+        inDetail(
+          find.text(
+            ReferenceDisplay.shown ? 'MA-2026-0001042' : l10n.reportCheckLinked,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(inDetail(find.text('Rahim Store')), findsOneWidget);
+      await shot('screen_my_reports_detail');
+
+      // X closes it; a report with no links has no links part.
+      await app.tap(find.byKey(const Key('dialog.close')));
+      expect(detail, findsNothing);
+      await app.tap(find.byKey(const Key('reports.row.1041')));
+      expect(inDetail(find.text(l10n.myReportsPhotos(0))), findsOneWidget);
+      expect(
+        inDetail(find.byKey(const Key('reports.detail.check'))),
+        findsNothing,
+      );
+      expect(
+        inDetail(find.byKey(const Key('reports.detail.retailUser'))),
+        findsNothing,
+      );
     });
   });
 

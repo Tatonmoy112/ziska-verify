@@ -727,6 +727,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get myReportsCheckLinked => 'যাচাই যুক্ত';
 
   @override
+  String get myReportsPhotosClosed => 'ছবিগুলো অ্যাপে খোলা যায় না।';
+
+  @override
   String myReportsPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

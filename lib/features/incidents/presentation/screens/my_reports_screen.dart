@@ -17,11 +17,13 @@ import 'package:ziska_verify/shared/design_system/tokens/app_colors.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_icon_size.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_spacing.dart';
 import 'package:ziska_verify/shared/design_system/tokens/app_typography.dart';
-import 'package:ziska_verify/shared/widgets/app_bottom_sheet.dart';
 import 'package:ziska_verify/shared/widgets/app_card.dart';
+import 'package:ziska_verify/shared/widgets/app_dialog.dart';
 import 'package:ziska_verify/shared/widgets/app_paginated_list.dart';
+import 'package:ziska_verify/shared/widgets/label_value_row.dart';
 import 'package:ziska_verify/shared/widgets/navy_app_bar.dart';
 import 'package:ziska_verify/shared/widgets/one_line_text.dart';
+import 'package:ziska_verify/shared/widgets/section_label.dart';
 
 /// My reports (final.md §13.5): the official's own reports, newest
 /// first, with their photo counts. Photos cannot be downloaded.
@@ -137,36 +139,86 @@ class _ReportTile extends StatelessWidget {
   }
 }
 
-/// One report in full: the whole note, its time, photos, check, and retail
-/// user (SRS UC-09). Photos are not downloadable in the app (FR-INC-06).
-Future<void> _showReport(BuildContext context, Report report) {
-  final l10n = AppLocalizations.of(context);
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  return AppBottomSheet.show<void>(
-    context,
-    // Across the screen whatever the note's length (F-6): the sheet's.
-    builder: (_) => AppBottomSheet(
-      key: const Key('reports.detail'),
-      title: l10n.myReportsReportTitle(report.id),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            DisplayTime.dateTime(report.at, locale),
-            style: AppTypography.caption,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          SelectableText(report.note, style: AppTypography.body),
-          const SizedBox(height: AppSpacing.md),
-          _ReportMeta(report: report, runSpacing: AppSpacing.xs),
-        ],
+/// One report in full, in a dialog (the user's decision of 2026-12-03,
+/// final.md §19 N24, step M2): its time, the whole note, its photos as
+/// slots, and what it links (SRS UC-09). Photos are not downloadable in
+/// the app (FR-INC-06).
+Future<void> _showReport(BuildContext context, Report report) =>
+    showAppDialog<void>(
+      context,
+      builder: (_) => AppDialog(
+        key: const Key('reports.detail'),
+        title: AppLocalizations.of(context).myReportsReportTitle(report.id),
+        child: _ReportDetail(report: report),
       ),
-    ),
-  );
+    );
+
+class _ReportDetail extends StatelessWidget {
+  const _ReportDetail({required this.report});
+
+  final Report report;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final checkRef = report.checkRef;
+    final retailUser = report.retailUserName;
+    const line = Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Divider(height: 1, color: AppColors.border),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          DisplayTime.dateTime(report.at, locale),
+          style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        SelectableText(report.note, style: AppTypography.body),
+        line,
+        SectionLabel(l10n.reportPhotosLabel),
+        const SizedBox(height: AppSpacing.xs),
+        // The slots, then the count under them: beside 56 px slots it
+        // would not fit a 320 dp phone.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PhotoSlots(count: report.photos, size: PhotoSlots.large),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        OneLineText(
+          l10n.myReportsPhotos(report.photos),
+          style: AppTypography.caption,
+        ),
+        Text(
+          l10n.myReportsPhotosClosed,
+          style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+        ),
+        if (checkRef != null || retailUser != null) ...[
+          line,
+          // The reference, or "Linked to this report" while it is hidden
+          // (N20).
+          if (checkRef != null)
+            LabelValueRow(
+              key: const Key('reports.detail.check'),
+              label: l10n.reportCheckLabel,
+              value: ReferenceDisplay.shown ? checkRef : l10n.reportCheckLinked,
+            ),
+          if (retailUser != null)
+            LabelValueRow(
+              key: const Key('reports.detail.retailUser'),
+              label: l10n.reportRetailUserLabel,
+              value: retailUser,
+            ),
+        ],
+      ],
+    );
+  }
 }
 
-/// A report's photo count, check and retail user: on its row and in full
-/// (production audit P-89).
+/// A report's photo slots, check and retail user on its row (production
+/// audit P-89).
 class _ReportMeta extends StatelessWidget {
   const _ReportMeta({required this.report, required this.runSpacing});
 

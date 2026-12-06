@@ -471,6 +471,7 @@ My Reports' report card (final.md §19 N24, step M1): its title, and a linked ch
 |---|---|---|---|---|---|
 | 1 | `myReportsReportTitle` | Report {id} | রিপোর্ট {id} | 2026-12-06 | |
 | 2 | `myReportsCheckLinked` | Check Linked | যাচাই যুক্ত | 2026-12-06 | |
+| 3 | `myReportsPhotosClosed` | Photos cannot be opened in the app. | ছবিগুলো অ্যাপে খোলা যায় না। | 2026-12-06 | |
 
 ## After the review
 

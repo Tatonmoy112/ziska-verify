@@ -1390,6 +1390,12 @@ abstract class AppLocalizations {
   /// **'Check Linked'**
   String get myReportsCheckLinked;
 
+  /// No description provided for @myReportsPhotosClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos cannot be opened in the app.'**
+  String get myReportsPhotosClosed;
+
   /// No description provided for @myReportsPhotos.
   ///
   /// In en, this message translates to:

@@ -215,6 +215,7 @@
   "myReportsEmptyBody": "您提交的报告将显示在这里。使用“新建报告”提交报告。",
   "myReportsReportTitle": "报告 {id}",
   "myReportsCheckLinked": "已关联查验",
+  "myReportsPhotosClosed": "照片无法在应用中打开。",
   "myReportsPhotos": "{count, plural, =0{无照片} =1{1 张照片} other{{count} 张照片}}",
   "newReport": "新建报告",
   "reportFromResult": "报告事件",
