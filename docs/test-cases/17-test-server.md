@@ -40,10 +40,12 @@ The integration runs one step at a time. For each step, the cases come first (no
 |---|---|---|---|---|---|---|---|---|---|
 | TC-STG-015 | Profile shows the server's profile | POS | P1 | AUTO | ✅ `staging/step3_profile_test` | The real `GET me` (name and email replaced): Supervisor, four permissions, organisation, support with both values `null`, no `password_change_pending` | Open Profile | Name, role, organisation, email; the four permissions by name; "Not set by your office"; no password reminder | Guide §3.8 |
 | TC-STG-016 | A new account's counts | EDGE | P2 | AUTO | ✅ `staging/step3_profile_test` | The real empty `GET checks` (totals all 0) | Open Profile | 0, 0, 0: never blank, never the error | Guide §5 |
-| TC-STG-017 | The tabs and tools the permissions open | ROLE | P1 | AUTO | ✅ `staging/step3_profile_test` | The real profile and empty lists | Look at Check; open History | Check, History and Profile tabs; the serial field, Scanner mode, Serial stack, Report incident and My reports; History opens without an error | Guide §4 |
+| TC-STG-017 | The tabs and tools the permissions open | ROLE | P1 | AUTO | ✅ `staging/step3_profile_test` | The real profile and empty lists | Look at Check; open History | Check, History and Profile tabs; the camera, Scanner mode, Report incident and My reports; no text field and no stack tile (N26); History opens without an error | Guide §4; final.md N26 (QR only, 2026-12-06) |
 | TC-STG-018 | Profile and tools on a phone | E2E | P1 | DEVICE | ✋ | Staging build, logged in with the test login | Open Profile; open Check and scroll | The server's name, role, organisation, email; counts 0; the four permissions; support not set; every tool on Check | Guide §3.8, §4 |
 
 ## Step 4. One check
+
+The app checks by QR code only (final.md N26, 2026-12-06), and the test server's items have no QR codes yet. STG-019 … -022 replay the real answers recorded for typed serials on 2026-11-22 to a scan; an answer's shape does not depend on the way (guide §4.2).
 
 | ID | Title | Type | Pri | Run on | Auto | Pre-conditions / Data | Steps | Expected | Source |
 |---|---|---|---|---|---|---|---|---|---|
@@ -53,7 +55,7 @@ The integration runs one step at a time. For each step, the cases come first (no
 | TC-STG-022 | Not found | NEG | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real `not_found` answer, recorded for serial `1234567890`, replayed for a scan (the test server has no QR codes yet; an answer's shape does not depend on the way, guide §4.2) | Scan a QR | "Invalid Product"; the reference; what was scanned | Guide §4.2 |
 | TC-STG-023 | A QR from the camera | POS | P1 | AUTO | ✅ `staging/step4_lookup_test` | The real `not_found` answer for a QR | Show the link `https://www.ziskaverify.com/q/Q8F2KD91XA7M` to the camera | `{way: qr, value: Q8F2KD91XA7M}` sent; "Invalid Product" | Guide §4 |
 | TC-STG-024 | What the app never sends | NEG | P3 | AUTO | ✅ `staging/step4_lookup_test` | The real answers: the hidden-code way → 400; letters in a serial → 200 `not_found` | Read them | The 400 is a validation error with its reference; the 200 is read as not found (the app refuses letters before sending) | Guide §4; B5 |
-| TC-STG-025 | One check of each result on a phone | E2E | P1 | DEVICE | ✋ | Staging build, logged in; serials `1`, `1000001`, `1234567890` | Check each | Genuine every time (a repeat too, since backend DEC-431); Invalid for not in a batch and for not found (with hints); each with the server's reference and fields; the loader while it waits | Guide §4.2 |
+| TC-STG-025 | One scan of each result on a phone | E2E | P1 | DEVICE | ⛔ blocked until the test server's items have QR codes (`docs/backend-requests/2026-12-06-qr-only.md`) | Staging build, logged in; the QR codes of the test server's items | Scan each | Genuine every time (a repeat too, since backend DEC-431); Invalid for not in a batch and for not found; each with the server's reference and fields; the loader while it waits | Guide §4.2; final.md N26 (QR only, 2026-12-06) |
 
 ## Step 5. History and the sessions list
 
@@ -121,8 +123,9 @@ Withdrawn: not counted and not run; the IDs are not reused.
 | ID | Title | Type | Pri | Run on | Auto | Pre-conditions / Data | Steps | Expected | Source |
 |---|---|---|---|---|---|---|---|---|---|
 | TC-STG-056 | Serial `0`, and serial 1 in 41 characters | EDGE | P3 | AUTO | ✅ `staging/recheck_dec371_test` | The real answers | Look them up | `not_found`, never refused | Guide §4.2; DEC-371 |
-| TC-STG-058 | A padded serial on a phone | E2E | P2 | DEVICE | ✋ | Staging build, logged in | Type serial 1 with 19 zeros on Check | Check is on; the result of item 1 | DEC-371 |
 
 **Withdrawn with Serial Stack (2026-12-06):** TC-STG-057 · A stack with `0`, and one with a padded serial.
 
 **Withdrawn with the typed-serial card (2026-12-06: QR only):** TC-STG-055 · Serial 1 typed with 19 zeros.
+
+**Withdrawn with the docs (2026-12-06, final.md N26):** TC-STG-058 · A padded serial on a phone.

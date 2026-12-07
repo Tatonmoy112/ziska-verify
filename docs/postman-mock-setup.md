@@ -7,7 +7,7 @@ The mock build (`config/mock.json`) talks to a Postman mock server made from the
 The mock must be made from the **current** collection (`docs/protectb-api/ProtectB-mobile-app.postman_collection.json`, backend commit c754f5c, 2026-11-30). A mock made from an older copy lacks:
 - Request access (`roles/requestable`);
 - Scanner mode and Sessions (`lookups/sessions`);
-- Serial stacks (`lookups/serials`).
+- Serial stacks (`lookups/serials`; not used by the app since 2026-12-06, final.md N26).
 
 ## Make the mock (about 5 minutes, in your Postman account)
 
@@ -59,6 +59,6 @@ The "Not now" demo (`DEMO_PASSWORD_LATER`) still plays `me/password/later`, whic
 After the new address is in `config/mock.json`, each of these answers its example, not `mockRequestNotFoundError`:
 - `GET formats`, `GET roles/requestable`, `GET lookups/sessions`;
 - `POST lookups`, with and without `session_id`;
-- `POST lookups/serials`;
+- `POST lookups/serials` (not used by the app since 2026-12-06; its example still answers);
 - `GET checks`;
 - `POST incidents`, `POST incidents/1042/photos`.

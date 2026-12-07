@@ -7,6 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// audit P-58), and so do the manual checklist and the test plan (P-61).
 /// TC-ARCH-125 … -127: and they describe a result as Genuine or Invalid
 /// only (the user's decision of 2026-11-29, final.md §19, N7).
+/// TC-ARCH-128 … -130: and a check as a scanned QR code only, no serial
+/// stack and no serial typed on Check (the user's decision of 2026-12-06,
+/// final.md §19, N26).
 void main() {
   String read(String path) => File(path).readAsStringSync();
 
@@ -194,6 +197,99 @@ void main() {
     );
   });
 
+  /// What QR only took away (the user's decision of 2026-12-06, N26): the
+  /// serial stack, and the Check tab's card to type a serial in. History's
+  /// search by serial ("Type a serial quickly") is neither. The names are
+  /// split so TC-ARCH-112, which looks for them in the tests, does not read
+  /// them here.
+  final qrOnly = {
+    'the serial stack': RegExp(
+      'serial[ -]stack|stack of serials|lookups/'
+      'serials',
+      caseSensitive: false,
+    ),
+    'the serial card': RegExp(
+      'serial card|serial field|Or Type the '
+      'Serial|SHOW_SERIAL'
+      '_FORM|'
+      r'typed serials?\b|lookup form',
+      caseSensitive: false,
+    ),
+  };
+
+  /// Rows that name one to say it is gone, or that the app still meets it
+  /// in an old answer.
+  const qrAllowed = {
+    // Old stack sessions are hidden from Sessions (TC-MIG-101 … -103).
+    'TC-MIG-026': {'the serial stack'},
+    'TC-MIG-101': {'the serial stack'},
+    'TC-MIG-102': {'the serial stack'},
+    'TC-MIG-103': {'the serial stack'},
+    'TC-HIST-075': {'the serial stack'}, // An old stack's check.
+    'TC-STG-039': {'the serial stack'}, // An old stack session saved.
+    'TC-ERR-056': {'the serial stack'}, // `serial_stack_mismatch`: a text.
+    '10-errors-network.md request 10': {'the serial stack'}, // Not sent.
+    'TC-ARCH-111': {'the serial stack'}, // A label: not a serial stack.
+    // This check's own cases, which name what they look for.
+    'TC-ARCH-129': {'the serial stack'},
+    'TC-ARCH-130': {'the serial stack', 'the serial card'},
+  };
+
+  group('TC-ARCH-128 normal: QR only, recorded and described', () {
+    test('final.md records the decision', () {
+      final spec = read('final.md');
+      expect(spec, contains('| N26 | **QR only**'));
+      expect(spec, contains('### 13.3 Serial stacks\n\n**Removed (N26'));
+    });
+
+    test('the rewritten cases follow their tests', () {
+      final all = lookRows();
+      expect(all['TC-E2E-005'], contains('the camera again'));
+      expect(all['TC-LOOK-089'], contains('scan one in Scanner Mode'));
+      expect(all['TC-LOOK-100'], contains('`not_found` from a scan'));
+      expect(all['TC-NAV-014'], contains('`/home/scanner-mode`'));
+      expect(all['TC-NFR-011'], contains('Scanner Mode'));
+      expect(
+        all['test plan R1 Supervisor'],
+        contains('tiles Scanner mode, Report incident, My reports'),
+      );
+    });
+  });
+
+  group('TC-ARCH-129 edge: a removed way named only to say it is gone', () {
+    test('each allowed row still names it', () {
+      final all = lookRows();
+      for (final MapEntry(key: id, value: ways) in qrAllowed.entries) {
+        expect(all[id], isNotNull, reason: id);
+        for (final way in ways) {
+          expect(qrOnly[way]!.hasMatch(all[id]!), isTrue, reason: id);
+        }
+      }
+    });
+
+    test("History's search by serial is not the card", () {
+      expect(
+        qrOnly['the serial card']!.hasMatch('Type a serial quickly'),
+        isFalse,
+      );
+      expect(qrOnly['the serial card']!.hasMatch('serial typed'), isFalse);
+      expect(lookRows().values.where((r) => r.startsWith('- [')), isEmpty);
+    });
+  });
+
+  group('TC-ARCH-130 worst: no case describes a removed way', () {
+    test('no row sends a serial stack or types a serial on Check', () {
+      final left = [
+        for (final MapEntry(key: id, value: row) in lookRows().entries)
+          for (final MapEntry(key: way, value: pattern) in qrOnly.entries)
+            if (!(qrAllowed[id]?.contains(way) ?? false) &&
+                pattern.hasMatch(row))
+              '$id: $way',
+      ];
+      expect(left, isEmpty);
+    });
+  });
+
   group('TC-ARCH-113 normal: the setup docs and the cases say what is', () {
     test('the README and AGENTS.md', () {
       final readme = read('README.md');
@@ -206,12 +302,8 @@ void main() {
 
     test('the rewritten cases follow their tests', () {
       final all = rows();
+      // History's search by serial stays (QR only: TC-ARCH-128).
       expect(all['TC-E2E-001'], contains('a serial search'));
-      expect(all['TC-E2E-005'], contains('serial kept in the field'));
-      expect(all['TC-LOOK-089'], contains('scan one in Scanner Mode'));
-      expect(all['TC-LOOK-100'], contains('`not_found` from a typed serial'));
-      expect(all['TC-NAV-014'], contains('`/home/serial-stack`'));
-      expect(all['TC-NFR-011'], contains('Serial stack with results'));
       expect(all['test plan R1 Supervisor'], contains('Scanner mode'));
     });
   });

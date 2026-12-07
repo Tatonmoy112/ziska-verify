@@ -1,5 +1,7 @@
 # Mobile contract migration report
 
+> **2026-12-06 (QR only, final.md N26):** the app now checks items by QR code only. Serial stacks (`POST lookups/serials`) and typed serials on the Check tab were removed, and History ▸ Sessions hides old stack sessions. The lines below are the migration's record of 2026-11-16 and are not rewritten.
+
 Baseline: ProtectB app API guide 2026-11-16, D56-D63. App architecture: ../final.md v2.0. The source guides and Postman collection are copied into protectb-api/; the two environment files already matched.
 
 Implemented: serial/QR-only lookup; own-only history with legacy hidden-code records; scanner sessions and scoped UUID recovery; serial stacks capped at 50 without splitting; public access-request form; picker-only retail users; independent permissions and result routing; typed session conflicts and server-derived cooldowns; Printing/sharing packages are removed; PDF/image remain development-only for the QR-sheet utility.

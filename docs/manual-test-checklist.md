@@ -3,15 +3,15 @@
 > **2026-11-16 contract migration:** final.md v2.0 and [the migration acceptance cases](test-cases/16-mobile-migration.md) supersede conflicting requirements below. Hidden-code submission, the 500-item bulk endpoint, everyone scope, retail administration and certificates are retired. Old counts/status tables are historical, not current completion evidence. Use [the release backlog](release-backlog.md) for unrelated unfinished work.
 
 
-The 117 test cases of [`docs/test-cases/`](test-cases/README.md) that a person runs (115 marked ✋, and TC-PROF-002 and TC-AUTH-095, automated but for the part only a phone or the test server shows) and 9 exploratory charters. No case is blocked. Everything else is automated (`flutter test`). Tick one box per case and write a note for anything that is not a Pass. Report each failure with the bug template in `test-plan.md` §11.2.
+The 114 test cases of [`docs/test-cases/`](test-cases/README.md) that a person runs (111 marked ✋, and TC-PROF-002, TC-AUTH-095 and TC-LOOK-156, automated but for the part only a phone or the test server shows) and 9 exploratory charters. TC-STG-025 is blocked until the test server's items have QR codes (N26), so it has no entry. Everything else is automated (`flutter test`). Tick one box per case and write a note for anything that is not a Pass. Report each failure with the bug template in `test-plan.md` §11.2.
 
-Since 2026-11-29 the Check tab's serial card is off in every build (final.md §19, N9). An entry that types a serial on the Check tab needs a build with `"SHOW_SERIAL_FORM": true` in its `config/<flavor>.json` (`docs/run.md`).
+Since 2026-12-06 the app checks items by QR code only (final.md N26): nothing is typed on the Check tab; scan the QR codes of `docs/test-qr-sheet.pdf`. An entry changed for it keeps its earlier run's note, marked "before QR only (2026-12-06)", with its box unticked so it runs again.
 
 | Session | When | Cases |
 |---|---|---|
-| A. Phone + mock build | Now | 69 |
+| A. Phone + mock build | Now | 68 |
 | B. Release build | Before a release | 5 |
-| C. Test server | Now: the test server (`ziska-test`) is up since 2026-11-22 | 44 |
+| C. Test server | Now: the test server (`ziska-test`) is up since 2026-11-22 | 41 |
 | D. Exploratory charters | After A, and again after C | 9 |
 
 Tester: ______________ Date: ____________ Build: ____________ Phone / Android: ______________________
@@ -26,9 +26,9 @@ How a session is prepared, run, recorded, and retested. The plan behind it: [rem
 
 | Session | Runs | Time (about) | Who | Order |
 |---|---|---|---|---|
-| A. Phone + mock | Now | 7 h in two sittings: A1–A7 (24 cases), then A8–A19 (52, with the 12 Figma comparisons) | Tester | First |
+| A. Phone + mock | Now | 7 h in two sittings: A1–A7 (23 cases), then A8–A19 (52, with the 12 Figma comparisons) | Tester | First |
 | B. Release build | Now, and before every release | 1 h | Tester or developer (needs adb and a decompiler) | After A |
-| C. Test server | When the backend sends the test server and its test sheet | 5 h in two sittings: C1–C5 (29 cases), then C6–C10 (14) | Tester; the client's admin for the portal cases | After A |
+| C. Test server | When the backend sends the test server and its test sheet | 5 h in two sittings: C1–C5 (27 cases), then C6–C10 (13) | Tester; the client's admin for the portal cases | After A |
 | D. Exploratory charters | After A on the mock; again after C on the test server | 45–60 min per charter, about 8 h | Tester; CH-06 needs someone new to the app | Last |
 | Blocked | When each feature is built | Per feature | Tester | Its MOCK and DEVICE cases join Session A |
 
@@ -138,10 +138,9 @@ The manual part is done when, together with [test-plan §11.3](test-plan.md#113-
    | Q4 | `https://www.google.com` | Refuse it; open no browser |
    | Q5 | `https://www.ziskaverify.com/q/abc` | Refuse it |
 
-5. **The mock answers by the value's last digit** (`docs/postman-mock-setup.md`; the mock must be made from the 2026-11-17 collection):
-   - a typed serial ending in 1 is Genuine, 2 (a warning), 3 (not found) and 4 (not in a batch) Invalid, anything else Genuine;
+5. **The mock answers by the scanned QR value's last character** (`docs/postman-mock-setup.md`; the mock must be made from the 2026-11-17 collection):
+   - a QR ending in 1 is Genuine, 2 (a warning), 3 (not found) and 4 (not in a batch) Invalid, anything else Genuine (Q1 Genuine, Q3 not in a batch);
    - in Scanner mode a QR ending in 3 is not found, any other the "first scan" example;
-   - a stack of serials always answers the collection's three-serial example;
    - the login asks for a code, and any 6 digits are accepted; the code `111111` logs in to a forced password change (only **Set a New Password** and **Log Out**: there is no "Not now", D65);
    - photos are numbered 1, 2, 3 per report.
 
@@ -262,8 +261,8 @@ Expected: the mail app opens to `help@ziska.example`.
 
 #### TC-PROF-018 · Switch to Bangla · P2
 With the app in Bangla (TC-PROF-006):
-1. Visit every screen: Check, a result (serial `1000001`), Scanner mode, Serial stack, Report incident, My reports, History (Checks and Sessions), Profile, Change password.
-2. Look up `1000003` (not found): no reference number shows (N20).
+1. Visit every screen: Check, a result (scan Q1), Scanner mode, Report incident, My reports, History (Checks and Sessions), Profile, Change password.
+2. Scan Q3 (Invalid): no reference number shows (N20).
 3. Log out: Login, Forgot password and Request access.
 
 Expected: every app text in Bangla, Bangla letters drawn properly (no boxes); no reference number on the result; an error's "রেফারেন্স: …" with the request ID unchanged; times with Bangla digits. Product names and serials stay as sent. Switch back to English at the end.
@@ -305,7 +304,7 @@ Expected: in every step the logo, "Track & Trace", and the progress circle or er
 ### A6. Devices, accessibility, performance
 
 #### TC-NFR-001 · Small screen · P2
-On a phone with a screen of 5.5″ or less, open: Login, code screen, Check, a result, Serial stack with 3 results, Scanner mode, History, Report incident, My reports, Profile.
+On a phone with a screen of 5.5″ or less, open: Login, code screen, Check, a result, Scanner mode, History, Report incident, My reports, Profile.
 
 Expected: no yellow-and-black stripes; nothing cut off; every button reachable by scrolling.
 
@@ -326,23 +325,16 @@ Expected: every button and field is read with a clear name (for example "Email",
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-NFR-005 · Slow network · P2
-Use a slow connection (weak mobile signal, or Developer options → network speed, or a phone hotspot limited to 2G/3G). Do a lookup and a serial stack of `1000001`, `1000002`, `1000003`; tap the buttons twice quickly.
+Use a slow connection (weak mobile signal, or Developer options → network speed, or a phone hotspot limited to 2G/3G). Scan Q1 on the Check tab, then Q1 and Q3 in Scanner mode; tap the buttons twice quickly.
 
 Expected: a loading indicator; one result each; no duplicate check (the second tap does nothing).
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
-#### TC-NFR-007 · A full serial stack · P3
-Serial stack → type or paste 50 different serials and scroll the list; then **Check Serials**.
-
-Expected: scrolling stays smooth; the counter shows "50 of 50 serials". On the mock, sending ends with "These checks were recorded, but their answer could not be shown…": the mock always answers its example of three serials, and the app keeps an answer that does not match what it sent from being shown, so that message is correct here.
-
-- [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
-
 #### TC-NFR-008 · Rotation and resume · P3
-On Check, a result, Serial stack with serials typed, and Report incident with a note: rotate the phone; press Home and come back after 1 minute.
+On Check, a result, Scanner mode with two scans, and Report incident with a note: rotate the phone; press Home and come back after 1 minute.
 
-Expected: the screen keeps what was typed; nothing is lost or duplicated. If the phone closed the app in the background, the result screen returns to the Check tab (by design).
+Expected: the screen keeps what was typed or scanned; nothing is lost or duplicated. If the phone closed the app in the background, the result screen returns to the Check tab (by design).
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -418,7 +410,7 @@ Expected: "Camera access is off. Allow it in Settings to scan QR codes."; settin
 
 Open the Check tab.
 
-Expected: "This phone cannot scan QR codes. Type the serial instead.".
+Expected: "This phone cannot scan QR codes." (nothing to type instead: QR only).
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -557,7 +549,7 @@ Expected: The offline banner shows, then goes.
 #### TC-SEC-010 · Nothing about items or checks on disk · P1
 *Needs:* Real phone; debuggable build (`run-as`).
 
-After lookups, a serial stack, and History, list the app's files and caches.
+After scans, Scanner mode, and History, list the app's files and caches.
 
 Expected: No item or check data, no queued scans, no cached answers, no picked photo.
 
@@ -604,7 +596,7 @@ Expected: Everything reachable by scrolling; no overflow.
 #### TC-NFR-018 · TalkBack on every screen · P2
 *Needs:* Real phone; TalkBack on.
 
-Swipe through Check, a result, Scanner mode, Serial stack, Report incident, My reports, History, Profile; cause one error on each.
+Swipe through Check, a result, Scanner mode, Report incident, My reports, History, Profile; cause one error on each.
 
 Expected: Every item read with a clear name; errors read when they appear.
 
@@ -631,9 +623,9 @@ Expected: No crash; a screen whose `extra` is gone returns to its parent; no pas
 #### TC-NFR-022 · Incoming call during a request · P3
 *Needs:* Two phones.
 
-Call the test phone during a lookup, a serial stack's send, and a report filing; return after the call.
+Call the test phone during a scan, a Scanner Mode scan, and a report filing; return after the call.
 
-Expected: One result, one stack's answers, one report; nothing lost or doubled.
+Expected: One result, one counted scan, one report; nothing lost or doubled.
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -658,7 +650,7 @@ Expected: No crash; the photo is sent, or a photo message is shown.
 #### TC-NFR-027 · Keyboard never hides the field · P2
 *Needs:* A small phone.
 
-Type in every field of Login, Set a new password, Request access, Serial stack, Report incident.
+Type in every field of Login, Set a new password, Request access, Report incident.
 
 Expected: The field in use and its button can be seen above the keyboard (by scrolling).
 
@@ -678,7 +670,7 @@ Expected: Colours, type, and spacing as designed; where they differ, the behavio
 #### TC-E2E-013 · Connection lost along a journey · P2
 *Needs:* Real phone; mock build.
 
-Serial stack → History → report; turn airplane mode on and off at each step.
+Scanner mode → History → report; turn airplane mode on and off at each step.
 
 Expected: Each step shows its connection message and works again online; no check or report doubled.
 
@@ -817,7 +809,7 @@ Expected: under 3 seconds on the main test phone.
 #### TC-SEC-008 · Release build log · P1
 *Needs:* Real phone; release build; `adb logcat`.
 
-Request access; log in with a code; look up a serial; change the password; watch `adb logcat` the whole time.
+Request access; log in with a code; scan a QR; change the password; watch `adb logcat` the whole time.
 
 Expected: no pass, password, emailed code, looked-up serial, or phone ID in logcat.
 
@@ -865,16 +857,9 @@ Expected: in after the code (the account's name and organisation shown); still i
 1. Logged in with the test login, open Profile.
 2. Open Check and scroll to the tools.
 
-Expected: the server's name, role (Supervisor), organisation and email; the counts (0 for a new account); the four permissions; support "Not set by your office". Check offers the serial field, Scanner mode, Serial stack, Report incident and My reports.
+Expected: the server's name, role (Supervisor), organisation and email; the counts (0 for a new account); the four permissions; support "Not set by your office". Check offers the camera, Scanner mode, Report incident and My reports; no text field and no stack tile (N26).
 
-- [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): all shown as listed; counts 0, 0, 0.
-
-#### TC-STG-025 · One check of each result on a phone · P1
-On the Check tab, check each serial in turn: `1`, `1000001`, `1234567890`.
-
-Expected: `1` is "Genuine Product" at every check, the first and later ones (backend DEC-431), with no check number; `1000001` and `1234567890` are "Invalid Product", the second with hints. Each shows the server's reference, and "Checking the Item…" while it waits.
-
-- [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build). `1` was check 3 (the checker had checked it twice): checked before, last check 12:30 PM; all product fields from the server. `1000001` not in a batch; `1234567890` not found with hints for up to 19 digits.
+- [ ] Pass - [ ] Fail - [ ] Blocked — Notes: Before QR only (2026-12-06): 2026-11-22, emulator (staging release build): all shown as listed; counts 0, 0, 0.
 
 #### TC-STG-030 · History on a phone · P1
 1. Open History.
@@ -922,14 +907,6 @@ Expected: the server's roles; the password hints met; "A code was sent to the ad
 Expected: back to Login after the reset; the login asks for a code (this phone is no longer trusted); "The current password is incorrect." with its reference, still logged in; the change saved, this phone still logged in, its data loading.
 
 - [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build), the test login. Reset and change to the same password, as the owner chose, so the login is unchanged. The login after the reset asked for a code; the wrong current password said so with a reference; after the change, Profile and History loaded from the server.
-
-#### TC-STG-058 · A padded serial on a phone · P2
-1. Check → type `00000000000000000001` (serial 1 with 19 zeros).
-2. **Check**.
-
-Expected: Check is on; the result of item 1 (serial 1).
-
-- [x] Pass - [ ] Fail - [ ] Blocked — Notes: 2026-11-22, emulator (staging release build): "Genuine, needs attention", checked before, Napa Extra 500, serial 1. Before the recheck's fix the app refused it as a wrong format.
 
 #### TC-STG-007 · The staging app on a phone reaches the server · P1
 1. Open the staging app: Login shows.
@@ -1114,7 +1091,7 @@ Expected: Each time the next request lands on Login.
 
 In the portal add `item:bulk_lookup` to the role; wait a minute; restart the app.
 
-Expected: The Scanner mode and Serial stack tiles appear (the profile loads at start, after login, and after a `403`).
+Expected: The Scanner Mode tile appears (the profile loads at start, after login, and after a `403`).
 
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
@@ -1123,7 +1100,7 @@ Expected: The Scanner mode and Serial stack tiles appear (the profile loads at s
 #### TC-LOOK-025 · New formats after the next login · P3
 *Needs:* Staging; the backend changes a format.
 
-Log out and log in; type a value of the new format.
+Log out and log in; scan a QR of the new format.
 
 Expected: Accepted under the new format.
 
@@ -1200,15 +1177,6 @@ Expected: "Photos can be added only within an hour of the report.".
 - [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 ### C9. Devices, accessibility, performance (added 2026-11-14)
-
-#### TC-NFR-024 · A full serial stack's results · P2
-*Needs:* Staging; real phone; 50 serials from the test sheet.
-
-Send 50 serials; scroll the results; open 10 rows.
-
-Expected: No crash; smooth scrolling; rows open at once.
-
-- [ ] Pass - [ ] Fail - [ ] Blocked — Notes:
 
 #### TC-NFR-025 · One-hour session · P2
 *Needs:* Staging; real phone.

@@ -30,14 +30,14 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 | PROF | [09-profile.md](09-profile.md) | 54 | 3 | 32 | 19 | 49 | 0 | 5 | 0 |
 | ERR | [10-errors-network.md](10-errors-network.md) | 59 | 11 | 33 | 15 | 54 | 0 | 5 | 0 |
 | SEC | [11-security.md](11-security.md) | 53 | 25 | 26 | 2 | 45 | 0 | 8 | 0 |
-| NFR | [12-device-a11y-perf.md](12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
+| NFR | [12-device-a11y-perf.md](12-device-a11y-perf.md) | 25 | 0 | 16 | 9 | 8 | 0 | 17 | 0 |
 | E2E | [13-e2e-journeys.md](13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
 | UI | [15-ui.md](15-ui.md) | 237 | 65 | 124 | 48 | 224 | 0 | 13 | 0 |
 | MIG | [16-mobile-migration.md](16-mobile-migration.md) | 80 | 42 | 35 | 3 | 79 | 0 | 1 | 0 |
-| STG | [17-test-server.md](17-test-server.md) | 51 | 41 | 8 | 2 | 41 | 0 | 10 | 0 |
-| ARCH | [18-architecture.md](18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1186** | 368 | 571 | 247 | 1061 | 0 | 124 | 1 |
+| STG | [17-test-server.md](17-test-server.md) | 50 | 41 | 7 | 2 | 41 | 0 | 8 | 1 |
+| ARCH | [18-architecture.md](18-architecture.md) | 130 | 3 | 54 | 73 | 130 | 0 | 0 | 0 |
+| **Total** | | **1186** | 368 | 571 | 247 | 1064 | 0 | 120 | 2 |
 
 ## 3. Case Format
 
@@ -89,7 +89,7 @@ Current migration acceptance: [16-mobile-migration.md](16-mobile-migration.md). 
 
 ## 6. Coverage Matrix
 
-Each spec rule, the cases that cover it today, and what is missing. The step is the writing step of the plan that adds the missing cases. The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the serial stack and scanner mode cases replace bulk lookup's (production audit P-61).
+Each spec rule, the cases that cover it today, and what is missing. The step is the writing step of the plan that adds the missing cases. The certificate, the 500-item bulk lookup, adding retail users and emailing them a first password had rows here; they are retired (2026-11-16 baseline), and the scanner mode cases replace bulk lookup's (production audit P-61; the serial stack's went on 2026-12-06, final.md N26).
 
 | Area | Spec | Covered by | Missing | Step |
 |---|---|---|---|---|
@@ -129,7 +129,7 @@ Each spec rule, the cases that cover it today, and what is missing. The step is 
 | Errors | §14.2, §15, §16 | ERR-001 … -024, -031 … -046 (-036 … -046: offline banner) and the request matrix in 10-errors-network.md | — | 5 ✓ |
 | Rate limits | §15 | ERR-004, -013, -025 … -030, AUTH-007 | — | 5 ✓ |
 | Security | §6, §9, §12, §17 | SEC-001 … -024, -053, LOOK-016, NAV-009, -015 | — | 5 ✓ |
-| Device and accessibility | §14 | NFR-001 … -027 | — | 6 ✓ |
+| Device and accessibility | §14 | NFR-001 … -006, -008 … -023, -025 … -027 (withdrawn: NFR-007, -024) | — | 6 ✓ |
 | UI: tokens, components, screens, look | §14, §9, §13, §16 | UI-001 … -027, -029 … -068, -072 … -090, -092 … -100, -107 … -112, -114 … -120, -130 … -153, -155 … -159, -199 … -232, -234 … -237 (15-ui.md) | — | UI ✓ |
 | Language | §16 | AUTH-017, HIST-012, -018, -044, PROF-006, -008, -018 … -034, ERR-019, UI-190 … -192, CH-09 | — | 6 ✓ |
 | Journeys and exploration | — | E2E-001 … -010, -012 … -016, CH-01 … -09 | — | 6 ✓ |
@@ -149,7 +149,7 @@ To settle them, fill in the [decision sheet](../decision-sheet.md): each questio
 | 7 | "Call the office" on a phone without a dialler has no message (Email has "No email app found. Write to …"). **Fixed 2026-11-16: "No phone app found. Call …" (AUTH-084).** | AUTH-084 | App |
 | 8 | Secure storage that cannot be read at start: the screen is not defined (§6 only says the phone ID is never regenerated on an error). **Fixed 2026-11-16 (decision 56): the app opens on Login; the phone ID is not replaced and is read again at the next try (SESS-034).** | SESS-025, -034 | App |
 | 9 | `GET me` without `permissions`, or with `permissions: null`: no defined display (the API guide always sends a list). App today (after the ROLE-012 fix): read as no permission, "No Features Yet". | ROLE-012 | App |
-| 10 | A bulk send cut off by a lost connection. **Withdrawn:** the 500-item bulk lookup is removed; a stack of serials is one request (guide §4.7; TC-MIG cases). | — | — |
+| 10 | A bulk send cut off by a lost connection. **Withdrawn:** the 500-item bulk lookup is removed; a stack of serials is one request (guide §4.7; TC-MIG cases), and stacks are removed too since 2026-12-06 (final.md N26). | — | — |
 | 11 | Camera or gallery access denied while adding a report photo has no defined message (the scanner has "Camera access is off…"). **Decided 2026-12-06 (the user): option A.** "Camera access is off. Allow it in Settings to take a photo." (and "Photo access is off… to add a photo.") in the usual message, with **Open Settings**; any other failure of the picker is a photo that cannot be read (REP-081 … -083, UI-268). | REP-040 | — |
 | 12 | `429` without `Retry-After`, or with a date. **Decided 2026-11-17/18:** a `Retry-After` in seconds, or an HTTP date still to come, counts down; otherwise "Try again later." and a manual retry at once; no wait is made up (guide §1: "never by a number written into the app"). | ERR-025, -027, -048 | — |
 | 13 | The offline banner (`NetworkStatusBanner`, `ConnectivityService`, §14.2). **Built 2026-11-19** (`NetworkStatusShell`). | ERR-036 … -046 | — |
@@ -158,7 +158,7 @@ To settle them, fill in the [decision sheet](../decision-sheet.md): each questio
 | 16 | A certificate that cannot be made. **Withdrawn** (no certificate). | — | — |
 | 17 | The certificate's language. **Withdrawn** (no certificate). | — | — |
 | 18 | The language at the first start: the phone's language when it is Bangla, or English always (§16 lists both languages, not the default). **App answer 2026-11-19:** English until chosen. | PROF-030 | Client |
-| 19 | Bangla digits (১২৩) typed into a serial: refused, or read as 0–9 (the formats list Latin digits only). **App answer 2026-11-19:** read as 0–9. **The backend (guide §4, e163a52):** the server does not convert them, and such a value answers `not_found`. **Kept as the app's own choice (user decision 2026-11-23):** the server only ever receives 0–9. | PROF-035 | Client (19A) |
+| 19 | Bangla digits (১২৩) typed into a serial: refused, or read as 0–9 (the formats list Latin digits only). **App answer 2026-11-19:** read as 0–9. **The backend (guide §4, e163a52):** the server does not convert them, and such a value answers `not_found`. **Kept as the app's own choice (user decision 2026-11-23):** the server only ever receives 0–9. **Moot on Check since 2026-12-06** (QR only, final.md N26; PROF-035 withdrawn): History's search and the emailed code still read Bangla digits as 0–9. | PROF-035 (withdrawn) | Client (19A) |
 | 20 | `final.md` §14.1 names components that are built under other names or not built (15-ui.md, section G). | UI-159 | App |
 | 21 | A chosen segment or chip has no token colour. **Decided 2026-11-15: navy fill, white text (`primary`, `onPrimary`), as the Figma History chips.** | UI-018 | App |
 

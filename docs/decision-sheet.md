@@ -33,13 +33,13 @@
 | 7 | "Call the office" without a dialler | App owner | **Decided 2026-11-16:** "No phone app found. Call …" |
 | 8 | Secure storage that cannot be read | App owner | **Decided 2026-11-16** (logged out, never stuck; TC-SESS-034) |
 | 9 | A profile without a permissions list | App owner | Open |
-| 10 | A bulk send cut off | App owner | **Withdrawn** (bulk removed; stacks are one request, guide §4.7) |
+| 10 | A bulk send cut off | App owner | **Withdrawn** (bulk removed; stacks are one request, guide §4.7; stacks removed too on 2026-12-06, final.md N26) |
 | 11 | Camera or gallery access denied for a photo | App owner | **Decided 2026-12-06: A**, with Open Settings (TC-REP-081 … -083) |
 | 12A | A `429` without a usable `Retry-After` | App owner | **Decided 2026-11-17: B** (guide §1: never a number in the app) |
 | 13 | Offline banner: when | App owner | **Built 2026-11-19** |
 | 16 | A certificate that cannot be made | App owner | **Withdrawn** (no certificate) |
 | 18 | The language at the first start | App owner, client | **App answer 2026-11-19: B** (English until chosen); the client may change it |
-| 19A | Bangla digits typed into a serial | App owner | **App answer 2026-11-19: B** (read as 0–9); kept by the user 2026-11-23 after Q19B, so the server only ever receives 0–9 |
+| 19A | Bangla digits typed into a serial | App owner | **App answer 2026-11-19: B** (read as 0–9); kept by the user 2026-11-23 after Q19B, so the server only ever receives 0–9; **moot on Check since 2026-12-06** (QR only, N26): History's search and the emailed code still read Bangla digits as 0–9 |
 | 20 | The §14.1 component list against what is built | App owner | Open |
 | 21 | The colour of a chosen segment or chip | App owner | **Decided 2026-11-15:** navy fill, white text |
 
@@ -281,7 +281,9 @@ Other: ______________________ Decided by: __________ Date: ________
 Other: ______________________ Decided by: __________ Date: ________
 
 ### Q19A. Bangla digits (১২৩) typed into a serial or hidden code
-**Cases:** PROF-035.
+**Moot on Check since 2026-12-06** (QR only, final.md N26; PROF-035 withdrawn): no serial is typed to check an item. History's search and the emailed code still read Bangla digits as 0–9.
+
+**Cases:** PROF-035 (withdrawn).
 
 | | Option | Effect |
 |---|---|---|

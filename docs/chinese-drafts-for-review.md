@@ -2,7 +2,7 @@
 
 The Chinese texts of the app (`lib/l10n/app_zh.arb`), written on 2026-12-01 (final.md §16, §19 N17) as **drafts**: a Chinese reader of the client approves or corrects each one. The app never says 验证 ("verify"): a check is **查验**, and the emailed login code is **代码** (TC-UI-183). Brand names, the email example and serial examples stay as in English. Placeholders such as `{email}` and the plural forms are kept exactly (TC-PROF-021).
 
-The app has 342 texts.
+The app has 317 texts: 25 went on 2026-12-06 with QR only (the 17 of Serial Stack and the 8 of the typed-serial card; final.md N26), and their rows are marked **Removed**; `scannerUnsupported` is **Changed** to "This phone cannot scan QR codes." ("此手机无法扫描二维码。").
 
 | # | Key | English | Chinese (draft) | Reviewed |
 |---|---|---|---|---|
@@ -108,13 +108,13 @@ The app has 342 texts.
 | 100 | `wayHiddenCode` | Hidden Code | 隐藏码 | |
 | 101 | `wayQr` | QR Code | 二维码 | |
 | 102 | `wayOther` | Other | 其他 | |
-| 103 | `serialHint` | Up to {digits} digits | 最多 {digits} 位数字 | |
-| 104 | `verifyButtonLookup` | Check | 查验 | |
+| 103 | `serialHint` | Up to {digits} digits | 最多 {digits} 位数字 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 104 | `verifyButtonLookup` | Check | 查验 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 105 | `clear` | Clear | 清除 | |
 | 106 | `scanFrameHint` | Place the QR code inside the frame | 请将二维码置于框内 | |
 | 107 | `scanLooking` | Looking for a QR code · hold steady | 正在寻找二维码 · 请保持稳定 | |
-| 108 | `inputEmpty` | Enter a value first | 请先输入内容 | |
-| 109 | `inputWrongSerial` | A serial has digits only, up to {digits} digits. | 序列号仅包含数字，最多 {digits} 位。 | |
+| 108 | `inputEmpty` | Enter a value first | 请先输入内容 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 109 | `inputWrongSerial` | A serial has digits only, up to {digits} digits. | 序列号仅包含数字，最多 {digits} 位。 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 110 | `notProductQr` | This QR code is not a product code of this company. | 此二维码不是本公司的产品码。 | |
 | 111 | `formatsFailed` | Could not load the code formats. | 无法加载代码格式。 | |
 | 112 | `lookupNetworkError` | Unable to check. Check the connection and try again. | 无法查验。请检查网络后重试。 | |
@@ -124,7 +124,7 @@ The app has 342 texts.
 | 116 | `toolReport` | Report Incident | 报告事件 | |
 | 117 | `toolMyReports` | My Reports | 我的报告 | |
 | 118 | `scannerPermissionDenied` | Camera access is off. Allow it in Settings to scan QR codes. | 相机权限已关闭。请在设置中允许，以扫描二维码。 | |
-| 119 | `scannerUnsupported` | This phone cannot scan QR codes. Type the serial instead. | 此手机无法扫描二维码。请改为输入序列号。 | |
+| 119 | `scannerUnsupported` | This phone cannot scan QR codes. | 此手机无法扫描二维码。 | **Changed 2026-12-06** (QR only, final.md N26): "Type the serial instead." dropped |
 | 120 | `scannerFailed` | The camera could not start. | 相机无法启动。 | |
 | 121 | `openSettings` | Open Settings | 打开设置 | |
 | 122 | `torch` | Torch | 手电筒 | |
@@ -216,9 +216,9 @@ The app has 342 texts.
 | 208 | `detailsProductTitle` | Product Details | 产品详情 | |
 | 209 | `enteredTitle` | What You Entered | 您输入的内容 | |
 | 210 | `resultRowLabel` | Result | 结果 | |
-| 211 | `hintsTitle` | Hints | 提示 | |
-| 212 | `hintScanQr` | Scan the QR code instead of typing. | 请扫描二维码，无需手动输入。 | |
-| 213 | `hintTypeSerial` | Type the serial printed on the pack instead. | 请改为输入包装上印刷的序列号。 | |
+| 211 | `hintsTitle` | Hints | 提示 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 212 | `hintScanQr` | Scan the QR code instead of typing. | 请扫描二维码，无需手动输入。 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 213 | `hintTypeSerial` | Type the serial printed on the pack instead. | 请改为输入包装上印刷的序列号。 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 214 | `tryAgainLookup` | Try Again | 重试 | |
 | 215 | `contactSupport` | Contact Support | 联系支持 | |
 | 216 | `backToVerify` | Back to Check | 返回查验 | |
@@ -250,22 +250,22 @@ The app has 342 texts.
 | 242 | `accessCodeSent` | A code was sent to the address. | 代码已发送至该地址。 | |
 | 243 | `accessSubmit` | Sign Up | 注册 | |
 | 244 | `scannerModeTitle` | Scanner Mode | 扫描模式 | |
-| 245 | `serialStackTitle` | Serial Stack | 序列号批量查验 | |
-| 246 | `serialStackHint` | Type or paste up to 50 serials, separated by spaces, commas, or new lines. Repeated serials are checked once. | 输入或粘贴最多50个序列号，用空格、逗号或换行分隔。重复的序列号只查验一次。 | |
-| 247 | `serialStackLimit` | Enter 1 to 50 different serials. Submit another stack for additional items. | 请输入1至50个不同的序列号。其他产品请另提交一批。 | |
-| 248 | `serialStackUncertain` | The answer was lost. These checks may already be recorded. Retrying may record them again. | 结果丢失。这些查验可能已被记录。重试可能会再次记录。 | |
-| 249 | `serialStackNotSent` | No connection. Nothing was sent; send the stack again when you are online. | 无网络连接。未发送任何内容；联网后请重新发送这批序列号。 | |
-| 250 | `serialStackBadSerial` | Serial {position} ({value}) is not a serial: digits only, up to {digits} digits. | 第 {position} 个（{value}）不是序列号：仅限数字，最多 {digits} 位。 | |
-| 251 | `serialStackCount` | {count} of 50 serials | {count} / 50 个序列号 | |
-| 252 | `serialStackCountRepeats` | {count} of 50 serials · {repeats} repeated, sent once | {count} / 50 个序列号 · {repeats} 个重复，仅发送一次 | |
-| 253 | `serialStackRecorded` | These checks were recorded, but their answer could not be shown. See them in History → Sessions. Do not send the same stack again. | 这些查验已被记录，但无法显示结果。请在 历史 → 会话 中查看。请勿再次发送同一批序列号。 | |
-| 254 | `serialStackRetry` | Send the Same Stack Again | 重新发送同一批 | |
-| 255 | `serialStackResendTitle` | Send the Stack Again? | 重新发送这批序列号？ | |
-| 256 | `serialStackResendBody` | The answer was lost, so these serials may already be recorded. Sending them again checks each one again. To look first, open History, then Sessions: a recorded stack shows there with its count. | 结果丢失，这些序列号可能已被记录。再次发送将重新查验每一个。如需先查看，请打开 历史，再打开 会话：已记录的批次会显示其数量。 | |
-| 257 | `serialStackResendConfirm` | Send Again | 重新发送 | |
-| 258 | `serialStackSubmit` | Check Serials | 查验序列号 | |
-| 259 | `serialStackNew` | Start Another Stack | 开始新的一批 | |
-| 260 | `serialStackHistory` | View This Session's Checks | 查看本次会话的查验 | |
+| 245 | `serialStackTitle` | Serial Stack | 序列号批量查验 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 246 | `serialStackHint` | Type or paste up to 50 serials, separated by spaces, commas, or new lines. Repeated serials are checked once. | 输入或粘贴最多50个序列号，用空格、逗号或换行分隔。重复的序列号只查验一次。 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 247 | `serialStackLimit` | Enter 1 to 50 different serials. Submit another stack for additional items. | 请输入1至50个不同的序列号。其他产品请另提交一批。 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 248 | `serialStackUncertain` | The answer was lost. These checks may already be recorded. Retrying may record them again. | 结果丢失。这些查验可能已被记录。重试可能会再次记录。 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 249 | `serialStackNotSent` | No connection. Nothing was sent; send the stack again when you are online. | 无网络连接。未发送任何内容；联网后请重新发送这批序列号。 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 250 | `serialStackBadSerial` | Serial {position} ({value}) is not a serial: digits only, up to {digits} digits. | 第 {position} 个（{value}）不是序列号：仅限数字，最多 {digits} 位。 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 251 | `serialStackCount` | {count} of 50 serials | {count} / 50 个序列号 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 252 | `serialStackCountRepeats` | {count} of 50 serials · {repeats} repeated, sent once | {count} / 50 个序列号 · {repeats} 个重复，仅发送一次 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 253 | `serialStackRecorded` | These checks were recorded, but their answer could not be shown. See them in History → Sessions. Do not send the same stack again. | 这些查验已被记录，但无法显示结果。请在 历史 → 会话 中查看。请勿再次发送同一批序列号。 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 254 | `serialStackRetry` | Send the Same Stack Again | 重新发送同一批 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 255 | `serialStackResendTitle` | Send the Stack Again? | 重新发送这批序列号？ | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 256 | `serialStackResendBody` | The answer was lost, so these serials may already be recorded. Sending them again checks each one again. To look first, open History, then Sessions: a recorded stack shows there with its count. | 结果丢失，这些序列号可能已被记录。再次发送将重新查验每一个。如需先查看，请打开 历史，再打开 会话：已记录的批次会显示其数量。 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 257 | `serialStackResendConfirm` | Send Again | 重新发送 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 258 | `serialStackSubmit` | Check Serials | 查验序列号 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 259 | `serialStackNew` | Start Another Stack | 开始新的一批 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 260 | `serialStackHistory` | View This Session's Checks | 查看本次会话的查验 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 261 | `sessionScanned` | Scanned | 已扫描 | |
 | 262 | `sessionLeft` | Remaining | 剩余 | |
 | 263 | `sessionScanAgain` | Scan Again | 重新扫描 | |
@@ -303,7 +303,7 @@ The app has 342 texts.
 | 295 | `sessionScanMore` | Scan More | 继续扫描 | |
 | 296 | `sessionDone` | Done | 完成 | |
 | 297 | `sessionNotChecked` | {count} more scans were not checked. Scan them again. | 还有 {count} 个扫描未查验。请重新扫描。 | |
-| 298 | `typeSerialLabel` | Or Type the Serial | 或输入序列号 | |
+| 298 | `typeSerialLabel` | Or Type the Serial | 或输入序列号 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 299 | `scanNotReady` | Scanning waits for the code formats. | 扫描需等待代码格式加载。 | |
 | 300 | `copyrightNotice` | © {year} Ziska Pharmaceuticals Ltd. All rights reserved. | © {year} Ziska Pharmaceuticals Ltd. 保留所有权利。 | |
 | 301 | `appVersionShort` | Version {version} ({build}) | 版本 {version}（{build}） | |
@@ -322,7 +322,7 @@ The app has 342 texts.
 | 314 | `sessionInvalid` | Invalid | 无效 | |
 | 315 | `resultHiddenCodeEnding` | {label} ending {last} | {label} 尾号 {last} | |
 | 316 | `accessNameHint` | Your full name | 您的全名 | |
-| 317 | `serialStackFieldHint` | 1000001, 1000002, 1000003 | 1000001, 1000002, 1000003 | |
+| 317 | `serialStackFieldHint` | 1000001, 1000002, 1000003 | 1000001, 1000002, 1000003 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 318 | `retryIn` | Try Again in {seconds} s | {seconds} 秒后重试 | |
 | 319 | `whoCheckedLabel` | Checked By | 查验人 | |
 | 320 | `checkedBySemantics` | Checked by {name}, {role} | 查验人 {name}，{role} | |

@@ -9,7 +9,7 @@
 | Spec | `final.md` v2.0, Sections 6–18 |
 | Backend contract | `docs/protectb-api/app-api-guide.md`, `app-build-guide.md`, Postman collection |
 | Version | 2.0 — 2026-11-14; counts of 2026-12-06: 1186 cases in `docs/test-cases/` (positive, negative, boundary, edge, worst case, network, security, device, journeys, charters) |
-| Status | `flutter analyze` clean; 2420 automated tests passing; 1061 of 1186 cases automated (test plan §12) |
+| Status | `flutter analyze` clean; 2425 automated tests passing; 1064 of 1186 cases automated (test plan §12) |
 
 ---
 
@@ -17,7 +17,7 @@
 
 This plan lists every test needed before the app is released, says **where** each one runs, and links each one to the rule it proves. The cases themselves are in [`docs/test-cases/`](test-cases/README.md), one file per area (test plan §8). What is left before a release (the dependency scan, the blocked features, the open questions, and the manual runs) is planned in [`remaining-work-test-plan.md`](remaining-work-test-plan.md).
 
-In scope: the 8 build steps of the backend build guide (the API client, logging in, staying logged in, single lookup, scanner mode and serial stacks, history, reports and photos, the retail user picker), navigation and permissions, errors, security rules, and the device checks a person must do.
+In scope: the 8 build steps of the backend build guide (the API client, logging in, staying logged in, single lookup by QR code, scanner mode, history, reports and photos, the retail user picker), navigation and permissions, errors, security rules, and the device checks a person must do.
 
 Out of scope: the backend itself and the client portal.
 
@@ -71,9 +71,8 @@ The mock answers each request with a saved example of the collection (`docs/prot
 |---|---|---|
 | `POST auth/login` | "New phone: a code was emailed" | Every login goes through the code screen; any 6 digits log in, `111111` must set a new password |
 | `GET me` | Field inspector (`history:own`, `incident:report`, `item:bulk_lookup`, `item:lookup`) | Other roles: replace the body of the Postman example "200 The profile" with a profile from `docs/USER.md` |
-| `GET formats` | Serial up to 19 digits; QR 12 of `A–Z 0–9` | |
-| `POST lookups` | By the value's last digit: 1 valid, 2 a warning, 3 not found, 4 not in a batch, any other valid (shown Genuine for 1 and the rest, Invalid for 2 to 4) | Each result on the mock |
-| `POST lookups/serials` | "Three serials, one sent twice" | Only that stack is shown; any other is "recorded, but the answer could not be shown" |
+| `GET formats` | Serial up to 19 digits (not read by the app since 2026-12-06, N26); QR 12 of `A–Z 0–9` | |
+| `POST lookups` | By the scanned QR value's last character: 1 valid, 2 a warning, 3 not found, 4 not in a batch, any other valid (shown Genuine for 1 and the rest, Invalid for 2 to 4) | Each result on the mock |
 | `GET lookups/sessions` | Two sessions | |
 | `GET checks` | "First page": one check of serial `1000001`, 120 in all; the next page "A later page" | |
 | `GET incidents` | One report (#1042) | |
@@ -101,7 +100,7 @@ The mock answers each request with a saved example of the collection (`docs/prot
 | Priority | Meaning | When run |
 |---|---|---|
 | **P1** | Release blocker: login and session, lookup results, permissions, never-duplicate rules, security | Every build |
-| **P2** | Main features: scanner mode and serial stacks, history, reports, the retail user picker, profile | Before each release |
+| **P2** | Main features: scanner mode, history, reports, the retail user picker, profile | Before each release |
 | **P3** | Look and feel, small UX details | Before each release |
 
 ## 6. Test Case Format
@@ -117,14 +116,14 @@ Each case has: **ID**, **Title**, **Type**, **Priority**, **Run on**, **Auto**, 
 
 | Role (`docs/USER.md`) | Permissions | Expected |
 |---|---|---|
-| R1 Supervisor | `history:own`, `incident:report`, `item:bulk_lookup`, `item:lookup` | Tabs Check, History, Profile; tiles Scanner mode, Serial stack, Report incident, My reports; History shows own checks only |
+| R1 Supervisor | `history:own`, `incident:report`, `item:bulk_lookup`, `item:lookup` | Tabs Check, History, Profile; tiles Scanner mode, Report incident, My reports; History shows own checks only |
 | R2 Field inspector | `history:own`, `incident:report`, `item:bulk_lookup`, `item:lookup` | As R1 |
 | R3 Head office auditor | `history:own`, `item:lookup` | Tabs Check, History, Profile; no MORE section; no Report button on a result; History shows own checks only |
-| R4 Senior seller | `history:own`, `item:bulk_lookup`, `item:lookup` | Tabs Check, History, Profile; tiles Scanner mode and Serial stack only; History shows own checks only |
-| R5 Retail seller | `history:own`, `item:lookup` (the portal's default for a retail role, backend D53) | Tabs Check, History, Profile; lookup form and Scan QR only; History shows own checks only |
-| R6 Incident reporter | `incident:report` | Tabs Check, Profile; no lookup form; tiles Report incident, My reports |
+| R4 Senior seller | `history:own`, `item:bulk_lookup`, `item:lookup` | Tabs Check, History, Profile; tile Scanner mode only; History shows own checks only |
+| R5 Retail seller | `history:own`, `item:lookup` (the portal's default for a retail role, backend D53) | Tabs Check, History, Profile; the camera only; History shows own checks only |
+| R6 Incident reporter | `incident:report` | Tabs Check, Profile; no camera; tiles Report incident, My reports |
 | R7 Trainee | none | Tabs Check, Profile; "No Features Yet" |
-| R8 Retail seller, history off | `item:lookup` | Tabs Check, Profile; lookup form and Scan QR only |
+| R8 Retail seller, history off | `item:lookup` | Tabs Check, Profile; the camera only |
 
 ---
 
@@ -145,14 +144,14 @@ The cases live in one file per area in [`docs/test-cases/`](test-cases/README.md
 | PROF | [09-profile.md](test-cases/09-profile.md) | 54 | 3 | 32 | 19 | 49 | 0 | 5 | 0 |
 | ERR | [10-errors-network.md](test-cases/10-errors-network.md) | 59 | 11 | 33 | 15 | 54 | 0 | 5 | 0 |
 | SEC | [11-security.md](test-cases/11-security.md) | 53 | 25 | 26 | 2 | 45 | 0 | 8 | 0 |
-| NFR | [12-device-a11y-perf.md](test-cases/12-device-a11y-perf.md) | 27 | 0 | 17 | 10 | 8 | 0 | 19 | 0 |
+| NFR | [12-device-a11y-perf.md](test-cases/12-device-a11y-perf.md) | 25 | 0 | 16 | 9 | 8 | 0 | 17 | 0 |
 | E2E | [13-e2e-journeys.md](test-cases/13-e2e-journeys.md) | 15 | 7 | 8 | 0 | 10 | 0 | 5 | 0 |
 | Exploratory | [14-exploratory-charters.md](test-cases/14-exploratory-charters.md) | 9 | 0 | 6 | 3 | 0 | 0 | 9 | 0 |
 | UI | [15-ui.md](test-cases/15-ui.md) | 237 | 65 | 124 | 48 | 224 | 0 | 13 | 0 |
 | MIG | [16-mobile-migration.md](test-cases/16-mobile-migration.md) | 80 | 42 | 35 | 3 | 79 | 0 | 1 | 0 |
-| STG | [17-test-server.md](test-cases/17-test-server.md) | 51 | 41 | 8 | 2 | 41 | 0 | 10 | 0 |
-| ARCH | [18-architecture.md](test-cases/18-architecture.md) | 127 | 3 | 52 | 72 | 127 | 0 | 0 | 0 |
-| **Total** | | **1186** | 368 | 571 | 247 | 1061 | 0 | 124 | 1 |
+| STG | [17-test-server.md](test-cases/17-test-server.md) | 50 | 41 | 7 | 2 | 41 | 0 | 8 | 1 |
+| ARCH | [18-architecture.md](test-cases/18-architecture.md) | 130 | 3 | 54 | 73 | 130 | 0 | 0 | 0 |
+| **Total** | | **1186** | 368 | 571 | 247 | 1064 | 0 | 120 | 2 |
 
 ---
 
@@ -167,7 +166,7 @@ The backend team's checklist (`app-build-guide.md` §5) mapped to test cases. **
 | 3. Staying logged in | Silent renewal; logout keeps phone ID; `401` → Login; Home shows only permitted features | SESS-002 … -010, -023 … -032, ROLE-001 … -014, -016 … -020, NAV-001 … -015 | 53: 47 ✅, 6 ✋ |
 | 4. Single lookup | QR sends value after `/q/`; formats checked; every result and reason; `app_preparing`; hidden without `item:lookup` | LOOK-001, -006 … -012, -014 … -022, -025, -038 … -050, -052 … -067, -133 … -138, -157 … -159, SEC-016, -017 | 58: 45 ✅, 12 ✋, 1 ⛔ (LOOK-010 while the reference is hidden, N20) |
 | 4a. Result screen and product picture | One screen for every path; the loader after 300 ms with honest steps; what was entered; the picture card in each state; HTTPS only, no access pass, memory only | LOOK-089 … -094, -098 … -117, -139 … -147, -151 … -153, SEC-027, -028 | 40: 39 ✅, 1 ✋ |
-| 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; hidden without `item:bulk_lookup` (Serial Stack removed 2026-12-06) | MIG-012 … -019, -026 … -028, -046 … -049, -053 … -055, -092 … -097, -101 … -103 | 27: 26 ✅, 1 ✋ |
+| 5. Checking many items | Scanner sessions: a UUID, QR only, each scan answered at once, `repeat`, `session_full`/`session_ended` start a new session and resend, `session_not_yours`, back ends without waiting, crash resume; every read kept and answered live; Finish shows every scan together; hidden without `item:bulk_lookup`; the app sends no stacks since 2026-12-06 (QR only, final.md N26) | MIG-012 … -019, -026 … -028, -046 … -049, -053 … -055, -092 … -097, -101 … -103 | 27: 26 ✅, 1 ✋ |
 | 6. History | Filters; paging until `null`; totals; own checks only, no `scope` sent | HIST-001 … -008, -010 … -041, -044 … -046, -061 … -069 | 52: 49 ✅, 3 ✋ |
 | 7. Reports and photos | `check_ref` from a result; photos shrunk, raw, retried, never duplicated; never re-filed; My reports | REP-001 … -049 | 49: 37 ✅, 12 ✋ |
 | 8. The retail user picker | Picker only: search by name or whole email, masked emails, cursor paging; hidden without `incident:report`; adding withdrawn (404) | REP-013, MIG-002, -030 | 3: 3 ✅ |
@@ -243,12 +242,12 @@ One line per run:
 | Check | Result |
 |---|---|
 | `flutter analyze` | No issues found |
-| `flutter test` | 2420 passed, 0 failed, 136 skipped (181 of them goldens; CI runs the other 2239). The skipped: the 135 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
-| Covered by automated tests (✅) | 1061 of 1186 (1177 test cases and 9 exploratory charters) |
+| `flutter test` | 2425 passed, 0 failed, 136 skipped (181 of them goldens; CI runs the other 2244). The skipped: the 135 scenes of the responsive sweep, which run with `SWEEP=1`, and TC-LOOK-010's copy test, off while N20 hides the reference |
+| Covered by automated tests (✅) | 1064 of 1186 (1177 test cases and 9 exploratory charters) |
 | To be automated (⏳) | 0 |
 | Dependency scan (CI, TC-SEC-024) | OSV-Scanner v2.7.0 on `pubspec.lock`: 195 packages, no known vulnerability (2026-11-14) |
-| Manual only (✋) | 125: 116 cases and 9 charters, all in `manual-test-checklist.md` (sessions A–D) |
-| Blocked (⛔) | 1: TC-LOOK-010, copying the reference, while N20 hides the reference (final.md §19). TC-AUTH-095 is now the backend's two cases, automated ("Not now" withdrawn, D65, 2026-11-23). The offline banner and the language switch are built (2026-11-19); their cases are automated or in the checklist. Certificates are withdrawn by the backend (SRS v1.2), not blocked |
+| Manual only (✋) | 120: 111 cases and 9 charters, all in `manual-test-checklist.md` (sessions A–D) |
+| Blocked (⛔) | 2: TC-LOOK-010, copying the reference, while N20 hides the reference (final.md §19); TC-STG-025, one scan of each result on a phone, until the test server's items have QR codes (N26, `docs/backend-requests/2026-12-06-qr-only.md`). TC-AUTH-095 is now the backend's two cases, automated ("Not now" withdrawn, D65, 2026-11-23). The offline banner and the language switch are built (2026-11-19); their cases are automated or in the checklist. Certificates are withdrawn by the backend (SRS v1.2), not blocked |
 
 Remaining work (the dependency scan, the blocked features, the open questions, the manual runs): [`remaining-work-test-plan.md`](remaining-work-test-plan.md).
 

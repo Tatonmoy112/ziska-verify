@@ -32,6 +32,8 @@
 
 > **Update 2026-12-06:** the app has **342 texts**, and every one has a row below: the seven named only in the notes above now have rows under "Added 2026-11-30". A row marked **Removed** is no longer in the app and needs no review.
 
+> **Update 2026-12-06 (QR only):** the app checks items by QR code only (the user's decision; final.md N26). 25 texts went: the 17 of Serial Stack and the 8 of the typed-serial card and its hints; their rows are marked **Removed**. `scannerUnsupported` is **Changed** to "This phone cannot scan QR codes." (draft "এই ফোনে QR কোড স্ক্যান করা যায় না।"). The app now has **317 texts**.
+
 The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the language switch could ship; the other 101 were written earlier, with the screens they belong to, and are listed at the end. Both lists are part of the review; every text is in `lib/l10n/app_bn.arb`.
 
 ## How to review
@@ -135,13 +137,13 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 86 | `waySerial` | Serial | সিরিয়াল | |
 | 87 | `wayHiddenCode` | Hidden Code | গোপন কোড | |
 | 88 | `wayQr` | QR Code | QR কোড | |
-| 89 | `serialHint` | Up to {digits} digits | সর্বোচ্চ {digits} অঙ্ক | |
-| 90 | `verifyButtonLookup` | Check | যাচাই | |
+| 89 | `serialHint` | Up to {digits} digits | সর্বোচ্চ {digits} অঙ্ক | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 90 | `verifyButtonLookup` | Check | যাচাই | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 91 | `clear` | Clear | মুছুন | |
 | 92 | `scanFrameHint` | Place the QR code inside the frame | QR কোডটি ফ্রেমের ভেতরে রাখুন | |
 | 93 | `scanLooking` | Looking for a QR code · hold steady | QR কোড খোঁজা হচ্ছে · স্থির রাখুন | |
-| 94 | `inputEmpty` | Enter a value first | আগে একটি মান দিন | |
-| 95 | `inputWrongSerial` | A serial has digits only, up to {digits} digits. | সিরিয়ালে শুধু অঙ্ক থাকে, সর্বোচ্চ {digits}টি। | |
+| 94 | `inputEmpty` | Enter a value first | আগে একটি মান দিন | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 95 | `inputWrongSerial` | A serial has digits only, up to {digits} digits. | সিরিয়ালে শুধু অঙ্ক থাকে, সর্বোচ্চ {digits}টি। | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 96 | `notProductQr` | This QR code is not a product code of this company. | এই QR কোডটি এই কোম্পানির কোনো পণ্যের কোড নয়। | |
 | 97 | `formatsFailed` | Could not load the code formats. | কোডের ফরম্যাট লোড করা যায়নি। | |
 | 98 | `lookupNetworkError` | Unable to check. Check the connection and try again. | যাচাই করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন। | |
@@ -150,7 +152,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 101 | `toolReport` | Report Incident | ঘটনা রিপোর্ট করুন | |
 | 102 | `toolMyReports` | My Reports | আমার রিপোর্ট | |
 | 103 | `scannerPermissionDenied` | Camera access is off. Allow it in Settings to scan QR codes. | ক্যামেরার অনুমতি বন্ধ। QR কোড স্ক্যান করতে সেটিংসে অনুমতি দিন। | |
-| 104 | `scannerUnsupported` | This phone cannot scan QR codes. Type the serial instead. | এই ফোনে QR কোড স্ক্যান করা যায় না। এর বদলে সিরিয়াল লিখুন। | |
+| 104 | `scannerUnsupported` | This phone cannot scan QR codes. | এই ফোনে QR কোড স্ক্যান করা যায় না। | **Changed 2026-12-06** (QR only, final.md N26): "Type the serial instead." dropped |
 | 105 | `scannerFailed` | The camera could not start. | ক্যামেরা চালু করা যায়নি। | |
 | 106 | `openSettings` | Open Settings | সেটিংস খুলুন | |
 | 107 | `torch` | Torch | টর্চ | |
@@ -251,8 +253,8 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 202 | `enteredTitle` | What You Entered | আপনি যা দিয়েছেন | |
 | 203 | `checkedAtLabel` | Checked at | যাচাইয়ের সময় | **Removed 2026-11-29** (only Genuine or Invalid; the check time is the top line): no review needed |
 | 204 | `resultRowLabel` | Result | ফলাফল | |
-| 205 | `hintsTitle` | Hints | পরামর্শ | |
-| 206 | `hintScanQr` | Scan the QR code instead of typing. | লেখার বদলে QR কোড স্ক্যান করুন। | |
+| 205 | `hintsTitle` | Hints | পরামর্শ | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 206 | `hintScanQr` | Scan the QR code instead of typing. | লেখার বদলে QR কোড স্ক্যান করুন। | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 207 | `tryAgainLookup` | Try Again | আবার চেষ্টা করুন | |
 | 208 | `contactSupport` | Contact Support | সহায়তায় যোগাযোগ করুন | |
 | 209 | `backToVerify` | Back to Check | যাচাইয়ে ফিরে যান | |
@@ -286,9 +288,9 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 237 | `sessionGenuine` | Genuine | আসল | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
 | 238 | `sessionInvalid` | Invalid | অবৈধ | **Added 2026-11-29** (Scanner and stack counts: the user's decision) |
 | 239 | `resultHiddenCodeEnding` | {label} ending {last} | {label}, শেষে {last} | **Added 2026-11-29** (what a screen reader says for the masked hidden code on a Genuine result, for example "Hidden Code ending 7K2") |
-| 240 | `hintTypeSerial` | Type the serial printed on the pack instead. | এর বদলে প্যাকে ছাপা সিরিয়ালটি লিখুন। | **Added 2026-11-29** (the hint for a scanned QR not found) |
+| 240 | `hintTypeSerial` | Type the serial printed on the pack instead. | এর বদলে প্যাকে ছাপা সিরিয়ালটি লিখুন। | **Added 2026-11-29** (the hint for a scanned QR not found); **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 241 | `accessNameHint` | Your full name | আপনার পুরো নাম | **Added 2026-11-30** (the Request Access name field's hint: one design for every input) |
-| 242 | `serialStackFieldHint` | 1000001, 1000002, 1000003 | 1000001, 1000002, 1000003 | **Added 2026-11-30** (the Serial Stack field's hint: one design for every input) |
+| 242 | `serialStackFieldHint` | 1000001, 1000002, 1000003 | 1000001, 1000002, 1000003 | **Added 2026-11-30** (the Serial Stack field's hint: one design for every input); **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 243 | `retryIn` | Try Again in {seconds} s | {seconds} সেকেন্ড পরে আবার চেষ্টা করুন | **Added 2026-11-30** (every Try Again counts a wait down: one button design) |
 
 ## Written earlier (101)
@@ -345,19 +347,19 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 48 | `accessCodeSent` | A code was sent to the address. | ঠিকানায় একটি কোড পাঠানো হয়েছে। | earlier | |
 | 49 | `accessSubmit` | Sign Up | সাইন আপ | **Changed** 2026-11-30 (N13: Sign Up again) | |
 | 50 | `scannerModeTitle` | Scanner Mode | স্ক্যানার মোড | earlier | |
-| 51 | `serialStackTitle` | Serial Stack | সিরিয়ালের তালিকা | earlier | |
-| 52 | `serialStackHint` | Type or paste up to 50 serials, separated by spaces, commas, or new lines. Repeated serials are checked once. | সর্বোচ্চ ৫০টি সিরিয়াল লিখুন বা পেস্ট করুন। স্পেস, কমা বা নতুন লাইন দিয়ে আলাদা করুন। একই সিরিয়াল একবারই যাচাই হবে। | earlier | |
-| 53 | `serialStackLimit` | Enter 1 to 50 different serials. Submit another stack for additional items. | ১ থেকে ৫০টি ভিন্ন সিরিয়াল দিন। আরও পণ্যের জন্য নতুন তালিকা পাঠান। | earlier | |
-| 54 | `serialStackUncertain` | The answer was lost. These checks may already be recorded. Retrying may record them again. | উত্তর পাওয়া যায়নি। যাচাইগুলো ইতিমধ্যে সংরক্ষিত হতে পারে। আবার পাঠালে পুনরায় সংরক্ষিত হতে পারে। | earlier | |
-| 55 | `serialStackNotSent` | No connection. Nothing was sent; send the stack again when you are online. | সংযোগ নেই। কিছুই পাঠানো হয়নি; অনলাইনে এলে তালিকাটি আবার পাঠান। | 2026-11-17 | |
-| 56 | `serialStackBadSerial` | Serial {position} ({value}) is not a serial: digits only, up to {digits} digits. | {position} নম্বর ({value}) সিরিয়াল নয়: শুধু সংখ্যা, সর্বোচ্চ {digits} অঙ্ক। | 2026-11-17 | |
-| 57 | `serialStackCount` | {count} of 50 serials | ৫০টির মধ্যে {count}টি সিরিয়াল | 2026-11-17 | |
-| 58 | `serialStackCountRepeats` | {count} of 50 serials · {repeats} repeated, sent once | ৫০টির মধ্যে {count}টি সিরিয়াল · {repeats}টি পুনরাবৃত্ত, একবার পাঠানো হবে | 2026-11-17 | |
-| 59 | `serialStackRecorded` | These checks were recorded, but their answer could not be shown. See them in History → Sessions. Do not send the same stack again. | যাচাইগুলো রেকর্ড হয়েছে, কিন্তু উত্তর দেখানো যায়নি। ইতিহাস → সেশনে দেখুন। একই তালিকা আবার পাঠাবেন না। | 2026-11-17 | |
-| 60 | `serialStackRetry` | Send the Same Stack Again | একই তালিকা আবার পাঠান | earlier | |
-| 61 | `serialStackSubmit` | Check Serials | সিরিয়াল যাচাই করুন | earlier | |
-| 62 | `serialStackNew` | Start Another Stack | নতুন তালিকা শুরু করুন | earlier | |
-| 63 | `serialStackHistory` | View This Session's Checks | এই সেশনের যাচাই দেখুন | earlier | |
+| 51 | `serialStackTitle` | Serial Stack | সিরিয়ালের তালিকা | earlier | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 52 | `serialStackHint` | Type or paste up to 50 serials, separated by spaces, commas, or new lines. Repeated serials are checked once. | সর্বোচ্চ ৫০টি সিরিয়াল লিখুন বা পেস্ট করুন। স্পেস, কমা বা নতুন লাইন দিয়ে আলাদা করুন। একই সিরিয়াল একবারই যাচাই হবে। | earlier | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 53 | `serialStackLimit` | Enter 1 to 50 different serials. Submit another stack for additional items. | ১ থেকে ৫০টি ভিন্ন সিরিয়াল দিন। আরও পণ্যের জন্য নতুন তালিকা পাঠান। | earlier | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 54 | `serialStackUncertain` | The answer was lost. These checks may already be recorded. Retrying may record them again. | উত্তর পাওয়া যায়নি। যাচাইগুলো ইতিমধ্যে সংরক্ষিত হতে পারে। আবার পাঠালে পুনরায় সংরক্ষিত হতে পারে। | earlier | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 55 | `serialStackNotSent` | No connection. Nothing was sent; send the stack again when you are online. | সংযোগ নেই। কিছুই পাঠানো হয়নি; অনলাইনে এলে তালিকাটি আবার পাঠান। | 2026-11-17 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 56 | `serialStackBadSerial` | Serial {position} ({value}) is not a serial: digits only, up to {digits} digits. | {position} নম্বর ({value}) সিরিয়াল নয়: শুধু সংখ্যা, সর্বোচ্চ {digits} অঙ্ক। | 2026-11-17 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 57 | `serialStackCount` | {count} of 50 serials | ৫০টির মধ্যে {count}টি সিরিয়াল | 2026-11-17 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 58 | `serialStackCountRepeats` | {count} of 50 serials · {repeats} repeated, sent once | ৫০টির মধ্যে {count}টি সিরিয়াল · {repeats}টি পুনরাবৃত্ত, একবার পাঠানো হবে | 2026-11-17 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 59 | `serialStackRecorded` | These checks were recorded, but their answer could not be shown. See them in History → Sessions. Do not send the same stack again. | যাচাইগুলো রেকর্ড হয়েছে, কিন্তু উত্তর দেখানো যায়নি। ইতিহাস → সেশনে দেখুন। একই তালিকা আবার পাঠাবেন না। | 2026-11-17 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 60 | `serialStackRetry` | Send the Same Stack Again | একই তালিকা আবার পাঠান | earlier | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 61 | `serialStackSubmit` | Check Serials | সিরিয়াল যাচাই করুন | earlier | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 62 | `serialStackNew` | Start Another Stack | নতুন তালিকা শুরু করুন | earlier | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 63 | `serialStackHistory` | View This Session's Checks | এই সেশনের যাচাই দেখুন | earlier | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 64 | `sessionScanned` | Scanned | যাচাই হয়েছে | earlier | |
 | 65 | `sessionValid` | Valid | সঠিক | earlier | **Removed 2026-11-29** (two counts, Genuine and Invalid; a repeat as its first scan: the user's decision): no review needed |
 | 66 | `sessionWarning` | Warning | সতর্কতা | earlier | **Removed 2026-11-29** (two counts, Genuine and Invalid; a repeat as its first scan: the user's decision): no review needed |
@@ -391,7 +393,7 @@ The app had 327 texts. **226** of them were drafted on 2026-11-19 so that the la
 | 94 | `sessionChecking` | Checking… | যাচাই হচ্ছে… | 2026-11-17 | |
 | 95 | `sessionCheckingMore` | Checking… {count} more | যাচাই হচ্ছে… আরও {count}টি | 2026-11-17 | |
 | 96 | `sessionNotChecked` | {count} more scans were not checked. Scan them again. | আরও {count}টি স্ক্যান যাচাই হয়নি। আবার স্ক্যান করুন। | 2026-11-17 | |
-| 97 | `typeSerialLabel` | Or Type the Serial | অথবা সিরিয়াল লিখুন | 2026-11-17 | |
+| 97 | `typeSerialLabel` | Or Type the Serial | অথবা সিরিয়াল লিখুন | 2026-11-17 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 98 | `scanNotReady` | Scanning waits for the code formats. | কোডের ফরম্যাট লোড হলে স্ক্যান শুরু হবে। | 2026-11-17 | |
 | 99 | `copyrightNotice` | © {year} Ziska Pharmaceuticals Ltd. All rights reserved. | © {year} Ziska Pharmaceuticals Ltd. সর্বস্বত্ব সংরক্ষিত। | 2026-11-17 | |
 | 100 | `appVersionShort` | Version {version} ({build}) | সংস্করণ {version} ({build}) | 2026-11-17 | |
@@ -403,9 +405,9 @@ Asking before a lost stack is sent again (audit 6.2), a lost check answer (audit
 
 | # | Key | English | Bangla | Drafted | Review |
 |---|---|---|---|---|---|
-| 1 | `serialStackResendTitle` | Send the Stack Again? | তালিকাটি আবার পাঠাবেন? | 2026-11-23 | |
-| 2 | `serialStackResendBody` | The answer was lost, so these serials may already be recorded. Sending them again checks each one again. To look first, open History, then Sessions: a recorded stack shows there with its count. | উত্তর হারিয়ে গেছে, তাই এই সিরিয়ালগুলো হয়তো আগেই রেকর্ড হয়েছে। আবার পাঠালে প্রতিটি আবার যাচাই হবে। আগে দেখতে চাইলে ইতিহাস, তারপর সেশন খুলুন: রেকর্ড হওয়া তালিকা সেখানে সংখ্যাসহ দেখা যায়। | 2026-11-23 | |
-| 3 | `serialStackResendConfirm` | Send Again | আবার পাঠান | 2026-11-23 | |
+| 1 | `serialStackResendTitle` | Send the Stack Again? | তালিকাটি আবার পাঠাবেন? | 2026-11-23 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 2 | `serialStackResendBody` | The answer was lost, so these serials may already be recorded. Sending them again checks each one again. To look first, open History, then Sessions: a recorded stack shows there with its count. | উত্তর হারিয়ে গেছে, তাই এই সিরিয়ালগুলো হয়তো আগেই রেকর্ড হয়েছে। আবার পাঠালে প্রতিটি আবার যাচাই হবে। আগে দেখতে চাইলে ইতিহাস, তারপর সেশন খুলুন: রেকর্ড হওয়া তালিকা সেখানে সংখ্যাসহ দেখা যায়। | 2026-11-23 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
+| 3 | `serialStackResendConfirm` | Send Again | আবার পাঠান | 2026-11-23 | **Removed 2026-12-06** (QR only, final.md N26: no serial stack, no typed serial): no review needed |
 | 4 | `lookupAnswerLost` | The answer was lost. This check may already be recorded; checking again counts as another check. | উত্তর হারিয়ে গেছে। এই যাচাইটি হয়তো আগেই রেকর্ড হয়েছে; আবার যাচাই করলে তা আরেকটি যাচাই হিসেবে গণনা হবে। | 2026-11-23 | |
 | 5 | `sessionSummaryShowing` | Showing {shown} of {count} | {count}টির মধ্যে {shown}টি দেখানো হচ্ছে | 2026-11-23 | |
 | 6 | `sessionRenewed` | A new session started: the last one was full, or closed after 15 minutes without a scan. | নতুন সেশন শুরু হয়েছে: আগেরটি পূর্ণ ছিল, অথবা ১৫ মিনিট কোনো স্ক্যান না হওয়ায় বন্ধ হয়েছে। | 2026-11-23 | |
